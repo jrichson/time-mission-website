@@ -99,6 +99,12 @@ const consentDefaults: ConsentDefaults =
               wait_for_update: 500,
         };
 const gtmRequiresConsent = consentProfile !== 'us_open';
+// Agent search discovery (same contract as Cloudflare "Search for Agents").
+// Served by functions/.well-known/search.js; scripts/check-agent-search.mjs
+// keeps these tags, the function and _routes.json in step.
+const agentSearchEndpoint = `${activeSiteProfile.origin}/.well-known/search?q={query}`;
+const agentSearchInstructions = 'To find information on this site, call the search endpoint with a natural-language or keyword query instead of crawling pages. It returns ranked Markdown passages with their source URLs.';
+const agentSearchDocumentation = `${activeSiteProfile.origin}/llms.txt`;
 ---
 
 <meta charset="UTF-8" />
@@ -167,6 +173,10 @@ const gtmRequiresConsent = consentProfile !== 'us_open';
 <link rel="canonical" href={canonicalUrl} />
 <meta name="robots" content={robotsValue} />
 {lastUpdatedIso ? <meta name="last-modified" content={lastUpdatedIso} /> : null}
+<meta name="agent:instructions" content={agentSearchInstructions} />
+<meta name="agent:endpoint" content={agentSearchEndpoint} />
+<meta name="agent:method" content="GET" />
+<meta name="agent:documentation" content={agentSearchDocumentation} />
 <meta property="og:type" content={ogType} />
 {ogType === 'article' && publishedTime
     ? <meta property="article:published_time" content={publishedTime} />

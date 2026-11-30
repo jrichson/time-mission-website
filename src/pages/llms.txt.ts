@@ -96,6 +96,7 @@ export const GET: APIRoute = () => {
         `- GET [llms-full.txt](${abs(baseUrl, '/llms-full.txt')}): Full machine-readable context.`,
         `- GET [ai-context.md](${abs(baseUrl, '/ai-context.md')}): Citation-ready answer blocks.`,
         `- GET [pricing.md](${abs(baseUrl, '/pricing.md')}): Pricing and booking facts.`,
+        '- GET `/.well-known/search?q={query}`: Site search; ranked Markdown passages with source URLs (also HTTP QUERY; optional limit, lang).',
         '- No authenticated public API is advertised for agent actions; booking uses the selected location checkout.',
         '',
     );

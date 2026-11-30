@@ -111,6 +111,17 @@ for (const origin of ['https://www.timemission.com', 'https://www.timemission.eu
       expect(response.headers().allow).toBe('POST');
     }
   });
+
+  test(`agent site search answers on ${new URL(origin).hostname}`, async ({ request, baseURL }) => {
+    // The pre-deploy gate serves the new build locally, but this checks production directly.
+    test.skip(!String(baseURL).startsWith('https://'), 'Checks the live sites only after release');
+    const home = await (await request.get(origin + '/')).text();
+    expect(home).toContain(`<meta name="agent:endpoint" content="${origin}/.well-known/search?q={query}"`);
+    const response = await request.get(origin + '/.well-known/search?q=birthday%20party');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/markdown');
+    expect(await response.text()).toMatch(/^## \/\S*groups\/birthdays/m);
+  });
 }
 for (const locale of ['', '/nl']) {
   test(`Eindhoven ${locale || 'English'} signup redirects to booking`, async ({ page, baseURL }) => {
