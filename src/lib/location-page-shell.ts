@@ -8,7 +8,7 @@ import { getSeoForRoute } from './seo/catalog';
 import { locationPurchaseTermsFaqItemHtml } from './location-policy-faq';
 import { locationTeamSize } from './location-team-size';
 import { applyTmMediaBase } from './tm-media';
-import { LOCAL_GROUP_TYPES, hasLocalGroupPage, localFactsHtml, localGroupPath } from './local-venue-pages';
+import { LOCAL_GROUP_TYPES, hasLocalGroupPage, localGroupPath } from './local-venue-pages';
 import routes from '../data/routes.json';
 import { activeSiteProfile, routeServesProfile } from './site-profile';
 
@@ -104,7 +104,6 @@ function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): 
     resolved = replaceToken(resolved, 'BOOKING_FAQ_QUESTION', bookingFaqQuestion);
     resolved = replaceToken(resolved, 'BOOKING_FAQ_ANSWER', bookingFaqAnswer);
     resolved = replaceRawToken(resolved, 'LOCATION_POLICY_FAQ_ITEM', locationPurchaseTermsFaqItemHtml(location));
-    resolved = replaceRawToken(resolved, 'LOCATION_LOCAL_FACTS', localFactsHtml(location));
     resolved = replaceToken(resolved, 'FINAL_CTA_TITLE', finalCtaTitle);
     resolved = replaceToken(resolved, 'FINAL_CTA_TEXT', finalCtaText);
     return resolved;

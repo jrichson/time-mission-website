@@ -385,8 +385,6 @@
         </div>
     </section>
 
-{{LOCATION_LOCAL_FACTS}}
-
     <!-- Mini FAQ -->
     <section class="mini-faq u-scroll-anchor-lg" id="faq">
         <div class="mini-faq-header reveal">
