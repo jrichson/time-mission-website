@@ -56,11 +56,13 @@ const steps = [
   { label: 'Verify built translation approval', ...nodeStep('scripts/check-i18n-artifact-approval.mjs') },
   { label: 'Verify regional artifact identity and isolation', ...nodeStep('scripts/check-site-profile-output.mjs') },
   { label: 'Prune excluded artifacts', ...nodeStep('scripts/prune-excluded-artifacts.mjs', ['dist', 'public']) },
+  { label: 'Build agent search index', ...nodeStep('scripts/build-agent-search-index.mjs') },
   { label: 'Minify copied CSS and JS', ...nodeStep('scripts/minify-dist-assets.mjs') },
   { label: 'Bundle route CSS', ...nodeStep('scripts/bundle-dist-css.mjs') },
   { label: 'Inject CSP hashes', ...nodeStep('scripts/inject-csp-hashes.mjs') },
   { label: 'Verify pages exist without Workers', ...nodeStep('scripts/check-navigation-output.mjs') },
   { label: 'Verify static CSP and sparse Worker routing', ...nodeStep('scripts/check-csp-hashes.js') },
+  { label: 'Verify agent search wiring', ...nodeStep('scripts/check-agent-search.mjs') },
 ];
 
 for (const step of steps) {
