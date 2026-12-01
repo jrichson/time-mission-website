@@ -9,6 +9,7 @@ export type RuntimeScriptId =
     | 'bookingFrame'
     | 'bookingBriqProvider'
     | 'bookingNavigationAdapters'
+    | 'hoursCopy'
     | 'locationCatalogView'
     | 'tickerSchedule'
     | 'locations'
@@ -48,7 +49,8 @@ export const publicRuntimeScripts: RuntimeScript[] = [
     { id: 'bookingFrame', src: '/js/booking-frame.js', version: 1 },
     { id: 'bookingBriqProvider', src: '/js/booking-provider-briq.js', version: 3 },
     { id: 'bookingNavigationAdapters', src: '/js/booking-navigation-adapters.js', version: 2 },
-    { id: 'locationCatalogView', src: '/js/location-catalog-view.js', version: 15 },
+    { id: 'hoursCopy', src: '/js/hours-copy-i18n.js', version: 1 },
+    { id: 'locationCatalogView', src: '/js/location-catalog-view.js', version: 16 },
     { id: 'tickerSchedule', src: '/js/ticker-schedule.js', version: 1 },
     { id: 'locations', src: '/js/locations.js', version: 30 },
     { id: 'nav', src: '/js/nav.js', version: 17 },

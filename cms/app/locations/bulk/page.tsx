@@ -6,6 +6,7 @@ import {
   LOCATION_MISSION_OPTIONS,
 } from '../../../lib/location-details-options.js';
 import { requireCmsUser } from '../../../lib/cms-auth';
+import { HOURS_COPY_FORMATS, untranslatedHoursCopy } from '../../../lib/hours-copy-check';
 import { isVenueManager } from '../../../lib/venue-scope.js';
 import styles from './page.module.css';
 
@@ -594,6 +595,16 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                       Shown above weekly hours until the date passes. Leave Opens and Closes blank for a closed day.
                       Fill a blank row to add a date.
                     </p>
+                    <p className={styles.specialHelp}>{HOURS_COPY_FORMATS}</p>
+                    {(() => {
+                      const english = untranslatedHoursCopy(location);
+                      return english.length ? (
+                        <p className={styles.specialHelp} role="note">
+                          <strong>Shows in English on translated pages:</strong>{' '}
+                          {english.map((value) => `"${value}"`).join(', ')}
+                        </p>
+                      ) : null;
+                    })()}
                     <div className={styles.specialTable}>
                       {[
                         ...normalizedSpecialHours(location),

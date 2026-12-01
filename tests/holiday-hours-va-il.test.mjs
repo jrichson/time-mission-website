@@ -26,7 +26,7 @@ describe('Manassas, Mount Prospect and Orland Park holiday hours', () => {
     for (const slug of snapshot.locations) {
       const location = allLocations.find((candidate) => candidate.slug === slug);
       const rows = locationHoursRows(location, new Date('2026-12-24T15:00:00Z'));
-      expect(rows[0]).toEqual({ day: 'Christmas Eve, Dec 24', label: '11am - 8pm' });
+      expect(rows[0]).toEqual({ day: 'Christmas Eve, Dec 24', label: '11am - 8pm', special: true });
       expect(rows.some((row) => row.day.startsWith('Black Friday'))).toBe(false);
       expect(rows.at(-1)).toEqual({ day: 'Sunday', label: '10am - 8pm' });
     }

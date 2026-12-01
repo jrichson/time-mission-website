@@ -358,7 +358,10 @@ export const LocationDetails = {
                       required: true,
                       maxLength: 80,
                       label: 'Public name',
-                      admin: { description: 'Example: Labor Day.' },
+                      admin: {
+                        description:
+                          'Example: Labor Day, or Mon, Dec 21. Dates and common holiday names are translated automatically; other text shows in English on translated pages.',
+                      },
                     },
                   ],
                 },
@@ -368,7 +371,10 @@ export const LocationDetails = {
                   required: true,
                   maxLength: 80,
                   label: 'Public hours text',
-                  admin: { description: 'Example: 10am - 10pm.' },
+                  admin: {
+                    description:
+                      'Example: 10am - 10pm, Noon - Midnight, or Closed. These formats are translated automatically.',
+                  },
                   validate: validateHoursLabel,
                 },
                 {

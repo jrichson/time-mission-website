@@ -4,6 +4,7 @@
 import type { Payload } from 'payload';
 
 import { affectedPages, type AffectedPages } from './affected-pages';
+import { untranslatedHoursCopy } from './hours-copy-check';
 import {
   REVIEW_COLLECTIONS,
   diffDocs,
@@ -60,6 +61,8 @@ async function versionsOf(payload: Payload, user: CmsUser, collection: ReviewCol
 
 export type PendingChange = {
   affected: AffectedPages;
+  /** Venue hours text the translated pages will show in English. */
+  englishOnly: string[];
   baselineVersionId: number | string | null;
   changes: FieldChange[];
   collection: ReviewCollection;
@@ -102,6 +105,7 @@ export async function loadPendingChanges(payload: Payload, user: CmsUser): Promi
   const changes = await Promise.all(
     withVersions.map(async ({ baseline, collection, doc, editorIds }) => ({
       affected: await affectedPages(collection, doc),
+      englishOnly: collection === 'location-details' ? untranslatedHoursCopy(doc) : [],
       baselineVersionId: baseline?.id ?? null,
       changes: diffDocs(collection, baseline?.version ?? null, doc),
       collection,
