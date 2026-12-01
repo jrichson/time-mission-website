@@ -50,6 +50,10 @@ export interface LocationRecord {
     pageH1?: string;
     /** The local paragraph that opens the venue page, 40 to 60 words. */
     pageIntro?: string;
+    /** When the venue first opened: YYYY-MM-DD, or YYYY-MM when only the month is known. Shown on the About page. */
+    openedOn?: string;
+    /** The name the venue opened under, when it opened as something other than Time Mission. */
+    openedAsName?: string;
     /** The venue's Google Business Profile, for schema.org sameAs. */
     googleMapsUrl?: string;
     region: string;

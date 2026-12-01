@@ -69,8 +69,8 @@ runCheck({
     for (const href of [
       '/assets/fonts/BebasNeue-Regular.woff2',
       '/assets/fonts/DMSans-Normal.woff2',
-      '/assets/fonts/MonumentExtended-Regular.otf',
-      '/assets/fonts/MonumentExtended-Ultrabold.otf',
+      '/assets/fonts/MonumentExtended-Regular.woff2',
+      '/assets/fonts/MonumentExtended-Ultrabold.woff2',
     ]) {
       if (!linkTags(siteHead).some((tag) => {
         const a = attrs(tag);
