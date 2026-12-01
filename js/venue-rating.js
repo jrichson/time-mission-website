@@ -15,7 +15,10 @@
         .then(function (data) {
             if (!data || typeof data.rating !== 'number' || typeof data.count !== 'number') return;
             value.textContent = data.rating.toFixed(1);
-            count.textContent = data.count.toLocaleString(document.documentElement.lang || 'en');
+            // Ratings only appear on the US site, so Spanish follows US usage ("3,640"), matching
+            // the "5.0" rating and dollar prices beside it. Plain "es" would print "3640".
+            var lang = document.documentElement.lang || 'en';
+            count.textContent = data.count.toLocaleString(lang === 'es' ? 'es-US' : lang);
             line.hidden = false;
         })
         .catch(function () {});
