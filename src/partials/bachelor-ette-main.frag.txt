@@ -59,9 +59,9 @@
             <div class="event-page-split">
                 <div class="event-page-split-image reveal">
                     <picture>
-                        <source srcset="/assets/photos/groups/bachelor-bachelorette-480.webp 480w, /assets/photos/groups/bachelor-bachelorette-800.webp 800w, /assets/photos/groups/bachelor-bachelorette-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">
-                        <source srcset="/assets/photos/groups/bachelor-bachelorette.jpg" type="image/jpeg">
-                        <img fetchpriority="low" src="/assets/photos/groups/bachelor-bachelorette.jpg" alt="Bachelorette party at Time Mission" width="1920" height="1281" loading="lazy" decoding="async">
+                        <source srcset="/assets/photos/groups/bachelorette-artificial-intelligence-480.webp 480w, /assets/photos/groups/bachelorette-artificial-intelligence-800.webp 800w, /assets/photos/groups/bachelorette-artificial-intelligence-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">
+                        <source srcset="/assets/photos/groups/bachelorette-artificial-intelligence.jpg" type="image/jpeg">
+                        <img fetchpriority="low" src="/assets/photos/groups/bachelorette-artificial-intelligence.jpg" alt="Two friends pointing at glowing light cubes in the Artificial Intelligence room at Time Mission" width="1600" height="1280" loading="lazy" decoding="async">
                     </picture>
                 </div>
                 <div class="event-page-split-copy reveal">

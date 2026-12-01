@@ -1,5 +1,7 @@
 import * as migration_20261125_090000_staff_signup_pages from './20261125_090000_staff_signup_pages';
 import * as migration_20261126_090000_holiday_hours_va_il from './20261126_090000_holiday_hours_va_il';
+import * as migration_20261201_090000_location_landmark_titles from './20261201_090000_location_landmark_titles';
+import * as migration_20261130_100000_dallas_suite_210 from './20261130_100000_dallas_suite_210';
 import * as migration_20261130_090000_venue_manager_role from './20261130_090000_venue_manager_role';
 import * as migration_20261201_090000_cms_edit_history from './20261201_090000_cms_edit_history';
 import * as migration_20261114_100000_unpublish_manassas_group_pages from './20261114_100000_unpublish_manassas_group_pages';
@@ -514,6 +516,16 @@ export const migrations = [
     up: migration_20261126_090000_holiday_hours_va_il.up,
     down: migration_20261126_090000_holiday_hours_va_il.down,
     name: '20261126_090000_holiday_hours_va_il'
+  },
+  {
+    up: migration_20261130_100000_dallas_suite_210.up,
+    down: migration_20261130_100000_dallas_suite_210.down,
+    name: '20261130_100000_dallas_suite_210'
+  },
+  {
+    up: migration_20261201_090000_location_landmark_titles.up,
+    down: migration_20261201_090000_location_landmark_titles.down,
+    name: '20261201_090000_location_landmark_titles'
   },
   {
     up: migration_20261130_090000_venue_manager_role.up,

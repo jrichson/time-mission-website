@@ -40,7 +40,8 @@ if (!fs.existsSync(distPath)) {
 }
 
 const body = fs.readFileSync(distPath, 'utf8');
-const LLMS_TXT_MAX_BYTES = 3 * 1024;
+// Raised from 3 KB when the open-venue list was added: naming every open venue is worth more than the last kilobyte.
+const LLMS_TXT_MAX_BYTES = 4 * 1024;
 
 const allowlist = new Set();
 for (const route of registry.routes) {
@@ -141,7 +142,9 @@ const pricingPath = path.join(root, 'dist', 'pricing.md');
 if (fs.existsSync(pricingPath)) {
     const pricingBody = fs.readFileSync(pricingPath, 'utf8');
     for (const location of profiledLocations.filter((item) => item.status === 'open')) {
-        const publicUrl = location.externalUrl || `${profile.origin}/${location.slug}`;
+        const publicUrl = location.pagePath
+            ? `${profile.origin}${location.pagePath}`
+            : location.externalUrl || `${profile.origin}/${location.slug}`;
         if (!pricingBody.includes(`| ${location.shortName} | ${publicUrl} |`)) {
             errors.push(`pricing.md must use ${publicUrl} for ${location.shortName}`);
         }

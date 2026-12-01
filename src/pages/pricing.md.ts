@@ -28,6 +28,7 @@ function escapeCell(value: string): string {
 }
 
 function locationPublicUrl(location: LocationRecord): string {
+    if (location.pagePath) return canonicalUrl(location.pagePath);
     return location.externalUrl || canonicalUrl(`/${location.slug}`);
 }
 
