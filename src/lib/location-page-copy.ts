@@ -3,10 +3,11 @@ import faqData from '../data/site/location-page-faqs.json';
 import { locationPurchaseTermsFaq } from './location-policy-faq';
 import { hasTicketBooking, locationOpeningDateText, locationOpeningLabel } from './location-status';
 import { locationSignupUrl } from './location-view';
+import { formatUsd, venuePrices } from './venue-prices';
 
 /**
  * Copy on a venue page that comes from the location record: the H1, the local opening
- * paragraph and the FAQ block. Both page shells and the FAQ markup read it from here,
+ * paragraph, ticket prices, the Google rating line and the FAQ block. Both page shells and the FAQ markup read it from here,
  * so the visible page and its JSON-LD cannot drift apart.
  */
 
@@ -33,6 +34,41 @@ export function locationIntroHtml(location: LocationRecord): string {
     const intro = location.pageIntro?.trim();
     if (!intro || location.status !== 'open') return '';
     return `            <p class="welcome-text welcome-local-intro">${escapeHtml(intro)}</p>\n`;
+}
+
+/**
+ * "From" prices per session length, with the date they were read from the checkout.
+ * Amounts and the date sit in data-page-i18n="ignore" elements so a price refresh never
+ * changes a translated string. Empty when the venue has no readable price.
+ */
+export function locationPricesHtml(location: LocationRecord): string {
+    const prices = venuePrices(location);
+    if (!prices) return '';
+    const rows = prices.sessions
+        .map(
+            (session) =>
+                `                    <li><span class="location-prices-length">${session.minutes} minutes</span> <span class="location-prices-from">from</span> <strong data-page-i18n="ignore">${formatUsd(session.price)}</strong></li>`,
+        )
+        .join('\n');
+    return `            <div class="location-prices" data-tm-location-prices="${escapeHtml(location.slug)}">
+                <p class="location-prices-title">Ticket prices</p>
+                <ul class="location-prices-list">
+${rows}
+                </ul>
+                <p class="location-prices-note">Per person. Tax and fees may be added at checkout. Prices checked on <time data-page-i18n="ignore" datetime="${escapeHtml(prices.checkedOn)}">${escapeHtml(prices.checkedOn)}</time></p>
+            </div>
+`;
+}
+
+/**
+ * Placeholder for the live Google rating. js/venue-rating.js fills and shows it when
+ * /api/venue-rating answers; if that fails it stays hidden. Nothing is stored in the page.
+ */
+export function locationRatingHtml(location: LocationRecord): string {
+    const profileUrl = location.googleMapsUrl?.trim();
+    if (!profileUrl || location.status !== 'open') return '';
+    return `            <p class="location-rating" data-tm-venue-rating="${escapeHtml(location.slug)}" hidden><span>Rated</span> <strong data-tm-rating-value data-page-i18n="ignore"></strong> <span>out of 5 on</span> <a href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener" data-page-i18n="ignore">Google</a> <span>based on</span> <span data-tm-rating-count data-page-i18n="ignore"></span> <span>reviews</span></p>
+`;
 }
 
 /** Whether tickets can be bought yet, and where to look if not. */
@@ -105,6 +141,8 @@ export function applyLocationPageCopy(
         html: html
             .replaceAll('{{LOCATION_H1}}', escapeHtml(locationPageH1(location, statusLabel)))
             .replaceAll('{{LOCATION_INTRO}}', locationIntroHtml(location))
+            .replaceAll('{{LOCATION_PRICES}}', locationPricesHtml(location))
+            .replaceAll('{{LOCATION_RATING}}', locationRatingHtml(location))
             .replaceAll(LOCATION_FAQ_ITEMS_TOKEN, locationFaqItemsHtml(faqItems)),
     };
 }

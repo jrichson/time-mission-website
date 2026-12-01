@@ -3,6 +3,7 @@ import { allLocations, type LocationRecord } from '../data/locations';
 import faqsData from '../data/site/faqs.json';
 import geoAnswerBlocksData from '../data/site/geo-answer-blocks.json';
 import { sortLocationsForList } from '../lib/location-list';
+import { ticketPriceMarkdown } from '../lib/venue-prices';
 import { activeSiteProfile } from '../lib/site-profile';
 
 export const prerender = true;
@@ -88,6 +89,7 @@ export const GET: APIRoute = () => {
         `- Arrival timing: ${faqAnswer('general', "What if we're late?")}`,
         ...regionalAdmissionFacts,
         '',
+        ...ticketPriceMarkdown(sortLocationsForList(allLocations, activeSiteProfile.internalRegion)),
         '## Group And Event Pricing',
         '',
         `- Group booking: ${faqAnswer('groups', 'How do I book for a group?')}`,

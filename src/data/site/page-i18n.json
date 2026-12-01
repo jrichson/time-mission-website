@@ -3853,6 +3853,16 @@
     "us": {
       "translations": {
         "es": {
+          "Ticket prices": "Precios de las entradas",
+          "60 minutes": "60 minutos",
+          "90 minutes": "90 minutos",
+          "120 minutes": "120 minutos",
+          "from": "desde",
+          "Per person. Tax and fees may be added at checkout. Prices checked on": "Por persona. Es posible que se añadan impuestos y cargos al pagar. Precios consultados el",
+          "Rated": "Calificación de",
+          "out of 5 on": "de 5 en",
+          "based on": "según",
+          "reviews": "reseñas",
           "Time Mission Philadelphia, PA in Center City – 25+ Mission Rooms": "Time Mission Philadelphia, PA en Center City – Más de 25 salas de misión",
           "Time Mission Philadelphia in Center City — 25+ Interactive Mission Rooms": "Time Mission Philadelphia en Center City – Más de 25 salas de misión interactivas",
           "Time Mission West Nyack, NY at Palisades Center – 25+ Mission Rooms": "Time Mission West Nyack, NY en Palisades Center – Más de 25 salas de misión",
