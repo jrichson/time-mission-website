@@ -191,18 +191,44 @@
 }
 
 @media (max-width: 760px) {
+  /* Two lines on phones: brand, action and Sign out; then the section links. */
   .topbar {
     flex-wrap: wrap;
-    border-radius: 24px;
+    row-gap: 2px;
+    border-radius: 22px;
+    padding: 4px;
   }
 
   .brand {
+    gap: 8px;
     margin-right: 0;
+    font-size: 0.9rem;
+    padding: 0 8px;
+  }
+
+  .account {
+    flex: 0 0 auto;
+    gap: 2px;
   }
 
   .nav {
     order: 3;
     width: 100%;
+    justify-content: space-between;
+    border-top: 1px solid rgba(248, 244, 238, 0.1);
+    padding-top: 2px;
+  }
+
+  .nav a {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .nav a,
+  .account a,
+  .account button {
+    padding: 0 12px;
+    font-size: 0.875rem;
   }
 
   .intro {
@@ -212,5 +238,12 @@
   .fact {
     border-left: 0;
     padding-left: 0;
+  }
+}
+
+@media (max-width: 400px) {
+  /* Room for the page action next to Sign out. */
+  .brand span {
+    display: none;
   }
 }

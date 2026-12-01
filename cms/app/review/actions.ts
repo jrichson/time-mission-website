@@ -3,7 +3,9 @@
 import { redirect } from 'next/navigation';
 
 import { requireCmsUser } from '../../lib/cms-auth';
+import { notifyReviewDecision } from '../../lib/cms-notify.js';
 import { isReviewCollection, type ReviewCollection } from '../../lib/review-diff';
+import { approveAndDeploy } from '../../lib/review-deploy';
 import { canReview } from '../../lib/review-queue';
 
 function formString(formData: FormData, key: string, maxLength = 128): string {
@@ -57,6 +59,21 @@ async function restoreSnapshot(
   });
 }
 
+type ReviewedDoc = { id: number | string; lastEditedBy?: unknown; published?: boolean | null };
+
+// The record before a decision, so its venue manager can be told about it.
+async function beforeDecision(
+  payload: Awaited<ReturnType<typeof reviewer>>['payload'],
+  collection: ReviewCollection,
+  id: number | string,
+): Promise<ReviewedDoc | null> {
+  try {
+    return (await payload.findByID({ collection, depth: 0, disableErrors: true, id, overrideAccess: true })) as ReviewedDoc | null;
+  } catch {
+    return null;
+  }
+}
+
 async function attempt(operation: () => Promise<unknown>, failure: string) {
   try {
     await operation();
@@ -72,6 +89,7 @@ export async function approveChange(formData: FormData) {
   const { payload, user } = await reviewer('/review');
   const { collection, id } = target(formData);
   const publish = collection !== 'location-details' && formData.get('publish') === 'on';
+  const before = await beforeDecision(payload, collection, id);
 
   await attempt(
     () =>
@@ -84,6 +102,14 @@ export async function approveChange(formData: FormData) {
       }),
     '/review?status=approve-failed',
   );
+  if (before) {
+    await notifyReviewDecision(payload, {
+      collection,
+      decision: 'approved',
+      doc: before,
+      goesLive: publish || before.published === true,
+    });
+  }
   redirect('/review?status=approved');
 }
 
@@ -93,6 +119,7 @@ export async function revertChange(formData: FormData) {
   const { payload, user } = await reviewer('/review');
   const { collection, id } = target(formData);
   const versionId = recordId(formString(formData, 'versionId'));
+  const before = await beforeDecision(payload, collection, id);
 
   await attempt(async () => {
     if (versionId == null) {
@@ -106,6 +133,9 @@ export async function revertChange(formData: FormData) {
     }
     await restoreSnapshot(payload, user, collection, id, versionId);
   }, '/review?status=revert-failed');
+  if (before) {
+    await notifyReviewDecision(payload, { collection, decision: 'reverted', doc: before, removed: versionId == null });
+  }
   redirect('/review?status=reverted');
 }
 
@@ -121,4 +151,26 @@ export async function restoreFromHistory(formData: FormData) {
     await restoreSnapshot(payload, user, collection, id, versionId);
   }, `${historyPath}?status=restore-failed`);
   redirect(`${historyPath}?status=restored`);
+}
+
+// Approve, then start a site deploy. The deploy keeps its usual checks, so the
+// status says whether it started or why it waits.
+export async function approveAndDeployChange(formData: FormData) {
+  const { payload, user } = await reviewer('/review');
+  const { collection, id } = target(formData);
+  const publish = collection !== 'location-details' && formData.get('publish') === 'on';
+  const before = await beforeDecision(payload, collection, id);
+  const result = await approveAndDeploy({ collection, id, payload, publish, user });
+  if (before && result.status !== 'approve-failed') {
+    await notifyReviewDecision(payload, {
+      collection,
+      decision: 'approved',
+      doc: before,
+      goesLive: publish || before.published === true,
+    });
+  }
+  const wait = result.retryAt
+    ? `&wait=${Math.max(1, Math.ceil((new Date(result.retryAt).getTime() - Date.now()) / 60_000))}`
+    : '';
+  redirect(`/review?status=${result.status}${wait}`);
 }

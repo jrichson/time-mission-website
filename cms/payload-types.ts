@@ -76,6 +76,7 @@ export interface Config {
     'user-invites': UserInvite;
     users: User;
     'cms-deploys': CmsDeploy;
+    'cms-change-notices': CmsChangeNotice;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -92,6 +93,7 @@ export interface Config {
     'user-invites': UserInvitesSelect<false> | UserInvitesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'cms-deploys': CmsDeploysSelect<false> | CmsDeploysSelect<true>;
+    'cms-change-notices': CmsChangeNoticesSelect<false> | CmsChangeNoticesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -1032,6 +1034,23 @@ export interface CmsDeploy {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cms-change-notices".
+ */
+export interface CmsChangeNotice {
+  id: number;
+  kind: string;
+  targetCollection: string;
+  docId: string;
+  title?: string | null;
+  user?: (number | null) | User;
+  sentAt?: string | null;
+  approvedAt?: string | null;
+  liveNotifiedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1089,6 +1108,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'cms-deploys';
         value: number | CmsDeploy;
+      } | null)
+    | ({
+        relationTo: 'cms-change-notices';
+        value: number | CmsChangeNotice;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1478,6 +1501,22 @@ export interface CmsDeploysSelect<T extends boolean = true> {
   target?: T;
   liveCommits?: T;
   message?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cms-change-notices_select".
+ */
+export interface CmsChangeNoticesSelect<T extends boolean = true> {
+  kind?: T;
+  targetCollection?: T;
+  docId?: T;
+  title?: T;
+  user?: T;
+  sentAt?: T;
+  approvedAt?: T;
+  liveNotifiedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

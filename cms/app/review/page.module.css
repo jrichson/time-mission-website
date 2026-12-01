@@ -122,7 +122,7 @@
 
 .actions button,
 .restore {
-  min-height: 40px;
+  min-height: 44px;
   border: 1px solid rgba(248, 244, 238, 0.2);
   border-radius: 10px;
   background: rgba(248, 244, 238, 0.06);
@@ -138,6 +138,18 @@
   background: #ff7a32;
   color: #120b06;
   font-weight: 700;
+}
+
+.actions .approveDeploy {
+  border-color: rgba(255, 122, 50, 0.7);
+  background: transparent;
+  color: #ffb088;
+  font-weight: 700;
+}
+
+.actions button:focus-visible {
+  outline: 2px solid rgba(255, 122, 50, 0.6);
+  outline-offset: 2px;
 }
 
 .actions label {

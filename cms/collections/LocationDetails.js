@@ -16,6 +16,7 @@ import {
   ensureBaselineVersion,
   stampEditor,
 } from '../lib/change-tracking.js';
+import { notifyReviewNeeded } from '../lib/cms-notify.js';
 
 const TIME_24_HOUR_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const GROUP_FORM_KEY_PATTERN = /^[a-z0-9-]+$/;
@@ -546,6 +547,7 @@ export const LocationDetails = {
     afterChange: [
       ({ doc, previousDoc, req }) =>
         markCmsDeployNeeded({ action: 'change', collection: 'location-details', doc, previousDoc, req }),
+      notifyReviewNeeded('location-details'),
     ],
     afterDelete: [
       ({ doc, req }) => markCmsDeployNeeded({ action: 'delete', collection: 'location-details', doc, req }),

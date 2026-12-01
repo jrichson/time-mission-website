@@ -23,6 +23,7 @@ import {
   stampEditor,
 } from '../lib/change-tracking.js';
 import { DEFAULT_LANDING_HERO_IMAGE, validateOptionalPublicAssetPath } from '../lib/media-library.js';
+import { notifyReviewNeeded } from '../lib/cms-notify.js';
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const reservedBlogSlugs = new Set(LOCATION_DETAIL_OPTIONS.map((option) => option.value));
@@ -462,6 +463,7 @@ export const BlogPosts = {
     afterChange: [
       ({ doc, previousDoc, req }) =>
         markCmsDeployNeeded({ action: 'change', collection: 'blog-posts', doc, previousDoc, req }),
+      notifyReviewNeeded('blog-posts'),
     ],
     afterDelete: [
       ({ doc, req }) => markCmsDeployNeeded({ action: 'delete', collection: 'blog-posts', doc, req }),

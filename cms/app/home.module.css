@@ -29,9 +29,14 @@
   align-items: start;
 }
 
-.main {
+.main,
+.side {
   display: grid;
   gap: 20px;
+}
+
+.side {
+  align-content: start;
 }
 
 .panel,
