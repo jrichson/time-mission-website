@@ -127,7 +127,7 @@ describe('prices on the venue page', () => {
     });
 
     it('shows nothing for a venue with no price, a coming-soon venue or a venue that closes', () => {
-        expect(locationPricesHtml(bySlug('west-nyack'))).toBe('');
+        expect(locationPricesHtml({ ...bySlug('houston'), slug: 'no-such-venue' })).toBe('');
         expect(locationPricesHtml(bySlug('boston'))).toBe('');
         expect(locationPricesHtml({ ...bySlug('houston'), status: 'temporarily-closed' })).toBe('');
     });
@@ -137,14 +137,15 @@ describe('prices on the venue page', () => {
         expect(offers).toHaveLength(venuePrices(bySlug('houston')).sessions.length);
         expect(offers[0]).toMatchObject({ '@type': 'Offer', priceCurrency: 'USD' });
         expect(offers[0].price).toMatch(/^\d+\.\d{2}$/);
-        expect(localBusinessNode(bySlug('west-nyack'), '/west-nyack').makesOffer).toBeUndefined();
+        expect(localBusinessNode(bySlug('boston'), '/boston')).toBeNull();
+        expect(venuePrices({ slug: 'no-such-venue', status: 'open' })).toBeNull();
     });
 
     it('lists a dollar amount in the AI files for every priced venue and no other', () => {
         const us = locations.filter((location) => location.region === 'us');
         const lines = ticketPriceMarkdown(us).filter((line) => line.startsWith('| ') && line.includes('$'));
         expect(lines).toHaveLength(Object.keys(priceFile.venues).length);
-        expect(lines.join('\n')).not.toContain('West Nyack');
+        expect(lines.find((line) => line.startsWith('| West Nyack |'))).toContain('see checkout');
         expect(ticketPriceMarkdown(locations.filter((location) => location.region !== 'us'))).toEqual([]);
     });
 

@@ -1,6 +1,13 @@
 {
-  "_note": "Prices for venues whose checkout publishes none. Each entry is confirmed by Time Mission on the date shown; update the date whenever the prices are re-confirmed. scripts/read-venue-prices.mjs copies these into venue-prices.json, and a price read from a checkout always wins.",
+  "_note": "Prices for venues whose checkout has no price list a script can read. Each entry is confirmed by Time Mission on the date shown (West Nyack: from its booking widget, Monday to Thursday 90 minutes and the only 60 minute ticket listed; no 120 minute ticket was listed); update the date whenever the prices are re-confirmed. scripts/read-venue-prices.mjs copies these into venue-prices.json, and a price read from a checkout always wins.",
   "venues": {
+    "west-nyack": {
+      "confirmedOn": "2026-11-30",
+      "sessions": [
+        { "minutes": 60, "price": 32.99 },
+        { "minutes": 90, "price": 34.99 }
+      ]
+    },
     "edison": {
       "confirmedOn": "2026-11-30",
       "sessions": [

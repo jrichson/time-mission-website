@@ -41,6 +41,21 @@
         }
       ]
     },
+    "west-nyack": {
+      "checkedOn": "2026-11-30",
+      "checkoutUrl": "https://timemission-palisades.briqbookings.com",
+      "provider": "confirmed-by-venue",
+      "sessions": [
+        {
+          "minutes": 60,
+          "price": 32.99
+        },
+        {
+          "minutes": 90,
+          "price": 34.99
+        }
+      ]
+    },
     "lincoln": {
       "checkedOn": "2026-11-30",
       "checkoutUrl": "https://bookings.clubspeed.com/R1/R1LINCOLN?filters=959",
