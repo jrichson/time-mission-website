@@ -2,7 +2,9 @@ import Link from 'next/link';
 
 import { canTriggerCmsDeploy } from '../collections/Users.js';
 import { CmsTopbar, PageIntro } from '../components/CmsChrome';
+import { WaitingToGoLive } from '../components/WaitingToGoLive';
 import { requireCmsUser } from '../lib/cms-auth';
+import { changesWaitingToGoLive } from '../lib/live-content';
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
 import { isVenueManager, managedVenues } from '../lib/venue-scope.js';
 import { REVIEW_COLLECTIONS } from '../lib/review-diff';
@@ -119,6 +121,7 @@ export default async function Home() {
 
   if (isVenueManager(user)) {
     const canDeploy = await canTriggerCmsDeploy({ req: { payload, user } });
+    const waiting = canDeploy ? await changesWaitingToGoLive(payload, user) : null;
     const venues = new Set(managedVenues(user));
     const venueNames = LOCATION_DETAIL_OPTIONS.filter((option) => venues.has(option.value))
       .map((option) => option.label.replace('Time Mission ', ''))
@@ -178,13 +181,20 @@ export default async function Home() {
             <h2 id="venue-tasks-title">Your venue</h2>
             <TaskList tasks={tasks} />
           </section>
-          <PublishSteps steps={steps} />
+          <div className={styles.side}>
+            {canDeploy ? <WaitingToGoLive action={{ href: '/deploy', label: 'Deploy' }} changes={waiting} /> : null}
+            <PublishSteps steps={steps} />
+          </div>
         </div>
       </main>
     );
   }
 
   const reviewer = canReview(user);
+  const [canDeploy, waiting] = await Promise.all([
+    canTriggerCmsDeploy({ req: { payload, user } }),
+    changesWaitingToGoLive(payload, user),
+  ]);
   const pendingReview = reviewer
     ? (
         await Promise.all(
@@ -258,7 +268,13 @@ export default async function Home() {
           </section>
         </div>
 
-        <PublishSteps steps={publishSteps} />
+        <div className={styles.side}>
+          <WaitingToGoLive
+            action={canDeploy ? { href: '/deploy', label: 'Deploy' } : null}
+            changes={waiting}
+          />
+          <PublishSteps steps={publishSteps} />
+        </div>
       </div>
     </main>
   );

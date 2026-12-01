@@ -3,11 +3,12 @@ import { redirect } from 'next/navigation';
 
 import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
 import { HOURS_COPY_FORMATS } from '../../lib/hours-copy-check';
+import { canTriggerCmsDeploy } from '../../collections/Users.js';
 import { requireCmsUser } from '../../lib/cms-auth';
 import { REVIEW_COLLECTION_LABELS, type FieldChange } from '../../lib/review-diff';
 import { canReview, loadPendingChanges, loadRecentChanges, type PendingChange } from '../../lib/review-queue';
 import workspaceStyles from '../blog/blog.module.css';
-import { approveChange, revertChange } from './actions';
+import { approveAndDeployChange, approveChange, revertChange } from './actions';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,7 @@ export const metadata = {
 };
 
 type PageProps = {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; wait?: string }>;
 };
 
 const statusMessages: Record<string, { error?: boolean; text: string }> = {
@@ -27,7 +28,33 @@ const statusMessages: Record<string, { error?: boolean; text: string }> = {
   invalid: { error: true, text: 'That change could not be found.' },
   reverted: { text: 'Change reverted to the last approved version.' },
   'revert-failed': { error: true, text: 'The CMS could not revert that change.' },
+  'approved-deployed': {
+    text: 'Change approved and deploy started. Both websites update in about 15 minutes. Follow it on Deploy.',
+  },
+  'approved-deploy-waits-review': {
+    text: 'Change approved. The deploy did not start because other venue hours still need review. Review them, then deploy.',
+  },
+  'approved-deploy-forbidden': {
+    error: true,
+    text: 'Change approved, but your account cannot deploy. Ask the CMS owner to deploy it.',
+  },
+  'approved-deploy-failed': {
+    error: true,
+    text: 'Change approved, but the deploy did not start. Try again from Deploy.',
+  },
 };
+
+function statusMessage(status?: string, wait?: string): { error?: boolean; text: string } | null {
+  if (status === 'approved-deploy-cooldown') {
+    const minutes = Number.parseInt(wait || '', 10);
+    return {
+      text: `Change approved. A deploy started a few minutes ago, before this approval, so it does not include this change. ${
+        minutes > 0 ? `Deploy again in about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.` : 'Deploy again in a few minutes.'
+      }`,
+    };
+  }
+  return status ? statusMessages[status] || null : null;
+}
 
 function formatTime(value?: string): string {
   if (!value) return '';
@@ -62,7 +89,7 @@ function DiffTable({ changes }: { changes: FieldChange[] }) {
   );
 }
 
-function PendingCard({ change }: { change: PendingChange }) {
+function PendingCard({ canDeploy, change }: { canDeploy: boolean; change: PendingChange }) {
   const isNew = change.baselineVersionId == null;
   const canPublish = change.collection !== 'location-details';
 
@@ -119,6 +146,11 @@ function PendingCard({ change }: { change: PendingChange }) {
           <button className={styles.approve} type="submit">
             Approve
           </button>
+          {canDeploy ? (
+            <button className={styles.approveDeploy} formAction={approveAndDeployChange} type="submit">
+              Approve and deploy
+            </button>
+          ) : null}
         </form>
         <form action={revertChange}>
           <input name="collection" type="hidden" value={change.collection} />
@@ -138,8 +170,12 @@ export default async function ReviewPage({ searchParams }: PageProps) {
   const [{ payload, user }, query] = await Promise.all([requireCmsUser('/review'), searchParams]);
   if (!canReview(user)) redirect('/');
 
-  const [pending, recent] = await Promise.all([loadPendingChanges(payload, user), loadRecentChanges(payload, user)]);
-  const message = query.status ? statusMessages[query.status] : null;
+  const [pending, recent, canDeploy] = await Promise.all([
+    loadPendingChanges(payload, user),
+    loadRecentChanges(payload, user),
+    canTriggerCmsDeploy({ req: { payload, user } }),
+  ]);
+  const message = statusMessage(query.status, query.wait);
   const pendingLocations = pending.filter((change) => change.collection === 'location-details').length;
 
   return (
@@ -164,7 +200,7 @@ export default async function ReviewPage({ searchParams }: PageProps) {
         ) : null}
 
         {pending.length ? (
-          pending.map((change) => <PendingCard change={change} key={`${change.collection}:${change.id}`} />)
+          pending.map((change) => <PendingCard canDeploy={canDeploy} change={change} key={`${change.collection}:${change.id}`} />)
         ) : (
           <p className={styles.notice}>Nothing is waiting for review.</p>
         )}

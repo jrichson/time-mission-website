@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 
 import { requireCmsUser } from '../../lib/cms-auth';
 import { isReviewCollection, type ReviewCollection } from '../../lib/review-diff';
+import { approveAndDeploy } from '../../lib/review-deploy';
 import { canReview } from '../../lib/review-queue';
 
 function formString(formData: FormData, key: string, maxLength = 128): string {
@@ -121,4 +122,17 @@ export async function restoreFromHistory(formData: FormData) {
     await restoreSnapshot(payload, user, collection, id, versionId);
   }, `${historyPath}?status=restore-failed`);
   redirect(`${historyPath}?status=restored`);
+}
+
+// Approve, then start a site deploy. The deploy keeps its usual checks, so the
+// status says whether it started or why it waits.
+export async function approveAndDeployChange(formData: FormData) {
+  const { payload, user } = await reviewer('/review');
+  const { collection, id } = target(formData);
+  const publish = collection !== 'location-details' && formData.get('publish') === 'on';
+  const result = await approveAndDeploy({ collection, id, payload, publish, user });
+  const wait = result.retryAt
+    ? `&wait=${Math.max(1, Math.ceil((new Date(result.retryAt).getTime() - Date.now()) / 60_000))}`
+    : '';
+  redirect(`/review?status=${result.status}${wait}`);
 }

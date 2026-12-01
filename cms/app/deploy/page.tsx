@@ -13,6 +13,8 @@ import {
 } from '../../lib/cms-deploy-gate.js';
 import { isVenueManager } from '../../lib/venue-scope.js';
 import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
+import { WaitingToGoLive } from '../../components/WaitingToGoLive';
+import { changesWaitingToGoLive } from '../../lib/live-content';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -135,9 +137,10 @@ export default async function DeployPage({ searchParams }: PageProps) {
   const venueManager = isVenueManager(user);
   const pendingReview = await pendingReviewCount({ payload }).catch(() => 0);
   const message = statusCopy(params.status, params.wait) || (pendingReview ? statusCopy('pending-review') : null);
-  const [deploys, runs] = await Promise.all([
+  const [deploys, runs, waiting] = await Promise.all([
     recentDeploys({ payload }).catch(() => [] as DeployLogEntry[]) as Promise<DeployLogEntry[]>,
     deployRunOutcomes(),
+    changesWaitingToGoLive(payload, user),
   ]);
   // Venue managers see their own deploys by email and everyone else's as Time Mission.
   const startedBy = (entry: DeployLogEntry) => {
@@ -188,6 +191,8 @@ export default async function DeployPage({ searchParams }: PageProps) {
             current version. When the deploy shows Live, open the site to confirm your change.
           </p>
         </section>
+
+        <WaitingToGoLive changes={waiting} />
 
         <section className={styles.panel} aria-labelledby="deploy-history-title">
           <h2 id="deploy-history-title">Recent deploys</h2>

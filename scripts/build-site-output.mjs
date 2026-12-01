@@ -3,12 +3,26 @@ import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validatedCmsOriginBase } from './lib/payload-origin.mjs';
 import { applyTmDotEnvToProcess } from './tm-dotenv.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 
 applyTmDotEnvToProcess(root);
+
+// Record when this build starts reading CMS content, before the first step that
+// fetches it. The CMS compares saved changes against this to list what is not
+// live yet. Builds without a CMS origin read no CMS content, so they record null.
+function cmsContentAsOf() {
+  const preset = String(process.env.TM_CONTENT_AS_OF || '').trim();
+  if (preset) return Number.isFinite(Date.parse(preset)) ? new Date(preset).toISOString() : '';
+  const origin = ['PAYLOAD_CMS_ORIGIN', 'PAYLOAD_PUBLIC_CMS_ORIGIN']
+    .map((key) => validatedCmsOriginBase(process.env[key]))
+    .find(Boolean);
+  return origin ? new Date().toISOString() : '';
+}
+process.env.TM_CONTENT_AS_OF = cmsContentAsOf();
 
 function localBin(name) {
   const ext = process.platform === 'win32' ? '.cmd' : '';

@@ -400,6 +400,9 @@ function writeProfileMarker() {
       : null,
     // Set by scripts/release.mjs so post-deploy checks can confirm what is live.
     commit: String(process.env.TM_RELEASE_COMMIT || '').trim() || null,
+    // Set by scripts/build-site-output.mjs when the build reads CMS content. The
+    // CMS treats changes saved after this time as not live yet.
+    contentAsOf: String(process.env.TM_CONTENT_AS_OF || '').trim() || null,
   }, null, 2)}\n`);
 }
 
