@@ -7,6 +7,9 @@ import {
 import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
 import { requireCmsUser } from '../../../lib/cms-auth';
 import { HOURS_COPY_FORMATS, untranslatedHoursCopy } from '../../../lib/hours-copy-check';
+import { dayNameFromDate, isAutomaticLabel, labelFromTimes, resolveHoursLabel } from '../../../lib/hours-labels';
+import { fieldElementId, firstPayloadError, rowErrorFromParams, rowErrorQuery, type RowError } from '../../../lib/row-errors';
+import { BulkFormGuard } from '../../../components/BulkFormGuard';
 import { isVenueManager } from '../../../lib/venue-scope.js';
 import styles from './page.module.css';
 
@@ -54,6 +57,9 @@ type LocationDocument = {
 type PageProps = {
   searchParams: Promise<{
     count?: string;
+    field?: string;
+    message?: string;
+    row?: string;
     status?: string;
   }>;
 };
@@ -115,10 +121,13 @@ function normalizedSpecialHours(doc: LocationDocument): SpecialHourRow[] {
   return (doc.specialHours ?? []).map((row) => specialHourRow(row ?? {}));
 }
 
-// Existing rows keep their order; a row marked Remove or left fully blank is dropped.
-function submittedSpecialHours(formData: FormData, doc: LocationDocument): SpecialHourRow[] {
+type SubmittedSpecialRow = { formIndex: number; row: SpecialHourRow };
+
+// Existing rows keep their order; a row marked Delete or left fully blank is dropped.
+function submittedSpecialHours(formData: FormData, doc: LocationDocument, errors: RowError[]): SubmittedSpecialRow[] {
   const count = Number.parseInt(formText(formData, doc.id, 'special.count'), 10) || 0;
-  const rows: SpecialHourRow[] = [];
+  const saved = normalizedSpecialHours(doc);
+  const rows: SubmittedSpecialRow[] = [];
   for (let index = 0; index < Math.min(count, 64); index += 1) {
     if (formData.has(inputName(doc.id, `special.${index}.remove`))) continue;
     const row = specialHourRow(
@@ -126,7 +135,24 @@ function submittedSpecialHours(formData: FormData, doc: LocationDocument): Speci
         specialHourFields.map((field) => [field, formText(formData, doc.id, `special.${index}.${field}`)]),
       ),
     );
-    if (specialHourFields.some((field) => row[field])) rows.push(row);
+    if (!specialHourFields.some((field) => row[field])) continue;
+
+    const previous = saved[index];
+    const resolved = resolveHoursLabel(
+      { close: row.close || '', label: row.label || '', open: row.open || '' },
+      previous ? { close: previous.close || '', label: previous.label || '', open: previous.open || '' } : null,
+    );
+    row.label = resolved.label;
+    if (!row.name && row.date) row.name = dayNameFromDate(row.date);
+    const error = resolved.error
+      ? { field: `special.${index}.${resolved.error.field}`, message: resolved.error.message }
+      : !row.date
+        ? { field: `special.${index}.date`, message: 'Add the date.' }
+        : !row.label
+          ? { field: `special.${index}.label`, message: 'Add opening and closing times, or write Closed.' }
+          : null;
+    if (error) errors.push({ ...error, row: String(doc.id) });
+    rows.push({ formIndex: index, row });
   }
   return rows;
 }
@@ -153,23 +179,36 @@ function buildSubmittedData(
   canEditProtectedLinks: boolean,
   hoursOnly: boolean,
 ) {
+  const errors: RowError[] = [];
   const address = Object.fromEntries(
     textFields.map((field) => [field, formText(formData, doc.id, `address.${field}`)]),
   );
+  const savedHours = normalizedHours(doc) as Record<string, { close: string; label: string; open: string }>;
   const hours = Object.fromEntries(
-    LOCATION_HOUR_DAYS.map((day) => [
-      day.name,
-      {
+    LOCATION_HOUR_DAYS.map((day) => {
+      const submitted = {
         label: formText(formData, doc.id, `hours.${day.name}.label`),
         open: formText(formData, doc.id, `hours.${day.name}.open`),
         close: formText(formData, doc.id, `hours.${day.name}.close`),
-      },
-    ]),
+      };
+      const resolved = resolveHoursLabel(submitted, savedHours[day.name]);
+      if (resolved.error) {
+        errors.push({
+          field: `hours.${day.name}.${resolved.error.field}`,
+          message: `${day.label}: ${resolved.error.message}`,
+          row: String(doc.id),
+        });
+      }
+      return [day.name, { ...submitted, label: resolved.label }];
+    }),
   );
-  const specialHours = submittedSpecialHours(formData, doc);
+  const specialRows = submittedSpecialHours(formData, doc, errors);
+  const specialHours = specialRows.map(({ row }) => row);
+  // Payload reports errors by saved position; the form names rows by their on-screen position.
+  const specialFormIndex = specialRows.map(({ formIndex }) => formIndex);
 
   // Venue managers edit hours only; the CMS ignores their other fields.
-  if (hoursOnly) return { hours, specialHours } as Record<string, unknown>;
+  if (hoursOnly) return { data: { hours, specialHours } as Record<string, unknown>, errors, specialFormIndex };
 
   const hiddenMissionIds = LOCATION_MISSION_OPTIONS
     .filter((option) => formData.has(inputName(doc.id, `mission.${option.value}`)))
@@ -182,13 +221,16 @@ function buildSubmittedData(
     specialHours,
   };
 
+  if (!address.city) errors.push({ field: 'address.city', message: 'Add the city.', row: String(doc.id) });
+  if (!address.country) errors.push({ field: 'address.country', message: 'Add the country.', row: String(doc.id) });
+
   if (canEditProtectedLinks) {
     data.externalLinks = Object.fromEntries(
       linkFields.map((field) => [field, formText(formData, doc.id, `externalLinks.${field}`)]),
     );
   }
 
-  return data;
+  return { data, errors, specialFormIndex };
 }
 
 function locationChanged(
@@ -249,12 +291,13 @@ async function saveBulkLocations(formData: FormData) {
 
   const canEditProtectedLinks = user.role === 'admin';
   const hoursOnly = isVenueManager(user);
-  const updates = docs
-    .map((doc) => ({
-      data: buildSubmittedData(formData, doc, canEditProtectedLinks, hoursOnly),
-      doc,
-    }))
-    .filter(({ data, doc }) => locationChanged(doc, data, canEditProtectedLinks));
+  const built = docs.map((doc) => ({ doc, ...buildSubmittedData(formData, doc, canEditProtectedLinks, hoursOnly) }));
+  const updates = built.filter(({ data, doc }) => locationChanged(doc, data, canEditProtectedLinks));
+  const firstError = updates.flatMap(({ errors }) => errors)[0];
+
+  if (firstError) {
+    redirect(`/locations/bulk?${rowErrorQuery(firstError)}`);
+  }
 
   if (!updates.length) {
     redirect('/locations/bulk?status=no-changes');
@@ -269,8 +312,9 @@ async function saveBulkLocations(formData: FormData) {
     redirect('/locations/bulk?status=transaction-unavailable');
   }
 
-  try {
-    for (const { data, doc } of updates) {
+  let failure: RowError | null = null;
+  for (const { data, doc, specialFormIndex } of updates) {
+    try {
       await payload.update({
         collection: 'location-details' as never,
         data: data as never,
@@ -283,12 +327,32 @@ async function saveBulkLocations(formData: FormData) {
         } as never,
         user,
       });
+    } catch (error) {
+      console.error('[locations] bulk save failed', error);
+      const reported = firstPayloadError(error);
+      // specialHours.<saved position>.<field> -> special.<form position>.<field>
+      const field = reported?.path
+        .replace(/^specialHours\.(\d+)\./, (_, index) => `special.${specialFormIndex[Number(index)] ?? index}.`)
+        .replace(/^externalLinks\./, 'externalLinks.');
+      failure = {
+        field: field || '',
+        message: reported?.message || 'This venue could not be saved. Check its fields and try again.',
+        row: String(doc.id),
+      };
+      break;
     }
+  }
 
+  if (failure) {
+    await payload.db.rollbackTransaction(transactionID);
+    redirect(`/locations/bulk?${rowErrorQuery(failure)}`);
+  }
+
+  try {
     await payload.db.commitTransaction(transactionID);
   } catch (error) {
     await payload.db.rollbackTransaction(transactionID);
-    console.error('[locations] bulk save failed', error);
+    console.error('[locations] bulk commit failed', error);
     redirect('/locations/bulk?status=save-failed');
   }
 
@@ -354,7 +418,13 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
   const locations = result.docs as unknown as LocationDocument[];
   const canEditProtectedLinks = user.role === 'admin';
   const hoursOnly = isVenueManager(user);
-  const message = statusMessage(params.status, params.count);
+  const error = rowErrorFromParams(params);
+  const message = error ? null : statusMessage(params.status, params.count);
+  const errorLocation = error ? locations.find((location) => String(location.id) === error.row) : undefined;
+  const errorFieldName = error && errorLocation ? inputName(errorLocation.id, error.field) : '';
+  const errorTargetId = error && errorLocation ? fieldElementId('location', error.row, error.field) : '';
+  const errorIn = (location: LocationDocument, prefix: string) =>
+    error?.row === String(location.id) && error.field.startsWith(prefix);
   // Dates already past still save as before; they are only shown dimmed.
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 
@@ -381,13 +451,34 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
         </section>
       ) : null}
 
-      <form action={saveBulkLocations} className={styles.editor}>
+      {error ? (
+        <section className={`${styles.notice} ${styles.notice_error}`} id="form-errors" role="alert" tabIndex={-1}>
+          <strong>Nothing was saved. One entry needs fixing.</strong>
+          <p>
+            {errorLocation ? `${errorLocation.title}: ` : ''}
+            {errorTargetId ? <a href={`#${errorTargetId}`}>{error.message}</a> : error.message}
+          </p>
+        </section>
+      ) : null}
+
+      <BulkFormGuard
+        errorFieldName={errorFieldName}
+        errorMessage={error?.message || ''}
+        errorTargetId={errorTargetId}
+        formId="bulk-locations"
+        kind="hours"
+      />
+
+      <form action={saveBulkLocations} className={styles.editor} id="bulk-locations" noValidate>
         <div className={styles.locationList}>
           {locations.map((location) => {
             const hiddenMissionIds = new Set(normalizedMissionIds(location));
 
             return (
-              <section className={styles.locationRow} key={location.id}>
+              <section
+                className={`${styles.locationRow} ${error?.row === String(location.id) ? styles.rowInvalid : ''}`}
+                key={location.id}
+              >
                 <input name="locationId" type="hidden" value={String(location.id)} />
 
                 <div className={styles.locationIdentity}>
@@ -471,7 +562,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                 )}
 
                 <div className={styles.detailGrid}>
-                  <details open={hoursOnly}>
+                  <details open={hoursOnly || errorIn(location, 'hours.')}>
                     <summary>
                       <span>Hours</span>
                       <small>Weekly schedule</small>
@@ -479,27 +570,19 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                     <div className={styles.hoursTable}>
                       <div className={styles.hoursHead} aria-hidden="true">
                         <span>Day</span>
-                        <span>Public label</span>
                         <span>Opens</span>
                         <span>Closes</span>
+                        <span>Shown on the website (leave blank to use the times)</span>
                       </div>
                       {LOCATION_HOUR_DAYS.map((day) => {
                         const hours = location.hours?.[day.name];
+                        const generated = labelFromTimes(hours?.open, hours?.close);
+                        const automatic = isAutomaticLabel(hours?.label, hours?.open, hours?.close);
                         return (
                           <div className={styles.hoursRow} key={day.name}>
                             <strong>{day.label}</strong>
                             <label>
-                              <span>Public label</span>
-                              <input
-                                defaultValue={cleanText(hours?.label)}
-                                maxLength={80}
-                                name={inputName(location.id, `hours.${day.name}.label`)}
-                                placeholder="12pm – 9pm or Closed"
-                                type="text"
-                              />
-                            </label>
-                            <label>
-                              <span>Opens</span>
+                              <span>{day.label} opens</span>
                               <input
                                 defaultValue={cleanText(hours?.open)}
                                 inputMode="numeric"
@@ -511,7 +594,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                               />
                             </label>
                             <label>
-                              <span>Closes</span>
+                              <span>{day.label} closes</span>
                               <input
                                 defaultValue={cleanText(hours?.close)}
                                 inputMode="numeric"
@@ -522,19 +605,35 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                                 type="text"
                               />
                             </label>
+                            <label className={styles.hoursLabel}>
+                              <span>{day.label}: shown on the website (leave blank to use the times)</span>
+                              <input
+                                data-hours-label=""
+                                defaultValue={automatic ? '' : cleanText(hours?.label)}
+                                maxLength={80}
+                                name={inputName(location.id, `hours.${day.name}.label`)}
+                                placeholder={generated || 'Closed'}
+                                type="text"
+                              />
+                            </label>
                           </div>
                         );
                       })}
                     </div>
                   </details>
 
-                  <details open={hoursOnly}>
+                  <details open={hoursOnly || errorIn(location, 'special.')}>
                     <summary>
                       <span>Holiday and special hours</span>
                       <small>
-                        {location.specialHours?.length
-                          ? `${location.specialHours.length} ${location.specialHours.length === 1 ? 'date' : 'dates'}`
-                          : 'None scheduled'}
+                        {(() => {
+                          const upcomingCount = (location.specialHours ?? []).filter(
+                            (row) => !(row?.date && row.date.slice(0, 10) < today),
+                          ).length;
+                          return upcomingCount
+                            ? `${upcomingCount} upcoming ${upcomingCount === 1 ? 'date' : 'dates'}`
+                            : 'None upcoming';
+                        })()}
                       </small>
                     </summary>
                     <input
@@ -543,8 +642,8 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                       value={String((location.specialHours?.length ?? 0) + SPECIAL_HOUR_BLANK_ROWS)}
                     />
                     <p className={styles.specialHelp}>
-                      These show above the weekly hours until the date passes. For a closed day, write Closed and leave
-                      Opens and Closes blank. Fill in an empty row to add a date.
+                      These show above the weekly hours until the date passes. Enter the times, or write Closed for a
+                      closed day. Fill in an empty row to add a date.
                     </p>
                     <p className={styles.specialHelp}>{HOURS_COPY_FORMATS}</p>
                     {(() => {
@@ -556,90 +655,119 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                         </p>
                       ) : null;
                     })()}
-                    <div className={styles.specialTable}>
-                      <div className={`${styles.specialRow} ${styles.specialHead}`} aria-hidden="true">
-                        <span>Date</span>
-                        <span>Day name</span>
-                        <span>Public label</span>
-                        <span>Opens</span>
-                        <span>Closes</span>
-                        <span>Delete</span>
-                      </div>
-                      {[
-                        ...normalizedSpecialHours(location),
-                        ...Array.from({ length: SPECIAL_HOUR_BLANK_ROWS }, () => null),
-                      ].map((row, rowIndex) => (
-                        <div
-                          className={`${styles.specialRow} ${row?.date && row.date.slice(0, 10) < today ? styles.specialPast : ''}`}
-                          key={rowIndex}
-                        >
-                          <label>
-                            <span>Date</span>
-                            <input
-                              defaultValue={row?.date || ''}
-                              name={inputName(location.id, `special.${rowIndex}.date`)}
-                              type="date"
-                            />
-                          </label>
-                          <label>
-                            <span>Day name</span>
-                            <input
-                              defaultValue={row?.name || ''}
-                              maxLength={80}
-                              name={inputName(location.id, `special.${rowIndex}.name`)}
-                              placeholder="Christmas Eve, Dec 24"
-                              type="text"
-                            />
-                          </label>
-                          <label>
-                            <span>Public label</span>
-                            <input
-                              defaultValue={row?.label || ''}
-                              maxLength={80}
-                              name={inputName(location.id, `special.${rowIndex}.label`)}
-                              placeholder="11am - 8pm or Closed"
-                              type="text"
-                            />
-                          </label>
-                          <label>
-                            <span>Opens</span>
-                            <input
-                              defaultValue={row?.open || ''}
-                              inputMode="numeric"
-                              maxLength={5}
-                              name={inputName(location.id, `special.${rowIndex}.open`)}
-                              pattern="(?:[01]\d|2[0-3]):[0-5]\d"
-                              placeholder="11:00"
-                              type="text"
-                            />
-                          </label>
-                          <label>
-                            <span>Closes</span>
-                            <input
-                              defaultValue={row?.close || ''}
-                              inputMode="numeric"
-                              maxLength={5}
-                              name={inputName(location.id, `special.${rowIndex}.close`)}
-                              pattern="(?:[01]\d|2[0-3]):[0-5]\d"
-                              placeholder="20:00"
-                              type="text"
-                            />
-                          </label>
-                          {row ? (
-                            <label className={styles.specialRemove}>
-                              <input name={inputName(location.id, `special.${rowIndex}.remove`)} type="checkbox" />
-                              <span>Delete</span>
-                            </label>
-                          ) : (
-                            <span className={styles.specialRemove} aria-hidden="true" />
-                          )}
+                    {(() => {
+                      const rows = [
+                        ...normalizedSpecialHours(location).map((row, rowIndex) => ({ row, rowIndex })),
+                        ...Array.from({ length: SPECIAL_HOUR_BLANK_ROWS }, (_, offset) => ({
+                          row: null,
+                          rowIndex: (location.specialHours?.length ?? 0) + offset,
+                        })),
+                      ];
+                      const isPast = (row: SpecialHourRow | null) => Boolean(row?.date && row.date.slice(0, 10) < today);
+                      const upcoming = rows.filter(({ row }) => !isPast(row));
+                      const past = rows.filter(({ row }) => isPast(row));
+                      const head = (
+                        <div className={`${styles.specialRow} ${styles.specialHead}`} aria-hidden="true">
+                          <span>Date</span>
+                          <span>Day name</span>
+                          <span>Opens</span>
+                          <span>Closes</span>
+                          <span>Shown on the website</span>
+                          <span>Delete</span>
                         </div>
-                      ))}
-                    </div>
+                      );
+                      const renderRow = ({ row, rowIndex }: { row: SpecialHourRow | null; rowIndex: number }) => {
+                        const generated = labelFromTimes(row?.open, row?.close);
+                        const automatic = isAutomaticLabel(row?.label, row?.open, row?.close);
+                        return (
+                          <div className={styles.specialRow} key={rowIndex}>
+                            <label>
+                              <span>Date</span>
+                              <input
+                                defaultValue={row?.date || ''}
+                                name={inputName(location.id, `special.${rowIndex}.date`)}
+                                type="date"
+                              />
+                            </label>
+                            <label>
+                              <span>Day name (leave blank to use the date)</span>
+                              <input
+                                defaultValue={row?.name || ''}
+                                maxLength={80}
+                                name={inputName(location.id, `special.${rowIndex}.name`)}
+                                placeholder={row ? 'Christmas Eve, Dec 24' : 'Christmas Eve, or leave blank'}
+                                type="text"
+                              />
+                            </label>
+                            <label>
+                              <span>Opens</span>
+                              <input
+                                defaultValue={row?.open || ''}
+                                inputMode="numeric"
+                                maxLength={5}
+                                name={inputName(location.id, `special.${rowIndex}.open`)}
+                                pattern="(?:[01]\d|2[0-3]):[0-5]\d"
+                                placeholder="11:00"
+                                type="text"
+                              />
+                            </label>
+                            <label>
+                              <span>Closes</span>
+                              <input
+                                defaultValue={row?.close || ''}
+                                inputMode="numeric"
+                                maxLength={5}
+                                name={inputName(location.id, `special.${rowIndex}.close`)}
+                                pattern="(?:[01]\d|2[0-3]):[0-5]\d"
+                                placeholder="20:00"
+                                type="text"
+                              />
+                            </label>
+                            <label>
+                              <span>Shown on the website (leave blank to use the times)</span>
+                              <input
+                                data-hours-label=""
+                                defaultValue={automatic ? '' : row?.label || ''}
+                                maxLength={80}
+                                name={inputName(location.id, `special.${rowIndex}.label`)}
+                                placeholder={generated || 'Closed'}
+                                type="text"
+                              />
+                            </label>
+                            {row ? (
+                              <label className={styles.specialRemove}>
+                                <input name={inputName(location.id, `special.${rowIndex}.remove`)} type="checkbox" />
+                                <span>Delete</span>
+                              </label>
+                            ) : (
+                              <span className={styles.specialRemove} aria-hidden="true" />
+                            )}
+                          </div>
+                        );
+                      };
+                      return (
+                        <>
+                          <div className={styles.specialTable}>
+                            {head}
+                            {upcoming.map(renderRow)}
+                          </div>
+                          {past.length ? (
+                            <details className={styles.pastDates} open={Boolean(error?.row === String(location.id) && past.some(({ rowIndex }) => error.field.startsWith(`special.${rowIndex}.`)))}>
+                              <summary>Past dates ({past.length})</summary>
+                              <p className={styles.specialHelp}>These dates have passed and no longer show on the website. They are kept so nothing is lost.</p>
+                              <div className={styles.specialTable}>
+                                {head}
+                                {past.map(renderRow)}
+                              </div>
+                            </details>
+                          ) : null}
+                        </>
+                      );
+                    })()}
                   </details>
 
                   {hoursOnly ? null : (
-                    <details>
+                    <details open={errorIn(location, 'mission.')}>
                       <summary>
                         <span>Unavailable missions</span>
                         <small>{hiddenMissionIds.size ? `${hiddenMissionIds.size} hidden` : 'All missions shown'}</small>
@@ -661,7 +789,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                   )}
 
                   {canEditProtectedLinks ? (
-                    <details>
+                    <details open={errorIn(location, 'externalLinks.')}>
                       <summary>
                         <span>Booking links</span>
                         <small>Only admins can change these</small>

@@ -422,3 +422,51 @@
     flex-direction: column;
   }
 }
+
+.summaryMeta small {
+  display: block;
+  margin-top: 2px;
+  color: rgba(248, 244, 238, 0.55);
+  font-size: 0.78rem;
+}
+
+/* The row named in an error stays open and outlined. */
+.rowInvalid {
+  border-color: rgba(255, 112, 102, 0.7) !important;
+  box-shadow: 0 0 0 1px rgba(255, 112, 102, 0.35);
+}
+
+.error a {
+  color: #ffd6d2;
+  font-weight: 700;
+}
+
+.pastGroup {
+  margin-top: 18px;
+  border-top: 1px solid rgba(248, 244, 238, 0.12);
+  padding-top: 12px;
+}
+
+.pastGroup > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  color: rgba(248, 244, 238, 0.8);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.pastGroup > summary:focus-visible {
+  outline: 2px solid #ff7a32;
+  outline-offset: 2px;
+}
+
+.pastGroup .row {
+  opacity: 0.85;
+}
+
+.shell input[aria-invalid='true'],
+.shell select[aria-invalid='true'] {
+  border-color: rgba(255, 112, 102, 0.85) !important;
+}

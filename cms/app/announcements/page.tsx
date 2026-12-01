@@ -4,6 +4,9 @@ import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
 import type { AnnouncementBanner } from '../../payload-types';
 import { requireCmsUser } from '../../lib/cms-auth';
 import { announcementDataChanged, announcementDateForSave } from '../../lib/announcement-authoring';
+import { announcementHasEnded, announcementRowError, safeAnnouncementLink } from '../../lib/announcement-checks';
+import { fieldElementId, firstPayloadError, rowErrorFromParams, rowErrorQuery, type RowError } from '../../lib/row-errors';
+import { BulkFormGuard } from '../../components/BulkFormGuard';
 import { LOCATION_DETAIL_OPTIONS } from '../../lib/location-details-options.js';
 import { isVenueManager, managedVenues, managesAllVenues } from '../../lib/venue-scope.js';
 import styles from './page.module.css';
@@ -13,6 +16,9 @@ export const dynamic = 'force-dynamic';
 type PageProps = {
   searchParams: Promise<{
     count?: string;
+    field?: string;
+    message?: string;
+    row?: string;
     status?: string;
   }>;
 };
@@ -55,28 +61,9 @@ function venueManagerCanEdit(user: CmsUser, announcement: AnnouncementBanner): b
   );
 }
 
-async function runSave(operation: () => Promise<unknown>) {
-  try {
-    await operation();
-    return true;
-  } catch (error) {
-    console.error('[announcements] save refused', error);
-    return false;
-  }
-}
-
-function safeLink(value: string): string {
-  if (!value || value.length > 2048 || /[<>"'\\\s]/.test(value)) return '';
-  if (/^\/$|^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/.test(value)) {
-    return value;
-  }
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : '';
-  } catch {
-    return '';
-  }
-}
+type PlannedSave =
+  | { id: string; kind: 'delete' }
+  | { data: Record<string, unknown>; id: string; kind: 'create' | 'update' };
 
 async function saveAnnouncements(formData: FormData) {
   'use server';
@@ -87,29 +74,23 @@ async function saveAnnouncements(formData: FormData) {
     .getAll('announcementId')
     .map((value) => String(value).trim())
     .filter(Boolean);
-  let changeCount = 0;
+  const planned: PlannedSave[] = [];
 
+  // 1. Check every row first. One problem stops the save before anything changes.
   for (const id of ids) {
-    const title = text(formData, id, 'title', 120);
-    const message = text(formData, id, 'message', 180);
-    if (id === 'new' && !title && !message) continue;
-    if (!title || !message) {
-      redirect('/announcements?status=required-fields');
-    }
-
     if (formData.has(key(id, 'remove'))) {
-      const removed = await runSave(() =>
-        payload.delete({
-          collection: 'announcement-banners',
-          id,
-          overrideAccess: false,
-          user,
-        }),
-      );
-      if (!removed) redirect('/announcements?status=forbidden');
-      changeCount += 1;
+      planned.push({ id, kind: 'delete' });
       continue;
     }
+
+    const title = text(formData, id, 'title', 120);
+    const message = text(formData, id, 'message', 180);
+    const startInput = text(formData, id, 'startsAt', 10);
+    const endInput = text(formData, id, 'endsAt', 10);
+    const linkUrlRaw = text(formData, id, 'linkUrl', 2048);
+    const problem = announcementRowError(id, { endsAt: endInput, linkUrl: linkUrlRaw, message, startsAt: startInput, title });
+    if (problem) redirect(`/announcements?${rowErrorQuery({ ...problem, row: id })}`);
+    if (id === 'new' && !title && !message) continue;
 
     const targetScopeRaw = venueOnly ? 'locations' : text(formData, id, 'targetScope', 20);
     const targetScope: AnnouncementBanner['targetScope'] = scopes.has(targetScopeRaw)
@@ -122,21 +103,27 @@ async function saveAnnouncements(formData: FormData) {
     const previous = id === 'new' ? null : await payload.findByID({
       collection: 'announcement-banners', id, depth: 0, overrideAccess: false, user,
     });
-    const startInput = text(formData, id, 'startsAt', 10);
-    const endInput = text(formData, id, 'endsAt', 10);
     const start = announcementDateForSave(startInput, previous?.startsAt, isoDate(startInput));
     const end = announcementDateForSave(endInput, previous?.endsAt, isoDate(endInput, true));
-    const linkUrlRaw = text(formData, id, 'linkUrl', 2048);
-    const linkUrl = safeLink(linkUrlRaw);
-    if (linkUrlRaw && !linkUrl) redirect('/announcements?status=link-url');
     if (start && end && new Date(end).getTime() <= new Date(start).getTime()) {
-      redirect('/announcements?status=date-order');
+      redirect(`/announcements?${rowErrorQuery({ field: 'endsAt', message: 'The end date must be on or after the start date.', row: id })}`);
+    }
+
+    const targetLocations = targetScope === 'locations'
+      ? formData
+          .getAll(key(id, 'targetLocations'))
+          .map(String)
+          .filter((slug) => locationSlugs.has(slug))
+          .map((locationSlug) => ({ locationSlug: locationSlug as BannerLocationSlug }))
+      : [];
+    if (venueOnly && !targetLocations.length) {
+      redirect(`/announcements?${rowErrorQuery({ field: 'targetLocations', message: 'Choose at least one of your venues.', row: id })}`);
     }
 
     const data = {
       endsAt: end,
       linkLabel: text(formData, id, 'linkLabel', 80),
-      linkUrl,
+      linkUrl: safeAnnouncementLink(linkUrlRaw),
       message,
       // Venue managers cannot publish or reprioritize; the CMS owner does that on review.
       ...(venueOnly
@@ -146,13 +133,7 @@ async function saveAnnouncements(formData: FormData) {
             published: formData.has(key(id, 'published')),
           }),
       startsAt: start,
-      targetLocations: targetScope === 'locations'
-        ? formData
-            .getAll(key(id, 'targetLocations'))
-            .map(String)
-            .filter((slug) => locationSlugs.has(slug))
-            .map((locationSlug) => ({ locationSlug: locationSlug as BannerLocationSlug }))
-        : [],
+      targetLocations,
       targetRegions: targetScope === 'regions'
         ? formData
             .getAll(key(id, 'targetRegions'))
@@ -166,28 +147,53 @@ async function saveAnnouncements(formData: FormData) {
     };
 
     if (previous && !announcementDataChanged(previous, data)) continue;
-
-    const saved = await runSave(() =>
-      id === 'new'
-        ? payload.create({
-            collection: 'announcement-banners',
-            data,
-            overrideAccess: false,
-            user,
-          })
-        : payload.update({
-            collection: 'announcement-banners',
-            data,
-            id,
-            overrideAccess: false,
-            user,
-          }),
-    );
-    if (!saved) redirect(venueOnly ? '/announcements?status=venue-scope' : '/announcements?status=save-failed');
-    changeCount += 1;
+    planned.push({ data, id, kind: id === 'new' ? 'create' : 'update' });
   }
 
-  redirect(`/announcements?status=saved&count=${changeCount}`);
+  if (!planned.length) redirect('/announcements?status=saved&count=0');
+
+  // 2. Save everything together, or nothing.
+  const transactionID = await payload.db.beginTransaction().catch((error: unknown) => {
+    console.error('[announcements] transaction failed to start', error);
+    return null;
+  });
+  if (!transactionID) redirect('/announcements?status=save-failed');
+  const req = { payload, transactionID, user } as never;
+
+  let failure: RowError | null = null;
+  for (const save of planned) {
+    try {
+      if (save.kind === 'delete') {
+        await payload.delete({ collection: 'announcement-banners', id: save.id, overrideAccess: false, req, user });
+      } else if (save.kind === 'create') {
+        await payload.create({ collection: 'announcement-banners', data: save.data as never, overrideAccess: false, req, user });
+      } else {
+        await payload.update({ collection: 'announcement-banners', data: save.data as never, id: save.id, overrideAccess: false, req, user });
+      }
+    } catch (error) {
+      console.error('[announcements] save refused', error);
+      const reported = firstPayloadError(error);
+      failure = {
+        field: save.kind === 'delete' ? 'remove' : reported?.path.split('.')[0] || '',
+        message: save.kind === 'delete'
+          ? 'You can only delete unpublished announcements for your venues.'
+          : reported?.message
+            || (venueOnly
+              ? 'Choose only your own venues for this announcement.'
+              : 'This announcement could not be saved. Check its fields and try again.'),
+        row: save.id,
+      };
+      break;
+    }
+  }
+
+  if (failure) {
+    await payload.db.rollbackTransaction(transactionID);
+    redirect(`/announcements?${rowErrorQuery(failure)}`);
+  }
+  await payload.db.commitTransaction(transactionID);
+
+  redirect(`/announcements?status=saved&count=${planned.length}`);
 }
 
 function statusMessage(status: string | undefined, count: string | undefined) {
@@ -380,19 +386,24 @@ function AnnouncementFields({
 
 function SavedAnnouncement({
   announcement,
+  invalid,
   venueOptions,
 }: {
   announcement: AnnouncementBanner;
+  invalid?: boolean;
   venueOptions?: typeof LOCATION_DETAIL_OPTIONS;
 }) {
   return (
-    <details className={styles.row}>
+    <details className={`${styles.row} ${invalid ? styles.rowInvalid : ''}`} open={invalid}>
       <summary className={styles.summary}>
         <span className={styles.summaryText}>
           <strong>{announcement.title}</strong>
           <span>{announcement.message}</span>
         </span>
-        <span className={styles.summaryMeta}>{audienceSummary(announcement)}</span>
+        <span className={styles.summaryMeta}>
+          {audienceSummary(announcement)}
+          {announcement.endsAt ? <small>{announcementHasEnded(announcement.endsAt) ? 'Ended' : 'Ends'} {dateValue(announcement.endsAt)}</small> : null}
+        </span>
         <span className={announcement.published ? styles.badgeOn : styles.badgeOff}>
           {announcement.published ? 'Approved' : 'Draft'}
         </span>
@@ -430,7 +441,17 @@ export default async function AnnouncementsPage({ searchParams }: PageProps) {
   const sharedAnnouncements = venueOnly
     ? allAnnouncements.filter((announcement) => !venueManagerCanEdit(user, announcement))
     : [];
-  const notice = statusMessage(query.status, query.count);
+  const error = rowErrorFromParams(query);
+  const notice = error ? null : statusMessage(query.status, query.count);
+  const errorRowTitle = error
+    ? error.row === 'new'
+      ? 'New announcement'
+      : allAnnouncements.find((announcement) => String(announcement.id) === error.row)?.title
+    : undefined;
+  const errorTargetId = error ? fieldElementId('announcement', error.row, error.field) : '';
+  const current = announcements.filter((announcement) => !announcementHasEnded(announcement.endsAt));
+  const past = announcements.filter((announcement) => announcementHasEnded(announcement.endsAt));
+  const pastHasError = Boolean(error && past.some((announcement) => String(announcement.id) === error.row));
 
   return (
     <main className={styles.shell}>
@@ -446,13 +467,29 @@ export default async function AnnouncementsPage({ searchParams }: PageProps) {
       </PageIntro>
 
       <section className={styles.workspace}>
+        {error ? (
+          <section className={styles.error} id="form-errors" role="alert" tabIndex={-1}>
+            <strong>Nothing was saved. One announcement needs fixing.</strong>{' '}
+            {errorRowTitle && !error.message.includes(errorRowTitle) ? `${errorRowTitle}: ` : ''}
+            <a href={`#${errorTargetId}`}>{error.message}</a>
+          </section>
+        ) : null}
+
+        <BulkFormGuard
+          errorFieldName={error ? key(error.row, error.field) : ''}
+          errorMessage={error?.message || ''}
+          errorTargetId={errorTargetId}
+          formId="announcements-form"
+          kind="announcements"
+        />
+
         {notice ? (
           <p className={notice.tone === 'error' ? styles.error : styles.success} role={notice.tone === 'error' ? 'alert' : 'status'}>
             {notice.text}
           </p>
         ) : null}
 
-        <form action={saveAnnouncements} className={styles.form}>
+        <form action={saveAnnouncements} className={styles.form} id="announcements-form" noValidate>
           {venueOnly && !venueOptions?.length ? null : (
             <section className={`${styles.row} ${styles.newRow}`} aria-labelledby="new-announcement-title">
               <h2 id="new-announcement-title">Add an announcement</h2>
@@ -460,10 +497,30 @@ export default async function AnnouncementsPage({ searchParams }: PageProps) {
             </section>
           )}
 
-          {announcements.length ? <h2 className={styles.listTitle}>Saved announcements</h2> : null}
-          {announcements.map((announcement) => (
-            <SavedAnnouncement announcement={announcement} key={announcement.id} venueOptions={venueOptions} />
+          {current.length ? <h2 className={styles.listTitle}>Saved announcements</h2> : null}
+          {current.map((announcement) => (
+            <SavedAnnouncement
+              announcement={announcement}
+              invalid={error?.row === String(announcement.id)}
+              key={announcement.id}
+              venueOptions={venueOptions}
+            />
           ))}
+
+          {past.length ? (
+            <details className={styles.pastGroup} open={pastHasError}>
+              <summary>Past announcements ({past.length})</summary>
+              <p className={styles.listNote}>Their end date has passed, so they no longer show on the website.</p>
+              {past.map((announcement) => (
+                <SavedAnnouncement
+                  announcement={announcement}
+                  invalid={error?.row === String(announcement.id)}
+                  key={announcement.id}
+                  venueOptions={venueOptions}
+                />
+              ))}
+            </details>
+          ) : null}
 
           {sharedAnnouncements.length ? (
             <>
