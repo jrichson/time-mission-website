@@ -41,6 +41,9 @@ type Props = {
   locations: LocationOption[];
   media: BlogMediaOption[];
   status?: string;
+  // Venue managers file posts under their own venues only and cannot publish;
+  // Time Mission reviews and publishes their drafts.
+  venueManager?: boolean;
 };
 
 const errorMessages: Record<string, string> = {
@@ -48,6 +51,7 @@ const errorMessages: Record<string, string> = {
   'external-url': 'Use a complete, credential-free https:// source URL.',
   'external-url-required': 'Add the source URL before publishing this shared link.',
   'required-fields': 'Complete the title, URL, location, date, and short summary.',
+  'save-failed': 'The CMS could not save this post. Check the venue and post URL, then try again.',
   'slug-exists': 'That post URL is already in use. Choose a different one.',
 };
 
@@ -70,6 +74,7 @@ export default function BlogAuthoringForm({
   locations,
   media,
   status,
+  venueManager = false,
 }: Props) {
   const [postType, setPostType] = useState(
     document?.postType === 'external' ? 'external' : 'article',
@@ -183,7 +188,7 @@ export default function BlogAuthoringForm({
               defaultValue={document ? document.locationSlug || '' : locations[0]?.value}
               name="locationSlug"
             >
-              <option value="">Company-wide / Press Room only</option>
+              {venueManager ? null : <option value="">Company-wide / Press Room only</option>}
               {locations.map((location) => (
                 <option key={location.value} value={location.value}>
                   {location.label}
@@ -285,13 +290,22 @@ export default function BlogAuthoringForm({
         </div>
 
         <div className={styles.releaseGrid}>
-          <label className={styles.checkField}>
-            <input defaultChecked={document?.published === true} name="published" type="checkbox" />
-            <span>
-              <strong>Published in CMS</strong>
-              <small>Approved for the next website deploy.</small>
-            </span>
-          </label>
+          {venueManager ? (
+            <p className={styles.checkField}>
+              <span>
+                <strong>{document?.published ? 'Live after the last deploy' : 'Draft waiting for Time Mission review'}</strong>
+                <small>Every save goes back to Time Mission for approval before it appears on the website.</small>
+              </span>
+            </p>
+          ) : (
+            <label className={styles.checkField}>
+              <input defaultChecked={document?.published === true} name="published" type="checkbox" />
+              <span>
+                <strong>Published in CMS</strong>
+                <small>Approved for the next website deploy.</small>
+              </span>
+            </label>
+          )}
           <label className={styles.checkField}>
             <input
               defaultChecked={document?.includeInSitemap !== false}
@@ -303,17 +317,19 @@ export default function BlogAuthoringForm({
               <small>Applies outside In the News; press coverage links are always omitted.</small>
             </span>
           </label>
-          <label className={styles.checkField}>
-            <input
-              defaultChecked={document?.showInPressRoom === true}
-              name="showInPressRoom"
-              type="checkbox"
-            />
-            <span>
-              <strong>Show in Press Room</strong>
-              <small>Original articles go to Press Releases; shared links go to In the News.</small>
-            </span>
-          </label>
+          {venueManager ? null : (
+            <label className={styles.checkField}>
+              <input
+                defaultChecked={document?.showInPressRoom === true}
+                name="showInPressRoom"
+                type="checkbox"
+              />
+              <span>
+                <strong>Show in Press Room</strong>
+                <small>Original articles go to Press Releases; shared links go to In the News.</small>
+              </span>
+            </label>
+          )}
         </div>
 
         <details className={styles.searchDetails}>
@@ -329,7 +345,7 @@ export default function BlogAuthoringForm({
                 type="text"
               />
             </label>
-            <label>
+            <label hidden={venueManager}>
               <span>Search visibility</span>
               <select
                 defaultValue={

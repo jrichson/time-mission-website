@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 
 import { isOwner, normalizeEmail, USER_COLLECTION } from './Users.js';
+import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
+import { VENUE_MANAGER_ROLE } from '../lib/venue-scope.js';
 
 export const USER_INVITE_COLLECTION = 'user-invites';
 export const INVITE_TOKEN_EXPIRATION_MS = 1000 * 60 * 60 * 24;
@@ -24,8 +26,19 @@ function normalizeInviteEmail({ data }) {
   return data;
 }
 
+const KNOWN_VENUES = new Set(LOCATION_DETAIL_OPTIONS.map((option) => option.value));
+
 function inviteRole(doc) {
-  return doc?.role === 'admin' ? 'admin' : 'editor';
+  if (doc?.role === 'admin' || doc?.role === VENUE_MANAGER_ROLE) return doc.role;
+  return 'editor';
+}
+
+// Only venue managers carry venues. Other roles are saved with none, so a
+// re-invite that changes someone's role never leaves stale venue access.
+function inviteVenues(doc) {
+  if (inviteRole(doc) !== VENUE_MANAGER_ROLE || !Array.isArray(doc?.venues)) return [];
+
+  return doc.venues.filter((venue) => KNOWN_VENUES.has(venue));
 }
 
 function inviteDeliveryMethod(doc) {
@@ -60,14 +73,14 @@ async function findUserByEmail(req, email) {
   return result.docs?.[0] || null;
 }
 
-async function createOrUpdateInvitedUser({ email, req, role }) {
+async function createOrUpdateInvitedUser({ email, req, role, venues }) {
   const existingUser = await findUserByEmail(req, email);
 
   if (existingUser) {
     await req.payload.update({
       collection: USER_COLLECTION,
       context: { ...req.context, [SKIP_INVITE_CONTEXT]: true },
-      data: { role },
+      data: { role, venues },
       id: existingUser.id,
       overrideAccess: true,
       req,
@@ -82,6 +95,7 @@ async function createOrUpdateInvitedUser({ email, req, role }) {
       email,
       password: randomPassword(),
       role,
+      venues,
     },
     overrideAccess: true,
     req,
@@ -164,7 +178,7 @@ async function sendInviteAfterCreate({ doc, operation, req }) {
     const role = inviteRole(doc);
     const deliveryMethod = inviteDeliveryMethod(doc);
 
-    await createOrUpdateInvitedUser({ email, req, role });
+    await createOrUpdateInvitedUser({ email, req, role, venues: inviteVenues(doc) });
 
     if (deliveryMethod === DELIVERY_LINK) {
       const token = await req.payload.forgotPassword({
@@ -245,12 +259,25 @@ export const UserInvites = {
           options: [
             { label: 'Admin', value: 'admin' },
             { label: 'Editor', value: 'editor' },
+            { label: 'Venue manager', value: VENUE_MANAGER_ROLE },
           ],
           admin: {
-            description: 'Editors manage website content. Admins can also manage access and protected settings.',
+            description:
+              'Editors manage website content. Admins can also manage access and protected settings. Venue managers change only their venues.',
           },
         },
       ],
+    },
+    {
+      name: 'venues',
+      type: 'select',
+      hasMany: true,
+      options: LOCATION_DETAIL_OPTIONS,
+      label: 'Managed venues',
+      admin: {
+        condition: (data) => data?.role === VENUE_MANAGER_ROLE,
+        description: 'The venues this venue manager can change.',
+      },
     },
     {
       name: 'deliveryMethod',

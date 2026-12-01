@@ -1,6 +1,14 @@
 import { isAdminOrEditor } from './Users.js';
 import { markCmsDeployNeeded } from '../lib/cms-deploy-gate.js';
 import { LOCATION_DETAIL_OPTIONS, LOCATION_HOUR_DAYS, LOCATION_MISSION_OPTIONS } from '../lib/location-details-options.js';
+import {
+  NEEDS_REVIEW_FIELD,
+  isVenueManager,
+  managesAllVenues,
+  notVenueManager,
+  venueScopeError,
+  venueWhere,
+} from '../lib/venue-scope.js';
 
 const TIME_24_HOUR_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const GROUP_FORM_KEY_PATTERN = /^[a-z0-9-]+$/;
@@ -15,6 +23,40 @@ function canManageLocationDetails({ req: { user } }) {
   if (!user || user.collection !== 'users') return false;
 
   return isAdminOrEditor(user);
+}
+
+function canOpenLocationDetails({ req }) {
+  return canManageLocationDetails({ req }) || isVenueManager(req.user);
+}
+
+// Venue managers read and update only the venues assigned to them.
+function readLocationDetails({ req }) {
+  if (canManageLocationDetails({ req })) return true;
+  if (isVenueManager(req.user)) return venueWhere(req.user, 'locationSlug');
+
+  return { published: { equals: true } };
+}
+
+function updateLocationDetails({ req }) {
+  if (canManageLocationDetails({ req })) return true;
+  if (isVenueManager(req.user)) return venueWhere(req.user, 'locationSlug');
+
+  return false;
+}
+
+// Backstop for the where clause above: a venue manager save must stay on one
+// of their venues, and it is flagged so the owner reviews it before deploy.
+// Published stays as it was (venue managers cannot change it), so the owner's
+// deploy is the approval step for hours.
+function guardVenueManagerLocationSave({ data, operation, originalDoc, req }) {
+  if (!isVenueManager(req.user)) return data;
+
+  const stored = operation === 'update' ? originalDoc : null;
+  if (!stored || !managesAllVenues(req.user, [stored.locationSlug])) {
+    throw venueScopeError('You can only change hours for the venues assigned to you.');
+  }
+
+  return { ...data, needsReview: true };
 }
 
 function canCreateOrDeleteLocationDetails({ req: { user } }) {
@@ -144,10 +186,10 @@ export const LocationDetails = {
       'Public address, hours, booking links, and mission availability for existing locations.',
   },
   access: {
-    admin: canManageLocationDetails,
-    read: ({ req }) => (canManageLocationDetails({ req }) ? true : { published: { equals: true } }),
+    admin: canOpenLocationDetails,
+    read: readLocationDetails,
     create: canCreateOrDeleteLocationDetails,
-    update: canManageLocationDetails,
+    update: updateLocationDetails,
     delete: canCreateOrDeleteLocationDetails,
   },
   fields: [
@@ -159,6 +201,7 @@ export const LocationDetails = {
           type: 'text',
           required: true,
           maxLength: 120,
+          access: { update: notVenueManager },
           admin: { description: 'Editor label only. Visitors will not see this title.' },
         },
         {
@@ -183,6 +226,7 @@ export const LocationDetails = {
       type: 'checkbox',
       defaultValue: true,
       label: 'Published in CMS',
+      access: { update: notVenueManager },
       admin: {
         position: 'sidebar',
         components: {
@@ -192,6 +236,7 @@ export const LocationDetails = {
           'Published in CMS means approved. Address and hours are Live after deploy when the static public site rebuilds.',
       },
     },
+    NEEDS_REVIEW_FIELD,
     {
       type: 'tabs',
       tabs: [
@@ -203,6 +248,7 @@ export const LocationDetails = {
               name: 'address',
               type: 'group',
               label: 'Public address',
+              access: { update: notVenueManager },
               admin: {
                 description: 'Booking and inquiry destinations are under the Booking & forms tab.',
               },
@@ -456,6 +502,7 @@ export const LocationDetails = {
             {
               name: 'hiddenMissionIds',
               type: 'array',
+              access: { update: notVenueManager },
               maxRows: LOCATION_MISSION_OPTIONS.length,
               label: 'Unavailable missions',
               labels: { singular: 'Unavailable mission', plural: 'Unavailable missions' },
@@ -479,6 +526,7 @@ export const LocationDetails = {
     },
   ],
   hooks: {
+    beforeChange: [guardVenueManagerLocationSave],
     afterChange: [
       ({ doc, previousDoc, req }) =>
         markCmsDeployNeeded({ action: 'change', collection: 'location-details', doc, previousDoc, req }),

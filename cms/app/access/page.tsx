@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { isOwner, normalizeEmail } from '../../collections/Users.js';
 import type { User } from '../../payload-types';
 import { requireCmsUser } from '../../lib/cms-auth';
+import { LOCATION_DETAIL_OPTIONS } from '../../lib/location-details-options.js';
+import { VENUE_MANAGER_ROLE } from '../../lib/venue-scope.js';
 import workspaceStyles from '../blog/blog.module.css';
 import styles from './page.module.css';
 
@@ -32,6 +34,40 @@ function formString(formData: FormData, name: string, maxLength = 320): string {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
 }
 
+const knownVenues = new Set<string>(LOCATION_DETAIL_OPTIONS.map((option) => option.value));
+type UserRole = 'admin' | 'editor' | 'venue_manager';
+
+function roleValue(value: string): UserRole {
+  if (value === 'admin' || value === VENUE_MANAGER_ROLE) return value as UserRole;
+  return 'editor';
+}
+
+// Only venue managers keep venues; any other role is saved with none.
+function venueValues(formData: FormData, name: string, role: UserRole) {
+  if (role !== VENUE_MANAGER_ROLE) return [];
+  return formData
+    .getAll(name)
+    .map(String)
+    .filter((venue) => knownVenues.has(venue)) as NonNullable<User['venues']>;
+}
+
+function VenueChecklist({ name, selected }: { name: string; selected?: string[] | null }) {
+  const chosen = new Set(selected || []);
+  return (
+    <details className={styles.venueList}>
+      <summary>Venues {chosen.size ? `(${chosen.size})` : ''}</summary>
+      <div>
+        {LOCATION_DETAIL_OPTIONS.map((option) => (
+          <label key={option.value}>
+            <input defaultChecked={chosen.has(option.value)} name={name} type="checkbox" value={option.value} />
+            <span>{option.label.replace('Time Mission ', '')}</span>
+          </label>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 async function createInvite(formData: FormData) {
   'use server';
 
@@ -40,13 +76,15 @@ async function createInvite(formData: FormData) {
   if (!owner) redirect('/access?status=forbidden');
 
   const email = normalizeEmail(formString(formData, 'email'));
-  const role = formString(formData, 'role', 20) === 'admin' ? 'admin' : 'editor';
+  const role = roleValue(formString(formData, 'role', 20));
+  const venues = venueValues(formData, 'venues', role);
+  if (role === VENUE_MANAGER_ROLE && !venues.length) redirect('/access?status=venues-required');
   const deliveryMethod = formString(formData, 'deliveryMethod', 20) === 'link' ? 'link' : 'email';
   if (!email || !email.includes('@')) redirect('/access?status=invalid-email');
 
   await payload.create({
     collection: 'user-invites' as never,
-    data: { deliveryMethod, email, role } as never,
+    data: { deliveryMethod, email, role, venues } as never,
     overrideAccess: false,
     user,
   });
@@ -66,12 +104,14 @@ async function saveUserPermissions(formData: FormData) {
 
   const ids = formData.getAll('userId').map(String).filter(Boolean);
   for (const id of ids) {
-    const roleValue = formString(formData, userKey(id, 'role'), 20);
+    const role = roleValue(formString(formData, userKey(id, 'role'), 20));
     await payload.update({
       collection: 'users',
       data: {
-        canDeploy: formData.has(userKey(id, 'canDeploy')),
-        role: roleValue === 'admin' ? 'admin' : 'editor',
+        // Deploy stays admin-only in the CMS; never grant it to a venue manager.
+        canDeploy: role !== VENUE_MANAGER_ROLE && formData.has(userKey(id, 'canDeploy')),
+        role,
+        venues: venueValues(formData, userKey(id, 'venues'), role),
       },
       id,
       overrideAccess: false,
@@ -87,6 +127,7 @@ function notice(status: string | undefined): { error?: boolean; text: string } |
     'invalid-email': { error: true, text: 'Enter a valid email address.' },
     'invite-created': { text: 'Invite created. Review its delivery status below.' },
     'users-saved': { text: 'User permissions saved.' },
+    'venues-required': { error: true, text: 'Choose at least one venue for a venue manager.' },
   };
   return status ? messages[status] || null : null;
 }
@@ -148,8 +189,9 @@ export default async function AccessPage({ searchParams }: PageProps) {
           <p className={workspaceStyles.kicker}>Account control</p>
           <h1>CMS access without the control panel.</h1>
           <p>
-            Invite editors, create secure setup links, and decide who can approve or deploy website
-            changes. Only the CMS owner can change these settings.
+            Invite editors and venue managers, create secure setup links, and decide who can approve or
+            deploy website changes. Venues apply only to venue managers. Only the CMS owner can change
+            these settings.
           </p>
         </div>
         <div className={workspaceStyles.headerFact}>
@@ -184,8 +226,10 @@ export default async function AccessPage({ searchParams }: PageProps) {
                 <select defaultValue="editor" name="role">
                   <option value="editor">Editor</option>
                   <option value="admin">Admin</option>
+                  <option value="venue_manager">Venue manager</option>
                 </select>
               </label>
+              <VenueChecklist name="venues" />
               <label>
                 <span>Delivery</span>
                 <select defaultValue="link" name="deliveryMethod">
@@ -250,8 +294,10 @@ export default async function AccessPage({ searchParams }: PageProps) {
                         <select defaultValue={cmsUser.role} name={userKey(cmsUser.id, 'role')}>
                           <option value="editor">Editor</option>
                           <option value="admin">Admin</option>
+                          <option value="venue_manager">Venue manager</option>
                         </select>
                       </label>
+                      <VenueChecklist name={userKey(cmsUser.id, 'venues')} selected={cmsUser.venues} />
                       <label className={styles.deployCheck}>
                         <input
                           defaultChecked={cmsUser.canDeploy === true}

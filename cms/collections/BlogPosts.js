@@ -6,6 +6,15 @@ import {
 } from '@payloadcms/richtext-lexical';
 import { markCmsDeployNeeded } from '../lib/cms-deploy-gate.js';
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
+import {
+  NEEDS_REVIEW_FIELD,
+  findDocWithoutAccess,
+  isVenueManager,
+  managesAllVenues,
+  notVenueManager,
+  venueScopeError,
+  venueWhere,
+} from '../lib/venue-scope.js';
 import { DEFAULT_LANDING_HERO_IMAGE, validateOptionalPublicAssetPath } from '../lib/media-library.js';
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -17,6 +26,66 @@ function canManageBlogPosts({ req: { user } }) {
   if (!user || user.collection !== 'users') return false;
 
   return isAdminOrEditor(user);
+}
+
+function canOpenBlogPosts({ req }) {
+  return canManageBlogPosts({ req }) || isVenueManager(req.user);
+}
+
+// Venue managers see and edit only posts filed under their venues.
+function readBlogPosts({ req }) {
+  if (canManageBlogPosts({ req })) return true;
+  if (isVenueManager(req.user)) return venueWhere(req.user, 'locationSlug');
+
+  return { published: { equals: true } };
+}
+
+function updateBlogPosts({ req }) {
+  if (canManageBlogPosts({ req })) return true;
+  if (isVenueManager(req.user)) return venueWhere(req.user, 'locationSlug');
+
+  return false;
+}
+
+// Venue managers may delete only their own drafts, never a published post.
+async function deleteBlogPosts({ id, req }) {
+  if (canManageBlogPosts({ req })) return true;
+  if (!isVenueManager(req.user)) return false;
+
+  const venues = venueWhere(req.user, 'locationSlug');
+  if (!venues) return false;
+  if (id == null) return { and: [venues, { published: { not_equals: true } }] };
+
+  const stored = await findDocWithoutAccess(req, 'blog-posts', id);
+  return managesAllVenues(req.user, [stored?.locationSlug]) && stored.published !== true;
+}
+
+// Backstop for every venue manager save: the post must stay on one of their
+// venues. It goes back to an unpublished draft flagged for review, so the
+// owner approves it before it can go live.
+function guardVenueManagerBlogSave({ data, operation, originalDoc, req }) {
+  if (!isVenueManager(req.user)) return data;
+
+  const stored = operation === 'update' ? originalDoc : null;
+  if (stored && !managesAllVenues(req.user, [stored.locationSlug])) {
+    throw venueScopeError('You can only change blog posts for the venues assigned to you.');
+  }
+
+  const locationSlug = data?.locationSlug ?? stored?.locationSlug;
+  if (!managesAllVenues(req.user, [locationSlug])) {
+    throw venueScopeError('Choose one of the venues assigned to you for this post.');
+  }
+
+  return { ...data, needsReview: true, published: false, showInPressRoom: false };
+}
+
+async function guardVenueManagerBlogDelete({ id, req }) {
+  if (!isVenueManager(req.user)) return;
+
+  const stored = await findDocWithoutAccess(req, 'blog-posts', id);
+  if (!managesAllVenues(req.user, [stored?.locationSlug]) || stored.published === true) {
+    throw venueScopeError('You can only delete unpublished drafts for your venues.');
+  }
 }
 
 function validateBlogSlug(val) {
@@ -132,11 +201,11 @@ export const BlogPosts = {
       'Original Time Mission articles and Press Room shared links that go live after deploy.',
   },
   access: {
-    admin: canManageBlogPosts,
-    read: ({ req }) => (canManageBlogPosts({ req }) ? true : { published: { equals: true } }),
-    create: canManageBlogPosts,
-    update: canManageBlogPosts,
-    delete: canManageBlogPosts,
+    admin: canOpenBlogPosts,
+    read: readBlogPosts,
+    create: canOpenBlogPosts,
+    update: updateBlogPosts,
+    delete: deleteBlogPosts,
   },
   fields: [
     {
@@ -144,6 +213,7 @@ export const BlogPosts = {
       type: 'checkbox',
       defaultValue: false,
       label: 'Published in CMS',
+      access: { create: notVenueManager, update: notVenueManager },
       admin: {
         position: 'sidebar',
         components: {
@@ -166,12 +236,14 @@ export const BlogPosts = {
       type: 'checkbox',
       defaultValue: false,
       label: 'Show in Press Room',
+      access: { create: notVenueManager, update: notVenueManager },
       admin: {
         position: 'sidebar',
         description:
           'If on, original articles appear under Press Releases and shared links appear under In the News after deploy.',
       },
     },
+    NEEDS_REVIEW_FIELD,
     {
       type: 'tabs',
       tabs: [
@@ -346,6 +418,7 @@ export const BlogPosts = {
                   name: 'robots',
                   type: 'select',
                   defaultValue: 'index,follow',
+                  access: { create: notVenueManager, update: notVenueManager },
                   label: 'Search visibility',
                   options: [
                     { label: 'Show in search results', value: 'index,follow' },
@@ -374,6 +447,8 @@ export const BlogPosts = {
     },
   ],
   hooks: {
+    beforeChange: [guardVenueManagerBlogSave],
+    beforeDelete: [guardVenueManagerBlogDelete],
     afterChange: [
       ({ doc, previousDoc, req }) =>
         markCmsDeployNeeded({ action: 'change', collection: 'blog-posts', doc, previousDoc, req }),

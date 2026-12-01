@@ -41,7 +41,7 @@
 
 .inviteForm {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) 0.55fr 0.7fr auto;
+  grid-template-columns: minmax(220px, 1fr) 0.55fr 0.6fr 0.7fr auto;
   gap: 10px;
   align-items: end;
 }
@@ -134,7 +134,38 @@
 }
 
 .userRow {
-  grid-template-columns: minmax(210px, 1fr) 160px 130px;
+  grid-template-columns: minmax(210px, 1fr) 160px minmax(150px, 0.8fr) 130px;
+}
+
+/* Venue picker: used only when the role is Venue manager. */
+.venueList {
+  position: relative;
+  align-self: end;
+  color: rgba(248, 244, 238, 0.78);
+  font-size: 0.78rem;
+}
+
+.venueList summary {
+  cursor: pointer;
+  border: 1px solid rgba(248, 244, 238, 0.16);
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+
+.venueList > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin-top: 8px;
+  border: 1px solid rgba(248, 244, 238, 0.12);
+  border-radius: 9px;
+  padding: 10px;
+}
+
+.venueList label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 
 .deployCheck {

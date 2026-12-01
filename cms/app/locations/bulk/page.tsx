@@ -6,6 +6,7 @@ import {
   LOCATION_MISSION_OPTIONS,
 } from '../../../lib/location-details-options.js';
 import { requireCmsUser } from '../../../lib/cms-auth';
+import { isVenueManager } from '../../../lib/venue-scope.js';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,13 @@ type LocationDocument = {
   }> | null;
   hours?: Record<string, LocationHour | null | undefined> | null;
   id: number | string;
+  specialHours?: Array<{
+    close?: string | null;
+    date?: string | null;
+    label?: string | null;
+    name?: string | null;
+    open?: string | null;
+  }> | null;
   locationSlug: string;
   published?: boolean | null;
   title: string;
@@ -87,6 +95,41 @@ function normalizedHours(doc: LocationDocument) {
   );
 }
 
+const SPECIAL_HOUR_BLANK_ROWS = 3;
+const specialHourFields = ['date', 'name', 'label', 'open', 'close'] as const;
+
+type SpecialHourRow = Record<(typeof specialHourFields)[number], string | null>;
+
+function specialHourRow(values: Record<string, unknown>): SpecialHourRow {
+  return {
+    date: cleanText(values.date),
+    name: cleanText(values.name),
+    label: cleanText(values.label),
+    open: cleanText(values.open) || null,
+    close: cleanText(values.close) || null,
+  };
+}
+
+function normalizedSpecialHours(doc: LocationDocument): SpecialHourRow[] {
+  return (doc.specialHours ?? []).map((row) => specialHourRow(row ?? {}));
+}
+
+// Existing rows keep their order; a row marked Remove or left fully blank is dropped.
+function submittedSpecialHours(formData: FormData, doc: LocationDocument): SpecialHourRow[] {
+  const count = Number.parseInt(formText(formData, doc.id, 'special.count'), 10) || 0;
+  const rows: SpecialHourRow[] = [];
+  for (let index = 0; index < Math.min(count, 64); index += 1) {
+    if (formData.has(inputName(doc.id, `special.${index}.remove`))) continue;
+    const row = specialHourRow(
+      Object.fromEntries(
+        specialHourFields.map((field) => [field, formText(formData, doc.id, `special.${index}.${field}`)]),
+      ),
+    );
+    if (specialHourFields.some((field) => row[field])) rows.push(row);
+  }
+  return rows;
+}
+
 function normalizedLinks(doc: LocationDocument) {
   return Object.fromEntries(linkFields.map((field) => [field, cleanText(doc.externalLinks?.[field])]));
 }
@@ -107,6 +150,7 @@ function buildSubmittedData(
   formData: FormData,
   doc: LocationDocument,
   canEditProtectedLinks: boolean,
+  hoursOnly: boolean,
 ) {
   const address = Object.fromEntries(
     textFields.map((field) => [field, formText(formData, doc.id, `address.${field}`)]),
@@ -121,6 +165,11 @@ function buildSubmittedData(
       },
     ]),
   );
+  const specialHours = submittedSpecialHours(formData, doc);
+
+  // Venue managers edit hours only; the CMS ignores their other fields.
+  if (hoursOnly) return { hours, specialHours } as Record<string, unknown>;
+
   const hiddenMissionIds = LOCATION_MISSION_OPTIONS
     .filter((option) => formData.has(inputName(doc.id, `mission.${option.value}`)))
     .map((option) => ({ missionId: option.value }));
@@ -129,6 +178,7 @@ function buildSubmittedData(
     hiddenMissionIds,
     hours,
     published: formData.has(inputName(doc.id, 'published')),
+    specialHours,
   };
 
   if (canEditProtectedLinks) {
@@ -145,15 +195,18 @@ function locationChanged(
   data: Record<string, unknown>,
   canEditProtectedLinks: boolean,
 ): boolean {
-  const current = {
+  const current: Record<string, unknown> = {
     address: normalizedAddress(doc),
     hiddenMissionIds: normalizedMissionIds(doc).map((missionId) => ({ missionId })),
     hours: normalizedHours(doc),
     published: doc.published === true,
+    specialHours: normalizedSpecialHours(doc),
     ...(canEditProtectedLinks ? { externalLinks: normalizedLinks(doc) } : {}),
   };
+  // Compare only the fields this user submitted (venue managers send hours only).
+  const compared = Object.fromEntries(Object.keys(data).map((key) => [key, current[key]]));
 
-  return JSON.stringify(current) !== JSON.stringify(data);
+  return JSON.stringify(compared) !== JSON.stringify(data);
 }
 
 async function saveBulkLocations(formData: FormData) {
@@ -194,9 +247,10 @@ async function saveBulkLocations(formData: FormData) {
   }
 
   const canEditProtectedLinks = user.role === 'admin';
+  const hoursOnly = isVenueManager(user);
   const updates = docs
     .map((doc) => ({
-      data: buildSubmittedData(formData, doc, canEditProtectedLinks),
+      data: buildSubmittedData(formData, doc, canEditProtectedLinks, hoursOnly),
       doc,
     }))
     .filter(({ data, doc }) => locationChanged(doc, data, canEditProtectedLinks));
@@ -298,6 +352,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
   });
   const locations = result.docs as unknown as LocationDocument[];
   const canEditProtectedLinks = user.role === 'admin';
+  const hoursOnly = isVenueManager(user);
   const message = statusMessage(params.status, params.count);
 
   return (
@@ -307,9 +362,11 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
           <span>Time Mission</span>
           <strong>CMS</strong>
         </Link>
-        <div className={styles.topbarActions}>
-          <Link href="/deploy">Make changes live</Link>
-        </div>
+        {hoursOnly ? null : (
+          <div className={styles.topbarActions}>
+            <Link href="/deploy">Make changes live</Link>
+          </div>
+        )}
       </nav>
 
       <nav className={styles.breadcrumb} aria-label="Breadcrumb">
@@ -321,9 +378,11 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
       <header className={styles.header}>
         <div>
           <p className={styles.kicker}>Location operations</p>
-          <h1>Edit every location in one workspace</h1>
+          <h1>{hoursOnly ? 'Edit hours for your venues' : 'Edit every location in one workspace'}</h1>
           <p className={styles.lede}>
-            Scan the shared fields, expand only the sections you need, then save the reviewed batch once.
+            {hoursOnly
+              ? 'Update weekly hours, then save. Time Mission reviews every change before it goes live on the website.'
+              : 'Scan the shared fields, expand only the sections you need, then save the reviewed batch once.'}
           </p>
         </div>
         <dl className={styles.headerFacts}>
@@ -333,7 +392,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
           </div>
           <div>
             <dt>Your access</dt>
-            <dd>{canEditProtectedLinks ? 'Admin' : 'Editor'}</dd>
+            <dd>{hoursOnly ? 'Venue manager' : canEditProtectedLinks ? 'Admin' : 'Editor'}</dd>
           </div>
           <div>
             <dt>Release state</dt>
@@ -359,8 +418,9 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
             <h2>Venue matrix</h2>
           </div>
           <p>
-            Address and publication fields stay visible. Hours, mission availability, and protected destinations expand
-            per venue.
+            {hoursOnly
+              ? 'Weekly hours and holiday hours for your venues are below.'
+              : 'Address and publication fields stay visible. Hours, mission availability, and protected destinations expand per venue.'}
           </p>
         </div>
 
@@ -383,81 +443,83 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                   <span className={styles.recordNote}>Complete editor</span>
                 </div>
 
-                <div className={styles.quickGrid}>
-                  <label className={styles.publishField}>
-                    <input
-                      defaultChecked={location.published === true}
-                      name={inputName(location.id, 'published')}
-                      type="checkbox"
-                    />
-                    <span>
-                      <strong>Published in CMS</strong>
-                      <small>Approved for the next deploy</small>
-                    </span>
-                  </label>
+                {hoursOnly ? null : (
+                  <div className={styles.quickGrid}>
+                    <label className={styles.publishField}>
+                      <input
+                        defaultChecked={location.published === true}
+                        name={inputName(location.id, 'published')}
+                        type="checkbox"
+                      />
+                      <span>
+                        <strong>Published in CMS</strong>
+                        <small>Approved for the next deploy</small>
+                      </span>
+                    </label>
 
-                  <label>
-                    <span>Address line 1</span>
-                    <input
-                      defaultValue={cleanText(location.address?.line1)}
-                      maxLength={160}
-                      name={inputName(location.id, 'address.line1')}
-                      placeholder="Street address"
-                      type="text"
-                    />
-                  </label>
-                  <label>
-                    <span>Address line 2</span>
-                    <input
-                      defaultValue={cleanText(location.address?.line2)}
-                      maxLength={120}
-                      name={inputName(location.id, 'address.line2')}
-                      placeholder="Suite, level, or unit"
-                      type="text"
-                    />
-                  </label>
-                  <label>
-                    <span>City</span>
-                    <input
-                      defaultValue={cleanText(location.address?.city)}
-                      maxLength={120}
-                      name={inputName(location.id, 'address.city')}
-                      required
-                      type="text"
-                    />
-                  </label>
-                  <label>
-                    <span>State / province</span>
-                    <input
-                      defaultValue={cleanText(location.address?.state)}
-                      maxLength={80}
-                      name={inputName(location.id, 'address.state')}
-                      type="text"
-                    />
-                  </label>
-                  <label>
-                    <span>ZIP / postal code</span>
-                    <input
-                      defaultValue={cleanText(location.address?.zip)}
-                      maxLength={32}
-                      name={inputName(location.id, 'address.zip')}
-                      type="text"
-                    />
-                  </label>
-                  <label>
-                    <span>Country</span>
-                    <input
-                      defaultValue={cleanText(location.address?.country)}
-                      maxLength={80}
-                      name={inputName(location.id, 'address.country')}
-                      required
-                      type="text"
-                    />
-                  </label>
-                </div>
+                    <label>
+                      <span>Address line 1</span>
+                      <input
+                        defaultValue={cleanText(location.address?.line1)}
+                        maxLength={160}
+                        name={inputName(location.id, 'address.line1')}
+                        placeholder="Street address"
+                        type="text"
+                      />
+                    </label>
+                    <label>
+                      <span>Address line 2</span>
+                      <input
+                        defaultValue={cleanText(location.address?.line2)}
+                        maxLength={120}
+                        name={inputName(location.id, 'address.line2')}
+                        placeholder="Suite, level, or unit"
+                        type="text"
+                      />
+                    </label>
+                    <label>
+                      <span>City</span>
+                      <input
+                        defaultValue={cleanText(location.address?.city)}
+                        maxLength={120}
+                        name={inputName(location.id, 'address.city')}
+                        required
+                        type="text"
+                      />
+                    </label>
+                    <label>
+                      <span>State / province</span>
+                      <input
+                        defaultValue={cleanText(location.address?.state)}
+                        maxLength={80}
+                        name={inputName(location.id, 'address.state')}
+                        type="text"
+                      />
+                    </label>
+                    <label>
+                      <span>ZIP / postal code</span>
+                      <input
+                        defaultValue={cleanText(location.address?.zip)}
+                        maxLength={32}
+                        name={inputName(location.id, 'address.zip')}
+                        type="text"
+                      />
+                    </label>
+                    <label>
+                      <span>Country</span>
+                      <input
+                        defaultValue={cleanText(location.address?.country)}
+                        maxLength={80}
+                        name={inputName(location.id, 'address.country')}
+                        required
+                        type="text"
+                      />
+                    </label>
+                  </div>
+                )}
 
                 <div className={styles.detailGrid}>
-                  <details>
+                  <details open={hoursOnly}>
                     <summary>
                       <span>Hours</span>
                       <small>Seven-day schedule</small>
@@ -514,25 +576,116 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                     </div>
                   </details>
 
-                  <details>
+                  <details open={hoursOnly}>
                     <summary>
-                      <span>Unavailable missions</span>
-                      <small>{hiddenMissionIds.size ? `${hiddenMissionIds.size} hidden` : 'All missions visible'}</small>
+                      <span>Holiday and special hours</span>
+                      <small>
+                        {location.specialHours?.length
+                          ? `${location.specialHours.length} dated ${location.specialHours.length === 1 ? 'row' : 'rows'}`
+                          : 'None scheduled'}
+                      </small>
                     </summary>
-                    <fieldset className={styles.missionGrid}>
-                      <legend>Select missions to hide from this location</legend>
-                      {LOCATION_MISSION_OPTIONS.map((option) => (
-                        <label key={option.value}>
-                          <input
-                            defaultChecked={hiddenMissionIds.has(option.value)}
-                            name={inputName(location.id, `mission.${option.value}`)}
-                            type="checkbox"
-                          />
-                          <span>{option.label}</span>
-                        </label>
+                    <input
+                      name={inputName(location.id, 'special.count')}
+                      type="hidden"
+                      value={String((location.specialHours?.length ?? 0) + SPECIAL_HOUR_BLANK_ROWS)}
+                    />
+                    <p className={styles.specialHelp}>
+                      Shown above weekly hours until the date passes. Leave Opens and Closes blank for a closed day.
+                      Fill a blank row to add a date.
+                    </p>
+                    <div className={styles.specialTable}>
+                      {[
+                        ...normalizedSpecialHours(location),
+                        ...Array.from({ length: SPECIAL_HOUR_BLANK_ROWS }, () => null),
+                      ].map((row, rowIndex) => (
+                        <div className={styles.specialRow} key={rowIndex}>
+                          <label>
+                            <span>Date</span>
+                            <input
+                              defaultValue={row?.date || ''}
+                              name={inputName(location.id, `special.${rowIndex}.date`)}
+                              type="date"
+                            />
+                          </label>
+                          <label>
+                            <span>Day name</span>
+                            <input
+                              defaultValue={row?.name || ''}
+                              maxLength={80}
+                              name={inputName(location.id, `special.${rowIndex}.name`)}
+                              placeholder="Christmas Eve, Dec 24"
+                              type="text"
+                            />
+                          </label>
+                          <label>
+                            <span>Public label</span>
+                            <input
+                              defaultValue={row?.label || ''}
+                              maxLength={80}
+                              name={inputName(location.id, `special.${rowIndex}.label`)}
+                              placeholder="11am - 8pm or Closed"
+                              type="text"
+                            />
+                          </label>
+                          <label>
+                            <span>Opens</span>
+                            <input
+                              defaultValue={row?.open || ''}
+                              inputMode="numeric"
+                              maxLength={5}
+                              name={inputName(location.id, `special.${rowIndex}.open`)}
+                              pattern="(?:[01]\d|2[0-3]):[0-5]\d"
+                              placeholder="11:00"
+                              type="text"
+                            />
+                          </label>
+                          <label>
+                            <span>Closes</span>
+                            <input
+                              defaultValue={row?.close || ''}
+                              inputMode="numeric"
+                              maxLength={5}
+                              name={inputName(location.id, `special.${rowIndex}.close`)}
+                              pattern="(?:[01]\d|2[0-3]):[0-5]\d"
+                              placeholder="20:00"
+                              type="text"
+                            />
+                          </label>
+                          {row ? (
+                            <label className={styles.specialRemove}>
+                              <input name={inputName(location.id, `special.${rowIndex}.remove`)} type="checkbox" />
+                              <span>Remove</span>
+                            </label>
+                          ) : (
+                            <span className={styles.specialRemove} aria-hidden="true" />
+                          )}
+                        </div>
                       ))}
-                    </fieldset>
+                    </div>
                   </details>
+
+                  {hoursOnly ? null : (
+                    <details>
+                      <summary>
+                        <span>Unavailable missions</span>
+                        <small>{hiddenMissionIds.size ? `${hiddenMissionIds.size} hidden` : 'All missions visible'}</small>
+                      </summary>
+                      <fieldset className={styles.missionGrid}>
+                        <legend>Select missions to hide from this location</legend>
+                        {LOCATION_MISSION_OPTIONS.map((option) => (
+                          <label key={option.value}>
+                            <input
+                              defaultChecked={hiddenMissionIds.has(option.value)}
+                              name={inputName(location.id, `mission.${option.value}`)}
+                              type="checkbox"
+                            />
+                            <span>{option.label}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                    </details>
+                  )}
 
                   {canEditProtectedLinks ? (
                     <details>
@@ -603,7 +756,11 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
         <footer className={styles.saveBar}>
           <div>
             <strong>Ready to save the batch?</strong>
-            <p>Only changed records are written. If one location is invalid, none of the batch is applied.</p>
+            <p>
+              {hoursOnly
+                ? 'Saved changes are sent to Time Mission for review. They go live after approval.'
+                : 'Only changed records are written. If one location is invalid, none of the batch is applied.'}
+            </p>
           </div>
           <button type="submit">Save all location changes</button>
         </footer>

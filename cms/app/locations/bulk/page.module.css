@@ -329,7 +329,8 @@
 
 .quickGrid label,
 .linkGrid label,
-.hoursRow label {
+.hoursRow label,
+.specialRow label {
   display: grid;
   gap: 7px;
   min-width: 0;
@@ -337,7 +338,8 @@
 
 .quickGrid label > span,
 .linkGrid label > span,
-.hoursRow label > span {
+.hoursRow label > span,
+.specialRow label > span {
   color: var(--muted);
   font-size: 0.7rem;
   font-weight: 760;
@@ -345,7 +347,8 @@
 
 .quickGrid input[type="text"],
 .linkGrid input,
-.hoursRow input {
+.hoursRow input,
+.specialRow input {
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--line);
@@ -359,13 +362,15 @@
 
 .quickGrid input:hover,
 .linkGrid input:hover,
-.hoursRow input:hover {
+.hoursRow input:hover,
+.specialRow input:hover {
   border-color: rgba(248, 244, 238, 0.25);
 }
 
 .quickGrid input:focus,
 .linkGrid input:focus,
-.hoursRow input:focus {
+.hoursRow input:focus,
+.specialRow input:focus {
   border-color: var(--orange);
   outline: 2px solid rgba(255, 122, 50, 0.22);
   outline-offset: 1px;
@@ -729,6 +734,42 @@
   .hoursRow > strong,
   .fullField {
     grid-column: auto;
+  }
+}
+
+/* Holiday and special hours: dated rows above the weekly schedule. */
+.specialHelp {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.specialTable {
+  display: grid;
+  gap: 0;
+}
+
+.specialRow {
+  display: grid;
+  grid-template-columns: 150px minmax(180px, 1fr) minmax(150px, 0.8fr) 96px 96px 80px;
+  gap: 10px;
+  align-items: end;
+  border-top: 1px solid var(--line-soft);
+  padding: 9px 0;
+}
+
+.specialRemove {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+@media (max-width: 820px) {
+  .specialRow {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
