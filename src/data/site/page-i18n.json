@@ -158,6 +158,9 @@
         "Time Mission Eindhoven:"
       ],
       "fr": [
+        "60 minutes",
+        "90 minutes",
+        "120 minutes",
         "Assistance",
         "Castle Conquest",
         "Communication",
@@ -210,6 +213,13 @@
   "defaultLocale": "en",
   "translations": {
     "nl": {
+      "Ticket prices": "Ticketprijzen",
+      "60 minutes": "60 minuten",
+      "90 minutes": "90 minuten",
+      "120 minutes": "120 minuten",
+      "from": "vanaf",
+      "Per person. Tax and fees may be added at checkout. Prices checked on": "Per persoon. Bij het afrekenen kunnen belastingen en kosten worden toegevoegd. Prijzen gecontroleerd op",
+      "Per person, tax included. Prices checked on": "Per persoon, inclusief btw. Prijzen gecontroleerd op",
       ", then lets those teams compete across": ", laat die teams vervolgens concurreren",
       ", use the group-event pages or contact form so Time Mission can match the visit format to the group size and occasion beforehand.": ", gebruik de pagina's met groepsevenementen of het contactformulier, zodat Time Mission het bezoekformaat vooraf kan afstemmen op de groepsgrootte en gelegenheid.",
       ", using hashed data to measure campaign performance.": ", met behulp van gehashte gegevens om de campagneprestaties te meten.",
@@ -1423,6 +1433,13 @@
       "Coworkers getting ready to throw balls in the Big Bang room at Time Mission": "Collega’s maken zich klaar om ballen te gooien in de Big Bang-kamer bij Time Mission"
     },
     "fr": {
+      "Ticket prices": "Prix des billets",
+      "60 minutes": "60 minutes",
+      "90 minutes": "90 minutes",
+      "120 minutes": "120 minutes",
+      "from": "à partir de",
+      "Per person. Tax and fees may be added at checkout. Prices checked on": "Par personne. Des taxes et des frais peuvent s'ajouter au moment du paiement. Prix vérifiés le",
+      "Per person, tax included. Prices checked on": "Par personne, TVA comprise. Prix vérifiés le",
       ", then lets those teams compete across": ", puis permet à ces équipes de s'affronter",
       ", use the group-event pages or contact form so Time Mission can match the visit format to the group size and occasion beforehand.": ", d'utiliser les pages d'événements de groupe ou le formulaire de contact afin que Time Mission puisse adapter au préalable le format de visite à la taille et à l'occasion du groupe.",
       ", using hashed data to measure campaign performance.": ", en utilisant des données hachées pour mesurer les performances de la campagne.",
@@ -2636,6 +2653,13 @@
       "Coworkers getting ready to throw balls in the Big Bang room at Time Mission": "Des collègues s’apprêtent à lancer des balles dans la salle Big Bang chez Time Mission"
     },
     "es": {
+      "Ticket prices": "Precios de las entradas",
+      "60 minutes": "60 minutos",
+      "90 minutes": "90 minutos",
+      "120 minutes": "120 minutos",
+      "from": "desde",
+      "Per person. Tax and fees may be added at checkout. Prices checked on": "Por persona. Es posible que se añadan impuestos y cargos al pagar. Precios consultados el",
+      "Per person, tax included. Prices checked on": "Por persona, impuestos incluidos. Precios consultados el",
       ", then lets those teams compete across": ", luego permite que esos equipos compitan en",
       ", use the group-event pages or contact form so Time Mission can match the visit format to the group size and occasion beforehand.": ", use las páginas de eventos grupales o el formulario de contacto para que Time Mission pueda hacer coincidir el formato de visita con el tamaño del grupo y la ocasión de antemano.",
       ", using hashed data to measure campaign performance.": ", utilizando datos hash para medir el rendimiento de la campaña.",
@@ -3853,12 +3877,6 @@
     "us": {
       "translations": {
         "es": {
-          "Ticket prices": "Precios de las entradas",
-          "60 minutes": "60 minutos",
-          "90 minutes": "90 minutos",
-          "120 minutes": "120 minutos",
-          "from": "desde",
-          "Per person. Tax and fees may be added at checkout. Prices checked on": "Por persona. Es posible que se añadan impuestos y cargos al pagar. Precios consultados el",
           "Rated": "Calificación de",
           "out of 5 on": "de 5 en",
           "based on": "según",

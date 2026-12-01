@@ -163,7 +163,7 @@ export function localBusinessNode(loc: LocationRecord, canonicalPath: string, no
         node.makesOffer = prices.sessions.map((session) => ({
             '@type': 'Offer',
             name: `${session.minutes} minute session`,
-            description: `Lowest standard price per person, before tax and fees. Checked ${prices.checkedOn}.`,
+            description: `Lowest standard price per person, ${prices.taxIncluded ? 'tax included' : 'before tax and fees'}. Checked ${prices.checkedOn}.`,
             price: session.price.toFixed(2),
             priceCurrency: prices.currency,
             url: prices.checkoutUrl,

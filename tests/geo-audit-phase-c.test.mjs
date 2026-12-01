@@ -90,11 +90,13 @@ describe('price sources', () => {
 });
 
 describe('stored prices', () => {
-    it('are dated and belong to open US venues', () => {
+    it('are dated, belong to open venues and use the region\'s currency', () => {
         for (const [slug, entry] of Object.entries(priceFile.venues)) {
             const location = bySlug(slug);
-            expect(location.region).toBe('us');
             expect(location.status).toBe('open');
+            expect(entry.currency).toBe(location.region === 'us' ? 'USD' : 'EUR');
+            // US checkouts add tax; the European ones show it in the price.
+            expect(entry.taxIncluded).toBe(location.region !== 'us');
             expect(entry.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
             expect(entry.sessions.length).toBeGreaterThan(0);
             for (const session of entry.sessions) expect(session.price).toBeGreaterThan(0);
@@ -126,6 +128,14 @@ describe('prices on the venue page', () => {
         expect(translatable).not.toMatch(/\$|\d{4}-\d{2}-\d{2}/);
     });
 
+    it('shows euros and says tax is included for a European venue', () => {
+        const html = locationPricesHtml(bySlug('brussels'));
+        expect(html).toContain('€24.99');
+        expect(html).toContain('Per person, tax included.');
+        expect(html).not.toContain('$');
+        expect(localBusinessNode(bySlug('brussels'), '/brussels').makesOffer[0]).toMatchObject({ priceCurrency: 'EUR', price: '24.99' });
+    });
+
     it('shows nothing for a venue with no price, a coming-soon venue or a venue that closes', () => {
         expect(locationPricesHtml({ ...bySlug('houston'), slug: 'no-such-venue' })).toBe('');
         expect(locationPricesHtml(bySlug('boston'))).toBe('');
@@ -142,14 +152,20 @@ describe('prices on the venue page', () => {
     });
 
     it('lists a dollar amount in the AI files for every priced venue and no other', () => {
-        const us = locations.filter((location) => location.region === 'us');
-        const lines = ticketPriceMarkdown(us).filter((line) => line.startsWith('| ') && line.includes('$'));
-        expect(lines).toHaveLength(Object.keys(priceFile.venues).length);
-        expect(lines.find((line) => line.startsWith('| West Nyack |'))).toContain('see checkout');
-        expect(ticketPriceMarkdown(locations.filter((location) => location.region !== 'us'))).toEqual([]);
+        const priced = (region, symbol) =>
+            ticketPriceMarkdown(locations.filter((location) => (location.region === 'us') === (region === 'us')))
+                .filter((line) => line.startsWith('| ') && line.includes(symbol));
+        const count = (region) => Object.keys(priceFile.venues).filter((slug) => (bySlug(slug).region === 'us') === (region === 'us')).length;
+        expect(priced('us', '$')).toHaveLength(count('us'));
+        expect(priced('us', '€')).toHaveLength(0);
+        expect(priced('eu', '€')).toHaveLength(count('eu'));
+        expect(priced('eu', '$')).toHaveLength(0);
+        expect(priced('eu', '€').find((line) => line.startsWith('| Antwerp |'))).toContain('see checkout');
+        expect(ticketPriceMarkdown([{ slug: 'no-such-venue', status: 'open', shortName: 'Nowhere' }])).toEqual([]);
     });
 
     it('fills the price and rating tokens in every venue partial', () => {
+        expect(applyLocationPageCopy(read('src/partials/antwerp-main.frag.txt'), bySlug('antwerp'), 'Now Open').html).toContain('€28.00');
         for (const partial of ['philadelphia', 'west-nyack', 'mount-prospect', 'lincoln', 'manassas', 'houston']) {
             const raw = read(`src/partials/${partial}-main.frag.txt`);
             expect(raw).toContain('{{LOCATION_RATING}}{{LOCATION_PRICES}}');

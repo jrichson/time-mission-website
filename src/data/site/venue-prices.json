@@ -1,12 +1,13 @@
 {
   "_note": "Written by scripts/read-venue-prices.mjs from each venue checkout. Do not edit by hand.",
-  "currency": "USD",
-  "basis": "Lowest standard price per person for each session length, before tax and fees.",
+  "basis": "Lowest standard price per person for each session length. taxIncluded says whether tax is in the price.",
   "venues": {
     "mount-prospect": {
       "checkedOn": "2026-11-30",
       "checkoutUrl": "https://book.mountprospect.timemission.com/timemissionmountprospect/onlinecheckout/en-us/home",
       "provider": "roller",
+      "currency": "USD",
+      "taxIncluded": false,
       "sessions": [
         {
           "minutes": 60,
@@ -26,6 +27,8 @@
       "checkedOn": "2026-11-30",
       "checkoutUrl": "https://book.philadelphia.timemission.com/timemissionphiladelphiapa/onlinecheckout/en-us/home",
       "provider": "roller",
+      "currency": "USD",
+      "taxIncluded": false,
       "sessions": [
         {
           "minutes": 60,
@@ -45,6 +48,8 @@
       "checkedOn": "2026-11-30",
       "checkoutUrl": "https://timemission-palisades.briqbookings.com",
       "provider": "confirmed-by-venue",
+      "currency": "USD",
+      "taxIncluded": false,
       "sessions": [
         {
           "minutes": 60,
@@ -53,6 +58,10 @@
         {
           "minutes": 90,
           "price": 34.99
+        },
+        {
+          "minutes": 120,
+          "price": 39.99
         }
       ]
     },
@@ -60,6 +69,8 @@
       "checkedOn": "2026-11-30",
       "checkoutUrl": "https://bookings.clubspeed.com/R1/R1LINCOLN?filters=959",
       "provider": "clubspeed",
+      "currency": "USD",
+      "taxIncluded": false,
       "sessions": [
         {
           "minutes": 60,
@@ -79,6 +90,8 @@
       "checkedOn": "2026-11-30",
       "checkoutUrl": "https://book.manassas.timemission.com/timemissionmanassasmall/onlinecheckout/en-us/home",
       "provider": "roller",
+      "currency": "USD",
+      "taxIncluded": false,
       "sessions": [
         {
           "minutes": 60,
@@ -98,6 +111,8 @@
       "checkedOn": "2026-11-30",
       "checkoutUrl": "https://book.houston.timemission.com/timemissionhouston/onlinecheckout/en-us/home",
       "provider": "roller",
+      "currency": "USD",
+      "taxIncluded": false,
       "sessions": [
         {
           "minutes": 60,
@@ -113,10 +128,29 @@
         }
       ]
     },
+    "antwerp": {
+      "checkedOn": "2026-11-30",
+      "checkoutUrl": "https://www.experience-factory.com/antwerp/online-booking/#your-group=groups-of-friends&your-favorite-experience=time-mission",
+      "provider": "confirmed-by-venue",
+      "currency": "EUR",
+      "taxIncluded": true,
+      "sessions": [
+        {
+          "minutes": 60,
+          "price": 28
+        },
+        {
+          "minutes": 90,
+          "price": 42
+        }
+      ]
+    },
     "orland-park": {
       "checkedOn": "2026-11-30",
       "checkoutUrl": "https://book.orlandpark.timemission.com/timemissionorlandpark/onlinecheckout/en-us/home",
       "provider": "roller",
+      "currency": "USD",
+      "taxIncluded": false,
       "sessions": [
         {
           "minutes": 60,
@@ -132,10 +166,54 @@
         }
       ]
     },
+    "brussels": {
+      "checkedOn": "2026-11-30",
+      "checkoutUrl": "https://ecom.roller.app/terminal1/timemission/nl/products",
+      "provider": "confirmed-by-venue",
+      "currency": "EUR",
+      "taxIncluded": true,
+      "sessions": [
+        {
+          "minutes": 60,
+          "price": 24.99
+        },
+        {
+          "minutes": 90,
+          "price": 30.99
+        },
+        {
+          "minutes": 120,
+          "price": 35.99
+        }
+      ]
+    },
+    "eindhoven": {
+      "checkedOn": "2026-11-30",
+      "checkoutUrl": "https://ecom.roller.app/timemissioneindhoven/onlinecheckout/en/products",
+      "provider": "roller",
+      "currency": "EUR",
+      "taxIncluded": true,
+      "sessions": [
+        {
+          "minutes": 60,
+          "price": 24.95
+        },
+        {
+          "minutes": 90,
+          "price": 29.95
+        },
+        {
+          "minutes": 120,
+          "price": 34.95
+        }
+      ]
+    },
     "dallas": {
       "checkedOn": "2026-11-30",
       "checkoutUrl": "https://ecom.roller.app/TimeMissiondallas/onlinecheckout/en-US/products",
       "provider": "roller",
+      "currency": "USD",
+      "taxIncluded": false,
       "sessions": [
         {
           "minutes": 60,
@@ -155,6 +233,8 @@
       "checkedOn": "2026-11-30",
       "checkoutUrl": "https://www.superchargednj.com/book-time-mission/",
       "provider": "confirmed-by-venue",
+      "currency": "USD",
+      "taxIncluded": false,
       "sessions": [
         {
           "minutes": 60,

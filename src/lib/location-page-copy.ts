@@ -3,7 +3,7 @@ import faqData from '../data/site/location-page-faqs.json';
 import { locationPurchaseTermsFaq } from './location-policy-faq';
 import { hasTicketBooking, locationOpeningDateText, locationOpeningLabel } from './location-status';
 import { locationSignupUrl } from './location-view';
-import { formatUsd, venuePrices } from './venue-prices';
+import { formatPrice, priceBasisNote, venuePrices } from './venue-prices';
 
 /**
  * Copy on a venue page that comes from the location record: the H1, the local opening
@@ -47,7 +47,7 @@ export function locationPricesHtml(location: LocationRecord): string {
     const rows = prices.sessions
         .map(
             (session) =>
-                `                    <li><span class="location-prices-length">${session.minutes} minutes</span> <span class="location-prices-from">from</span> <strong data-page-i18n="ignore">${formatUsd(session.price)}</strong></li>`,
+                `                    <li><span class="location-prices-length">${session.minutes} minutes</span> <span class="location-prices-from">from</span> <strong data-page-i18n="ignore">${formatPrice(session.price, prices.currency)}</strong></li>`,
         )
         .join('\n');
     return `            <div class="location-prices" data-tm-location-prices="${escapeHtml(location.slug)}">
@@ -55,7 +55,7 @@ export function locationPricesHtml(location: LocationRecord): string {
                 <ul class="location-prices-list">
 ${rows}
                 </ul>
-                <p class="location-prices-note">Per person. Tax and fees may be added at checkout. Prices checked on <time data-page-i18n="ignore" datetime="${escapeHtml(prices.checkedOn)}">${escapeHtml(prices.checkedOn)}</time></p>
+                <p class="location-prices-note">${priceBasisNote(prices)} <time data-page-i18n="ignore" datetime="${escapeHtml(prices.checkedOn)}">${escapeHtml(prices.checkedOn)}</time></p>
             </div>
 `;
 }

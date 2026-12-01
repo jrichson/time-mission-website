@@ -80,3 +80,17 @@ export function sessionPricesFrom(provider, payload) {
   if (provider === 'clubspeed') return clubSpeedSessionPrices(payload);
   return [];
 }
+
+/** True only when every standard Roller ticket is sold tax-inclusive (EU checkouts). */
+export function rollerTaxIncluded(products) {
+  if (!Array.isArray(products)) return false;
+  const tickets = products
+    .filter((group) => group?.type === 'sessionpass' && /^\d+ Minutes?( Session)?$/i.test(String(group.name || '').trim()))
+    .flatMap((group) => group.products || []);
+  return tickets.length > 0 && tickets.every((ticket) => ticket.isTaxInclusive === true);
+}
+
+/** Checkout currency by region: the US venues sell in dollars, the European ones in euros. */
+export function currencyFor(location) {
+  return location.region === 'us' ? 'USD' : 'EUR';
+}
