@@ -148,7 +148,7 @@ export interface SitePage {
    */
   path: string;
   /**
-   * Published in CMS means this metadata is approved. It is Live after deploy when the static public site rebuilds.
+   * Approved changes go live at the next deploy, when the public site rebuilds.
    */
   published?: boolean | null;
   /**
@@ -189,7 +189,7 @@ export interface AnnouncementBanner {
    */
   title: string;
   /**
-   * Published in CMS means approved. It is Live after deploy when the static public site rebuilds.
+   * Approved changes go live at the next deploy, when the public site rebuilds.
    */
   published?: boolean | null;
   /**
@@ -351,7 +351,7 @@ export interface LocationDetail {
     | 'edison'
     | 'scottsdale';
   /**
-   * Published in CMS means approved. Address and hours are Live after deploy when the static public site rebuilds.
+   * Approved changes go live at the next deploy, when the public site rebuilds.
    */
   published?: boolean | null;
   /**
@@ -602,7 +602,7 @@ export interface LocationDetail {
 export interface BlogPost {
   id: number;
   /**
-   * Published in CMS means approved. It is Live after deploy when the static public site rebuilds.
+   * Approved changes go live at the next deploy, when the public site rebuilds.
    */
   published?: boolean | null;
   /**
@@ -773,7 +773,7 @@ export interface Landing {
    */
   template: 'paid_social_campaign' | 'local_venue_city' | 'group_event';
   /**
-   * Published in CMS means approved. It is Live after deploy when the static public site rebuilds.
+   * Approved changes go live at the next deploy, when the public site rebuilds.
    */
   published?: boolean | null;
   /**

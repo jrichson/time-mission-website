@@ -40,14 +40,14 @@ describe('CMS admin experience', () => {
     expect(home).toContain("href: '/announcements'");
     expect(home).toContain("href: '/search'");
     expect(home).toContain("href: '/access'");
-    expect(home).toContain('Edit locations in bulk');
-    expect(login).toContain('Enter Mission Control');
+    expect(home).toContain('Venue hours and details');
+    expect(login).toContain('Sign in to edit the website.');
     expect(setup).toContain('Create the CMS owner.');
-    expect(setup).toContain('no CMS users');
-    expect(blog).toContain('Stories, not database records.');
-    expect(announcements).toContain('Edit every announcement together.');
-    expect(search).toContain('Edit page previews in bulk.');
-    expect(access).toContain('CMS access without the control panel.');
+    expect(setup).toContain('before any account exists');
+    expect(blog).toContain('title="Blog posts"');
+    expect(announcements).toContain('Website announcements');
+    expect(search).toContain('Search previews (titles and descriptions)');
+    expect(access).toContain('title="People and access"');
     expect(payloadAdmin).toContain('DeprecatedPayloadAdminPage');
     expect(payloadAdmin).toContain("redirect('/')");
     expect(payloadAdmin).not.toContain('RootPage');
@@ -65,7 +65,7 @@ describe('CMS admin experience', () => {
     const bulkStyles = read('cms/app/locations/bulk/page.module.css');
     const guides = read('cms/components/AdminCollectionGuides.tsx');
 
-    expect(bulkPage).toContain('Save all location changes');
+    expect(bulkPage).toContain('Save changes');
     expect(bulkPage).toContain('payload.db.beginTransaction()');
     expect(bulkPage).toContain('payload.db.commitTransaction(transactionID)');
     expect(bulkPage).toContain('payload.db.rollbackTransaction(transactionID)');

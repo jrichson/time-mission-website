@@ -1,37 +1,164 @@
-.history {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 1180px);
-  margin: 18px auto 40px;
-  border: 1px solid rgba(248, 244, 238, 0.14);
-  border-radius: 18px;
+.shell {
+  min-height: 100dvh;
   background:
-    linear-gradient(145deg, rgba(248, 244, 238, 0.05), rgba(248, 244, 238, 0.012)),
-    rgba(9, 9, 9, 0.94);
-  padding: 20px 22px;
+    linear-gradient(rgba(248, 244, 238, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(248, 244, 238, 0.03) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 122, 50, 0.08), transparent 340px),
+    #050505;
+  background-size: 72px 72px, 72px 72px, auto, auto;
+  color: #f8f4ee;
+  font-family: var(--font-geist-sans), "Plus Jakarta Sans", sans-serif;
+  padding: 18px 18px 72px;
 }
 
-.history h2 {
-  margin: 4px 0 6px;
-  font-size: 1.1rem;
+.shell,
+.shell * {
+  box-sizing: border-box;
+}
+
+.content {
+  display: grid;
+  gap: 20px;
+  width: min(100%, 1180px);
+  margin-inline: auto;
+}
+
+.panel {
+  border: 1px solid rgba(248, 244, 238, 0.12);
+  border-radius: 20px;
+  background: rgba(17, 17, 18, 0.92);
+  padding: 22px 24px;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  font-weight: 740;
+}
+
+/* Status message after a deploy request */
+.notice {
+  display: grid;
+  gap: 4px;
+  border: 1px solid rgba(248, 244, 238, 0.14);
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+
+.notice strong {
+  font-size: 1rem;
+}
+
+.notice p {
+  margin: 0;
+  color: rgba(248, 244, 238, 0.82);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.noticeSuccess {
+  border-color: rgba(88, 196, 120, 0.5);
+  background: rgba(88, 196, 120, 0.1);
+}
+
+.noticeWarning {
+  border-color: rgba(240, 190, 70, 0.5);
+  background: rgba(240, 190, 70, 0.1);
+}
+
+.noticeError {
+  border-color: rgba(235, 90, 80, 0.55);
+  background: rgba(235, 90, 80, 0.12);
+}
+
+/* Deploy buttons */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.actions form {
+  margin: 0;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  border: 1px solid rgba(248, 244, 238, 0.18);
+  border-radius: 999px;
+  background: transparent;
+  color: #f8f4ee;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 720;
+  padding: 0 22px;
+  text-decoration: none;
+  transition: background 150ms ease-out, border-color 150ms ease-out;
+}
+
+.primary {
+  border-color: #ff7a32;
+  background: #ff7a32;
+  color: #180904;
+}
+
+.primary:hover:not(:disabled) {
+  background: #ff8e52;
+}
+
+.secondary:hover {
+  border-color: rgba(248, 244, 238, 0.34);
+  background: rgba(248, 244, 238, 0.06);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.table a:focus-visible {
+  outline: 2px solid #7ee7f2;
+  outline-offset: 2px;
+}
+
+.primary:disabled {
+  border-color: rgba(248, 244, 238, 0.16);
+  background: rgba(248, 244, 238, 0.08);
+  color: rgba(248, 244, 238, 0.55);
+  cursor: not-allowed;
+}
+
+.note {
+  max-width: 760px;
+  margin: 14px 0 0;
+  color: rgba(248, 244, 238, 0.7);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Recent deploys */
+.tableWrap {
+  overflow-x: auto;
 }
 
 .meta {
-  color: rgba(248, 244, 238, 0.62);
-  font-size: 0.8rem;
+  color: rgba(248, 244, 238, 0.66);
+  font-size: 0.875rem;
 }
 
 .table {
   width: 100%;
-  margin-top: 12px;
+  min-width: 620px;
   border-collapse: collapse;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
 }
 
 .table th,
 .table td {
   border-top: 1px solid rgba(248, 244, 238, 0.1);
-  padding: 9px 12px 9px 0;
+  padding: 10px 14px 10px 0;
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
@@ -39,16 +166,21 @@
 
 .table thead th {
   border-top: 0;
-  color: rgba(248, 244, 238, 0.5);
-  font-weight: 600;
+  color: rgba(248, 244, 238, 0.6);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.table a {
+  color: inherit;
 }
 
 .badge {
   display: inline-block;
   border-radius: 999px;
-  padding: 2px 9px;
-  font-weight: 650;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 10px;
 }
 
 .success {
@@ -68,9 +200,29 @@
 
 .muted {
   background: rgba(248, 244, 238, 0.08);
-  color: rgba(248, 244, 238, 0.7);
+  color: rgba(248, 244, 238, 0.75);
 }
 
-.table a {
-  color: inherit;
+@media (max-width: 520px) {
+  .shell {
+    padding: 10px 10px 56px;
+  }
+
+  .panel {
+    padding: 18px 16px;
+  }
+
+  .actions > * ,
+  .actions form,
+  .actions button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .secondary {
+    transition: none;
+  }
 }

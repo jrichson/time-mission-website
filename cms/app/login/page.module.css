@@ -48,7 +48,7 @@
   background: rgba(126, 231, 242, 0.08);
   color: #7ee7f2;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   padding: 0 9px;
 }
 
@@ -56,7 +56,7 @@
   margin: 0 0 12px;
   color: #7ee7f2;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 760;
   text-transform: uppercase;
 }
@@ -89,7 +89,7 @@
 
 .form label span {
   color: rgba(248, 244, 238, 0.78);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   font-weight: 740;
 }
 
@@ -120,7 +120,7 @@
   background: #ff7a32;
   color: #190904;
   cursor: pointer;
-  font-size: 0.86rem;
+  font-size: 0.875rem;
   font-weight: 790;
 }
 
@@ -130,7 +130,7 @@
   border-radius: 10px;
   background: rgba(255, 112, 102, 0.08);
   color: #ffc0bb;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   padding: 12px 14px;
 }
@@ -138,6 +138,6 @@
 .note {
   margin: 24px 0 0;
   color: rgba(248, 244, 238, 0.46);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   line-height: 1.55;
 }

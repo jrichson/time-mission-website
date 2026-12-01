@@ -12,8 +12,8 @@ import {
   triggerCmsDeploy,
 } from '../../lib/cms-deploy-gate.js';
 import { isVenueManager } from '../../lib/venue-scope.js';
-import styles from '../home.module.css';
-import deployStyles from './page.module.css';
+import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
+import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,7 +50,7 @@ function formatTime(value: string) {
 type DeployStatusMessage = {
   body: string;
   title: string;
-  tone: 'statusNoticeError' | 'statusNoticeSuccess' | 'statusNoticeWarning';
+  tone: 'noticeError' | 'noticeSuccess' | 'noticeWarning';
 };
 
 async function triggerDeployAction() {
@@ -77,42 +77,42 @@ function statusCopy(status: string | undefined, wait?: string): DeployStatusMess
         minutes > 0 ? `You can start another in about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.` : 'Try again in a few minutes.'
       }`,
       title: 'Deploy already running',
-      tone: 'statusNoticeWarning',
+      tone: 'noticeWarning',
     },
     'log-failed': {
-      body: 'The CMS could not record this deploy in the deploy log, so it did not start. Try again in a moment.',
+      body: 'The CMS could not record this deploy, so it did not start. Try again in a moment.',
       title: 'Deploy not started',
-      tone: 'statusNoticeError',
+      tone: 'noticeError',
     },
     failed: {
-      body: 'The CMS could not reach the deploy hook. Check the deploy service logs before trying again.',
-      title: 'Deploy request failed',
-      tone: 'statusNoticeError',
+      body: 'The CMS could not reach the deploy service. Try again in a few minutes, and tell Time Mission if it keeps failing.',
+      title: 'Deploy did not start',
+      tone: 'noticeError',
     },
     forbidden: {
-      body: 'Your account does not have CMS Deploy Permission. Ask the CMS owner to grant deploy access.',
-      title: 'Deploy blocked',
-      tone: 'statusNoticeWarning',
+      body: 'Your account cannot deploy. Ask the CMS owner to turn on deploy access for you.',
+      title: 'You cannot deploy yet',
+      tone: 'noticeWarning',
     },
     not_configured: {
-      body: 'The deploy trigger is not configured. Keep using the manual deploy path until the hook is connected.',
-      title: 'Deploy not connected',
-      tone: 'statusNoticeWarning',
+      body: 'Deploying from the CMS is not set up yet. Ask Time Mission to publish your changes.',
+      title: 'Deploy not set up',
+      tone: 'noticeWarning',
     },
     'pending-review': {
-      body: 'Venue hours changed by a venue manager are waiting for review. Approve or revert them on Review changes, then deploy.',
-      title: 'Deploy waiting for review',
-      tone: 'statusNoticeWarning',
+      body: 'A venue manager changed something that has not been reviewed. Approve or revert it on Review, then deploy.',
+      title: 'Changes waiting for review',
+      tone: 'noticeWarning',
     },
     'review-check-failed': {
       body: 'The CMS could not check for unreviewed changes, so it did not deploy. Try again in a moment.',
       title: 'Deploy not started',
-      tone: 'statusNoticeError',
+      tone: 'noticeError',
     },
     triggered: {
-      body: 'The deploy runner is rebuilding both sites from the code that is already live, with the current CMS content. Each site updates only if its checks pass, usually within 15 minutes. Follow it under Recent deploys.',
+      body: 'Both websites are rebuilding with the approved changes. This usually takes about 15 minutes. Follow it under Recent deploys.',
       title: 'Deploy request sent',
-      tone: 'statusNoticeSuccess',
+      tone: 'noticeSuccess',
     },
   };
 
@@ -120,7 +120,7 @@ function statusCopy(status: string | undefined, wait?: string): DeployStatusMess
 }
 
 export const metadata = {
-  title: 'Deploy gate - Time Mission CMS',
+  title: 'Deploy - Time Mission CMS',
   robots: {
     follow: false,
     index: false,
@@ -146,146 +146,96 @@ export default async function DeployPage({ searchParams }: PageProps) {
   };
   const publicSiteOrigin = process.env.PAYLOAD_PUBLIC_SITE_ORIGIN?.trim().replace(/\/+$/, '') || 'https://www.timemission.com';
 
+  const note = !canDeploy
+    ? 'Your account cannot deploy. Ask the CMS owner to turn on deploy access for you.'
+    : owner
+      ? null
+      : `You can deploy once every ${COOLDOWN_MINUTES} minutes.`;
+
   return (
     <main className={styles.shell}>
-      <nav className={styles.topbar} aria-label="CMS shortcuts">
-        <Link className={styles.brandMark} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-        <div className={styles.topbarActions}>
-          <Link href="/">Back to Mission Control</Link>
-        </div>
-      </nav>
+      <CmsTopbar crumbs={[{ label: 'Deploy' }]} current="deploy" user={user} />
+      <PageIntro title="Publish to the website">
+        Deploy puts every approved change on timemission.com and timemission.eu. Changes not yet approved stay off.
+      </PageIntro>
 
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Deploy</span>
-      </nav>
-
-      {message ? (
-        <section className={`${styles.statusNotice} ${styles[message.tone]}`} role="status" aria-live="polite">
-          <div>
-            <span>Deploy status</span>
+      <div className={styles.content}>
+        {message ? (
+          <section className={`${styles.notice} ${styles[message.tone]}`} role="status" aria-live="polite">
             <strong>{message.title}</strong>
-          </div>
-          <p>{message.body}</p>
-        </section>
-      ) : null}
+            <p>{message.body}</p>
+          </section>
+        ) : null}
 
-      <section className={styles.hero} aria-labelledby="deploy-title">
-        <div className={styles.heroCopy}>
-          <p className={styles.kicker}>Release control</p>
-          <h1 id="deploy-title">Publish approved CMS changes deliberately</h1>
-          <p className={styles.lede}>
-            A deploy rebuilds both sites from the code that is already live, with the current CMS content. It publishes
-            only approved changes and never ships new code. Each site updates only if its checks pass.
-          </p>
+        <section className={styles.panel} aria-label="Deploy">
           <div className={styles.actions}>
             <form action={triggerDeployAction}>
-              <button className={styles.primaryAction} disabled={!canDeploy || pendingReview > 0} type="submit">
+              <button className={styles.primary} disabled={!canDeploy || pendingReview > 0} type="submit">
                 Trigger site deploy
               </button>
             </form>
             {pendingReview > 0 ? (
-              <Link className={styles.secondaryAction} href="/review">
+              <Link className={styles.secondary} href="/review">
                 Review {pendingReview} {pendingReview === 1 ? 'change' : 'changes'}
               </Link>
             ) : null}
-            <a className={styles.secondaryAction} href={publicSiteOrigin} rel="noreferrer" target="_blank">
+            <a className={styles.secondary} href={publicSiteOrigin} rel="noreferrer" target="_blank">
               Open public site
             </a>
           </div>
-        </div>
-
-        <aside className={styles.publishPanel} aria-label="Deploy permission status">
-          <p className={styles.panelLabel}>Deploy access</p>
-          <ol className={styles.stepList}>
-            <li>Published in CMS</li>
-            <li>Deploy permission checked</li>
-            <li>Remote deploy triggered</li>
-            <li>Live after deploy</li>
-          </ol>
-          <p className={styles.panelNote}>
-            {message?.body ||
-              (canDeploy
-                ? owner
-                  ? 'You can trigger deploys from this account.'
-                  : `You can trigger deploys from this account, one every ${COOLDOWN_MINUTES} minutes.`
-                : 'Ask the CMS owner to grant deploy permission.')}
+          <p className={styles.note}>
+            {note ? `${note} ` : ''}Each site is checked before it goes live. If a check fails, that site keeps its
+            current version. When the deploy shows Live, open the site to confirm your change.
           </p>
-        </aside>
-      </section>
+        </section>
 
-      <section className={styles.statGrid} aria-label="Deploy safeguards">
-        <article className={styles.statCard}>
-          <span>Current account</span>
-          <strong>{canDeploy ? 'Ready' : 'Locked'}</strong>
-          <p>{canDeploy ? 'This user can trigger the remote deploy runner.' : 'Owner approval is required before deploy.'}</p>
-        </article>
-        <article className={styles.statCard}>
-          <span>Release state</span>
-          <strong>Content only</strong>
-          <p>Deploys rebuild the code already live. New code still goes out only through a full release.</p>
-        </article>
-        <article className={styles.statCard}>
-          <span>Remote runner</span>
-          <strong>Checked before upload</strong>
-          <p>Both sites are built and tested first. A site that fails its checks keeps its current version.</p>
-        </article>
-        <article className={styles.statCard}>
-          <span>Final check</span>
-          <strong>Open the site</strong>
-          <p>After the runner finishes, open the public site and confirm the published change is visible.</p>
-        </article>
-      </section>
-
-      <section className={deployStyles.history} aria-labelledby="deploy-history-title">
-        <p className={styles.panelLabel}>Deploy log</p>
-        <h2 id="deploy-history-title">Recent deploys</h2>
-        {deploys.length ? (
-          <table className={deployStyles.table}>
-            <thead>
-              <tr>
-                <th scope="col">Started</th>
-                <th scope="col">By</th>
-                <th scope="col">Outcome</th>
-                <th scope="col">Released code rebuilt</th>
-              </tr>
-            </thead>
-            <tbody>
-              {deploys.map((entry) => {
-                const run = runs.get(String(entry.id));
-                const outcome = deployOutcome(entry, run);
-                return (
-                  <tr key={entry.id}>
-                    <td>{formatTime(entry.createdAt)}</td>
-                    <td>{startedBy(entry)}</td>
-                    <td>
-                      <span className={`${deployStyles.badge} ${deployStyles[outcome.tone]}`}>{outcome.label}</span>{' '}
-                      <span className={deployStyles.meta}>
-                        {outcome.detail}
-                        {run?.url && !venueManager ? (
-                          <>
-                            {' '}
-                            <a href={run.url} rel="noreferrer" target="_blank">
-                              Open run
-                            </a>
-                          </>
-                        ) : null}
-                      </span>
-                    </td>
-                    <td className={deployStyles.meta}>{entry.liveCommits || 'Unknown'}</td>
+        <section className={styles.panel} aria-labelledby="deploy-history-title">
+          <h2 id="deploy-history-title">Recent deploys</h2>
+          {deploys.length ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">Started</th>
+                    <th scope="col">By</th>
+                    <th scope="col">Outcome</th>
+                    <th scope="col">Website version</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        ) : (
-          <p className={deployStyles.meta}>No deploys have been started from the CMS yet.</p>
-        )}
-      </section>
+                </thead>
+                <tbody>
+                  {deploys.map((entry) => {
+                    const run = runs.get(String(entry.id));
+                    const outcome = deployOutcome(entry, run);
+                    return (
+                      <tr key={entry.id}>
+                        <td>{formatTime(entry.createdAt)}</td>
+                        <td>{startedBy(entry)}</td>
+                        <td>
+                          <span className={`${styles.badge} ${styles[outcome.tone]}`}>{outcome.label}</span>{' '}
+                          <span className={styles.meta}>
+                            {outcome.detail}
+                            {run?.url && !venueManager ? (
+                              <>
+                                {' '}
+                                <a href={run.url} rel="noreferrer" target="_blank">
+                                  Open run
+                                </a>
+                              </>
+                            ) : null}
+                          </span>
+                        </td>
+                        <td className={styles.meta}>{entry.liveCommits || 'Unknown'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className={styles.meta}>No deploys have been started from the CMS yet.</p>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

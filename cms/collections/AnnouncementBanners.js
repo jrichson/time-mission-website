@@ -204,14 +204,14 @@ export const AnnouncementBanners = {
       name: 'published',
       type: 'checkbox',
       defaultValue: false,
-      label: 'Published in CMS',
+      label: 'Approved',
       access: { create: notVenueManager, update: notVenueManager },
       admin: {
         position: 'sidebar',
         components: {
           Cell: '/components/AdminListCells.tsx#PublishedStatusCell',
         },
-        description: 'Published in CMS means approved. It is Live after deploy when the static public site rebuilds.',
+        description: 'Approved changes go live at the next deploy, when the public site rebuilds.',
       },
     },
     NEEDS_REVIEW_FIELD,

@@ -34,6 +34,10 @@ export function proxy(request: NextRequest) {
       destination = '/search';
     } else if (collection === 'user-invites' || collection === 'users') {
       destination = '/access';
+    } else if (collection === 'cms-deploys') {
+      destination = '/deploy';
+    } else if (collection === 'media') {
+      destination = '/blog';
     }
   }
 

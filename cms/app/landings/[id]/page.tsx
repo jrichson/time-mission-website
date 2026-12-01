@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
 import type { Landing } from '../../../payload-types';
 import { requireCmsUser } from '../../../lib/cms-auth';
 import { saveLandingPage } from './actions';
@@ -20,13 +21,13 @@ const ctaOptions = [
   ['groups', 'View group events'],
   ['contact', 'Contact Time Mission'],
   ['gift_cards', 'Buy gift cards'],
-  ['external', 'Open an external URL'],
+  ['external', 'Go to another website'],
 ] as const;
 
 function message(status: string | undefined): string {
   const messages: Record<string, string> = {
-    'external-url': 'Add a complete https:// URL for an external CTA.',
-    'required-fields': 'Complete every required field and use an approved /assets/ image path.',
+    'external-url': 'Add a full web address starting with https:// for the button.',
+    'required-fields': 'Fill in every required field. The social image must be a path that starts with /assets/.',
     'slug-exists': 'That public page URL is already in use.',
   };
   return status ? messages[status] || '' : '';
@@ -55,37 +56,19 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
 
   return (
     <main className={workspaceStyles.shell}>
-      <nav className={workspaceStyles.topbar} aria-label="CMS shortcuts">
-        <Link className={workspaceStyles.brand} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-        <nav aria-label="Landing actions">
-          <Link href="/landings">All landing pages</Link>
-          <Link href={`/preview/landings/${landing.id}`}>Preview</Link>
-          <Link href="/deploy">Deploy</Link>
-        </nav>
-      </nav>
+      <CmsTopbar
+        action={<Link href={`/preview/landings/${landing.id}`}>Preview</Link>}
+        crumbs={[{ href: '/landings', label: 'Landing pages' }, { label: landing.title }]}
+        user={user}
+      />
 
-      <nav className={workspaceStyles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/landings">Landing pages</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{landing.title}</span>
-      </nav>
-
-      <header className={workspaceStyles.header}>
-        <div>
-          <p className={workspaceStyles.kicker}>Edit campaign page</p>
-          <h1>{landing.title}</h1>
-          <p>Update the public copy and release controls, then preview the actual landing layout.</p>
-        </div>
-        <div className={workspaceStyles.headerFact}>
-          <span>Current state</span>
-          <strong>{landing.published ? 'Published in CMS' : 'Draft'}</strong>
-        </div>
-      </header>
+      <PageIntro
+        fact={{ label: 'Status', value: landing.published ? 'Approved' : 'Draft' }}
+        label="Landing page"
+        title={landing.title}
+      >
+        Edit the words and button, save, then preview how the page will look.
+      </PageIntro>
 
       <section className={workspaceStyles.workspace}>
         <form action={saveLandingPage} className={styles.form}>
@@ -99,18 +82,17 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
-                <span>Public identity</span>
-                <h2>Page and URL</h2>
+                <h2>Page name and address</h2>
               </div>
-              <p>The URL stays under /c/. Changing it changes the public destination after deploy.</p>
+              <p>The address always starts with /c/. A new address takes effect at the next deploy.</p>
             </div>
             <div className={styles.fields}>
               <label>
-                <span>Internal page title</span>
+                <span>Page name (only you see this)</span>
                 <input defaultValue={landing.title} maxLength={120} name="title" required />
               </label>
               <label>
-                <span>Public page URL</span>
+                <span>Page address</span>
                 <div className={styles.slug}>
                   <small>/c/</small>
                   <input
@@ -128,10 +110,9 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
-                <span>Public copy</span>
-                <h2>Headline and proof</h2>
+                <h2>Words on the page</h2>
               </div>
-              <p>These fields are shown directly in the landing page design.</p>
+              <p>Shown on the page exactly as written.</p>
             </div>
             <div className={styles.fields}>
               <label className={styles.full}>
@@ -149,7 +130,7 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
               </label>
               {[0, 1, 2].map((index) => (
                 <label key={index}>
-                  <span>Proof point {index + 1}</span>
+                  <span>Reason to book {index + 1}</span>
                   <input defaultValue={bullets[index] || ''} maxLength={180} name={`bullet${index + 1}`} />
                 </label>
               ))}
@@ -159,14 +140,13 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
-                <span>Primary action</span>
-                <h2>What visitors should do</h2>
+                <h2>Main button</h2>
               </div>
-              <p>Choose the existing website action or a deliberate external destination.</p>
+              <p>Choose what happens when a visitor presses the button.</p>
             </div>
             <div className={styles.fields}>
               <label>
-                <span>Button label</span>
+                <span>Button text</span>
                 <input
                   defaultValue={landing.content.primaryCtaLabel}
                   maxLength={80}
@@ -175,7 +155,7 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
                 />
               </label>
               <label>
-                <span>Button destination</span>
+                <span>Button opens</span>
                 <select defaultValue={landing.content.ctaSurface} name="ctaSurface">
                   {ctaOptions.map(([value, label]) => (
                     <option key={value} value={value}>{label}</option>
@@ -183,7 +163,7 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
                 </select>
               </label>
               <label className={styles.full}>
-                <span>External CTA URL <small>Only used when external is selected</small></span>
+                <span>Other website address <small>Only used with &quot;Go to another website&quot;</small></span>
                 <input
                   defaultValue={landing.content.ctaExternalUrl || ''}
                   maxLength={2048}
@@ -198,15 +178,14 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
-                <span>Search and release</span>
-                <h2>Approval controls</h2>
+                <h2>Approval and search</h2>
               </div>
-              <p>Published in CMS approves the page for the next deliberate website deploy.</p>
+              <p>Approved pages go live at the next deploy.</p>
             </div>
             <div className={styles.checks}>
               <label>
                 <input defaultChecked={landing.published === true} name="published" type="checkbox" />
-                <span><strong>Published in CMS</strong><small>Build this page on the next deploy.</small></span>
+                <span><strong>Approved</strong><small>Goes live at the next deploy.</small></span>
               </label>
               <label>
                 <input
@@ -214,12 +193,12 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
                   name="includeInSitemap"
                   type="checkbox"
                 />
-                <span><strong>Include in sitemap</strong><small>Allow search engines to discover it.</small></span>
+                <span><strong>Let search engines find it</strong><small>Adds the page to the sitemap.</small></span>
               </label>
             </div>
             <div className={styles.fields}>
               <label>
-                <span>Search title</span>
+                <span>Title in search results</span>
                 <input defaultValue={landing.seo.metaTitle} maxLength={90} name="metaTitle" required />
               </label>
               <label>
@@ -230,7 +209,7 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
                 </select>
               </label>
               <label className={styles.full}>
-                <span>Search description</span>
+                <span>Description in search results</span>
                 <textarea
                   defaultValue={landing.seo.metaDescription}
                   maxLength={220}
@@ -240,7 +219,7 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
                 />
               </label>
               <label className={styles.full}>
-                <span>Social image path</span>
+                <span>Image when shared (path starting /assets/)</span>
                 <input defaultValue={landing.seo.ogImage} maxLength={512} name="ogImage" required />
               </label>
             </div>
@@ -248,8 +227,8 @@ export default async function EditLandingPage({ params, searchParams }: PageProp
 
           <footer className={styles.actions}>
             <div>
-              <strong>Save before leaving</strong>
-              <span>Preview opens only after saved data is available.</span>
+              <strong>Save before you leave this page</strong>
+              <span>Preview shows the last saved version.</span>
             </div>
             <div>
               <button name="intent" type="submit" value="save">Save changes</button>

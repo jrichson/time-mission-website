@@ -33,7 +33,7 @@
 .sectionHeader span {
   color: #7ee7f2;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 760;
 }
 
@@ -179,8 +179,8 @@
 
 .slugField small {
   flex: 0 0 auto;
-  color: rgba(248, 244, 238, 0.48);
-  font-family: var(--font-geist-mono), monospace;
+  color: rgba(248, 244, 238, 0.6);
+  font-size: 0.9rem;
   padding-left: 13px;
 }
 
@@ -278,7 +278,7 @@
 
 .actionBar span {
   color: rgba(248, 244, 238, 0.52);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 
 .actionBar button {
@@ -342,4 +342,10 @@
   .actionBar > div:last-child {
     grid-template-columns: 1fr;
   }
+}
+
+/* The URL input hides its own outline, so show focus on its frame. */
+.slugField:focus-within {
+  outline: 2px solid #ff7a32;
+  outline-offset: 2px;
 }

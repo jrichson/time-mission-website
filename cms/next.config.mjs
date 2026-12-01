@@ -19,7 +19,11 @@ function optionalCspOrigin(name) {
   }
 }
 
-const publicSiteOrigin = optionalCspOrigin('PAYLOAD_PUBLIC_SITE_ORIGIN');
+// The blog and landing previews load the public site's CSS, fonts and images.
+// They fall back to the US site when the origin is not configured, so the
+// policy must allow the same fallback or the previews render unstyled.
+const DEFAULT_PUBLIC_SITE_ORIGIN = 'https://www.timemission.com';
+const publicSiteOrigin = optionalCspOrigin('PAYLOAD_PUBLIC_SITE_ORIGIN') ?? DEFAULT_PUBLIC_SITE_ORIGIN;
 
 const cspDirectives = [
   "default-src 'self'",

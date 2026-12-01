@@ -5,6 +5,7 @@ import BlogAuthoringForm, {
   type BlogEditorDocument,
 } from '../../../components/BlogAuthoringForm';
 import type { BlogMediaOption } from '../../../components/BlogHeroPicker';
+import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
 import { lexicalPlainText } from '../../../lib/blog-authoring';
 import { requireCmsUser } from '../../../lib/cms-auth';
 import { LOCATION_DETAIL_OPTIONS } from '../../../lib/location-details-options.js';
@@ -63,40 +64,19 @@ export default async function EditBlogPostPage({ params, searchParams }: PagePro
 
   return (
     <main className={styles.shell}>
-      <nav className={styles.topbar} aria-label="CMS shortcuts">
-        <Link className={styles.brand} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-        <nav aria-label="Blog actions">
-          <Link href="/blog">All posts</Link>
-          <Link href={`/preview/blog/${id}`}>Preview</Link>
-          <Link href="/deploy">Deploy</Link>
-        </nav>
-      </nav>
+      <CmsTopbar
+        action={<Link href={`/preview/blog/${id}`}>Preview</Link>}
+        crumbs={[{ href: '/blog', label: 'Blog posts' }, { label: 'Edit post' }]}
+        user={user}
+      />
 
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/blog">Blog</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{document.title || 'Untitled post'}</span>
-      </nav>
-
-      <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}>Edit story</p>
-          <h1>{document.title || 'Untitled post'}</h1>
-          <p>
-            Save and preview after major edits. Published in CMS means approved for the next
-            deliberate website deploy.
-          </p>
-        </div>
-        <div className={styles.headerFact}>
-          <span>Current state</span>
-          <strong>{document.published ? 'Published in CMS' : 'Draft'}</strong>
-        </div>
-      </header>
+      <PageIntro
+        fact={{ label: 'Status', value: document.published ? 'Approved' : 'Draft' }}
+        label="Edit blog post"
+        title={document.title || 'Untitled post'}
+      >
+        Save after your edits. Approved posts go live at the next deploy.
+      </PageIntro>
 
       <section className={styles.workspace}>
         <BlogAuthoringForm

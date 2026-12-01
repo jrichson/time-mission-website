@@ -29,7 +29,7 @@ export default async function ResetPasswordPage({ params, searchParams }: PagePr
         <div className={styles.heading}>
           <p>Account setup</p>
           <h1 id="reset-title">Set your CMS password.</h1>
-          <span>Use at least 12 characters. You will enter Mission Control after saving it.</span>
+          <span>Use at least 12 characters. You will be signed in after you save it.</span>
         </div>
 
         {query.error ? (

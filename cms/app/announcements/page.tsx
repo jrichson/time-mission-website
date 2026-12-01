@@ -1,12 +1,11 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
 import type { AnnouncementBanner } from '../../payload-types';
 import { requireCmsUser } from '../../lib/cms-auth';
 import { announcementDataChanged, announcementDateForSave } from '../../lib/announcement-authoring';
 import { LOCATION_DETAIL_OPTIONS } from '../../lib/location-details-options.js';
 import { isVenueManager, managedVenues, managesAllVenues } from '../../lib/venue-scope.js';
-import workspaceStyles from '../blog/blog.module.css';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -192,18 +191,36 @@ async function saveAnnouncements(formData: FormData) {
 }
 
 function statusMessage(status: string | undefined, count: string | undefined) {
-  if (status === 'saved') return { tone: 'success', text: `${count || '0'} announcement rows saved.` };
-  if (status === 'required-fields') return { tone: 'error', text: 'Every saved row needs an internal title and public message.' };
-  if (status === 'link-url') return { tone: 'error', text: 'Use a clean website path or complete https:// link.' };
-  if (status === 'date-order') return { tone: 'error', text: 'An announcement end date must come after its start date.' };
+  if (status === 'saved') {
+    const total = Number.parseInt(count || '0', 10) || 0;
+    return { tone: 'success', text: `${total} ${total === 1 ? 'announcement' : 'announcements'} saved.` };
+  }
+  if (status === 'required-fields') return { tone: 'error', text: 'Every announcement needs a name and a message.' };
+  if (status === 'link-url') return { tone: 'error', text: 'Use a page on this site (like /manassas) or a full https:// link.' };
+  if (status === 'date-order') return { tone: 'error', text: 'The end date must come after the start date.' };
   if (status === 'venue-scope') return { tone: 'error', text: 'Choose at least one of your venues for every announcement you save.' };
   if (status === 'forbidden') return { tone: 'error', text: 'You can only remove unpublished announcements for your venues.' };
-  if (status === 'save-failed') return { tone: 'error', text: 'The CMS refused one of the announcements. Check its fields and try again.' };
+  if (status === 'save-failed') return { tone: 'error', text: 'One announcement could not be saved. Check its fields and try again.' };
   return null;
 }
 
 function targetSet(items: AnnouncementBanner['targetLocations']): Set<string> {
   return new Set(items?.map((item) => item.locationSlug) || []);
+}
+
+const venueLabel = (slug: string) =>
+  (LOCATION_DETAIL_OPTIONS.find((option) => option.value === slug)?.label || slug).replace('Time Mission ', '');
+
+function audienceSummary(announcement: AnnouncementBanner): string {
+  if (announcement.targetScope === 'locations') {
+    const names = (announcement.targetLocations || []).map((row) => venueLabel(row.locationSlug));
+    return names.length ? names.join(', ') : 'No venues chosen';
+  }
+  if (announcement.targetScope === 'regions') {
+    const names = (announcement.targetRegions || []).map((row) => (row.region === 'us' ? 'United States' : 'Europe'));
+    return names.length ? names.join(', ') : 'No regions chosen';
+  }
+  return 'All visitors';
 }
 
 function AnnouncementFields({
@@ -223,45 +240,25 @@ function AnnouncementFields({
   const locationOptions = venueOptions || LOCATION_DETAIL_OPTIONS;
 
   return (
-    <section className={styles.row}>
+    <div className={styles.body}>
       <input name="announcementId" type="hidden" value={String(id)} />
-      <div className={styles.identity}>
-        <div>
-          <span>{announcement ? 'Saved announcement' : 'New announcement'}</span>
-          <strong>{announcement?.title || 'Add another website message'}</strong>
-        </div>
-        {announcement && !(venueOnly && announcement.published) ? (
-          <label className={styles.remove}>
-            <input name={key(id, 'remove')} type="checkbox" />
-            <span>Remove on save</span>
-          </label>
-        ) : null}
-      </div>
 
       <div className={styles.fields}>
         <label>
-          <span>Internal title</span>
+          <span>Name <small>Only seen in the CMS</small></span>
           <input defaultValue={announcement?.title || ''} maxLength={120} name={key(id, 'title')} />
         </label>
         <label className={styles.message}>
-          <span>Public message</span>
+          <span>Message <small>Shown on the website</small></span>
           <input defaultValue={announcement?.message || ''} maxLength={180} name={key(id, 'message')} />
-        </label>
-        <label>
-          <span>Movement</span>
-          <select defaultValue={announcement?.tickerBehavior || 'auto'} name={key(id, 'tickerBehavior')}>
-            <option value="auto">Automatic</option>
-            <option value="static">Keep centered</option>
-            <option value="animated">Scroll across screen</option>
-          </select>
         </label>
         {venueOnly ? null : (
           <label>
-            <span>Audience</span>
+            <span>Who sees it</span>
             <select defaultValue={announcement?.targetScope || 'global'} name={key(id, 'targetScope')}>
               <option value="global">All visitors</option>
               <option value="regions">Selected regions</option>
-              <option value="locations">Selected locations</option>
+              <option value="locations">Selected venues</option>
             </select>
           </label>
         )}
@@ -278,38 +275,19 @@ function AnnouncementFields({
           <input defaultValue={announcement?.linkLabel || ''} maxLength={80} name={key(id, 'linkLabel')} />
         </label>
         <label>
-          <span>Link destination <small>Optional</small></span>
-          <input defaultValue={announcement?.linkUrl || ''} maxLength={2048} name={key(id, 'linkUrl')} />
+          <span>Link goes to <small>Optional</small></span>
+          <input
+            defaultValue={announcement?.linkUrl || ''}
+            maxLength={2048}
+            name={key(id, 'linkUrl')}
+            placeholder="/manassas or https://"
+          />
         </label>
-        {venueOnly ? null : (
-          <label>
-            <span>Priority</span>
-            <input defaultValue={announcement?.priority || 0} max={1000} min={-1000} name={key(id, 'priority')} type="number" />
-          </label>
-        )}
       </div>
 
       <div className={styles.targets}>
-        {venueOnly ? null : (
-        <details>
-          <summary>Target regions</summary>
-          <div>
-            {[['us', 'United States'], ['europe', 'Europe']].map(([value, label]) => (
-              <label key={value}>
-                <input
-                  defaultChecked={selectedRegions.has(value as 'us' | 'europe')}
-                  name={key(id, 'targetRegions')}
-                  type="checkbox"
-                  value={value}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
-        </details>
-        )}
         <details open={venueOnly}>
-          <summary>{venueOnly ? 'Show on these venues' : 'Target locations'}</summary>
+          <summary>{venueOnly ? 'Show on these venues' : 'Venues (when “Selected venues” is chosen)'}</summary>
           <div>
             {locationOptions.map((location) => (
               <label key={location.value}>
@@ -324,29 +302,103 @@ function AnnouncementFields({
             ))}
           </div>
         </details>
+
+        <details>
+          <summary>More options</summary>
+          <div className={styles.moreOptions}>
+            <label className={styles.inlineField}>
+              <span>Movement</span>
+              <select defaultValue={announcement?.tickerBehavior || 'auto'} name={key(id, 'tickerBehavior')}>
+                <option value="auto">Automatic</option>
+                <option value="static">Keep centered</option>
+                <option value="animated">Scroll across screen</option>
+              </select>
+            </label>
+            {venueOnly ? null : (
+              <>
+                <label className={styles.inlineField}>
+                  <span>Priority <small>Higher wins when two messages apply</small></span>
+                  <input
+                    defaultValue={announcement?.priority || 0}
+                    max={1000}
+                    min={-1000}
+                    name={key(id, 'priority')}
+                    type="number"
+                  />
+                </label>
+                <fieldset className={styles.regionList}>
+                  <legend>Regions (when “Selected regions” is chosen)</legend>
+                  {[['us', 'United States'], ['europe', 'Europe']].map(([value, label]) => (
+                    <label key={value}>
+                      <input
+                        defaultChecked={selectedRegions.has(value as 'us' | 'europe')}
+                        name={key(id, 'targetRegions')}
+                        type="checkbox"
+                        value={value}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              </>
+            )}
+          </div>
+        </details>
       </div>
 
-      {venueOnly ? (
-        <p className={styles.publish}>
-          <span>
-            <strong>{announcement?.published ? 'Live after the last deploy' : 'Waiting for Time Mission review'}</strong>
-            <small>Every saved change goes back to Time Mission for approval before it appears on the website.</small>
-          </span>
-        </p>
-      ) : (
-        <label className={styles.publish}>
-          <input
-            defaultChecked={announcement?.published === true}
-            name={key(id, 'published')}
-            type="checkbox"
-          />
-          <span>
-            <strong>Published in CMS</strong>
-            <small>Approved for the next deliberate website deploy.</small>
-          </span>
-        </label>
-      )}
-    </section>
+      <div className={styles.footerRow}>
+        {venueOnly ? (
+          <p className={styles.publish}>
+            <span>
+              <strong>{announcement?.published ? 'On the website' : 'Waiting for Time Mission'}</strong>
+              <small>Every change you save goes to Time Mission to approve before it appears.</small>
+            </span>
+          </p>
+        ) : (
+          <label className={styles.publish}>
+            <input
+              defaultChecked={announcement?.published === true}
+              name={key(id, 'published')}
+              type="checkbox"
+            />
+            <span>
+              <strong>Approved</strong>
+              <small>Goes live at the next deploy</small>
+            </span>
+          </label>
+        )}
+        {announcement && !(venueOnly && announcement.published) ? (
+          <label className={styles.remove}>
+            <input name={key(id, 'remove')} type="checkbox" />
+            <span>Delete when I save</span>
+          </label>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function SavedAnnouncement({
+  announcement,
+  venueOptions,
+}: {
+  announcement: AnnouncementBanner;
+  venueOptions?: typeof LOCATION_DETAIL_OPTIONS;
+}) {
+  return (
+    <details className={styles.row}>
+      <summary className={styles.summary}>
+        <span className={styles.summaryText}>
+          <strong>{announcement.title}</strong>
+          <span>{announcement.message}</span>
+        </span>
+        <span className={styles.summaryMeta}>{audienceSummary(announcement)}</span>
+        <span className={announcement.published ? styles.badgeOn : styles.badgeOff}>
+          {announcement.published ? 'Approved' : 'Draft'}
+        </span>
+      </summary>
+      <AnnouncementFields announcement={announcement} id={announcement.id} venueOptions={venueOptions} />
+    </details>
   );
 }
 
@@ -381,42 +433,19 @@ export default async function AnnouncementsPage({ searchParams }: PageProps) {
   const notice = statusMessage(query.status, query.count);
 
   return (
-    <main className={workspaceStyles.shell}>
-      <nav className={workspaceStyles.topbar} aria-label="CMS shortcuts">
-        <Link className={workspaceStyles.brand} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-        {venueOnly ? null : (
-          <nav aria-label="Announcement actions">
-            <Link href="/deploy">Deploy</Link>
-          </nav>
-        )}
-      </nav>
+    <main className={styles.shell}>
+      <CmsTopbar crumbs={[{ label: 'Announcements' }]} user={user} />
 
-      <nav className={workspaceStyles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Website announcements</span>
-      </nav>
+      <PageIntro
+        fact={{ label: 'Saved', value: announcements.length }}
+        title={venueOnly ? 'Announcements for your venues' : 'Website announcements'}
+      >
+        {venueOnly
+          ? 'Short messages at the top of your venue pages. Time Mission approves each one before it goes live.'
+          : 'Short messages shown at the top of the website. Open one to edit it.'}
+      </PageIntro>
 
-      <header className={workspaceStyles.header}>
-        <div>
-          <p className={workspaceStyles.kicker}>Top-of-site message</p>
-          <h1>{venueOnly ? 'Announcements for your venues.' : 'Edit every announcement together.'}</h1>
-          <p>
-            {venueOnly
-              ? 'Add or change messages shown at the top of your venue pages. Time Mission reviews each one before it goes live.'
-              : 'Review existing messages, change audience and dates, or add a new row. The highest eligible priority wins after the next website deploy.'}
-          </p>
-        </div>
-        <div className={workspaceStyles.headerFact}>
-          <span>Saved messages</span>
-          <strong>{announcements.length}</strong>
-        </div>
-      </header>
-
-      <section className={workspaceStyles.workspace}>
+      <section className={styles.workspace}>
         {notice ? (
           <p className={notice.tone === 'error' ? styles.error : styles.success} role={notice.tone === 'error' ? 'alert' : 'status'}>
             {notice.text}
@@ -424,36 +453,40 @@ export default async function AnnouncementsPage({ searchParams }: PageProps) {
         ) : null}
 
         <form action={saveAnnouncements} className={styles.form}>
-          {announcements.map((announcement) => (
-            <AnnouncementFields
-              announcement={announcement}
-              id={announcement.id}
-              key={announcement.id}
-              venueOptions={venueOptions}
-            />
-          ))}
-          {sharedAnnouncements.map((announcement) => (
-            <section className={styles.row} key={announcement.id}>
-              <div className={styles.identity}>
-                <div>
-                  <span>Shared with other venues · read-only</span>
-                  <strong>{announcement.title}</strong>
-                </div>
-              </div>
-              <p>{announcement.message}</p>
+          {venueOnly && !venueOptions?.length ? null : (
+            <section className={`${styles.row} ${styles.newRow}`} aria-labelledby="new-announcement-title">
+              <h2 id="new-announcement-title">Add an announcement</h2>
+              <AnnouncementFields id="new" venueOptions={venueOptions} />
             </section>
+          )}
+
+          {announcements.length ? <h2 className={styles.listTitle}>Saved announcements</h2> : null}
+          {announcements.map((announcement) => (
+            <SavedAnnouncement announcement={announcement} key={announcement.id} venueOptions={venueOptions} />
           ))}
-          {venueOnly && !venueOptions?.length ? null : <AnnouncementFields id="new" venueOptions={venueOptions} />}
+
+          {sharedAnnouncements.length ? (
+            <>
+              <h2 className={styles.listTitle}>Shared with other venues</h2>
+              <p className={styles.listNote}>Only Time Mission can change these.</p>
+              {sharedAnnouncements.map((announcement) => (
+                <section className={`${styles.row} ${styles.readOnly}`} key={announcement.id}>
+                  <span className={styles.summaryText}>
+                    <strong>{announcement.title}</strong>
+                    <span>{announcement.message}</span>
+                  </span>
+                </section>
+              ))}
+            </>
+          ) : null}
+
           <footer className={styles.actions}>
-            <div>
-              <strong>One batch save</strong>
-              <span>
-                {venueOnly
-                  ? 'Saved messages wait for Time Mission review before they appear.'
-                  : 'Only Published in CMS messages can appear after deploy.'}
-              </span>
-            </div>
-            <button type="submit">Save announcement changes</button>
+            <span>
+              {venueOnly
+                ? 'Time Mission approves saved messages before they appear.'
+                : 'Only approved messages appear, after the next deploy.'}
+            </span>
+            <button type="submit">Save changes</button>
           </footer>
         </form>
       </section>

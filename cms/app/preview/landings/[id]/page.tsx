@@ -132,16 +132,16 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
   const publicUrl = publicPathURL(publicPath);
   const ctaModel = landingCtaForDoc(doc);
   const reviewWarnings = landingReviewWarningsForDoc(doc);
-  if (!doc.slug) reviewWarnings.unshift('Add a page URL before publishing.');
+  if (!doc.slug) reviewWarnings.unshift('Add a page address before approving.');
   if (publicAssetWasRepaired(doc.seo?.ogImage)) {
-    reviewWarnings.push('Use a root-relative /assets/... hero image path.');
+    reviewWarnings.push('Use an image path that starts with /assets/.');
   }
-  const reviewStatus = reviewWarnings.length ? 'Needs review' : 'Ready to publish';
+  const reviewStatus = reviewWarnings.length ? 'Needs fixes' : 'Ready to approve';
   const saveMessage = query.status === 'draft-created'
     ? {
         body: reviewWarnings.length
-          ? 'Your draft was saved. Review the warnings below before publishing it for the next site deploy.'
-          : 'Your draft was saved. No blocking warnings were detected in the preview checks.',
+          ? 'Your draft was saved. Fix the warnings below before you approve it.'
+          : 'Your draft was saved and passed the preview checks.',
         title: 'Draft saved',
       }
     : null;
@@ -167,8 +167,8 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
   const logisticsNote = groupEvent.logisticsNote || 'Add logistics details the planner should trust.';
   const showGroupBookingSecondary = template === 'group_event' && !ctaModel.bookTrigger && launchState !== 'coming_soon';
   const statusCopy = doc.published
-    ? 'Published in the CMS. It appears publicly after the next approved site deploy.'
-    : 'Draft in the CMS. Publish it when the page is ready for the next site deploy.';
+    ? 'Approved. This page goes live at the next deploy.'
+    : 'Draft. When it is ready, tick Approved on the edit page. It goes live at the next deploy.';
 
   return (
     <main className={`${styles.previewPage} ${templateClasses[template]}`}>
@@ -179,21 +179,21 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
         </div>
         <div className={styles.previewActions}>
           <Link className={styles.previewAdminLink} href="/">
-            Back to Mission Control
+            CMS home
           </Link>
           <a className={`${styles.previewAdminLink} ${styles.previewPublicLink}`} href={publicUrl}>
-            Open public URL
+            {doc.published ? 'Open live page' : 'Live address (after deploy)'}
           </a>
           <Link className={styles.previewAdminLink} href={`/landings/${doc.id}`}>
-            Edit draft
+            Edit page
           </Link>
         </div>
       </div>
 
       <nav className={styles.previewBreadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
+        <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <Link href="/landings">Landing Pages</Link>
+        <Link href="/landings">Landing pages</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">Preview</span>
       </nav>
@@ -214,26 +214,26 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
           <strong>{reviewStatus}</strong>
         </div>
         <div>
-          <span>Archetype</span>
+          <span>Layout</span>
           <strong>{templateLabel}</strong>
         </div>
         <div>
-          <span>Public path</span>
+          <span>Address</span>
           <strong>{publicPath}</strong>
         </div>
         <div>
-          <span>Sitemap</span>
-          <strong>{landingShouldAppearInSitemap(doc) ? 'Eligible' : 'Excluded'}</strong>
+          <span>Search engines</span>
+          <strong>{landingShouldAppearInSitemap(doc) ? 'Can find it' : 'Hidden'}</strong>
         </div>
         <div>
-          <span>Launch state</span>
+          <span>Venue status</span>
           <strong>{launchState === 'coming_soon' ? 'Coming soon' : 'Open for booking'}</strong>
         </div>
       </section>
 
       <section className={styles.briefPanel} aria-labelledby="campaign-brief-title">
         <div>
-          <span className={styles.previewEyebrow}>Campaign brief</span>
+          <span className={styles.previewEyebrow}>Campaign notes (not shown on the page)</span>
           <h2 id="campaign-brief-title">{brief.sourceName || sourceLabel}</h2>
           <p>
             {brief.sourcePromise ||
@@ -246,11 +246,11 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
             <dd>{sourceLabel}</dd>
           </div>
           <div>
-            <dt>Visitor intent</dt>
+            <dt>What visitors want</dt>
             <dd>{brief.visitorIntent || 'Not defined yet'}</dd>
           </div>
           <div>
-            <dt>Success metric</dt>
+            <dt>Measured by</dt>
             <dd>{brief.successMetric || 'Not defined yet'}</dd>
           </div>
         </dl>
@@ -258,8 +258,8 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
 
       {reviewWarnings.length ? (
         <section className={styles.warningPanel} aria-labelledby="review-warnings-title">
-          <span className={styles.previewEyebrow}>Review warnings</span>
-          <h2 id="review-warnings-title">Tighten this before launch</h2>
+          <span className={styles.previewEyebrow}>Preview checks</span>
+          <h2 id="review-warnings-title">Fix these before you approve the page</h2>
           <ul>
             {reviewWarnings.map((warning) => (
               <li key={warning}>{warning}</li>

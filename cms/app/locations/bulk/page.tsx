@@ -1,10 +1,10 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import {
   LOCATION_HOUR_DAYS,
   LOCATION_MISSION_OPTIONS,
 } from '../../../lib/location-details-options.js';
+import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
 import { requireCmsUser } from '../../../lib/cms-auth';
 import { HOURS_COPY_FORMATS, untranslatedHoursCopy } from '../../../lib/hours-copy-check';
 import { isVenueManager } from '../../../lib/venue-scope.js';
@@ -300,23 +300,23 @@ function statusMessage(status: string | undefined, count: string | undefined) {
     const total = Number.parseInt(count || '', 10);
     const label = Number.isInteger(total) && total > 0 ? `${total} ${total === 1 ? 'location' : 'locations'}` : 'Your locations';
     return {
-      body: `${label} saved in the CMS. Use Make changes live when the batch is approved.`,
+      body: `${label} saved. Changes go live at the next deploy.`,
       tone: 'success',
       title: 'Location changes saved',
     };
   }
   if (status === 'no-changes') {
     return {
-      body: 'Nothing changed, so the CMS did not rewrite any location records.',
+      body: 'Nothing was different from what was already saved.',
       tone: 'neutral',
       title: 'No changes to save',
     };
   }
   if (status) {
     return {
-      body: 'No location changes were applied. Review required fields and 24-hour opening times, then try again.',
+      body: 'Nothing was saved. Check that required fields are filled and times use the 24-hour format (21:00), then try again.',
       tone: 'error',
-      title: 'The batch was not saved',
+      title: 'Changes not saved',
     };
   }
   return null;
@@ -329,11 +329,11 @@ function addressSummary(doc: LocationDocument): string {
     cleanText(doc.address?.state),
   ].filter(Boolean);
 
-  return parts.length ? parts.join(', ') : 'Address needs review';
+  return parts.length ? parts.join(', ') : 'No address yet';
 }
 
 export const metadata = {
-  title: 'Bulk location editor - Time Mission CMS',
+  title: 'Venue hours and details - Time Mission CMS',
   robots: {
     follow: false,
     index: false,
@@ -355,52 +355,21 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
   const canEditProtectedLinks = user.role === 'admin';
   const hoursOnly = isVenueManager(user);
   const message = statusMessage(params.status, params.count);
+  // Dates already past still save as before; they are only shown dimmed.
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 
   return (
     <main className={styles.shell}>
-      <nav className={styles.topbar} aria-label="CMS shortcuts">
-        <Link className={styles.brandMark} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-        {hoursOnly ? null : (
-          <div className={styles.topbarActions}>
-            <Link href="/deploy">Make changes live</Link>
-          </div>
-        )}
-      </nav>
+      <CmsTopbar crumbs={[{ label: hoursOnly ? 'Your venue hours' : 'Venues' }]} user={user} />
 
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Bulk Locations</span>
-      </nav>
-
-      <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}>Location operations</p>
-          <h1>{hoursOnly ? 'Edit hours for your venues' : 'Edit every location in one workspace'}</h1>
-          <p className={styles.lede}>
-            {hoursOnly
-              ? 'Update weekly hours, then save. Time Mission reviews every change before it goes live on the website.'
-              : 'Scan the shared fields, expand only the sections you need, then save the reviewed batch once.'}
-          </p>
-        </div>
-        <dl className={styles.headerFacts}>
-          <div>
-            <dt>Locations</dt>
-            <dd>{locations.length}</dd>
-          </div>
-          <div>
-            <dt>Your access</dt>
-            <dd>{hoursOnly ? 'Venue manager' : canEditProtectedLinks ? 'Admin' : 'Editor'}</dd>
-          </div>
-          <div>
-            <dt>Release state</dt>
-            <dd>Deploy gated</dd>
-          </div>
-        </dl>
-      </header>
+      <PageIntro
+        fact={hoursOnly ? undefined : { label: 'Venues', value: locations.length }}
+        title={hoursOnly ? 'Your venue hours' : 'Venue hours and details'}
+      >
+        {hoursOnly
+          ? 'Change weekly or holiday hours, then save. Time Mission checks every change before it goes live.'
+          : 'Open a section to edit it, then save once at the bottom.'}
+      </PageIntro>
 
       {message ? (
         <section
@@ -413,20 +382,8 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
       ) : null}
 
       <form action={saveBulkLocations} className={styles.editor}>
-        <div className={styles.editorIntro}>
-          <div>
-            <p className={styles.sectionLabel}>Shared location fields</p>
-            <h2>Venue matrix</h2>
-          </div>
-          <p>
-            {hoursOnly
-              ? 'Weekly hours and holiday hours for your venues are below.'
-              : 'Address and publication fields stay visible. Hours, mission availability, and protected destinations expand per venue.'}
-          </p>
-        </div>
-
         <div className={styles.locationList}>
-          {locations.map((location, index) => {
+          {locations.map((location) => {
             const hiddenMissionIds = new Set(normalizedMissionIds(location));
 
             return (
@@ -434,14 +391,8 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                 <input name="locationId" type="hidden" value={String(location.id)} />
 
                 <div className={styles.locationIdentity}>
-                  <div>
-                    <span className={styles.locationNumber}>{String(index + 1).padStart(2, '0')}</span>
-                    <div>
-                      <h3>{location.title}</h3>
-                      <p>{addressSummary(location)}</p>
-                    </div>
-                  </div>
-                  <span className={styles.recordNote}>Complete editor</span>
+                  <h2>{location.title}</h2>
+                  <p>{addressSummary(location)}</p>
                 </div>
 
                 {hoursOnly ? null : (
@@ -453,8 +404,8 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                         type="checkbox"
                       />
                       <span>
-                        <strong>Published in CMS</strong>
-                        <small>Approved for the next deploy</small>
+                        <strong>Approved</strong>
+                        <small>Goes live at the next deploy</small>
                       </span>
                     </label>
 
@@ -523,7 +474,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                   <details open={hoursOnly}>
                     <summary>
                       <span>Hours</span>
-                      <small>Seven-day schedule</small>
+                      <small>Weekly schedule</small>
                     </summary>
                     <div className={styles.hoursTable}>
                       <div className={styles.hoursHead} aria-hidden="true">
@@ -582,7 +533,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                       <span>Holiday and special hours</span>
                       <small>
                         {location.specialHours?.length
-                          ? `${location.specialHours.length} dated ${location.specialHours.length === 1 ? 'row' : 'rows'}`
+                          ? `${location.specialHours.length} ${location.specialHours.length === 1 ? 'date' : 'dates'}`
                           : 'None scheduled'}
                       </small>
                     </summary>
@@ -592,8 +543,8 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                       value={String((location.specialHours?.length ?? 0) + SPECIAL_HOUR_BLANK_ROWS)}
                     />
                     <p className={styles.specialHelp}>
-                      Shown above weekly hours until the date passes. Leave Opens and Closes blank for a closed day.
-                      Fill a blank row to add a date.
+                      These show above the weekly hours until the date passes. For a closed day, write Closed and leave
+                      Opens and Closes blank. Fill in an empty row to add a date.
                     </p>
                     <p className={styles.specialHelp}>{HOURS_COPY_FORMATS}</p>
                     {(() => {
@@ -606,11 +557,22 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                       ) : null;
                     })()}
                     <div className={styles.specialTable}>
+                      <div className={`${styles.specialRow} ${styles.specialHead}`} aria-hidden="true">
+                        <span>Date</span>
+                        <span>Day name</span>
+                        <span>Public label</span>
+                        <span>Opens</span>
+                        <span>Closes</span>
+                        <span>Delete</span>
+                      </div>
                       {[
                         ...normalizedSpecialHours(location),
                         ...Array.from({ length: SPECIAL_HOUR_BLANK_ROWS }, () => null),
                       ].map((row, rowIndex) => (
-                        <div className={styles.specialRow} key={rowIndex}>
+                        <div
+                          className={`${styles.specialRow} ${row?.date && row.date.slice(0, 10) < today ? styles.specialPast : ''}`}
+                          key={rowIndex}
+                        >
                           <label>
                             <span>Date</span>
                             <input
@@ -666,7 +628,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                           {row ? (
                             <label className={styles.specialRemove}>
                               <input name={inputName(location.id, `special.${rowIndex}.remove`)} type="checkbox" />
-                              <span>Remove</span>
+                              <span>Delete</span>
                             </label>
                           ) : (
                             <span className={styles.specialRemove} aria-hidden="true" />
@@ -680,7 +642,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                     <details>
                       <summary>
                         <span>Unavailable missions</span>
-                        <small>{hiddenMissionIds.size ? `${hiddenMissionIds.size} hidden` : 'All missions visible'}</small>
+                        <small>{hiddenMissionIds.size ? `${hiddenMissionIds.size} hidden` : 'All missions shown'}</small>
                       </summary>
                       <fieldset className={styles.missionGrid}>
                         <legend>Select missions to hide from this location</legend>
@@ -701,8 +663,8 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                   {canEditProtectedLinks ? (
                     <details>
                       <summary>
-                        <span>Booking destinations</span>
-                        <small>Admin only</small>
+                        <span>Booking links</span>
+                        <small>Only admins can change these</small>
                       </summary>
                       <div className={styles.linkGrid}>
                         <label>
@@ -766,14 +728,14 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
 
         <footer className={styles.saveBar}>
           <div>
-            <strong>Ready to save the batch?</strong>
+            <strong>Save your changes</strong>
             <p>
               {hoursOnly
-                ? 'Saved changes are sent to Time Mission for review. They go live after approval.'
-                : 'Only changed records are written. If one location is invalid, none of the batch is applied.'}
+                ? 'Time Mission checks them before they go live.'
+                : 'Only venues you changed are saved. If one has a problem, nothing is saved.'}
             </p>
           </div>
-          <button type="submit">Save all location changes</button>
+          <button type="submit">Save changes</button>
         </footer>
       </form>
     </main>
