@@ -156,14 +156,14 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
   const headline = doc.content?.headline || doc.title;
   const subheadline = doc.content?.subheadline || doc.seo?.metaDescription;
   const sourcePromise = brief.sourcePromise || paidSocial.sourcePromise || subheadline;
-  const paidFriction = paidSocial.frictionReducer || brief.visitorIntent || 'Check that the first click has a clear next step.';
+  const paidFriction = paidSocial.frictionReducer || 'Check that the first click has a clear next step.';
   const locationName = strategy.locationOrCity || brief.sourceName || doc.title;
   const cityProof = localVenue.cityProof || strategy.proofAngle || proofItems[0] || 'Add city-specific proof before launch.';
   const venueConfidence = localVenue.venueConfidence || proofItems[1] || 'Add a concrete venue-confidence point.';
   const openingNote = localVenue.openingNote || 'Use updates/contact language until booking is available.';
   const eventType = strategy.eventType || strategy.offerType || 'Group event';
   const groupSize = groupEvent.groupSize || strategy.audience || 'Add group-size framing.';
-  const plannerReassurance = groupEvent.plannerReassurance || brief.visitorIntent || 'Add the planner reassurance.';
+  const plannerReassurance = groupEvent.plannerReassurance || 'Add the planner reassurance.';
   const logisticsNote = groupEvent.logisticsNote || 'Add logistics details the planner should trust.';
   const showGroupBookingSecondary = template === 'group_event' && !ctaModel.bookTrigger && launchState !== 'coming_soon';
   const statusCopy = doc.published
@@ -233,7 +233,7 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
 
       <section className={styles.briefPanel} aria-labelledby="campaign-brief-title">
         <div>
-          <span className={styles.previewEyebrow}>Campaign notes (not shown on the page)</span>
+          <span className={styles.previewEyebrow}>Campaign notes (the promise also appears on the page)</span>
           <h2 id="campaign-brief-title">{brief.sourceName || sourceLabel}</h2>
           <p>
             {brief.sourcePromise ||
@@ -271,7 +271,9 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
       <section className={styles.hero} data-preview-section={`${template}-hero`}>
         <div aria-hidden="true" className={styles.heroImage} style={{ backgroundImage: `url("${heroImage}")` }} />
         <div className={styles.heroContent}>
-          <span className={styles.templateBadge}>{template === 'local_venue_city' ? locationName : templateLabel}</span>
+          <span className={styles.templateBadge}>
+            {template === 'local_venue_city' ? locationName : template === 'group_event' ? 'Groups & Events' : 'Time Mission'}
+          </span>
           <h1>{headline}</h1>
           {subheadline ? <p>{subheadline}</p> : null}
           <div className={styles.actions}>
@@ -294,21 +296,18 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
       {template === 'paid_social_campaign' ? (
         <section className={styles.previewTemplateBlock} data-preview-section="paid-social-proof">
           <div className={styles.sectionHeader}>
-            <span className={styles.templateBadge}>Campaign match</span>
             <h2>{meta.headline}</h2>
             <p>{sourcePromise || 'Add the source promise so the preview can verify message match.'}</p>
           </div>
           <div className={styles.proofGrid}>
             {proofItems.map((bullet, index) => (
               <article className={styles.proofCard} key={`${bullet}-${index}`}>
-                <span>Proof {String(index + 1).padStart(2, '0')}</span>
                 <h3>{bullet}</h3>
               </article>
             ))}
           </div>
           <div className={styles.previewSplit}>
             <div className={styles.previewCopyPanel}>
-              <span className={styles.templateBadge}>Friction reducer</span>
               <h2>{meta.journeyHeading}</h2>
               <p>{paidFriction}</p>
             </div>
@@ -319,17 +318,14 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
         <section className={styles.previewTemplateBlock} data-preview-section="local-venue-signal">
           <div className={styles.locationGrid}>
             <article className={`${styles.proofCard} ${styles.leadCard}`}>
-              <span>Local signal</span>
               <h2>{locationName}</h2>
               <p>{cityProof}</p>
             </article>
             <article className={styles.proofCard}>
-              <span>Venue confidence</span>
               <h3>Feels real before booking</h3>
               <p>{venueConfidence}</p>
             </article>
             <article className={styles.proofCard}>
-              <span>{launchState === 'coming_soon' ? 'Opening state' : 'Next step'}</span>
               <h3>{launchState === 'coming_soon' ? 'Get updates first' : 'Book this location'}</h3>
               <p>{launchState === 'coming_soon' ? openingNote : sourcePromise}</p>
             </article>
@@ -337,7 +333,6 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
           <div className={styles.previewSplit}>
             <div aria-hidden="true" className={styles.splitImage} style={{ backgroundImage: `url("${heroImage}")` }} />
             <div className={styles.previewCopyPanel}>
-              <span className={styles.templateBadge}>Customer journey</span>
               <h2>{launchState === 'coming_soon' ? 'Give visitors a reason to come back' : meta.journeyHeading}</h2>
               <ul>
                 {bullets.map((bullet, index) => (
@@ -351,30 +346,25 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
         <section className={styles.previewTemplateBlock} data-preview-section="group-planner-reassurance">
           <div className={styles.locationGrid}>
             <article className={`${styles.proofCard} ${styles.leadCard}`}>
-              <span>Planner promise</span>
               <h2>{eventType}</h2>
               <p>{plannerReassurance}</p>
             </article>
             <article className={styles.proofCard}>
-              <span>Group size</span>
               <h3>Built for the crew</h3>
               <p>{groupSize}</p>
             </article>
             <article className={styles.proofCard}>
-              <span>Logistics</span>
               <h3>Make planning feel handled</h3>
               <p>{logisticsNote}</p>
             </article>
           </div>
           <div className={styles.sectionHeader}>
-            <span className={styles.templateBadge}>Group confidence</span>
             <h2>{meta.headline}</h2>
             <p>{strategy.proofAngle || plannerReassurance}</p>
           </div>
           <div className={styles.proofGrid}>
             {proofItems.map((bullet, index) => (
               <article className={styles.proofCard} key={`${bullet}-${index}`}>
-                <span>Reason {String(index + 1).padStart(2, '0')}</span>
                 <h3>{bullet}</h3>
               </article>
             ))}
