@@ -1,12 +1,18 @@
 name: CMS Wrangler Deploy
+# The CMS includes "#<deploy log id>" in the reason so /deploy can show each run's outcome.
+run-name: CMS deploy ${{ inputs.target }} (${{ inputs.reason || 'manual-cms-deploy' }})
 
+# Production targets (us, eu, both) rebuild the commit each live site already
+# serves, with fresh CMS content. Code reaches production only through
+# `npm run release`, so a CMS deploy never ships merged but unreleased code.
+# eu-preview builds the dispatched branch, for testing.
 on:
   workflow_dispatch:
     inputs:
       target:
         description: Regional Pages deployment target.
         required: true
-        default: us
+        default: both
         type: choice
         options:
           - us
@@ -38,11 +44,25 @@ jobs:
       PAYLOAD_CMS_BUILD_STRICT: "true"
       PAYLOAD_CMS_ORIGIN: https://time-mission-website-production.up.railway.app
       PUBLIC_TM_MEDIA_BASE: ${{ vars.PUBLIC_TM_MEDIA_BASE }}
+      DEPLOY_REASON: ${{ inputs.reason || 'manual-cms-deploy' }}
       TM_SITE_PROFILE: us
-      TM_RELEASE_COMMIT: ${{ github.sha }}
     steps:
-      - name: Check out site source
+      - name: Find the released commit live on timemission.com
+        id: live
+        env:
+          LIVE_ORIGIN: https://www.timemission.com
+        run: |
+          commit="$(curl -fsS --retry 3 --max-time 20 "$LIVE_ORIGIN/data/site-profile.json?ts=$(date +%s)" \
+            | node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>{const c=String(JSON.parse(s).commit||"");if(!/^[0-9a-f]{40}$/.test(c)){console.error("The live site does not report a release commit.");process.exit(1)}console.log(c)})')"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "TM_RELEASE_COMMIT=$commit" >> "$GITHUB_ENV"
+          echo "TM_RELEASE_MESSAGE=CMS content deploy on ${commit:0:7} ($DEPLOY_REASON)" >> "$GITHUB_ENV"
+          echo "Rebuilding released commit $commit"
+
+      - name: Check out the released commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.live.outputs.commit }}
 
       - name: Use Node.js
         uses: actions/setup-node@v4
@@ -62,17 +82,33 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Build, verify, and deploy US artifact
-        run: npm run deploy:pages:us
+      - name: Build and verify the US artifact
+        run: node scripts/deploy-pages-profile.mjs us --build --no-deploy
+
+      - name: Stop if a release went live during the build
+        env:
+          LIVE_ORIGIN: https://www.timemission.com
+          BUILT_COMMIT: ${{ steps.live.outputs.commit }}
+        run: |
+          now="$(curl -fsS --retry 3 --max-time 20 "$LIVE_ORIGIN/data/site-profile.json?ts=$(date +%s)" \
+            | node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>console.log(String(JSON.parse(s).commit||"")))')"
+          if [ "$now" != "$BUILT_COMMIT" ]; then
+            echo "::error::timemission.com now serves ${now:-an unknown commit}, not $BUILT_COMMIT. A release went live during this build, so this deploy stops and the release stays live."
+            exit 1
+          fi
+
+      - name: Deploy the verified US artifact
+        run: node scripts/deploy-pages-profile.mjs us
 
       - name: Summarize deploy
         run: |
           {
             echo "### CMS deploy"
-            echo "- Reason: ${{ inputs.reason || 'manual-cms-deploy' }}"
+            echo "- Reason: $DEPLOY_REASON"
             echo "- CMS origin: $PAYLOAD_CMS_ORIGIN"
             echo "- Cloudflare Pages project: time-mission-website"
             echo "- Site profile: us"
+            echo "- Released commit rebuilt: ${{ steps.live.outputs.commit }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
   deploy-eu:
@@ -94,11 +130,25 @@ jobs:
       EU_SGTM_CONTAINER_URL: ${{ vars.EU_SGTM_CONTAINER_URL }}
       PUBLIC_TM_MEDIA_BASE: ${{ vars.PUBLIC_TM_MEDIA_BASE }}
       TM_REQUIRE_TRANSLATION_APPROVAL: "false"
+      DEPLOY_REASON: ${{ inputs.reason || 'manual-cms-deploy' }}
       TM_SITE_PROFILE: eu
-      TM_RELEASE_COMMIT: ${{ github.sha }}
     steps:
-      - name: Check out site source
+      - name: Find the released commit live on timemission.eu
+        id: live
+        env:
+          LIVE_ORIGIN: https://www.timemission.eu
+        run: |
+          commit="$(curl -fsS --retry 3 --max-time 20 "$LIVE_ORIGIN/data/site-profile.json?ts=$(date +%s)" \
+            | node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>{const c=String(JSON.parse(s).commit||"");if(!/^[0-9a-f]{40}$/.test(c)){console.error("The live site does not report a release commit.");process.exit(1)}console.log(c)})')"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "TM_RELEASE_COMMIT=$commit" >> "$GITHUB_ENV"
+          echo "TM_RELEASE_MESSAGE=CMS content deploy on ${commit:0:7} ($DEPLOY_REASON)" >> "$GITHUB_ENV"
+          echo "Rebuilding released commit $commit"
+
+      - name: Check out the released commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.live.outputs.commit }}
 
       - name: Use Node.js
         uses: actions/setup-node@v4
@@ -118,17 +168,33 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Build, verify, and deploy EU artifact
-        run: npm run deploy:pages:eu
+      - name: Build and verify the EU artifact
+        run: node scripts/deploy-pages-profile.mjs eu --build --no-deploy
+
+      - name: Stop if a release went live during the build
+        env:
+          LIVE_ORIGIN: https://www.timemission.eu
+          BUILT_COMMIT: ${{ steps.live.outputs.commit }}
+        run: |
+          now="$(curl -fsS --retry 3 --max-time 20 "$LIVE_ORIGIN/data/site-profile.json?ts=$(date +%s)" \
+            | node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>console.log(String(JSON.parse(s).commit||"")))')"
+          if [ "$now" != "$BUILT_COMMIT" ]; then
+            echo "::error::timemission.eu now serves ${now:-an unknown commit}, not $BUILT_COMMIT. A release went live during this build, so this deploy stops and the release stays live."
+            exit 1
+          fi
+
+      - name: Deploy the verified EU artifact
+        run: node scripts/deploy-pages-profile.mjs eu
 
       - name: Summarize deploy
         run: |
           {
             echo "### CMS deploy"
-            echo "- Reason: ${{ inputs.reason || 'manual-cms-deploy' }}"
+            echo "- Reason: $DEPLOY_REASON"
             echo "- CMS origin: $PAYLOAD_CMS_ORIGIN"
             echo "- Cloudflare Pages project: time-mission-website-eu"
             echo "- Site profile: eu"
+            echo "- Released commit rebuilt: ${{ steps.live.outputs.commit }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
   deploy-eu-preview:
@@ -150,6 +216,7 @@ jobs:
       EU_SGTM_CONTAINER_URL: ${{ vars.EU_SGTM_CONTAINER_URL }}
       PUBLIC_TM_MEDIA_BASE: ${{ vars.PUBLIC_TM_MEDIA_BASE }}
       TM_REQUIRE_TRANSLATION_APPROVAL: "false"
+      DEPLOY_REASON: ${{ inputs.reason || 'manual-cms-deploy' }}
       TM_SITE_PROFILE: eu
       TM_RELEASE_COMMIT: ${{ github.sha }}
     steps:
@@ -181,7 +248,7 @@ jobs:
         run: |
           {
             echo "### EU Pages preview"
-            echo "- Reason: ${{ inputs.reason || 'manual-cms-deploy' }}"
+            echo "- Reason: $DEPLOY_REASON"
             echo "- Cloudflare Pages project: time-mission-website-eu"
             echo "- Pages branch: eu-preview"
             echo "- Translation approval: not asserted"

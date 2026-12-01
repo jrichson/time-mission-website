@@ -75,6 +75,7 @@ export interface Config {
     landings: Landing;
     'user-invites': UserInvite;
     users: User;
+    'cms-deploys': CmsDeploy;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -90,6 +91,7 @@ export interface Config {
     landings: LandingsSelect<false> | LandingsSelect<true>;
     'user-invites': UserInvitesSelect<false> | UserInvitesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'cms-deploys': CmsDeploysSelect<false> | CmsDeploysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -273,7 +275,7 @@ export interface User {
    */
   role: 'admin' | 'editor' | 'venue_manager';
   /**
-   * Owner-granted permission to publish approved CMS changes to the public site. Roles alone do not grant deploy access.
+   * Owner-granted permission to publish approved CMS changes to both public sites. Works for admins and venue managers, never editors. A deploy rebuilds the code that is already live, waits while venue changes need review, and is logged under Site deploys.
    */
   canDeploy?: boolean | null;
   /**
@@ -499,11 +501,11 @@ export interface LocationDetail {
     | {
         date: string;
         /**
-         * Example: Labor Day.
+         * Example: Labor Day, or Mon, Dec 21. Dates and common holiday names are translated automatically; other text shows in English on translated pages.
          */
         name: string;
         /**
-         * Example: 10am - 10pm.
+         * Example: 10am - 10pm, Noon - Midnight, or Closed. These formats are translated automatically.
          */
         label: string;
         /**
@@ -1005,6 +1007,30 @@ export interface UserInvite {
   createdAt: string;
 }
 /**
+ * Every site deploy started from the CMS: who started it, when, and which released code it rebuilt. The CMS writes these entries; they cannot be edited.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cms-deploys".
+ */
+export interface CmsDeploy {
+  id: number;
+  requestedBy?: (number | null) | User;
+  email: string;
+  role?: string | null;
+  /**
+   * requested, triggered, failed or not_configured. Open /deploy to see whether the build went live.
+   */
+  status: string;
+  target?: string | null;
+  /**
+   * The commit each live site was serving when the deploy started. The deploy rebuilds that commit with the current CMS content.
+   */
+  liveCommits?: string | null;
+  message?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1059,6 +1085,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'cms-deploys';
+        value: number | CmsDeploy;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1435,6 +1465,21 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cms-deploys_select".
+ */
+export interface CmsDeploysSelect<T extends boolean = true> {
+  requestedBy?: T;
+  email?: T;
+  role?: T;
+  status?: T;
+  target?: T;
+  liveCommits?: T;
+  message?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

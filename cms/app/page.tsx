@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { canTriggerCmsDeploy } from '../collections/Users.js';
 import { signOut } from './logout/actions';
 import { requireCmsUser } from '../lib/cms-auth';
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
@@ -130,6 +131,22 @@ export default async function Home() {
   const { payload, user } = await requireCmsUser('/');
 
   if (isVenueManager(user)) {
+    const canDeploy = await canTriggerCmsDeploy({ req: { payload, user } });
+    const steps = canDeploy
+      ? ['You save a change', 'Time Mission reviews it', 'You or Time Mission deploy']
+      : venueManagerSteps;
+    const tasks = canDeploy
+      ? [
+          ...venueManagerTasks,
+          {
+            action: 'Open deploy',
+            description: 'Publish approved changes to the live site. Changes still waiting for review stay off the site.',
+            href: '/deploy',
+            label: 'Publish approved changes',
+            meta: 'Live site',
+          },
+        ]
+      : venueManagerTasks;
     const venues = new Set(managedVenues(user));
     const venueNames = LOCATION_DETAIL_OPTIONS.filter((option) => venues.has(option.value))
       .map((option) => option.label.replace('Time Mission ', ''))
@@ -169,7 +186,7 @@ export default async function Home() {
                 <p>Everything you can change is here.</p>
               </div>
               <div className={styles.linkList}>
-                {venueManagerTasks.map((item) => (
+                {tasks.map((item) => (
                   <Link className={styles.linkRow} href={item.href} key={item.href}>
                     <span className={styles.rowMeta}>{item.meta}</span>
                     <strong>{item.label}</strong>
@@ -186,12 +203,14 @@ export default async function Home() {
               <p className={styles.panelLabel}>Publishing flow</p>
               <h2 id="publishing-flow-title">How changes go live</h2>
               <ol className={styles.stepList}>
-                {venueManagerSteps.map((step) => (
+                {steps.map((step) => (
                   <li key={step}>{step}</li>
                 ))}
               </ol>
               <p className={styles.panelNote}>
-                Saving does not change the website right away. Time Mission approves it and releases the site.
+                {canDeploy
+                  ? 'Saving does not change the website right away. Once Time Mission approves a change, you can deploy it from Publish approved changes.'
+                  : 'Saving does not change the website right away. Time Mission approves it and releases the site.'}
               </p>
             </section>
           </aside>
