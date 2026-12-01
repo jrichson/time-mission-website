@@ -167,7 +167,11 @@ export const GET: APIRoute = () => {
         '- Group events and venue buyouts are quote-based when the location requires event-specific planning.',
         '- Gift card availability depends on the selected location and should be verified through the listed gift card or booking flow.',
         '',
-        ...ticketPriceMarkdown(sortLocationsForList(allLocations, activeSiteProfile.internalRegion)),
+        // Only venues this site hosts: the EU site must not quote US dollar prices.
+        ...ticketPriceMarkdown(
+            sortLocationsForList(allLocations, activeSiteProfile.internalRegion)
+                .filter((location) => isInternalLocation(location, activeSiteProfile)),
+        ),
         '## Primary Source Index',
         '',
         seoRows(),

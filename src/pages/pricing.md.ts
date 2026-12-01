@@ -4,7 +4,7 @@ import faqsData from '../data/site/faqs.json';
 import geoAnswerBlocksData from '../data/site/geo-answer-blocks.json';
 import { sortLocationsForList } from '../lib/location-list';
 import { ticketPriceMarkdown } from '../lib/venue-prices';
-import { activeSiteProfile } from '../lib/site-profile';
+import { activeSiteProfile, isInternalLocation } from '../lib/site-profile';
 
 export const prerender = true;
 
@@ -89,7 +89,11 @@ export const GET: APIRoute = () => {
         `- Arrival timing: ${faqAnswer('general', "What if we're late?")}`,
         ...regionalAdmissionFacts,
         '',
-        ...ticketPriceMarkdown(sortLocationsForList(allLocations, activeSiteProfile.internalRegion)),
+        // Only venues this site hosts: the EU site must not quote US dollar prices.
+        ...ticketPriceMarkdown(
+            sortLocationsForList(allLocations, activeSiteProfile.internalRegion)
+                .filter((location) => isInternalLocation(location, activeSiteProfile)),
+        ),
         '## Group And Event Pricing',
         '',
         `- Group booking: ${faqAnswer('groups', 'How do I book for a group?')}`,
