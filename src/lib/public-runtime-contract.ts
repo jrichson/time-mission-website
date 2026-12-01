@@ -9,6 +9,7 @@ export type RuntimeScriptId =
     | 'bookingFrame'
     | 'bookingBriqProvider'
     | 'bookingNavigationAdapters'
+    | 'hoursCopy'
     | 'locationCatalogView'
     | 'tickerSchedule'
     | 'locations'
