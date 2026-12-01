@@ -5,6 +5,7 @@ import type { AnnouncementBanner } from '../../payload-types';
 import { requireCmsUser } from '../../lib/cms-auth';
 import { announcementDataChanged, announcementDateForSave } from '../../lib/announcement-authoring';
 import { LOCATION_DETAIL_OPTIONS } from '../../lib/location-details-options.js';
+import { isVenueManager, managedVenues, managesAllVenues } from '../../lib/venue-scope.js';
 import workspaceStyles from '../blog/blog.module.css';
 import styles from './page.module.css';
 
@@ -21,6 +22,7 @@ const scopes = new Set(['global', 'locations', 'regions']);
 const behaviors = new Set(['animated', 'auto', 'static']);
 const regions = new Set(['europe', 'us']);
 const locationSlugs = new Set(LOCATION_DETAIL_OPTIONS.map((option) => option.value));
+type BannerLocationSlug = NonNullable<AnnouncementBanner['targetLocations']>[number]['locationSlug'];
 
 function key(id: number | string, field: string): string {
   return `announcement:${id}:${field}`;
@@ -44,6 +46,26 @@ function isoDate(value: string, endOfDay = false): string | null {
   return Number.isFinite(parsed.getTime()) ? parsed.toISOString() : null;
 }
 
+type CmsUser = Awaited<ReturnType<typeof requireCmsUser>>['user'];
+
+// A venue manager may change a banner only when it targets their venues alone.
+function venueManagerCanEdit(user: CmsUser, announcement: AnnouncementBanner): boolean {
+  return (
+    announcement.targetScope === 'locations' &&
+    managesAllVenues(user, (announcement.targetLocations || []).map((row) => row.locationSlug))
+  );
+}
+
+async function runSave(operation: () => Promise<unknown>) {
+  try {
+    await operation();
+    return true;
+  } catch (error) {
+    console.error('[announcements] save refused', error);
+    return false;
+  }
+}
+
 function safeLink(value: string): string {
   if (!value || value.length > 2048 || /[<>"'\\\s]/.test(value)) return '';
   if (/^\/$|^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/.test(value)) {
@@ -61,6 +83,7 @@ async function saveAnnouncements(formData: FormData) {
   'use server';
 
   const { payload, user } = await requireCmsUser('/announcements');
+  const venueOnly = isVenueManager(user);
   const ids = formData
     .getAll('announcementId')
     .map((value) => String(value).trim())
@@ -76,17 +99,20 @@ async function saveAnnouncements(formData: FormData) {
     }
 
     if (formData.has(key(id, 'remove'))) {
-      await payload.delete({
-        collection: 'announcement-banners',
-        id,
-        overrideAccess: false,
-        user,
-      });
+      const removed = await runSave(() =>
+        payload.delete({
+          collection: 'announcement-banners',
+          id,
+          overrideAccess: false,
+          user,
+        }),
+      );
+      if (!removed) redirect('/announcements?status=forbidden');
       changeCount += 1;
       continue;
     }
 
-    const targetScopeRaw = text(formData, id, 'targetScope', 20);
+    const targetScopeRaw = venueOnly ? 'locations' : text(formData, id, 'targetScope', 20);
     const targetScope: AnnouncementBanner['targetScope'] = scopes.has(targetScopeRaw)
       ? targetScopeRaw as AnnouncementBanner['targetScope']
       : 'global';
@@ -113,15 +139,20 @@ async function saveAnnouncements(formData: FormData) {
       linkLabel: text(formData, id, 'linkLabel', 80),
       linkUrl,
       message,
-      priority: Math.max(-1000, Math.min(1000, Number.parseInt(text(formData, id, 'priority', 8), 10) || 0)),
-      published: formData.has(key(id, 'published')),
+      // Venue managers cannot publish or reprioritize; the CMS owner does that on review.
+      ...(venueOnly
+        ? {}
+        : {
+            priority: Math.max(-1000, Math.min(1000, Number.parseInt(text(formData, id, 'priority', 8), 10) || 0)),
+            published: formData.has(key(id, 'published')),
+          }),
       startsAt: start,
       targetLocations: targetScope === 'locations'
         ? formData
             .getAll(key(id, 'targetLocations'))
             .map(String)
             .filter((slug) => locationSlugs.has(slug))
-            .map((locationSlug) => ({ locationSlug }))
+            .map((locationSlug) => ({ locationSlug: locationSlug as BannerLocationSlug }))
         : [],
       targetRegions: targetScope === 'regions'
         ? formData
@@ -137,22 +168,23 @@ async function saveAnnouncements(formData: FormData) {
 
     if (previous && !announcementDataChanged(previous, data)) continue;
 
-    if (id === 'new') {
-      await payload.create({
-        collection: 'announcement-banners',
-        data,
-        overrideAccess: false,
-        user,
-      });
-    } else {
-      await payload.update({
-        collection: 'announcement-banners',
-        data,
-        id,
-        overrideAccess: false,
-        user,
-      });
-    }
+    const saved = await runSave(() =>
+      id === 'new'
+        ? payload.create({
+            collection: 'announcement-banners',
+            data,
+            overrideAccess: false,
+            user,
+          })
+        : payload.update({
+            collection: 'announcement-banners',
+            data,
+            id,
+            overrideAccess: false,
+            user,
+          }),
+    );
+    if (!saved) redirect(venueOnly ? '/announcements?status=venue-scope' : '/announcements?status=save-failed');
     changeCount += 1;
   }
 
@@ -164,6 +196,9 @@ function statusMessage(status: string | undefined, count: string | undefined) {
   if (status === 'required-fields') return { tone: 'error', text: 'Every saved row needs an internal title and public message.' };
   if (status === 'link-url') return { tone: 'error', text: 'Use a clean website path or complete https:// link.' };
   if (status === 'date-order') return { tone: 'error', text: 'An announcement end date must come after its start date.' };
+  if (status === 'venue-scope') return { tone: 'error', text: 'Choose at least one of your venues for every announcement you save.' };
+  if (status === 'forbidden') return { tone: 'error', text: 'You can only remove unpublished announcements for your venues.' };
+  if (status === 'save-failed') return { tone: 'error', text: 'The CMS refused one of the announcements. Check its fields and try again.' };
   return null;
 }
 
@@ -174,12 +209,18 @@ function targetSet(items: AnnouncementBanner['targetLocations']): Set<string> {
 function AnnouncementFields({
   announcement,
   id,
+  venueOptions,
 }: {
   announcement?: AnnouncementBanner;
   id: number | string;
+  // Set for venue managers: the only venues they can target. Hides audience,
+  // region, priority and publish controls.
+  venueOptions?: typeof LOCATION_DETAIL_OPTIONS;
 }) {
   const selectedLocations = targetSet(announcement?.targetLocations);
   const selectedRegions = new Set(announcement?.targetRegions?.map((item) => item.region) || []);
+  const venueOnly = Boolean(venueOptions);
+  const locationOptions = venueOptions || LOCATION_DETAIL_OPTIONS;
 
   return (
     <section className={styles.row}>
@@ -189,7 +230,7 @@ function AnnouncementFields({
           <span>{announcement ? 'Saved announcement' : 'New announcement'}</span>
           <strong>{announcement?.title || 'Add another website message'}</strong>
         </div>
-        {announcement ? (
+        {announcement && !(venueOnly && announcement.published) ? (
           <label className={styles.remove}>
             <input name={key(id, 'remove')} type="checkbox" />
             <span>Remove on save</span>
@@ -214,14 +255,16 @@ function AnnouncementFields({
             <option value="animated">Scroll across screen</option>
           </select>
         </label>
-        <label>
-          <span>Audience</span>
-          <select defaultValue={announcement?.targetScope || 'global'} name={key(id, 'targetScope')}>
-            <option value="global">All visitors</option>
-            <option value="regions">Selected regions</option>
-            <option value="locations">Selected locations</option>
-          </select>
-        </label>
+        {venueOnly ? null : (
+          <label>
+            <span>Audience</span>
+            <select defaultValue={announcement?.targetScope || 'global'} name={key(id, 'targetScope')}>
+              <option value="global">All visitors</option>
+              <option value="regions">Selected regions</option>
+              <option value="locations">Selected locations</option>
+            </select>
+          </label>
+        )}
         <label>
           <span>Starts <small>Optional</small></span>
           <input defaultValue={dateValue(announcement?.startsAt)} name={key(id, 'startsAt')} type="date" />
@@ -238,13 +281,16 @@ function AnnouncementFields({
           <span>Link destination <small>Optional</small></span>
           <input defaultValue={announcement?.linkUrl || ''} maxLength={2048} name={key(id, 'linkUrl')} />
         </label>
-        <label>
-          <span>Priority</span>
-          <input defaultValue={announcement?.priority || 0} max={1000} min={-1000} name={key(id, 'priority')} type="number" />
-        </label>
+        {venueOnly ? null : (
+          <label>
+            <span>Priority</span>
+            <input defaultValue={announcement?.priority || 0} max={1000} min={-1000} name={key(id, 'priority')} type="number" />
+          </label>
+        )}
       </div>
 
       <div className={styles.targets}>
+        {venueOnly ? null : (
         <details>
           <summary>Target regions</summary>
           <div>
@@ -261,13 +307,14 @@ function AnnouncementFields({
             ))}
           </div>
         </details>
-        <details>
-          <summary>Target locations</summary>
+        )}
+        <details open={venueOnly}>
+          <summary>{venueOnly ? 'Show on these venues' : 'Target locations'}</summary>
           <div>
-            {LOCATION_DETAIL_OPTIONS.map((location) => (
+            {locationOptions.map((location) => (
               <label key={location.value}>
                 <input
-                  defaultChecked={selectedLocations.has(location.value)}
+                  defaultChecked={selectedLocations.has(location.value) || (venueOnly && locationOptions.length === 1)}
                   name={key(id, 'targetLocations')}
                   type="checkbox"
                   value={location.value}
@@ -279,17 +326,26 @@ function AnnouncementFields({
         </details>
       </div>
 
-      <label className={styles.publish}>
-        <input
-          defaultChecked={announcement?.published === true}
-          name={key(id, 'published')}
-          type="checkbox"
-        />
-        <span>
-          <strong>Published in CMS</strong>
-          <small>Approved for the next deliberate website deploy.</small>
-        </span>
-      </label>
+      {venueOnly ? (
+        <p className={styles.publish}>
+          <span>
+            <strong>{announcement?.published ? 'Live after the last deploy' : 'Waiting for Time Mission review'}</strong>
+            <small>Every saved change goes back to Time Mission for approval before it appears on the website.</small>
+          </span>
+        </p>
+      ) : (
+        <label className={styles.publish}>
+          <input
+            defaultChecked={announcement?.published === true}
+            name={key(id, 'published')}
+            type="checkbox"
+          />
+          <span>
+            <strong>Published in CMS</strong>
+            <small>Approved for the next deliberate website deploy.</small>
+          </span>
+        </label>
+      )}
     </section>
   );
 }
@@ -311,7 +367,17 @@ export default async function AnnouncementsPage({ searchParams }: PageProps) {
     sort: '-priority',
     user,
   });
-  const announcements = result.docs as AnnouncementBanner[];
+  const venueOnly = isVenueManager(user);
+  const venues = new Set(managedVenues(user));
+  const venueOptions = venueOnly ? LOCATION_DETAIL_OPTIONS.filter((option) => venues.has(option.value)) : undefined;
+  const allAnnouncements = result.docs as AnnouncementBanner[];
+  // Venue managers also see banners shared with other venues, read-only.
+  const announcements = venueOnly
+    ? allAnnouncements.filter((announcement) => venueManagerCanEdit(user, announcement))
+    : allAnnouncements;
+  const sharedAnnouncements = venueOnly
+    ? allAnnouncements.filter((announcement) => !venueManagerCanEdit(user, announcement))
+    : [];
   const notice = statusMessage(query.status, query.count);
 
   return (
@@ -321,9 +387,11 @@ export default async function AnnouncementsPage({ searchParams }: PageProps) {
           <span>Time Mission</span>
           <strong>CMS</strong>
         </Link>
-        <nav aria-label="Announcement actions">
-          <Link href="/deploy">Deploy</Link>
-        </nav>
+        {venueOnly ? null : (
+          <nav aria-label="Announcement actions">
+            <Link href="/deploy">Deploy</Link>
+          </nav>
+        )}
       </nav>
 
       <nav className={workspaceStyles.breadcrumb} aria-label="Breadcrumb">
@@ -335,10 +403,11 @@ export default async function AnnouncementsPage({ searchParams }: PageProps) {
       <header className={workspaceStyles.header}>
         <div>
           <p className={workspaceStyles.kicker}>Top-of-site message</p>
-          <h1>Edit every announcement together.</h1>
+          <h1>{venueOnly ? 'Announcements for your venues.' : 'Edit every announcement together.'}</h1>
           <p>
-            Review existing messages, change audience and dates, or add a new row. The highest
-            eligible priority wins after the next website deploy.
+            {venueOnly
+              ? 'Add or change messages shown at the top of your venue pages. Time Mission reviews each one before it goes live.'
+              : 'Review existing messages, change audience and dates, or add a new row. The highest eligible priority wins after the next website deploy.'}
           </p>
         </div>
         <div className={workspaceStyles.headerFact}>
@@ -356,13 +425,33 @@ export default async function AnnouncementsPage({ searchParams }: PageProps) {
 
         <form action={saveAnnouncements} className={styles.form}>
           {announcements.map((announcement) => (
-            <AnnouncementFields announcement={announcement} id={announcement.id} key={announcement.id} />
+            <AnnouncementFields
+              announcement={announcement}
+              id={announcement.id}
+              key={announcement.id}
+              venueOptions={venueOptions}
+            />
           ))}
-          <AnnouncementFields id="new" />
+          {sharedAnnouncements.map((announcement) => (
+            <section className={styles.row} key={announcement.id}>
+              <div className={styles.identity}>
+                <div>
+                  <span>Shared with other venues · read-only</span>
+                  <strong>{announcement.title}</strong>
+                </div>
+              </div>
+              <p>{announcement.message}</p>
+            </section>
+          ))}
+          {venueOnly && !venueOptions?.length ? null : <AnnouncementFields id="new" venueOptions={venueOptions} />}
           <footer className={styles.actions}>
             <div>
               <strong>One batch save</strong>
-              <span>Only Published in CMS messages can appear after deploy.</span>
+              <span>
+                {venueOnly
+                  ? 'Saved messages wait for Time Mission review before they appear.'
+                  : 'Only Published in CMS messages can appear after deploy.'}
+              </span>
             </div>
             <button type="submit">Save announcement changes</button>
           </footer>

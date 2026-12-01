@@ -4,6 +4,7 @@ import BlogAuthoringForm from '../../../components/BlogAuthoringForm';
 import type { BlogMediaOption } from '../../../components/BlogHeroPicker';
 import { requireCmsUser } from '../../../lib/cms-auth';
 import { LOCATION_DETAIL_OPTIONS } from '../../../lib/location-details-options.js';
+import { isVenueManager, managedVenues } from '../../../lib/venue-scope.js';
 import styles from '../blog.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -71,7 +72,12 @@ export default async function NewBlogPostPage({ searchParams }: PageProps) {
       <section className={styles.workspace}>
         <BlogAuthoringForm
           error={params.error}
-          locations={LOCATION_DETAIL_OPTIONS}
+          locations={
+            isVenueManager(user)
+              ? LOCATION_DETAIL_OPTIONS.filter((option) => managedVenues(user).includes(option.value))
+              : LOCATION_DETAIL_OPTIONS
+          }
+          venueManager={isVenueManager(user)}
           media={mediaResult.docs as unknown as BlogMediaOption[]}
         />
       </section>

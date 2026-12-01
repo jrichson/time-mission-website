@@ -11,6 +11,7 @@ import {
 } from '../../lib/blog-authoring';
 import { requireCmsUser } from '../../lib/cms-auth';
 import { LOCATION_DETAIL_OPTIONS } from '../../lib/location-details-options.js';
+import { isVenueManager } from '../../lib/venue-scope.js';
 
 const locationSlugs = new Set(LOCATION_DETAIL_OPTIONS.map((option) => option.value));
 
@@ -66,8 +67,10 @@ export async function saveBlogPost(formData: FormData) {
   const postType = formString(formData, 'postType', 20) === 'external' ? 'external' : 'article';
   const excerptText = formString(formData, 'excerpt', 600);
   const body = parseLexicalState(formString(formData, 'bodyJson', 2_000_000));
-  const published = formData.get('published') === 'on';
-  const showInPressRoom = formData.get('showInPressRoom') === 'on';
+  // Venue managers save drafts only; the CMS enforces this too.
+  const venueManager = isVenueManager(user);
+  const published = !venueManager && formData.get('published') === 'on';
+  const showInPressRoom = !venueManager && formData.get('showInPressRoom') === 'on';
   const includeInSitemap = formData.get('includeInSitemap') === 'on';
   const externalUrlRaw = formString(formData, 'externalUrl', 2048);
   const externalUrl = safeHttpsUrl(externalUrlRaw);
@@ -160,20 +163,29 @@ export async function saveBlogPost(formData: FormData) {
     title,
   };
 
-  const saved = submittedID
-    ? await payload.update({
-        collection: 'blog-posts' as never,
-        data: data as never,
-        id: submittedID,
-        overrideAccess: false,
-        user,
-      })
-    : await payload.create({
-        collection: 'blog-posts' as never,
-        data: data as never,
-        overrideAccess: false,
-        user,
-      });
+  let saved: unknown;
+  try {
+    saved = submittedID
+      ? await payload.update({
+          collection: 'blog-posts' as never,
+          data: data as never,
+          id: submittedID,
+          overrideAccess: false,
+          user,
+        })
+      : await payload.create({
+          collection: 'blog-posts' as never,
+          data: data as never,
+          overrideAccess: false,
+          user,
+        });
+  } catch (error) {
+    // A venue manager cannot see other venues' posts, so a taken URL or an
+    // out-of-scope venue surfaces here rather than in the checks above.
+    console.error('[blog] save refused', error);
+    if (submittedID) redirect(editorUrl(submittedID, 'error', 'save-failed'));
+    redirect(newEditorUrl('save-failed'));
+  }
 
   const savedID = String((saved as unknown as { id: number | string }).id);
   if (intent === 'preview') redirect(`/preview/blog/${encodeURIComponent(savedID)}`);

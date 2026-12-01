@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 import { signOut } from './logout/actions';
 import { requireCmsUser } from '../lib/cms-auth';
+import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
+import { isVenueManager, managedVenues } from '../lib/venue-scope.js';
 import styles from './home.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -96,8 +98,105 @@ const advancedLinks = [
 
 const workflowSteps = ['Draft', 'Preview', 'Published in CMS', 'Live after deploy'];
 
+const venueManagerTasks = [
+  {
+    href: '/locations/bulk',
+    label: 'Update hours',
+    meta: 'Your venues',
+    description: 'Change weekly hours, or open Holiday hours to add closures and special dates.',
+    action: 'Edit',
+  },
+  {
+    href: '/announcements',
+    label: 'Add a venue announcement',
+    meta: 'Top-of-site message',
+    description: 'Show a short message at the top of your venue pages only.',
+    action: 'Edit',
+  },
+  {
+    href: '/blog',
+    label: 'Write a blog post',
+    meta: 'Your venue blog',
+    description: 'Draft an article for your venue. Time Mission reviews and publishes it.',
+    action: 'Write',
+  },
+];
+
+const venueManagerSteps = ['You save a change', 'Time Mission reviews it', 'Live after deploy'];
+
 export default async function Home() {
   const { user } = await requireCmsUser('/');
+
+  if (isVenueManager(user)) {
+    const venues = new Set(managedVenues(user));
+    const venueNames = LOCATION_DETAIL_OPTIONS.filter((option) => venues.has(option.value))
+      .map((option) => option.label.replace('Time Mission ', ''))
+      .join(', ');
+
+    return (
+      <main className={styles.shell}>
+        <nav className={styles.topbar} aria-label="CMS shortcuts">
+          <Link className={styles.brandMark} href="/">
+            <span>Time Mission</span>
+            <strong>CMS</strong>
+          </Link>
+          <div className={styles.topbarActions}>
+            <form action={signOut}>
+              <button type="submit">Sign out {user.email ? `· ${user.email}` : ''}</button>
+            </form>
+          </div>
+        </nav>
+
+        <section className={styles.header} aria-labelledby="cms-home-title">
+          <div>
+            <p className={styles.kicker}>{venueNames ? `Venue manager · ${venueNames}` : 'Venue manager'}</p>
+            <h1 id="cms-home-title">What do you need to update?</h1>
+            <p className={styles.lede}>
+              {venueNames
+                ? 'You can change hours, announcements, and blog drafts for your venues. Time Mission reviews every change before it goes live.'
+                : 'No venues are assigned to your account yet. Ask Time Mission to add your venue.'}
+            </p>
+          </div>
+        </section>
+
+        <section className={styles.workspace} aria-label="CMS directory">
+          <div className={styles.directoryPanel}>
+            <section className={styles.directoryGroup} aria-labelledby="primary-cms-work-title">
+              <div className={styles.groupHeader}>
+                <h2 id="primary-cms-work-title">Your venue</h2>
+                <p>Everything you can change is here.</p>
+              </div>
+              <div className={styles.linkList}>
+                {venueManagerTasks.map((item) => (
+                  <Link className={styles.linkRow} href={item.href} key={item.href}>
+                    <span className={styles.rowMeta}>{item.meta}</span>
+                    <strong>{item.label}</strong>
+                    <p>{item.description}</p>
+                    <span className={styles.rowAction}>{item.action}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <aside className={styles.sideRail} aria-label="How changes go live">
+            <section className={styles.sideCard} aria-labelledby="publishing-flow-title">
+              <p className={styles.panelLabel}>Publishing flow</p>
+              <h2 id="publishing-flow-title">How changes go live</h2>
+              <ol className={styles.stepList}>
+                {venueManagerSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+              <p className={styles.panelNote}>
+                Saving does not change the website right away. Time Mission approves it and releases the site.
+              </p>
+            </section>
+          </aside>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className={styles.shell}>

@@ -1,3 +1,6 @@
+import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
+import { isVenueManager } from '../lib/venue-scope.js';
+
 export const USER_COLLECTION = 'users';
 const isProduction = process.env.NODE_ENV === 'production';
 const INVITE_TOKEN_EXPIRATION_MS = 1000 * 60 * 60 * 24;
@@ -31,7 +34,7 @@ function isCMSUser(user) {
 function canAccessAdmin({ req: { user } }) {
   if (!isCMSUser(user)) return false;
 
-  return isAdminOrEditor(user);
+  return isAdminOrEditor(user) || isVenueManager(user);
 }
 
 async function firstCmsUserId(req) {
@@ -179,6 +182,7 @@ export const Users = {
       options: [
         { label: 'Admin', value: 'admin' },
         { label: 'Editor', value: 'editor' },
+        { label: 'Venue manager', value: 'venue_manager' },
       ],
       access: {
         read: isOwner,
@@ -186,7 +190,8 @@ export const Users = {
       },
       admin: {
         position: 'sidebar',
-        description: 'Only the CMS owner can assign roles. Editors manage website content.',
+        description:
+          'Only the CMS owner can assign roles. Editors manage website content. Venue managers edit hours, announcements, and blog drafts for their venues only.',
       },
     },
     {
@@ -203,6 +208,22 @@ export const Users = {
           'Owner-granted permission to publish approved CMS changes to the public site. Roles alone do not grant deploy access.',
       },
       label: 'Can trigger site deploy',
+    },
+    {
+      name: 'venues',
+      type: 'select',
+      hasMany: true,
+      options: LOCATION_DETAIL_OPTIONS,
+      access: {
+        read: isOwner,
+        update: isOwner,
+      },
+      admin: {
+        position: 'sidebar',
+        condition: (data) => data?.role === 'venue_manager',
+        description: 'Venue managers can change only these venues. With none selected they can change nothing.',
+      },
+      label: 'Managed venues',
     },
   ],
 };

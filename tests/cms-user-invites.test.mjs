@@ -167,7 +167,7 @@ describe('CMS user invites', () => {
     expect(payload.update).toHaveBeenCalledWith(
       expect.objectContaining({
         collection: 'users',
-        data: { role: 'admin' },
+        data: { role: 'admin', venues: [] },
         id: 12,
         overrideAccess: true,
         req,
@@ -177,6 +177,46 @@ describe('CMS user invites', () => {
       expect.objectContaining({
         data: { email: 'existing@example.com' },
       }),
+    );
+  });
+
+  it('gives an invited venue manager only known venues', async () => {
+    const payload = mockPayload();
+    const req = inviteReq(payload);
+
+    await UserInvites.hooks.afterChange[0]({
+      doc: {
+        email: 'manager@example.com',
+        id: 99,
+        role: 'venue_manager',
+        venues: ['manassas', 'not-a-venue'],
+      },
+      operation: 'create',
+      req,
+    });
+
+    expect(payload.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'users',
+        data: expect.objectContaining({ role: 'venue_manager', venues: ['manassas'] }),
+      }),
+    );
+  });
+
+  it('clears venues when a venue manager is re-invited with another role', async () => {
+    const payload = mockPayload({
+      existingUser: { email: 'manager@example.com', id: 12, role: 'venue_manager' },
+    });
+    const req = inviteReq(payload);
+
+    await UserInvites.hooks.afterChange[0]({
+      doc: { email: 'manager@example.com', id: 99, role: 'editor', venues: ['manassas'] },
+      operation: 'create',
+      req,
+    });
+
+    expect(payload.update).toHaveBeenCalledWith(
+      expect.objectContaining({ collection: 'users', data: { role: 'editor', venues: [] }, id: 12 }),
     );
   });
 

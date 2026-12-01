@@ -69,6 +69,9 @@ export interface Config {
   collections: {
     'site-pages': SitePage;
     'announcement-banners': AnnouncementBanner;
+    'location-details': LocationDetail;
+    'blog-posts': BlogPost;
+    media: Media;
     landings: Landing;
     'user-invites': UserInvite;
     users: User;
@@ -81,6 +84,9 @@ export interface Config {
   collectionsSelect: {
     'site-pages': SitePagesSelect<false> | SitePagesSelect<true>;
     'announcement-banners': AnnouncementBannersSelect<false> | AnnouncementBannersSelect<true>;
+    'location-details': LocationDetailsSelect<false> | LocationDetailsSelect<true>;
+    'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
     landings: LandingsSelect<false> | LandingsSelect<true>;
     'user-invites': UserInvitesSelect<false> | UserInvitesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -124,35 +130,44 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Search and social metadata for code-owned public pages. This does not change page body copy or layout.
+ * Search-result and social-sharing settings for existing public pages. This does not change page copy or layout.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-pages".
  */
 export interface SitePage {
   id: number;
+  /**
+   * Editor label only. This does not change the page heading.
+   */
   title: string;
   /**
-   * Admin-only. Match a known code-owned page path, e.g. /, /about, /groups/birthdays. Landing pages use /c/* instead.
+   * Administrator setting. Use an existing page path such as /about or /groups/birthdays.
    */
   path: string;
   /**
    * Published in CMS means this metadata is approved. It is Live after deploy when the static public site rebuilds.
    */
   published?: boolean | null;
+  /**
+   * How this page is titled and described outside the website.
+   */
   seo: {
     /**
-     * <title> and og:title for the code-owned page
+     * Used in browser tabs, search results, and social shares.
      */
     metaTitle: string;
     metaDescription: string;
+    /**
+     * Administrator setting. Hiding a page removes it from search results.
+     */
     robots?: ('index,follow' | 'noindex,follow') | null;
     /**
-     * Root-relative path, e.g. /assets/photos/...
+     * Use an approved /assets/... image path.
      */
     ogImage: string;
     /**
-     * Defaults to og:image if empty
+     * Optional. Defaults to the social image.
      */
     twitterImage?: string | null;
   };
@@ -160,7 +175,7 @@ export interface SitePage {
   createdAt: string;
 }
 /**
- * Text-only top banner messages. Publish in CMS to approve; the public site shows the winning active banner after the next approved deploy.
+ * Short messages shown in the ticker at the top of the public website.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "announcement-banners".
@@ -168,39 +183,31 @@ export interface SitePage {
 export interface AnnouncementBanner {
   id: number;
   /**
-   * Internal label for editors. This is not shown on the public site.
+   * Editor label only. Visitors will not see this title.
    */
   title: string;
-  /**
-   * Higher priority wins when multiple banners are active. Matching priorities use the newest start date.
-   */
-  priority?: number | null;
-  /**
-   * Text-only banner message. Keep it short enough to scan in the moving top banner.
-   */
-  message: string;
-  /**
-   * Auto keeps short plain messages centered and animates longer messages. Use Static centered or Animated scrolling to force the behavior.
-   */
-  tickerBehavior: 'auto' | 'static' | 'animated';
   /**
    * Published in CMS means approved. It is Live after deploy when the static public site rebuilds.
    */
   published?: boolean | null;
   /**
-   * Optional. Leave empty to make the banner eligible immediately after deploy.
+   * Set automatically when a venue manager saves. Review the change, then clear this before you publish or deploy.
    */
-  startsAt?: string | null;
+  needsReview?: boolean | null;
   /**
-   * Optional. Leave empty for no scheduled end.
+   * Public message. Keep it short enough to read at a glance.
    */
-  endsAt?: string | null;
+  message: string;
   /**
-   * Use all visitors unless this announcement is specific to a region or location page.
+   * Automatic keeps short messages centered and scrolls longer messages.
+   */
+  tickerBehavior: 'auto' | 'static' | 'animated';
+  /**
+   * Use All visitors unless this message is specific to a region or location.
    */
   targetScope: 'global' | 'regions' | 'locations';
   /**
-   * The banner is eligible only on pages associated with these regions.
+   * The announcement appears only on pages for these regions.
    */
   targetRegions?:
     | {
@@ -209,30 +216,487 @@ export interface AnnouncementBanner {
       }[]
     | null;
   /**
-   * The banner is eligible only on these location pages.
+   * The announcement appears only on these location pages.
    */
   targetLocations?:
     | {
-        /**
-         * Location slug
-         */
-        locationSlug: string;
+        locationSlug:
+          | 'antwerp'
+          | 'boston'
+          | 'brussels'
+          | 'dallas'
+          | 'edison'
+          | 'eindhoven'
+          | 'houston'
+          | 'lincoln'
+          | 'manassas'
+          | 'mount-prospect'
+          | 'nashville'
+          | 'orland-park'
+          | 'philadelphia'
+          | 'west-nyack';
         id?: string | null;
       }[]
     | null;
   /**
-   * Optional text link label. Example: Learn more.
+   * Optional. Leave empty to start as soon as the site is deployed.
+   */
+  startsAt?: string | null;
+  /**
+   * Optional. Leave empty for no scheduled end.
+   */
+  endsAt?: string | null;
+  /**
+   * Optional. Example: Learn more.
    */
   linkLabel?: string | null;
   /**
-   * Optional clean internal path or credential-free https URL.
+   * Optional. Use a website path or secure https URL.
    */
   linkUrl?: string | null;
+  /**
+   * Higher numbers win when more than one announcement is active. Keep 0 unless an announcement must override another.
+   */
+  priority?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Campaign and promotional pages rendered under /c/{slug}.
+ * Public address, hours, booking links, and mission availability for existing locations.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "location-details".
+ */
+export interface LocationDetail {
+  id: number;
+  /**
+   * Editor label only. Visitors will not see this title.
+   */
+  title: string;
+  /**
+   * The public location this information belongs to. Only an administrator can change it.
+   */
+  locationSlug:
+    | 'mount-prospect'
+    | 'philadelphia'
+    | 'west-nyack'
+    | 'lincoln'
+    | 'manassas'
+    | 'houston'
+    | 'antwerp'
+    | 'orland-park'
+    | 'brussels'
+    | 'eindhoven'
+    | 'dallas'
+    | 'nashville'
+    | 'boston'
+    | 'edison'
+    | 'scottsdale';
+  /**
+   * Published in CMS means approved. Address and hours are Live after deploy when the static public site rebuilds.
+   */
+  published?: boolean | null;
+  /**
+   * Set automatically when a venue manager saves. Review the change, then clear this before you publish or deploy.
+   */
+  needsReview?: boolean | null;
+  /**
+   * Booking and inquiry destinations are under the Booking & forms tab.
+   */
+  address: {
+    line1?: string | null;
+    line2?: string | null;
+    city: string;
+    state?: string | null;
+    zip?: string | null;
+    country: string;
+  };
+  /**
+   * Leave a day blank only when this location does not have public hours yet.
+   */
+  hours?: {
+    /**
+     * Display text is public. Open and close times use 24-hour HH:mm for open-now calculations.
+     */
+    mon?: {
+      /**
+       * Public display text. Examples: 12pm - 9pm, Temporarily closed, or Closed.
+       */
+      label?: string | null;
+      /**
+       * Optional 24-hour opening time, such as 12:00.
+       */
+      open?: string | null;
+      /**
+       * Optional 24-hour closing time, such as 21:00 or 00:00.
+       */
+      close?: string | null;
+    };
+    /**
+     * Display text is public. Open and close times use 24-hour HH:mm for open-now calculations.
+     */
+    tue?: {
+      /**
+       * Public display text. Examples: 12pm - 9pm, Temporarily closed, or Closed.
+       */
+      label?: string | null;
+      /**
+       * Optional 24-hour opening time, such as 12:00.
+       */
+      open?: string | null;
+      /**
+       * Optional 24-hour closing time, such as 21:00 or 00:00.
+       */
+      close?: string | null;
+    };
+    /**
+     * Display text is public. Open and close times use 24-hour HH:mm for open-now calculations.
+     */
+    wed?: {
+      /**
+       * Public display text. Examples: 12pm - 9pm, Temporarily closed, or Closed.
+       */
+      label?: string | null;
+      /**
+       * Optional 24-hour opening time, such as 12:00.
+       */
+      open?: string | null;
+      /**
+       * Optional 24-hour closing time, such as 21:00 or 00:00.
+       */
+      close?: string | null;
+    };
+    /**
+     * Display text is public. Open and close times use 24-hour HH:mm for open-now calculations.
+     */
+    thu?: {
+      /**
+       * Public display text. Examples: 12pm - 9pm, Temporarily closed, or Closed.
+       */
+      label?: string | null;
+      /**
+       * Optional 24-hour opening time, such as 12:00.
+       */
+      open?: string | null;
+      /**
+       * Optional 24-hour closing time, such as 21:00 or 00:00.
+       */
+      close?: string | null;
+    };
+    /**
+     * Display text is public. Open and close times use 24-hour HH:mm for open-now calculations.
+     */
+    fri?: {
+      /**
+       * Public display text. Examples: 12pm - 9pm, Temporarily closed, or Closed.
+       */
+      label?: string | null;
+      /**
+       * Optional 24-hour opening time, such as 12:00.
+       */
+      open?: string | null;
+      /**
+       * Optional 24-hour closing time, such as 21:00 or 00:00.
+       */
+      close?: string | null;
+    };
+    /**
+     * Display text is public. Open and close times use 24-hour HH:mm for open-now calculations.
+     */
+    sat?: {
+      /**
+       * Public display text. Examples: 12pm - 9pm, Temporarily closed, or Closed.
+       */
+      label?: string | null;
+      /**
+       * Optional 24-hour opening time, such as 12:00.
+       */
+      open?: string | null;
+      /**
+       * Optional 24-hour closing time, such as 21:00 or 00:00.
+       */
+      close?: string | null;
+    };
+    /**
+     * Display text is public. Open and close times use 24-hour HH:mm for open-now calculations.
+     */
+    sun?: {
+      /**
+       * Public display text. Examples: 12pm - 9pm, Temporarily closed, or Closed.
+       */
+      label?: string | null;
+      /**
+       * Optional 24-hour opening time, such as 12:00.
+       */
+      open?: string | null;
+      /**
+       * Optional 24-hour closing time, such as 21:00 or 00:00.
+       */
+      close?: string | null;
+    };
+  };
+  /**
+   * Add a dated holiday or one-off exception. It appears before weekly hours and expires automatically after the venue-local date.
+   */
+  specialHours?:
+    | {
+        date: string;
+        /**
+         * Example: Labor Day.
+         */
+        name: string;
+        /**
+         * Example: 10am - 10pm.
+         */
+        label: string;
+        /**
+         * Optional 24-hour time, such as 10:00.
+         */
+        open?: string | null;
+        /**
+         * Optional 24-hour time, such as 22:00.
+         */
+        close?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Only administrators can change these destinations.
+   */
+  externalLinks?: {
+    /**
+     * Primary ticket checkout. For Roller locations, this is also used when the Roller override is blank.
+     */
+    bookingUrl?: string | null;
+    /**
+     * Optional. Leave blank when it should match the ticket booking URL.
+     */
+    rollerCheckoutUrl?: string | null;
+    giftCardUrl?: string | null;
+    waiverUrl?: string | null;
+    /**
+     * Use only when this location sends visitors to another public website, such as timemission.eu.
+     */
+    externalUrl?: string | null;
+  };
+  /**
+   * Only administrators can change these destinations. Use a group type such as default, birthdays, corporate, or field-trips.
+   */
+  groupFormUrls?:
+    | {
+        /**
+         * Lowercase words with hyphens, such as field-trips.
+         */
+        formKey: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Selected missions are hidden from this location after deploy. Leave empty to show every mission.
+   */
+  hiddenMissionIds?:
+    | {
+        missionId:
+          | '1001'
+          | '1002'
+          | '1003'
+          | '1004'
+          | '1005'
+          | '1006'
+          | '1007'
+          | '1008'
+          | '1009'
+          | '1010'
+          | '1011'
+          | '1012'
+          | '1013'
+          | '1014'
+          | '1015'
+          | '1016'
+          | '1017'
+          | '1018'
+          | '1019'
+          | '1020'
+          | '1021'
+          | '1022'
+          | '1023'
+          | '1024'
+          | '1025'
+          | '1026'
+          | '1027'
+          | '1030'
+          | '1031'
+          | '1033';
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Original Time Mission articles and Press Room shared links that go live after deploy.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-posts".
+ */
+export interface BlogPost {
+  id: number;
+  /**
+   * Published in CMS means approved. It is Live after deploy when the static public site rebuilds.
+   */
+  published?: boolean | null;
+  /**
+   * Applies to original articles and shared links outside Press Room. In the News links are always omitted.
+   */
+  includeInSitemap?: boolean | null;
+  /**
+   * If on, original articles appear under Press Releases and shared links appear under In the News after deploy.
+   */
+  showInPressRoom?: boolean | null;
+  /**
+   * Set automatically when a venue manager saves. Review the change, then clear this before you publish or deploy.
+   */
+  needsReview?: boolean | null;
+  /**
+   * Original articles are published on Time Mission. Shared links shown in Press Room appear under In the News and open the source directly.
+   */
+  postType: 'article' | 'external';
+  title: string;
+  /**
+   * The part after /blog/. Use lowercase words and hyphens.
+   */
+  slug: string;
+  /**
+   * Original articles also appear on this location’s blog. Leave blank for company-wide Press Room content.
+   */
+  locationSlug?:
+    | (
+        | 'mount-prospect'
+        | 'philadelphia'
+        | 'west-nyack'
+        | 'lincoln'
+        | 'manassas'
+        | 'houston'
+        | 'antwerp'
+        | 'orland-park'
+        | 'brussels'
+        | 'eindhoven'
+        | 'dallas'
+        | 'nashville'
+        | 'boston'
+        | 'edison'
+        | 'scottsdale'
+      )
+    | null;
+  publishDate: string;
+  /**
+   * Shown on blog lists. Keep it to one or two sentences.
+   */
+  excerpt: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * The public post will show this as a prominent embedded source card.
+   */
+  externalUrl?: string | null;
+  /**
+   * Examples: PR Newswire, Chicago Tribune, or a partner organization.
+   */
+  externalPublisher?: string | null;
+  /**
+   * Write and format the full article. Use the image button in the fixed toolbar to place uploaded images inside the story.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Shown at the top of the post and on blog cards.
+   */
+  heroMedia?: (number | null) | Media;
+  /**
+   * Fallback for older posts. A selected hero image above takes priority.
+   */
+  heroImage?: string | null;
+  /**
+   * Optional overrides. Blank fields use the article title, summary, and hero image.
+   */
+  seo?: {
+    /**
+     * Optional. Defaults to the post title.
+     */
+    metaTitle?: string | null;
+    /**
+     * Optional. Defaults to the short summary.
+     */
+    metaDescription?: string | null;
+    robots?: ('index,follow' | 'noindex,follow') | null;
+    /**
+     * Optional. Defaults to the hero image.
+     */
+    ogImage?: string | null;
+    /**
+     * Optional. Defaults to the social image.
+     */
+    twitterImage?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Approved images for blog articles and other CMS-owned content.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe the image for visitors who cannot see it. Do not start with “image of.”
+   */
+  alt: string;
+  /**
+   * Optional text shown beneath the image when it is placed inside an article.
+   */
+  caption?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Campaign, local venue, and group/event pages rendered under /c/{page-url}. Use the Landing launch wizard for new drafts, then refine details here before publishing.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "landings".
@@ -241,34 +705,95 @@ export interface Landing {
   id: number;
   title: string;
   /**
-   * URL segment: /c/{slug} (lowercase, hyphens only)
+   * The public URL segment after /c/. Use lowercase words and hyphens, such as summer-adventures.
    */
   slug: string;
   /**
-   * Layout guide inspired by existing Time Mission pages. Use Preview after saving to see it on Railway.
+   * Choose the landing shape after the brief is clear. Paid/social is booking-first, local venue/city is place-first, and group/event is planner-first. Legacy values normalize internally: campaign -> paid_social_campaign, location_promo -> local_venue_city, coming_soon -> local_venue_city.
    */
-  template: 'campaign' | 'paid_social_campaign' | 'group_event' | 'location_promo' | 'local_venue_city' | 'coming_soon';
+  template: 'paid_social_campaign' | 'local_venue_city' | 'group_event';
   /**
-   * When checked, this page is included in the public site build.
+   * Published in CMS means approved. It is Live after deploy when the static public site rebuilds.
    */
   published?: boolean | null;
   /**
-   * If off, page is still built but omitted from sitemap.xml.
+   * If off, the page can still exist but will be omitted from sitemap.xml.
    */
   includeInSitemap?: boolean | null;
+  /**
+   * Anchor the landing page to the request that created it. This prevents strategy, copy, and proof points from living in a vacuum.
+   */
   brief?: {
+    /**
+     * Where is the visitor coming from before this landing page?
+     */
     sourceChannel?: ('paid_ad' | 'organic_social' | 'email' | 'local_search' | 'partner' | 'internal' | 'other') | null;
+    /**
+     * Name the actual source. Example: Meta summer campaign, birthdays email, Houston launch post.
+     */
     sourceName?: string | null;
+    /**
+     * Optional https link to the ad, post, email preview, campaign doc, or source page.
+     */
     sourceUrl?: string | null;
+    /**
+     * What did the source promise before the visitor clicked? The landing headline should match this closely.
+     */
     sourcePromise?: string | null;
+    /**
+     * What is the visitor likely trying to decide or accomplish when they arrive?
+     */
     visitorIntent?: string | null;
+    /**
+     * How will this page be judged? Example: bookings, event inquiries, waitlist/contact submissions, gift-card clicks.
+     */
     successMetric?: string | null;
+  };
+  /**
+   * Translate the brief into page strategy: who it is for, why they should care, and what proof makes the claim believable.
+   */
+  strategy?: {
+    /**
+     * Who is this for? Example: parents planning teen birthdays, Friday-night friend groups, or corporate event buyers.
+     */
+    audience?: string | null;
+    /**
+     * What behavior should this page drive? Example: book tickets, request event help, or join opening updates.
+     */
+    campaignGoal?: string | null;
+    /**
+     * The concrete offer or occasion. Example: summer outing, grand opening, corporate team building, or birthday package.
+     */
+    offerType?: string | null;
+    /**
+     * Required for local venue/city pages. Example: Philadelphia, Houston, or Dallas.
+     */
+    locationOrCity?: string | null;
+    /**
+     * Required for group/event pages. Example: birthday, corporate outing, field trip, or private event.
+     */
+    eventType?: string | null;
+    /**
+     * Coming-soon pages should use contact or updates language instead of immediate booking.
+     */
+    launchState?: ('open' | 'coming_soon') | null;
+    /**
+     * What makes the claim believable? Use real proof: venue photos, mission count, logistics, press, or planner confidence.
+     */
+    proofAngle?: string | null;
+    /**
+     * Plain-language next step. Example: Book tickets, request event help, view locations, or ask for opening updates.
+     */
+    ctaIntent?: string | null;
   };
   seo: {
     /**
-     * <title> and og:title
+     * Browser title and social share title. Keep the core offer and Time Mission visible.
      */
     metaTitle: string;
+    /**
+     * Short search/social summary. State who it is for, what they get, and why it is worth acting on.
+     */
     metaDescription: string;
     robots?: ('index,follow' | 'noindex,follow') | null;
     /**
@@ -276,7 +801,7 @@ export interface Landing {
      */
     canonicalOverride?: string | null;
     /**
-     * Root-relative path, e.g. /assets/photos/...
+     * Root-relative /assets/... path. Use real venue or experience photography, not abstract artwork.
      */
     ogImage: string;
     /**
@@ -284,51 +809,92 @@ export interface Landing {
      */
     twitterImage?: string | null;
   };
+  /**
+   * These fields appear across all templates. Match the page headline to the visitor promise, use concrete proof points, and keep one clear primary action.
+   */
   content: {
+    /**
+     * Lead with the promise. This should closely match the campaign brief source promise.
+     */
     headline: string;
+    /**
+     * Reduce uncertainty. Explain the experience, occasion, or local reason to act in one or two sentences.
+     */
     subheadline?: string | null;
+    /**
+     * Use concrete reasons to believe: mission count, group fit, real logistics, location confidence, or planner reassurance.
+     */
     bullets?:
       | {
           text: string;
           id?: string | null;
         }[]
       | null;
+    /**
+     * Use a verb-first CTA. Examples: Book Now, Request Event Help, Visit Philadelphia, Ask About Opening Updates.
+     */
     primaryCtaLabel: string;
+    /**
+     * Default guidance: paid/social and open local pages usually book; group/event and coming-soon pages usually contact.
+     */
     ctaSurface: 'book_panel' | 'missions' | 'groups' | 'contact' | 'gift_cards' | 'external';
     /**
      * https://... when CTA surface is External
      */
     ctaExternalUrl?: string | null;
   };
-  strategy?: {
-    audience?: string | null;
-    campaignGoal?: string | null;
-    offerType?: string | null;
-    locationOrCity?: string | null;
-    eventType?: string | null;
-    launchState?: ('open' | 'coming_soon') | null;
-    proofAngle?: string | null;
-    ctaIntent?: string | null;
-  };
+  /**
+   * Ad or social campaign: hook fast, match the source promise, reduce activation energy, and avoid fake urgency.
+   */
   paidSocial?: {
+    /**
+     * What did the ad, post, or email promise before the visitor landed here?
+     */
     sourcePromise?: string | null;
+    /**
+     * What makes the first action easy? Example: quick booking, all ages, groups welcome, or no planning required.
+     */
     frictionReducer?: string | null;
   };
+  /**
+   * Local venue or city campaign: make the place feel real, show venue confidence, and give local visitors a reason to act.
+   */
   localVenue?: {
+    /**
+     * What local detail makes this page feel specific to the city or venue?
+     */
     cityProof?: string | null;
+    /**
+     * What reassures visitors this is a real, polished venue worth visiting?
+     */
     venueConfidence?: string | null;
+    /**
+     * For coming-soon pages, explain what visitors can expect and how they can get updates.
+     */
     openingNote?: string | null;
   };
+  /**
+   * Group or event landing: reassure the planner, reduce regret risk, and make logistics feel handled.
+   */
   groupEvent?: {
+    /**
+     * What does the planner need to feel confident before contacting Time Mission?
+     */
     plannerReassurance?: string | null;
+    /**
+     * Suggested group-size framing. Example: small crews, birthday groups, school groups, or full-venue buyouts.
+     */
     groupSize?: string | null;
+    /**
+     * Mention handled details where true: run-of-show, scoring, private space, catering, or event help.
+     */
     logisticsNote?: string | null;
   };
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Owner-only invites for CMS access. Creating an invite emails a password setup link.
+ * Owner-only invites for CMS access. Send an email or create a copyable password setup link.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-invites".
@@ -340,11 +906,42 @@ export interface UserInvite {
    */
   email: string;
   /**
-   * Editors manage page content. Admins can also access admin-level CMS areas.
+   * Editors manage website content. Admins can also manage access and protected settings. Venue managers change only their venues.
    */
-  role: 'admin' | 'editor';
-  status: 'pending' | 'sent' | 'failed';
+  role: 'admin' | 'editor' | 'venue_manager';
+  /**
+   * The venues this venue manager can change.
+   */
+  venues?:
+    | (
+        | 'mount-prospect'
+        | 'philadelphia'
+        | 'west-nyack'
+        | 'lincoln'
+        | 'manassas'
+        | 'houston'
+        | 'antwerp'
+        | 'orland-park'
+        | 'brussels'
+        | 'eindhoven'
+        | 'dallas'
+        | 'nashville'
+        | 'boston'
+        | 'edison'
+        | 'scottsdale'
+      )[]
+    | null;
+  /**
+   * Use invite link when SMTP is not configured or you want to send the link yourself.
+   */
+  deliveryMethod: 'email' | 'link';
+  status: 'pending' | 'sent' | 'link_created' | 'failed';
   sentAt?: string | null;
+  /**
+   * Copy this link and send it privately. It expires 24 hours after creation and is hidden after expiry.
+   */
+  inviteLink?: string | null;
+  linkCreatedAt?: string | null;
   errorMessage?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -356,13 +953,35 @@ export interface UserInvite {
 export interface User {
   id: number;
   /**
-   * Only the CMS owner can assign roles. Editors manage landing content only.
+   * Only the CMS owner can assign roles. Editors manage website content. Venue managers edit hours, announcements, and blog drafts for their venues only.
    */
-  role: 'admin' | 'editor';
+  role: 'admin' | 'editor' | 'venue_manager';
   /**
    * Owner-granted permission to publish approved CMS changes to the public site. Roles alone do not grant deploy access.
    */
   canDeploy?: boolean | null;
+  /**
+   * Venue managers can change only these venues. With none selected they can change nothing.
+   */
+  venues?:
+    | (
+        | 'mount-prospect'
+        | 'philadelphia'
+        | 'west-nyack'
+        | 'lincoln'
+        | 'manassas'
+        | 'houston'
+        | 'antwerp'
+        | 'orland-park'
+        | 'brussels'
+        | 'eindhoven'
+        | 'dallas'
+        | 'nashville'
+        | 'boston'
+        | 'edison'
+        | 'scottsdale'
+      )[]
+    | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -409,6 +1028,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'site-pages';
         value: number | SitePage;
+      } | null)
+    | ({
+        relationTo: 'announcement-banners';
+        value: number | AnnouncementBanner;
+      } | null)
+    | ({
+        relationTo: 'location-details';
+        value: number | LocationDetail;
+      } | null)
+    | ({
+        relationTo: 'blog-posts';
+        value: number | BlogPost;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
       } | null)
     | ({
         relationTo: 'landings';
@@ -490,11 +1125,10 @@ export interface SitePagesSelect<T extends boolean = true> {
  */
 export interface AnnouncementBannersSelect<T extends boolean = true> {
   title?: T;
-  priority?: T;
-  message?: T;
   published?: T;
-  startsAt?: T;
-  endsAt?: T;
+  needsReview?: T;
+  message?: T;
+  tickerBehavior?: T;
   targetScope?: T;
   targetRegions?:
     | T
@@ -508,10 +1142,171 @@ export interface AnnouncementBannersSelect<T extends boolean = true> {
         locationSlug?: T;
         id?: T;
       };
+  startsAt?: T;
+  endsAt?: T;
   linkLabel?: T;
   linkUrl?: T;
+  priority?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "location-details_select".
+ */
+export interface LocationDetailsSelect<T extends boolean = true> {
+  title?: T;
+  locationSlug?: T;
+  published?: T;
+  needsReview?: T;
+  address?:
+    | T
+    | {
+        line1?: T;
+        line2?: T;
+        city?: T;
+        state?: T;
+        zip?: T;
+        country?: T;
+      };
+  hours?:
+    | T
+    | {
+        mon?:
+          | T
+          | {
+              label?: T;
+              open?: T;
+              close?: T;
+            };
+        tue?:
+          | T
+          | {
+              label?: T;
+              open?: T;
+              close?: T;
+            };
+        wed?:
+          | T
+          | {
+              label?: T;
+              open?: T;
+              close?: T;
+            };
+        thu?:
+          | T
+          | {
+              label?: T;
+              open?: T;
+              close?: T;
+            };
+        fri?:
+          | T
+          | {
+              label?: T;
+              open?: T;
+              close?: T;
+            };
+        sat?:
+          | T
+          | {
+              label?: T;
+              open?: T;
+              close?: T;
+            };
+        sun?:
+          | T
+          | {
+              label?: T;
+              open?: T;
+              close?: T;
+            };
+      };
+  specialHours?:
+    | T
+    | {
+        date?: T;
+        name?: T;
+        label?: T;
+        open?: T;
+        close?: T;
+        id?: T;
+      };
+  externalLinks?:
+    | T
+    | {
+        bookingUrl?: T;
+        rollerCheckoutUrl?: T;
+        giftCardUrl?: T;
+        waiverUrl?: T;
+        externalUrl?: T;
+      };
+  groupFormUrls?:
+    | T
+    | {
+        formKey?: T;
+        url?: T;
+        id?: T;
+      };
+  hiddenMissionIds?:
+    | T
+    | {
+        missionId?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-posts_select".
+ */
+export interface BlogPostsSelect<T extends boolean = true> {
+  published?: T;
+  includeInSitemap?: T;
+  showInPressRoom?: T;
+  needsReview?: T;
+  postType?: T;
+  title?: T;
+  slug?: T;
+  locationSlug?: T;
+  publishDate?: T;
+  excerpt?: T;
+  externalUrl?: T;
+  externalPublisher?: T;
+  body?: T;
+  heroMedia?: T;
+  heroImage?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        robots?: T;
+        ogImage?: T;
+        twitterImage?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  caption?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -532,6 +1327,18 @@ export interface LandingsSelect<T extends boolean = true> {
         sourcePromise?: T;
         visitorIntent?: T;
         successMetric?: T;
+      };
+  strategy?:
+    | T
+    | {
+        audience?: T;
+        campaignGoal?: T;
+        offerType?: T;
+        locationOrCity?: T;
+        eventType?: T;
+        launchState?: T;
+        proofAngle?: T;
+        ctaIntent?: T;
       };
   seo?:
     | T
@@ -557,18 +1364,6 @@ export interface LandingsSelect<T extends boolean = true> {
         primaryCtaLabel?: T;
         ctaSurface?: T;
         ctaExternalUrl?: T;
-      };
-  strategy?:
-    | T
-    | {
-        audience?: T;
-        campaignGoal?: T;
-        offerType?: T;
-        locationOrCity?: T;
-        eventType?: T;
-        launchState?: T;
-        proofAngle?: T;
-        ctaIntent?: T;
       };
   paidSocial?:
     | T
@@ -600,8 +1395,12 @@ export interface LandingsSelect<T extends boolean = true> {
 export interface UserInvitesSelect<T extends boolean = true> {
   email?: T;
   role?: T;
+  venues?: T;
+  deliveryMethod?: T;
   status?: T;
   sentAt?: T;
+  inviteLink?: T;
+  linkCreatedAt?: T;
   errorMessage?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -613,6 +1412,7 @@ export interface UserInvitesSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   role?: T;
   canDeploy?: T;
+  venues?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
