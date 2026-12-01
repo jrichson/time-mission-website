@@ -23,6 +23,12 @@ const primaryTasks: Task[] = [
     action: 'Edit',
   },
   {
+    href: '/locations/facts',
+    label: 'Local facts',
+    description: 'Where each venue is, parking, getting there and nearby towns, for its venue page.',
+    action: 'Edit',
+  },
+  {
     href: '/announcements',
     label: 'Website banners',
     description: 'The short message at the top of the public website.',
@@ -138,6 +144,16 @@ export default async function Home() {
               description: canHours
                 ? 'Change weekly hours, or add closures and special dates under Holiday hours.'
                 : 'Change the ticket booking, gift card and waiver links for your venue.',
+              action: 'Edit',
+            },
+          ]
+        : []),
+      ...(venueManagerCan(user, 'localFacts')
+        ? [
+            {
+              href: '/locations/facts',
+              label: 'Update local facts',
+              description: 'Where your venue is, parking and getting there, shown on your venue page.',
               action: 'Edit',
             },
           ]

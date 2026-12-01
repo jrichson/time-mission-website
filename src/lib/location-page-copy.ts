@@ -4,6 +4,7 @@ import { locationPurchaseTermsFaq } from './location-policy-faq';
 import { hasTicketBooking, locationOpeningDateText, locationOpeningLabel } from './location-status';
 import { locationSignupUrl } from './location-view';
 import { formatPrice, priceBasisNote, venuePrices } from './venue-prices';
+import { venueFactFaqItems, withVenueFactsSection } from './venue-facts';
 
 /**
  * Copy on a venue page that comes from the location record: the H1, the local opening
@@ -14,6 +15,8 @@ import { formatPrice, priceBasisNote, venuePrices } from './venue-prices';
 export interface LocationFaqItem {
     q: string;
     a: string;
+    /** Answered from the venue's local facts; translated from the CMS at the localization step. */
+    fact?: true;
 }
 
 function escapeHtml(value: string): string {
@@ -104,7 +107,13 @@ export function locationPageFaqItems(location: LocationRecord): LocationFaqItem[
         ? items.advanceBooking
         : locationBookingStatusFaq(location);
     const purchaseTerms = locationPurchaseTermsFaq(location);
-    return [items.sessionLength, items.ages, bookingItem, ...(purchaseTerms ? [purchaseTerms] : [])];
+    return [
+        items.sessionLength,
+        items.ages,
+        bookingItem,
+        ...venueFactFaqItems(location),
+        ...(purchaseTerms ? [purchaseTerms] : []),
+    ];
 }
 
 export function locationFaqItemsHtml(items: LocationFaqItem[]): string {
@@ -112,11 +121,11 @@ export function locationFaqItemsHtml(items: LocationFaqItem[]): string {
         .map(
             (item) => `            <div class="mini-faq-item">
                 <button class="mini-faq-q">
-                    ${escapeHtml(item.q)}
+                    ${item.fact ? `<span data-i18n-fact>${escapeHtml(item.q)}</span>` : escapeHtml(item.q)}
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
                 <div class="mini-faq-a">
-                    <p>${escapeHtml(item.a)}</p>
+                    <p${item.fact ? ' data-i18n-fact' : ''}>${escapeHtml(item.a)}</p>
                 </div>
             </div>`,
         )
@@ -138,7 +147,7 @@ export function applyLocationPageCopy(
     const faqItems = html.includes(LOCATION_FAQ_ITEMS_TOKEN) ? locationPageFaqItems(location) : [];
     return {
         faqItems,
-        html: html
+        html: withVenueFactsSection(html, location)
             .replaceAll('{{LOCATION_H1}}', escapeHtml(locationPageH1(location, statusLabel)))
             .replaceAll('{{LOCATION_INTRO}}', locationIntroHtml(location))
             .replaceAll('{{LOCATION_PRICES}}', locationPricesHtml(location))

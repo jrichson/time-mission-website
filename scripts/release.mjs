@@ -2,7 +2,7 @@
 /**
  * The only supported way to put the website into production.
  *
- *   npm run release -- [--cms=auto|skip|force] [--only=us|eu] [--serial] [--verify-only] [--dry-run] [--skip-live-checks] [--allow-unreviewed]
+ *   npm run release -- [--cms=auto|skip|force] [--only=us|eu] [--serial] [--verify-only] [--dry-run] [--skip-live-checks] [--allow-unreviewed] [--allow-untranslated]
  *
  * 1. Refuses to run unless HEAD is a clean, pushed commit, or while venue hours
  *    changed by a venue manager are waiting for review in the CMS.
@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { CMS_PRODUCTION, RELEASE_PROFILES } from '../config/deployment-targets.mjs';
 import { resolveSiteProfile } from '../config/site-profiles.mjs';
+import { describeMissing, untranslatedLocalFacts } from './check-local-fact-translations.mjs';
 import {
   cmsDeployDecision,
   gitReleaseProblems,
@@ -51,6 +52,7 @@ const serial = process.argv.includes('--serial');
 const verifyOnly = process.argv.includes('--verify-only');
 const skipLiveChecks = process.argv.includes('--skip-live-checks');
 const allowUnreviewed = process.argv.includes('--allow-unreviewed');
+const allowUntranslated = process.argv.includes('--allow-untranslated');
 if (!['auto', 'skip', 'force'].includes(cmsMode)) fail('--cms must be auto, skip, or force.');
 if (only && !RELEASE_PROFILES.includes(only)) fail(`--only must be one of ${RELEASE_PROFILES.join(', ')}.`);
 const profiles = only ? [only] : RELEASE_PROFILES;
@@ -159,6 +161,29 @@ async function checkUnreviewedVenueChanges() {
   );
 }
 
+// Approved local facts typed in the CMS need their Spanish, Dutch or French
+// before they go live. Claude fills src/data/site/local-facts-translations.json
+// (or a person types them in the CMS); until then the release stops.
+async function checkLocalFactTranslations() {
+  let missing;
+  try {
+    missing = await untranslatedLocalFacts(CMS_PRODUCTION.origin);
+  } catch (error) {
+    if (allowUntranslated) return console.log(`  Translation check skipped: ${error.message}`);
+    fail(`Could not check local fact translations (${error.message}). Re-run with --allow-untranslated to release anyway.`);
+  }
+  if (!missing.length) return;
+  if (allowUntranslated) {
+    console.log(`  Releasing ${missing.length} untranslated local fact(s) in English (--allow-untranslated).`);
+    return;
+  }
+  fail(
+    `${missing.length} local fact translation(s) are missing:\n${describeMissing(missing)}\n` +
+      '  Ask Claude to translate them into src/data/site/local-facts-translations.json, merge that, and release again.\n' +
+      '  Or re-run with --allow-untranslated to publish them in English for now.',
+  );
+}
+
 function cmsChangedSince(liveCommit) {
   if (!liveCommit || git(['cat-file', '-e', `${liveCommit}^{commit}`]).status !== 0) return null;
   return git(['diff', '--quiet', liveCommit, 'HEAD', '--', 'cms']).status === 1;
@@ -259,6 +284,7 @@ async function main() {
   ].join('\n'));
 
   if (!verifyOnly) await checkUnreviewedVenueChanges();
+  if (!verifyOnly) await checkLocalFactTranslations();
 
   const tools = [[npx, ['wrangler', 'whoami']], ...(cms.deploy ? [['railway', ['whoami']]] : [])];
   for (const [command, args] of tools) {

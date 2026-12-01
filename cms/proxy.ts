@@ -20,6 +20,8 @@ export function proxy(request: NextRequest) {
         : record
           ? `/blog/${encodeURIComponent(record)}`
           : '/blog';
+    } else if (collection === 'local-facts') {
+      destination = '/locations/facts';
     } else if (collection === 'location-details') {
       destination = '/locations/bulk';
     } else if (collection === 'announcement-banners') {

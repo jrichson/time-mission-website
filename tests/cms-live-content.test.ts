@@ -108,7 +108,7 @@ describe('changesWaitingToGoLive', () => {
   it('limits venue managers to the content they can change', async () => {
     const { calls, payload } = fakePayload(docs);
     await changesWaitingToGoLive(payload as never, { ...owner, role: 'venue_manager', venues: ['manassas'] }, { asOf });
-    expect(calls.map((call) => call.collection).sort()).toEqual(['announcement-banners', 'blog-posts', 'location-details']);
+    expect(calls.map((call) => call.collection).sort()).toEqual(['announcement-banners', 'blog-posts', 'local-facts', 'location-details']);
   });
 
   it('returns null when the live content time is unknown', async () => {
@@ -124,6 +124,7 @@ describe('changesWaitingToGoLive', () => {
     expect(waitingChangeHref({ collection: 'location-details', id: 1 })).toBe('/locations/bulk');
     expect(waitingChangeHref({ collection: 'announcement-banners', id: 7 })).toBe('/announcements');
     expect(waitingChangeHref({ collection: 'site-pages', id: 4 })).toBe('/search');
+    expect(waitingChangeHref({ collection: 'local-facts', id: 5 })).toBe('/locations/facts');
   });
 });
 

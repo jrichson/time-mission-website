@@ -1,4 +1,4 @@
-// The four ticks on People and access that set what a venue manager may change.
+// The ticks on People and access that set what a venue manager may change.
 // Kept apart from the page so the save rules can be tested.
 import { VENUE_MANAGER_ROLE } from './venue-scope.js';
 
@@ -7,6 +7,7 @@ export const VENUE_AREAS = [
   { defaultOn: true, field: 'canEditAnnouncements', label: 'Announcements' },
   { defaultOn: true, field: 'canEditBlog', label: 'Blog posts' },
   { defaultOn: false, field: 'canEditBookingLinks', label: 'Booking & waiver links' },
+  { defaultOn: false, field: 'canEditLocalFacts', label: 'Local facts' },
 ] as const;
 
 export type VenueArea = (typeof VENUE_AREAS)[number];

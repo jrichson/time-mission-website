@@ -75,7 +75,8 @@
     "preview:astro": "astro preview",
     "preview:test": "astro preview --host 127.0.0.1 --port 4173",
     "check:payload-dist": "node scripts/check-payload-dist.mjs",
-    "test:providers": "playwright test --config playwright.providers.config.cjs"
+    "test:providers": "playwright test --config playwright.providers.config.cjs",
+    "check:fact-translations": "node scripts/check-local-fact-translations.mjs"
   },
   "repository": {
     "type": "git",

@@ -154,7 +154,8 @@ export function localBusinessNode(loc: LocationRecord, canonicalPath: string, no
             validThrough: hours.date,
         }));
     }
-    if (loc.localFacts?.areaServed?.length) node.areaServed = loc.localFacts.areaServed;
+    const areaServed = loc.areaServed?.length ? loc.areaServed : loc.localFacts?.areaServed;
+    if (areaServed?.length) node.areaServed = areaServed;
     const containedIn = loc.containedIn ?? loc.localFacts?.containedIn;
     if (containedIn) node.containedInPlace = { '@type': 'Place', name: containedIn };
     if (loc.googleMapsUrl?.trim()) node.sameAs = [loc.googleMapsUrl];

@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import { PAYLOAD_FETCH_TIMEOUT_MS, validatedCmsOriginBase } from './lib/payload-origin.mjs';
 import { publicLocationsForProfile, resolveSiteProfile } from '../config/site-profiles.mjs';
+import { applyLocalFacts, normalizeLocalFacts } from './lib/local-facts.mjs';
+import pageI18n from '../src/data/site/page-i18n.json' with { type: 'json' };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -71,6 +73,29 @@ function locationDetailsUrl(origin) {
   url.searchParams.set('depth', '0');
   url.searchParams.sort();
   return url;
+}
+
+function localFactsUrl(origin) {
+  const url = new URL('/api/local-facts', `${origin}/`);
+  url.searchParams.set('limit', '250');
+  url.searchParams.set('depth', '0');
+  url.searchParams.set('where[published][equals]', 'true');
+  url.searchParams.sort();
+  return url;
+}
+
+// English -> translation for each locale, from the site's page translation
+// tables. Used only when facts come from data/locations.json.
+function pageTranslationsByLocale() {
+  const byLocale = {};
+  for (const locale of ['es', 'nl', 'fr']) {
+    byLocale[locale] = {
+      ...(pageI18n?.translations?.[locale] || {}),
+      ...(pageI18n?._profiles?.us?.translations?.[locale] || {}),
+      ...(pageI18n?._profiles?.eu?.translations?.[locale] || {}),
+    };
+  }
+  return byLocale;
 }
 
 function readLocationsDocument() {
@@ -277,6 +302,19 @@ function applyLocationDetailsOverrides(locations, docs) {
 }
 
 async function fetchLocationDetails(origin) {
+  return fetchCmsDocs(origin, locationDetailsUrl, 'location details');
+}
+
+// Local facts: null when the CMS could not be read (the build then uses the
+// repo facts), otherwise the approved records.
+async function fetchLocalFacts(origin) {
+  // A CMS released before local facts existed answers 404: use the repo facts.
+  const docs = await fetchCmsDocs(origin, localFactsUrl, 'local facts', { missingIsNull: true, notFoundIsMissing: true });
+  return docs == null ? null : docs.map(normalizeLocalFacts).filter(Boolean);
+}
+
+async function fetchCmsDocs(origin, urlFor, label, { missingIsNull = false, notFoundIsMissing = false } = {}) {
+  const none = missingIsNull ? null : [];
   const strict = cmsBuildStrict();
   const raw = cleanString(origin).replace(/\/+$/, '');
   const base = validatedCmsOriginBase(raw);
@@ -284,39 +322,50 @@ async function fetchLocationDetails(origin) {
     if (strict) {
       throw new Error('PAYLOAD_CMS_BUILD_STRICT is set but PAYLOAD_CMS_ORIGIN is missing, invalid, or not allowed.');
     }
-    if (raw) console.warn('[locations] skipping optional CMS location details: invalid or disallowed PAYLOAD_CMS_ORIGIN');
-    return [];
+    if (raw) console.warn(`[locations] skipping optional CMS ${label}: invalid or disallowed PAYLOAD_CMS_ORIGIN`);
+    return none;
   }
 
-  const url = locationDetailsUrl(base);
+  const url = urlFor(base);
   try {
     const res = await fetch(url.toString(), {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(PAYLOAD_FETCH_TIMEOUT_MS),
     });
     if (!res.ok) {
+      if (res.status === 404 && notFoundIsMissing) {
+        console.warn(`[locations] the CMS has no ${label} yet (GET ${url} returned 404); using the facts in data/locations.json.`);
+        return none;
+      }
       if (strict) throw new Error(`GET ${url} failed: ${res.status}`);
-      console.warn(`[locations] optional CMS location details skipped: GET ${url} failed: ${res.status}`);
-      return [];
+      console.warn(`[locations] optional CMS ${label} skipped: GET ${url} failed: ${res.status}`);
+      return none;
     }
 
     const body = await res.json();
-    return Array.isArray(body?.docs) ? body.docs : [];
+    return Array.isArray(body?.docs) ? body.docs : none;
   } catch (err) {
     if (strict) throw err;
     console.warn(
-      '[locations] optional CMS location details fetch failed:',
+      `[locations] optional CMS ${label} fetch failed:`,
       err instanceof Error ? err.message : err,
     );
-    return [];
+    return none;
   }
 }
 
 export async function generatePublicLocations({ origin = cmsOriginFromEnv(), outputPath = publicLocationsPath } = {}) {
   const baseDocument = readLocationsDocument();
   const baseLocations = Array.isArray(baseDocument.locations) ? baseDocument.locations : [];
-  const docs = await fetchLocationDetails(origin);
-  const { locations, appliedCount } = applyLocationDetailsOverrides(baseLocations, docs);
+  const [docs, factEntries] = await Promise.all([fetchLocationDetails(origin), fetchLocalFacts(origin)]);
+  const overridden = applyLocationDetailsOverrides(baseLocations, docs);
+  const appliedCount = overridden.appliedCount;
+  const locations = applyLocalFacts(overridden.locations, factEntries ?? [], pageTranslationsByLocale());
+  console.log(
+    factEntries
+      ? `[locations] local facts: ${factEntries.length} approved CMS record(s).`
+      : '[locations] local facts: from data/locations.json.',
+  );
   const profile = resolveSiteProfile(process.env);
   const resolvedDocument = {
     ...baseDocument,

@@ -96,7 +96,7 @@ function decodeText(value) {
 /** Questions and answers a visitor can read on the page, in order: the venue FAQ block or the /faq list. */
 function visibleFaqEntries(html) {
   const patterns = [
-    /<button class="mini-faq-q">([\s\S]*?)<svg[\s\S]*?<div class="mini-faq-a">\s*<p>([\s\S]*?)<\/p>/g,
+    /<button class="mini-faq-q">([\s\S]*?)<svg[\s\S]*?<div class="mini-faq-a">\s*<p\b[^>]*>([\s\S]*?)<\/p>/g,
     /<button class="faq-question"[^>]*>\s*<span>([\s\S]*?)<\/span>[\s\S]*?<div class="faq-answer-content">([\s\S]*?)<\/div>/g,
   ];
   return patterns.flatMap((pattern) =>

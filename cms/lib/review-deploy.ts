@@ -5,7 +5,7 @@
 import type { Payload } from 'payload';
 
 import { triggerCmsDeploy } from './cms-deploy-gate.js';
-import type { ReviewCollection } from './review-diff';
+import { isVenueRecordCollection, type ReviewCollection } from './review-diff';
 
 type CmsUser = { collection?: string; email?: string | null; id: number | string; role?: string | null };
 
@@ -44,7 +44,7 @@ export async function approveAndDeploy({
   try {
     await payload.update({
       collection,
-      data: { needsReview: false, ...(publish && collection !== 'location-details' ? { published: true } : {}) } as never,
+      data: { needsReview: false, ...(publish && !isVenueRecordCollection(collection) ? { published: true } : {}) } as never,
       id,
       overrideAccess: false,
       user: user as never,

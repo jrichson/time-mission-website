@@ -44,6 +44,16 @@ export interface LocationRecord {
     };
     /** The mall or complex the venue is inside, for schema.org containedInPlace. Use this when the venue has no localFacts record. */
     containedIn?: string;
+    /** Places the venue draws guests from (CMS local facts), for schema.org areaServed. */
+    areaServed?: string[];
+    /**
+     * Visitor facts from the CMS local-facts collection (or derived from localFacts when the
+     * CMS can't be read): English text per fact, plus optional translations by locale.
+     */
+    venueFacts?: {
+        facts: Partial<Record<'where' | 'parking' | 'transit' | 'goodFor' | 'localTip', string>>;
+        translations?: Partial<Record<string, Partial<Record<string, string>>>>;
+    };
     /** The mall, centre or neighbourhood people know the venue by. Used in the AI files. */
     landmark?: string;
     /** The venue page's H1 text. Without it the page keeps the partial's default H1. */

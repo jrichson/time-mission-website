@@ -70,6 +70,7 @@ export interface Config {
     'site-pages': SitePage;
     'announcement-banners': AnnouncementBanner;
     'location-details': LocationDetail;
+    'local-facts': LocalFact;
     'blog-posts': BlogPost;
     media: Media;
     landings: Landing;
@@ -87,6 +88,7 @@ export interface Config {
     'site-pages': SitePagesSelect<false> | SitePagesSelect<true>;
     'announcement-banners': AnnouncementBannersSelect<false> | AnnouncementBannersSelect<true>;
     'location-details': LocationDetailsSelect<false> | LocationDetailsSelect<true>;
+    'local-facts': LocalFactsSelect<false> | LocalFactsSelect<true>;
     'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     landings: LandingsSelect<false> | LandingsSelect<true>;
@@ -318,6 +320,10 @@ export interface User {
    * Ticket booking, checkout, gift card, waiver and external page links for their venues. Group inquiry links stay admin-only.
    */
   canEditBookingLinks?: boolean | null;
+  /**
+   * Where the venue is, parking, getting there, nearby towns and local tips, shown on the venue page.
+   */
+  canEditLocalFacts?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -605,6 +611,149 @@ export interface LocationDetail {
           | '1030'
           | '1031'
           | '1033';
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Short visitor facts for each venue page: where it is, parking, getting there, who comes and a local tip.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "local-facts".
+ */
+export interface LocalFact {
+  id: number;
+  locationSlug:
+    | 'mount-prospect'
+    | 'philadelphia'
+    | 'west-nyack'
+    | 'lincoln'
+    | 'manassas'
+    | 'houston'
+    | 'antwerp'
+    | 'orland-park'
+    | 'brussels'
+    | 'eindhoven'
+    | 'dallas'
+    | 'nashville'
+    | 'boston'
+    | 'edison'
+    | 'scottsdale';
+  /**
+   * Approved changes go live at the next deploy, when the public site rebuilds.
+   */
+  published?: boolean | null;
+  /**
+   * Set automatically when a venue manager saves. Review the change, then clear this before you publish or deploy.
+   */
+  needsReview?: boolean | null;
+  lastEditedBy?: (number | null) | User;
+  /**
+   * The named place people know the venue by, such as Manassas Mall or Center City. Used in search and AI answers.
+   */
+  landmark?: string | null;
+  /**
+   * Tick for a mall or complex the venue is inside. Leave unticked for a neighbourhood or nearby place.
+   */
+  landmarkIsInside?: boolean | null;
+  /**
+   * One or two short sentences. Example: Inside the mall on the upper level, next to the food court. Leave blank to leave it off the page.
+   */
+  where?: {
+    text?: string | null;
+    /**
+     * Optional. Left blank, the Spanish page shows the English.
+     */
+    es?: string | null;
+    /**
+     * Optional. Left blank, the Dutch page shows the English.
+     */
+    nl?: string | null;
+    /**
+     * Optional. Left blank, the French page shows the English.
+     */
+    fr?: string | null;
+  };
+  /**
+   * One or two short sentences. Example: Parking is free in the mall lots. Leave blank to leave it off the page.
+   */
+  parking?: {
+    text?: string | null;
+    /**
+     * Optional. Left blank, the Spanish page shows the English.
+     */
+    es?: string | null;
+    /**
+     * Optional. Left blank, the Dutch page shows the English.
+     */
+    nl?: string | null;
+    /**
+     * Optional. Left blank, the French page shows the English.
+     */
+    fr?: string | null;
+  };
+  /**
+   * One or two short sentences. Example: Five minutes from the highway. Bus 12 stops at the main entrance. Leave blank to leave it off the page.
+   */
+  transit?: {
+    text?: string | null;
+    /**
+     * Optional. Left blank, the Spanish page shows the English.
+     */
+    es?: string | null;
+    /**
+     * Optional. Left blank, the Dutch page shows the English.
+     */
+    nl?: string | null;
+    /**
+     * Optional. Left blank, the French page shows the English.
+     */
+    fr?: string | null;
+  };
+  /**
+   * One or two short sentences. Example: Families, birthday groups, school trips and work teams from across the area. Leave blank to leave it off the page.
+   */
+  goodFor?: {
+    text?: string | null;
+    /**
+     * Optional. Left blank, the Spanish page shows the English.
+     */
+    es?: string | null;
+    /**
+     * Optional. Left blank, the Dutch page shows the English.
+     */
+    nl?: string | null;
+    /**
+     * Optional. Left blank, the French page shows the English.
+     */
+    fr?: string | null;
+  };
+  /**
+   * One or two short sentences. Example: Make a night of it with dinner at the restaurants by the entrance. Leave blank to leave it off the page.
+   */
+  localTip?: {
+    text?: string | null;
+    /**
+     * Optional. Left blank, the Spanish page shows the English.
+     */
+    es?: string | null;
+    /**
+     * Optional. Left blank, the Dutch page shows the English.
+     */
+    nl?: string | null;
+    /**
+     * Optional. Left blank, the French page shows the English.
+     */
+    fr?: string | null;
+  };
+  /**
+   * Places guests come from, such as Manassas Park or Prince William County. Used in search data.
+   */
+  nearbyTowns?:
+    | {
+        name: string;
         id?: string | null;
       }[]
     | null;
@@ -1102,6 +1251,10 @@ export interface PayloadLockedDocument {
         value: number | LocationDetail;
       } | null)
     | ({
+        relationTo: 'local-facts';
+        value: number | LocalFact;
+      } | null)
+    | ({
         relationTo: 'blog-posts';
         value: number | BlogPost;
       } | null)
@@ -1333,6 +1486,66 @@ export interface LocationDetailsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "local-facts_select".
+ */
+export interface LocalFactsSelect<T extends boolean = true> {
+  locationSlug?: T;
+  published?: T;
+  needsReview?: T;
+  lastEditedBy?: T;
+  landmark?: T;
+  landmarkIsInside?: T;
+  where?:
+    | T
+    | {
+        text?: T;
+        es?: T;
+        nl?: T;
+        fr?: T;
+      };
+  parking?:
+    | T
+    | {
+        text?: T;
+        es?: T;
+        nl?: T;
+        fr?: T;
+      };
+  transit?:
+    | T
+    | {
+        text?: T;
+        es?: T;
+        nl?: T;
+        fr?: T;
+      };
+  goodFor?:
+    | T
+    | {
+        text?: T;
+        es?: T;
+        nl?: T;
+        fr?: T;
+      };
+  localTip?:
+    | T
+    | {
+        text?: T;
+        es?: T;
+        nl?: T;
+        fr?: T;
+      };
+  nearbyTowns?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blog-posts_select".
  */
 export interface BlogPostsSelect<T extends boolean = true> {
@@ -1492,6 +1705,7 @@ export interface UsersSelect<T extends boolean = true> {
   canEditAnnouncements?: T;
   canEditBlog?: T;
   canEditBookingLinks?: T;
+  canEditLocalFacts?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
