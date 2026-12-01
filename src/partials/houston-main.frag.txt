@@ -12,7 +12,7 @@
                 <span class="tagline-text no-cursor" id="taglineText">{{LOCATION_SHORT_NAME}}</span>
             </div>
             <h1 class="hero-title">
-                <span class="visually-hidden hero-h1-seo">{{LOCATION_SHORT_NAME}} — 25+ Interactive Mission Rooms {{LOCATION_PAGE_STATUS_LABEL}}.</span>
+                <span class="visually-hidden hero-h1-seo">{{LOCATION_H1}}</span>
                 <span class="line-1" aria-hidden="true">STEP INTO THE</span>
                 <span class="line-2" aria-hidden="true" role="presentation"></span>
             </h1>
@@ -44,7 +44,7 @@
         <div class="welcome-content reveal">
             <div class="section-badge">ABOUT US</div>
             <h2 class="section-title">WHAT IS TIME MISSION?</h2>
-            <p class="welcome-text">
+{{LOCATION_INTRO}}            <p class="welcome-text">
                 Step into a real-life video game where behind every door is a new surprise. One ticket unlocks every mission, so race the clock to play them all or run your favorites over and over. Built for every age 6 to 106 and every skill level. Game&nbsp;on!
             </p>
             <a href="/about" class="btn-secondary welcome-learn-desktop u-mt-lg">Learn About Time Mission</a>
@@ -369,37 +369,7 @@
         </div>
 
         <div class="mini-faq-grid">
-            <div class="mini-faq-item">
-                <button class="mini-faq-q">
-                    How long is a session?
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
-                <div class="mini-faq-a">
-                    <p>Sessions are available in 60, 90, or 120 minute options. Choose the length that works best for your group, more time means more missions to conquer.</p>
-                </div>
-            </div>
-
-            <div class="mini-faq-item">
-                <button class="mini-faq-q">
-                    What ages can play?
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
-                <div class="mini-faq-a">
-                    <p>The minimum age to enter Time Mission is 6 years old. Ages 6-13 must be accompanied by an adult. Ages 14+ can play on their own.</p>
-                </div>
-            </div>
-
-            <div class="mini-faq-item">
-                <button class="mini-faq-q">
-                    {{BOOKING_FAQ_QUESTION}}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
-                <div class="mini-faq-a">
-                    <p>{{BOOKING_FAQ_ANSWER}}</p>
-                </div>
-            </div>
-
-{{LOCATION_POLICY_FAQ_ITEM}}
+{{LOCATION_FAQ_ITEMS}}
         </div>
 
         <div class="mini-faq-cta">

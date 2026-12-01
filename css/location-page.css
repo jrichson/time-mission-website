@@ -396,6 +396,21 @@
             color: var(--white);
         }
 
+/* The venue's own opening paragraph, above the shared "What is Time Mission?" copy. */
+.welcome-local-intro {
+            color: var(--white);
+            margin-bottom: 1.25rem;
+        }
+
+/* Philadelphia: how Time Mission differs from an escape room. */
+.escape-alternative {
+            padding-bottom: 4.5rem;
+        }
+
+.escape-alternative .welcome-text + .welcome-text {
+            margin-top: 1.25rem;
+        }
+
 @media (max-width: 768px) {
             .welcome-learn-desktop { display: none !important; }
             .welcome-learn-mobile { display: inline-flex; }
