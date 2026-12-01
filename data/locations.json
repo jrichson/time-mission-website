@@ -1420,7 +1420,7 @@
       "status": "open",
       "address": {
         "line1": "5321 E. Mockingbird Ln",
-        "line2": "Suite 200 & 201",
+        "line2": "Suite 210",
         "city": "Dallas",
         "state": "TX",
         "zip": "75206",
@@ -1482,7 +1482,7 @@
         "holidays": "/groups/inquire/dallas/holidays"
       },
       "navLabel": "TX – Dallas",
-      "mapUrl": "https://maps.google.com/?q=5321+E.+Mockingbird+Ln+Suite+200+%26+201+Dallas+TX+75206",
+      "mapUrl": "https://maps.google.com/?q=5321+E.+Mockingbird+Ln+Suite+210+Dallas+TX+75206",
       "faqs": [],
       "ticker": "DALLAS NOW OPEN",
       "giftCardUrl": "",
@@ -1643,7 +1643,12 @@
       "currency": null,
       "phoneE164": "+19086248242",
       "hreflang": null,
-      "localBusinessSchemaEligible": false
+      "geo": {
+        "latitude": 40.5203484,
+        "longitude": -74.3702525
+      },
+      "containedIn": "Supercharged Entertainment",
+      "localBusinessSchemaEligible": true
     },
     {
       "id": "scottsdale",

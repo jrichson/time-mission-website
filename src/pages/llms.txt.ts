@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
+import { allLocations } from '../data/locations';
 import routes from '../data/routes.json';
-import { activeSiteProfile } from '../lib/site-profile';
+import { activeSiteProfile, isInternalLocation } from '../lib/site-profile';
 
 export const prerender = true;
 
@@ -69,6 +70,21 @@ function primaryPagesSection(baseUrl: string): string {
     return `## Primary Pages\n${lines.join('\n')}\n`;
 }
 
+/** One line per open venue this site hosts a page for, so a reader of the short file alone knows where to play. */
+function openLocationsSection(baseUrl: string): string {
+    const lines = allLocations
+        .filter((location) => location.status === 'open' && isInternalLocation(location, activeSiteProfile))
+        .sort((a, b) => a.shortName.localeCompare(b.shortName))
+        .map((location) => {
+            const place = [location.address.line1, location.address.city, location.address.state].filter(Boolean).join(', ');
+            const hostName = location.venueName && location.venueName !== location.shortName ? location.venueName : '';
+            const host = hostName ? ` (${hostName})` : '';
+            return `- [${location.name}](${abs(baseUrl, location.pagePath || `/${location.slug}`)}): ${place}${host}`;
+        });
+    if (lines.length === 0) return '';
+    return `## Open Locations\n${lines.join('\n')}\n`;
+}
+
 export const GET: APIRoute = () => {
     const baseUrl = activeSiteProfile.origin;
     const out: string[] = [];
@@ -100,6 +116,7 @@ export const GET: APIRoute = () => {
         '- No authenticated public API is advertised for agent actions; booking uses the selected location checkout.',
         '',
     );
+    out.push(openLocationsSection(baseUrl));
     out.push(primaryPagesSection(baseUrl));
     return new Response(out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n', {
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },

@@ -18,7 +18,7 @@ import {
     locationHeadlineStatus,
 } from '../lib/location-view';
 import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
-import geoAnswerBlocks from '../data/site/geo-answer-blocks.json';
+import { locationsAnswerBlock } from '../lib/geo-answer-blocks';
 import { activeSiteProfile } from '../lib/site-profile';
 
 const regionMetadata = {
@@ -30,9 +30,7 @@ const locationGroups = orderedLocationRegions(activeSiteProfile.internalRegion).
     locations: locationsForRegion(allLocations, region),
     region,
 }));
-const locationsAnswer = activeSiteProfile.id === 'eu'
-    ? geoAnswerBlocks.profiles.eu.locations
-    : geoAnswerBlocks.blocks.locations;
+const locationsAnswer = locationsAnswerBlock();
 
 const ld = serializeGraph(
     buildSimpleGraph([

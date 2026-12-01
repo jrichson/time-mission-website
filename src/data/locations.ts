@@ -42,6 +42,8 @@ export interface LocationRecord {
         rating?: string;
         ratingCheckedOn?: string;
     };
+    /** The mall or complex the venue is inside, for schema.org containedInPlace. Use this when the venue has no localFacts record. */
+    containedIn?: string;
     region: string;
     status: 'open' | 'coming-soon' | 'temporarily-closed';
     temporaryClosure?: {
