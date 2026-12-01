@@ -102,8 +102,7 @@
 }
 
 .previewEyebrow,
-.templateBadge,
-.proofCard span {
+.templateBadge {
   color: var(--preview-accent);
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.75rem;

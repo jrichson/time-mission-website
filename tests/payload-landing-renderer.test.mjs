@@ -28,13 +28,17 @@ describe('Payload public landing renderer', () => {
       'data-landing-section="group-proof"',
       'Book tickets instead',
       'doc.brief || {}',
-      'brief.visitorIntent',
       'brief.sourcePromise',
       'data-tm-landing-primary',
       'data-link-path={cta.linkPath}',
       'document.querySelectorAll',
     ]) {
       expect(renderer).toContain(marker);
+    }
+
+    // Internal planning notes and labels never render to visitors.
+    for (const internal of ['brief.visitorIntent', 'Proof {', 'Reason {', 'Friction reducer', 'Planner promise', 'Local signal', 'landingTemplateLabel']) {
+      expect(renderer).not.toContain(internal);
     }
   });
 });
