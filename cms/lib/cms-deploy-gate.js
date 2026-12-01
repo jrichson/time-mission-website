@@ -164,12 +164,41 @@ export function markCmsDeployNeeded({ action, collection, doc, previousDoc, req 
   return doc;
 }
 
+// Published venue records with unreviewed venue manager changes. A deploy would
+// publish them, so it waits until they are approved or reverted. Pending
+// announcements and blog posts are saved unpublished and do not block.
+export async function pendingReviewCount(req) {
+  if (typeof req?.payload?.count !== 'function') return 0;
+
+  const result = await req.payload.count({
+    collection: 'location-details',
+    overrideAccess: true,
+    where: { and: [{ needsReview: { equals: true } }, { published: { equals: true } }] },
+  });
+  return result?.totalDocs ?? 0;
+}
+
 export async function triggerCmsDeploy({ reason = 'manual-cms-deploy', req }) {
   if (!(await canTriggerCmsDeploy({ req }))) {
     return {
       ok: false,
       status: 'forbidden',
       message: 'Your CMS account does not have deploy permission.',
+    };
+  }
+
+  let pending;
+  try {
+    pending = await pendingReviewCount(req);
+  } catch (err) {
+    logger(req).error?.(`[cms-deploy] review check failed: ${err instanceof Error ? err.message : String(err)}`);
+    return { ok: false, status: 'review-check-failed', message: 'Could not check for unreviewed changes.' };
+  }
+  if (pending > 0) {
+    return {
+      ok: false,
+      status: 'pending-review',
+      message: `${pending} venue ${pending === 1 ? 'record has' : 'records have'} unreviewed changes.`,
     };
   }
 

@@ -9,6 +9,13 @@ import {
   venueScopeError,
   venueWhere,
 } from '../lib/venue-scope.js';
+import {
+  EDITED_BY_FIELD,
+  VERSION_HISTORY,
+  canReadHistory,
+  ensureBaselineVersion,
+  stampEditor,
+} from '../lib/change-tracking.js';
 
 const TIME_24_HOUR_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const GROUP_FORM_KEY_PATTERN = /^[a-z0-9-]+$/;
@@ -185,7 +192,9 @@ export const LocationDetails = {
     description:
       'Public address, hours, booking links, and mission availability for existing locations.',
   },
+  versions: VERSION_HISTORY,
   access: {
+    readVersions: canReadHistory,
     admin: canOpenLocationDetails,
     read: readLocationDetails,
     create: canCreateOrDeleteLocationDetails,
@@ -237,6 +246,7 @@ export const LocationDetails = {
       },
     },
     NEEDS_REVIEW_FIELD,
+    EDITED_BY_FIELD,
     {
       type: 'tabs',
       tabs: [
@@ -526,7 +536,7 @@ export const LocationDetails = {
     },
   ],
   hooks: {
-    beforeChange: [guardVenueManagerLocationSave],
+    beforeChange: [ensureBaselineVersion('location-details'), stampEditor, guardVenueManagerLocationSave],
     afterChange: [
       ({ doc, previousDoc, req }) =>
         markCmsDeployNeeded({ action: 'change', collection: 'location-details', doc, previousDoc, req }),

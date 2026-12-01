@@ -2,9 +2,10 @@
 /**
  * The only supported way to put the website into production.
  *
- *   npm run release -- [--cms=auto|skip|force] [--only=us|eu] [--serial] [--verify-only] [--dry-run] [--skip-live-checks]
+ *   npm run release -- [--cms=auto|skip|force] [--only=us|eu] [--serial] [--verify-only] [--dry-run] [--skip-live-checks] [--allow-unreviewed]
  *
- * 1. Refuses to run unless HEAD is a clean, pushed commit.
+ * 1. Refuses to run unless HEAD is a clean, pushed commit, or while venue hours
+ *    changed by a venue manager are waiting for review in the CMS.
  * 2. Builds from a fresh checkout of that commit, so local edits, untracked
  *    files, and stale build output can never reach production.
  * 3. Deploys the Railway CMS first (its start-up migrations must run before the
@@ -28,6 +29,7 @@ import {
   gitReleaseProblems,
   newestRailwayDeployment,
   RAILWAY_TERMINAL_FAILURES,
+  unreviewedVenues,
 } from './lib/release-guard.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +50,7 @@ const serial = process.argv.includes('--serial');
 // Build and verify every site exactly as a release would, but deploy nothing.
 const verifyOnly = process.argv.includes('--verify-only');
 const skipLiveChecks = process.argv.includes('--skip-live-checks');
+const allowUnreviewed = process.argv.includes('--allow-unreviewed');
 if (!['auto', 'skip', 'force'].includes(cmsMode)) fail('--cms must be auto, skip, or force.');
 if (only && !RELEASE_PROFILES.includes(only)) fail(`--only must be one of ${RELEASE_PROFILES.join(', ')}.`);
 const profiles = only ? [only] : RELEASE_PROFILES;
@@ -127,6 +130,33 @@ async function liveReleaseCommit() {
   } catch {
     return null;
   }
+}
+
+// Published venue records whose latest save came from a venue manager and has
+// not been approved. Building now would publish those changes unreviewed.
+async function checkUnreviewedVenueChanges() {
+  const url = new URL('/api/location-details', CMS_PRODUCTION.origin);
+  url.searchParams.set('where[needsReview][equals]', 'true');
+  url.searchParams.set('depth', '0');
+  url.searchParams.set('limit', '100');
+  let venues;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    venues = unreviewedVenues({ status: res.status, body: await res.json().catch(() => null) });
+  } catch (error) {
+    if (allowUnreviewed) return console.log(`  Review check skipped: ${error.message}`);
+    fail(`Could not check the CMS for unreviewed venue changes (${error.message}). Re-run with --allow-unreviewed to release anyway.`);
+  }
+  if (!venues?.length) return;
+  const list = venues.join(', ');
+  if (allowUnreviewed) {
+    console.log(`  Releasing unreviewed venue changes (--allow-unreviewed): ${list}`);
+    return;
+  }
+  fail(
+    `Venue manager changes are waiting for review: ${list}.\n` +
+      `  Approve or revert them at ${CMS_PRODUCTION.origin}/review, or re-run with --allow-unreviewed.`,
+  );
 }
 
 function cmsChangedSince(liveCommit) {
@@ -215,6 +245,8 @@ async function main() {
     `  CMS: ${cms.deploy ? 'deploy' : 'skip'} (${cms.reason})`,
     `  Sites: ${profiles.join(', ')}`,
   ].join('\n'));
+
+  if (!verifyOnly) await checkUnreviewedVenueChanges();
 
   const tools = [[npx, ['wrangler', 'whoami']], ...(cms.deploy ? [['railway', ['whoami']]] : [])];
   for (const [command, args] of tools) {

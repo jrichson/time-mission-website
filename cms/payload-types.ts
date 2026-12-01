@@ -194,6 +194,7 @@ export interface AnnouncementBanner {
    * Set automatically when a venue manager saves. Review the change, then clear this before you publish or deploy.
    */
   needsReview?: boolean | null;
+  lastEditedBy?: (number | null) | User;
   /**
    * Public message. Keep it short enough to read at a glance.
    */
@@ -262,6 +263,61 @@ export interface AnnouncementBanner {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  /**
+   * Only the CMS owner can assign roles. Editors manage website content. Venue managers edit hours, announcements, and blog drafts for their venues only.
+   */
+  role: 'admin' | 'editor' | 'venue_manager';
+  /**
+   * Owner-granted permission to publish approved CMS changes to the public site. Roles alone do not grant deploy access.
+   */
+  canDeploy?: boolean | null;
+  /**
+   * Venue managers can change only these venues. With none selected they can change nothing.
+   */
+  venues?:
+    | (
+        | 'mount-prospect'
+        | 'philadelphia'
+        | 'west-nyack'
+        | 'lincoln'
+        | 'manassas'
+        | 'houston'
+        | 'antwerp'
+        | 'orland-park'
+        | 'brussels'
+        | 'eindhoven'
+        | 'dallas'
+        | 'nashville'
+        | 'boston'
+        | 'edison'
+        | 'scottsdale'
+      )[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
  * Public address, hours, booking links, and mission availability for existing locations.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -300,6 +356,7 @@ export interface LocationDetail {
    * Set automatically when a venue manager saves. Review the change, then clear this before you publish or deploy.
    */
   needsReview?: boolean | null;
+  lastEditedBy?: (number | null) | User;
   /**
    * Booking and inquiry destinations are under the Booking & forms tab.
    */
@@ -558,6 +615,7 @@ export interface BlogPost {
    * Set automatically when a venue manager saves. Review the change, then clear this before you publish or deploy.
    */
   needsReview?: boolean | null;
+  lastEditedBy?: (number | null) | User;
   /**
    * Original articles are published on Time Mission. Shared links shown in Press Room appear under In the News and open the source directly.
    */
@@ -948,61 +1006,6 @@ export interface UserInvite {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  /**
-   * Only the CMS owner can assign roles. Editors manage website content. Venue managers edit hours, announcements, and blog drafts for their venues only.
-   */
-  role: 'admin' | 'editor' | 'venue_manager';
-  /**
-   * Owner-granted permission to publish approved CMS changes to the public site. Roles alone do not grant deploy access.
-   */
-  canDeploy?: boolean | null;
-  /**
-   * Venue managers can change only these venues. With none selected they can change nothing.
-   */
-  venues?:
-    | (
-        | 'mount-prospect'
-        | 'philadelphia'
-        | 'west-nyack'
-        | 'lincoln'
-        | 'manassas'
-        | 'houston'
-        | 'antwerp'
-        | 'orland-park'
-        | 'brussels'
-        | 'eindhoven'
-        | 'dallas'
-        | 'nashville'
-        | 'boston'
-        | 'edison'
-        | 'scottsdale'
-      )[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1127,6 +1130,7 @@ export interface AnnouncementBannersSelect<T extends boolean = true> {
   title?: T;
   published?: T;
   needsReview?: T;
+  lastEditedBy?: T;
   message?: T;
   tickerBehavior?: T;
   targetScope?: T;
@@ -1159,6 +1163,7 @@ export interface LocationDetailsSelect<T extends boolean = true> {
   locationSlug?: T;
   published?: T;
   needsReview?: T;
+  lastEditedBy?: T;
   address?:
     | T
     | {
@@ -1266,6 +1271,7 @@ export interface BlogPostsSelect<T extends boolean = true> {
   includeInSitemap?: T;
   showInPressRoom?: T;
   needsReview?: T;
+  lastEditedBy?: T;
   postType?: T;
   title?: T;
   slug?: T;

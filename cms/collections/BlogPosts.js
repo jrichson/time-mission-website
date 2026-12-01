@@ -15,6 +15,13 @@ import {
   venueScopeError,
   venueWhere,
 } from '../lib/venue-scope.js';
+import {
+  EDITED_BY_FIELD,
+  VERSION_HISTORY,
+  canReadHistory,
+  ensureBaselineVersion,
+  stampEditor,
+} from '../lib/change-tracking.js';
 import { DEFAULT_LANDING_HERO_IMAGE, validateOptionalPublicAssetPath } from '../lib/media-library.js';
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -200,7 +207,9 @@ export const BlogPosts = {
     description:
       'Original Time Mission articles and Press Room shared links that go live after deploy.',
   },
+  versions: VERSION_HISTORY,
   access: {
+    readVersions: canReadHistory,
     admin: canOpenBlogPosts,
     read: readBlogPosts,
     create: canOpenBlogPosts,
@@ -244,6 +253,7 @@ export const BlogPosts = {
       },
     },
     NEEDS_REVIEW_FIELD,
+    EDITED_BY_FIELD,
     {
       type: 'tabs',
       tabs: [
@@ -447,7 +457,7 @@ export const BlogPosts = {
     },
   ],
   hooks: {
-    beforeChange: [guardVenueManagerBlogSave],
+    beforeChange: [ensureBaselineVersion('blog-posts'), stampEditor, guardVenueManagerBlogSave],
     beforeDelete: [guardVenueManagerBlogDelete],
     afterChange: [
       ({ doc, previousDoc, req }) =>

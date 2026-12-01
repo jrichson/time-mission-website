@@ -34,7 +34,7 @@ function fieldNamed(fields, name) {
 }
 
 function bannerHook(name) {
-  return AnnouncementBanners.hooks[name][0];
+  return AnnouncementBanners.hooks[name].at(-1);
 }
 
 describe('venue manager scope helpers', () => {
@@ -72,7 +72,7 @@ describe('venue manager access', () => {
   });
 
   it('flags a venue manager location save and refuses other venues', () => {
-    const guard = LocationDetails.hooks.beforeChange[0];
+    const guard = LocationDetails.hooks.beforeChange.at(-1);
     const data = { hours: {} };
 
     expect(guard({ data, operation: 'update', originalDoc: { locationSlug: 'manassas' }, req: reqFor(manager) }))
@@ -125,7 +125,7 @@ describe('venue manager access', () => {
   });
 
   it('keeps blog posts as unpublished drafts on the manager venues', async () => {
-    const guard = BlogPosts.hooks.beforeChange[0];
+    const guard = BlogPosts.hooks.beforeChange.at(-1);
 
     expect(
       guard({ data: { locationSlug: 'manassas', published: true, showInPressRoom: true }, operation: 'create', req: reqFor(manager) }),
