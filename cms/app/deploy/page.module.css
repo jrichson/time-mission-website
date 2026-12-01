@@ -1,0 +1,76 @@
+.history {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1180px);
+  margin: 18px auto 40px;
+  border: 1px solid rgba(248, 244, 238, 0.14);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(248, 244, 238, 0.05), rgba(248, 244, 238, 0.012)),
+    rgba(9, 9, 9, 0.94);
+  padding: 20px 22px;
+}
+
+.history h2 {
+  margin: 4px 0 6px;
+  font-size: 1.1rem;
+}
+
+.meta {
+  color: rgba(248, 244, 238, 0.62);
+  font-size: 0.8rem;
+}
+
+.table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.table th,
+.table td {
+  border-top: 1px solid rgba(248, 244, 238, 0.1);
+  padding: 9px 12px 9px 0;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.table thead th {
+  border-top: 0;
+  color: rgba(248, 244, 238, 0.5);
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-weight: 650;
+  font-size: 0.78rem;
+}
+
+.success {
+  background: rgba(88, 196, 120, 0.18);
+  color: #9fe3b2;
+}
+
+.pending {
+  background: rgba(240, 190, 70, 0.16);
+  color: #f3d58a;
+}
+
+.error {
+  background: rgba(235, 90, 80, 0.18);
+  color: #f5a59d;
+}
+
+.muted {
+  background: rgba(248, 244, 238, 0.08);
+  color: rgba(248, 244, 238, 0.7);
+}
+
+.table a {
+  color: inherit;
+}

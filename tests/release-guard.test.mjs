@@ -82,7 +82,9 @@ describe('release guard', () => {
     expect(read('package.json')).toContain('"release": "node scripts/release.mjs"');
     expect(read('scripts/inject-csp-hashes.mjs')).toContain("if (siteProfile.id === 'us') fs.copyFileSync(distHeadersPath, rootHeadersPath);");
     const workflow = read('.github/workflows/cms-wrangler-deploy.yml');
-    expect(workflow.match(/TM_RELEASE_COMMIT: \$\{\{ github\.sha \}\}/g)).toHaveLength(3);
+    // Production CMS deploys stamp the released commit they rebuild; the EU preview stamps its branch commit.
+    expect(workflow.match(/echo "TM_RELEASE_COMMIT=\$commit" >> "\$GITHUB_ENV"/g)).toHaveLength(2);
+    expect(workflow.match(/TM_RELEASE_COMMIT: \$\{\{ github\.sha \}\}/g)).toHaveLength(1);
   });
 
   it('tests each release build on its own server and deploys only after every site passes', () => {

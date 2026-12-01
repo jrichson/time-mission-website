@@ -1,8 +1,9 @@
 // Venue managers are owner-invited CMS accounts tied to one or more venues.
 // They can edit hours for those venues, write announcements targeted only at
-// them, and draft blog posts for them. They never publish or deploy: their
-// saves are left unpublished (announcements, blog posts) or flagged for review
-// (location hours) so the CMS owner approves every change before release.
+// them, and draft blog posts for them. They never publish: their saves are
+// left unpublished (announcements, blog posts) or flagged for review (location
+// hours) so the CMS owner approves every change. The owner can also let a venue
+// manager deploy, which publishes only content that is already approved.
 import { APIError } from 'payload';
 
 export const VENUE_MANAGER_ROLE = 'venue_manager';

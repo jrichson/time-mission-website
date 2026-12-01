@@ -52,9 +52,21 @@ describe('venue manager scope helpers', () => {
 });
 
 describe('venue manager access', () => {
-  it('opens the admin but never deploys', async () => {
+  it('opens the admin and deploys only when the owner grants it', async () => {
     expect(Users.access.admin({ req: reqFor(manager) })).toBe(true);
-    await expect(canTriggerCmsDeploy({ req: reqFor({ ...manager, canDeploy: true }) })).resolves.toBe(false);
+    await expect(canTriggerCmsDeploy({ req: reqFor(manager) })).resolves.toBe(false);
+    await expect(canTriggerCmsDeploy({ req: reqFor({ ...manager, canDeploy: false }) })).resolves.toBe(false);
+    await expect(canTriggerCmsDeploy({ req: reqFor({ ...manager, canDeploy: true }) })).resolves.toBe(true);
+    // A venue manager with no venues assigned cannot deploy, even with the permission.
+    await expect(canTriggerCmsDeploy({ req: reqFor({ ...unassigned, canDeploy: true }) })).resolves.toBe(false);
+  });
+
+  it('lets only the owner grant deploy permission', () => {
+    const canDeploy = fieldNamed(Users.fields, 'canDeploy');
+    expect(canDeploy.access.update).toBe(fieldNamed(Users.fields, 'role').access.update);
+    expect(canDeploy.admin.condition({ role: 'venue_manager' })).toBe(true);
+    expect(canDeploy.admin.condition({ role: 'admin' })).toBe(true);
+    expect(canDeploy.admin.condition({ role: 'editor' })).toBe(false);
   });
 
   it('limits location details to assigned venues and hours', () => {

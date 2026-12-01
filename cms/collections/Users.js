@@ -1,5 +1,5 @@
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
-import { isVenueManager } from '../lib/venue-scope.js';
+import { isVenueManager, managedVenues } from '../lib/venue-scope.js';
 
 export const USER_COLLECTION = 'users';
 const isProduction = process.env.NODE_ENV === 'production';
@@ -76,11 +76,15 @@ export async function isOwner({ req }) {
   return normalizeEmail(user.email) === configuredOwnerEmail;
 }
 
+// Deploy access is owner-granted per person. Admins and venue managers can
+// hold it; editors cannot. A venue manager also needs at least one venue.
 export async function canTriggerCmsDeploy(args) {
   const user = args?.req?.user;
   if (!isCMSUser(user)) return false;
   if (await isOwner(args)) return true;
-  return isAdmin(user) && user.canDeploy === true;
+  if (user.canDeploy !== true) return false;
+  if (isAdmin(user)) return true;
+  return isVenueManager(user) && managedVenues(user).length > 0;
 }
 
 function isSelf({ req: { user }, id }) {
@@ -204,8 +208,9 @@ export const Users = {
       },
       admin: {
         position: 'sidebar',
+        condition: (data) => data?.role === 'admin' || data?.role === 'venue_manager',
         description:
-          'Owner-granted permission to publish approved CMS changes to the public site. Roles alone do not grant deploy access.',
+          'Owner-granted permission to publish approved CMS changes to both public sites. Works for admins and venue managers, never editors. A deploy rebuilds the code that is already live, waits while venue changes need review, and is logged under Site deploys.',
       },
       label: 'Can trigger site deploy',
     },
