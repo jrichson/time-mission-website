@@ -46,6 +46,7 @@ describe('Cloudflare Pages Functions bundle', () => {
         'functions/_shared/form-handler.mjs',
         'functions/_shared/klaviyo-forms.mjs',
         'functions/_shared/agent-search.mjs',
+        'functions/_shared/agent-search-semantic.mjs',
       ]),
     );
     expect(Object.keys(result.metafile.inputs).every((input) => input.startsWith('functions/')))

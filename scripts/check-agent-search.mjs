@@ -2,7 +2,10 @@
 // Verifies the agent site search is wired end to end in dist/: the index exists
 // and answers a basic query, every indexed page advertises the endpoint with
 // <meta name="agent:*"> tags for this profile's origin, Pages routes the
-// endpoint to the function, and llms.txt documents it.
+// endpoint to the function, and llms.txt documents it. When the index lists
+// semantic vectors, the vector file must match it; releases require them, and
+// the Pages config must bind Workers AI as AI.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +15,8 @@ import {
   AGENT_SEARCH_PATH,
   searchIndex,
 } from '../functions/_shared/agent-search.mjs';
+import { EMBEDDING_DIMS, EMBEDDING_MODEL, semanticRanking } from '../functions/_shared/agent-search-semantic.mjs';
+import { semanticMode } from './build-agent-search-index.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
@@ -34,6 +39,41 @@ if (!fs.existsSync(indexFile)) {
       errors.push(`Query "${query}" did not return ${expectedPath} (got ${results.map((r) => r.path).join(', ') || 'nothing'})`);
     }
   }
+}
+
+let semanticSummary = 'keyword only';
+if (index) {
+  const semantic = index.semantic;
+  if (!semantic) {
+    if (semanticMode() === 'required') errors.push('Index has no semantic vectors, which a release requires');
+  } else {
+    const file = path.join(distDir, String(semantic.path || '').replace(/^\//, ''));
+    if (semantic.model !== EMBEDDING_MODEL || semantic.dims !== EMBEDDING_DIMS) {
+      errors.push(`Vectors use ${semantic.model}/${semantic.dims}, the function expects ${EMBEDDING_MODEL}/${EMBEDDING_DIMS}`);
+    } else if (semantic.count !== index.passages.length) {
+      errors.push(`Vectors cover ${semantic.count} passages, the index has ${index.passages.length}`);
+    } else if (!fs.existsSync(file)) {
+      errors.push(`Missing ${path.relative(root, file)}`);
+    } else {
+      const bytes = fs.readFileSync(file);
+      const vectors = new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length);
+      if (bytes.length !== semantic.count * EMBEDDING_DIMS) errors.push(`${path.relative(root, file)} is ${bytes.length} bytes, expected ${semantic.count * EMBEDDING_DIMS}`);
+      else if (crypto.createHash('sha256').update(bytes).digest('hex') !== semantic.sha256) errors.push(`${path.relative(root, file)} does not match the index checksum`);
+      else {
+        // Each passage's own vector must find that passage first.
+        for (const row of [0, Math.floor(semantic.count / 2), semantic.count - 1]) {
+          const query = Array.from(vectors.subarray(row * EMBEDDING_DIMS, (row + 1) * EMBEDDING_DIMS));
+          const [top] = semanticRanking(query, vectors, { minSimilarity: 0 });
+          if (index.passages[top?.[0]]?.text !== index.passages[row].text) errors.push(`Vector ${row} does not rank its own passage first`);
+        }
+        semanticSummary = `${semantic.count} vectors`;
+      }
+    }
+  }
+}
+for (const config of ['wrangler.toml', 'wrangler.eu.toml.tmpl']) {
+  const text = fs.readFileSync(path.join(root, config), 'utf8');
+  if (!/^\[ai\]\s*\nbinding\s*=\s*"AI"/m.test(text)) errors.push(`${config} must bind Workers AI: [ai] binding = "AI"`);
 }
 
 const routes = JSON.parse(fs.readFileSync(path.join(distDir, '_routes.json'), 'utf8'));
@@ -69,4 +109,4 @@ if (errors.length) {
   if (errors.length > 40) console.error(`- …and ${errors.length - 40} more`);
   process.exit(1);
 }
-console.log(`Agent search check passed (${index.passages.length} passages).`);
+console.log(`Agent search check passed (${index.passages.length} passages, ${semanticSummary}).`);

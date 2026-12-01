@@ -307,9 +307,17 @@ function repeat(list, times) {
 }
 
 export function searchIndex(index, query, { limit = DEFAULT_RESULT_LIMIT, lang = '' } = {}) {
-  if (!index || !Array.isArray(index.passages) || !index.postings) return [];
+  const { ranked } = keywordRanking(index, query, { lang });
+  return assembleResults(index, ranked, limit);
+}
+
+// Keyword (BM25) scores for every matching passage, best first, as
+// [passageIndex, score] pairs, plus the language the query appears to be in.
+export function keywordRanking(index, query, { lang = '' } = {}) {
+  const empty = { ranked: [], preferredLang: '' };
+  if (!index || !Array.isArray(index.passages) || !index.postings) return empty;
   const groups = queryGroups(query, index);
-  if (!groups.length) return [];
+  if (!groups.length) return empty;
   const total = index.passages.length;
   const wantLang = String(lang || '').toLowerCase();
   const phrase = String(query || '').trim().toLowerCase();
@@ -384,21 +392,27 @@ export function searchIndex(index, query, { limit = DEFAULT_RESULT_LIMIT, lang =
     score *= 1 + 0.3 * titleCoverage(passage);
     if (preferredLang && baseLang(passage.lang) === preferredLang) score *= 1.6;
     if (phrase.length > 3 && `${passage.heading} ${passage.text}`.toLowerCase().includes(phrase)) score *= 1.25;
-    scored.push({ passage, score });
+    scored.push([i, score]);
   }
+  scored.sort((a, b) => b[1] - a[1] || index.passages[a[0]].path.localeCompare(index.passages[b[0]].path));
+  return { ranked: scored, preferredLang };
+}
 
-  scored.sort((a, b) => b.score - a.score || a.passage.path.localeCompare(b.passage.path));
+// Turns a ranked [passageIndex, score] list into results: at most two passages
+// per page, a passage repeated word for word (localized copies) shown once,
+// and scores normalized so the top result is 1.
+export function assembleResults(index, ranked, limit = DEFAULT_RESULT_LIMIT) {
   const perPage = new Map();
   const shownText = new Set();
   const results = [];
-  for (const hit of scored) {
-    // Localized copies of a page often repeat a passage word for word; show it once.
-    if (shownText.has(hit.passage.text)) continue;
-    const count = perPage.get(hit.passage.path) || 0;
+  for (const [i, score] of ranked) {
+    const passage = index.passages[i];
+    if (!passage || shownText.has(passage.text)) continue;
+    const count = perPage.get(passage.path) || 0;
     if (count >= MAX_PASSAGES_PER_PAGE) continue;
-    perPage.set(hit.passage.path, count + 1);
-    shownText.add(hit.passage.text);
-    results.push(hit);
+    perPage.set(passage.path, count + 1);
+    shownText.add(passage.text);
+    results.push({ passage, score });
     if (results.length >= limit) break;
   }
   const top = results[0]?.score || 1;
@@ -412,6 +426,8 @@ export function searchIndex(index, query, { limit = DEFAULT_RESULT_LIMIT, lang =
     score: Math.round((score / top) * 1000) / 1000,
   }));
 }
+
+export const passageLang = (passage) => baseLang(passage?.lang);
 
 export function formatResultsMarkdown(query, results) {
   const lines = [`# Search results for "${oneLine(query)}"`, ''];
