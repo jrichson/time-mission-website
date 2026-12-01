@@ -35,7 +35,7 @@ function CollectionGuide({
             </Link>
           ) : null}
           <Link className="tm-collection-guide__action" href="/">
-            Back to Mission Control
+            Back to CMS home
           </Link>
         </div>
       </div>
@@ -59,7 +59,7 @@ export function AnnouncementBannersGuide() {
       actionHref="/announcements"
       actionLabel="Create announcement"
       eyebrow="Website announcements"
-      goesLive="Mark it Published in CMS, then use Make changes live."
+      goesLive="Tick Approved, then deploy."
       intro="Use one announcement for each message. Open a row to edit it, or create a new one for a future campaign."
       title="Show a message at the top of the site."
       whatChanges="The short ticker or banner message visitors see."
@@ -87,7 +87,7 @@ export function BlogPostsGuide() {
       actionHref="/blog/new"
       actionLabel="Write a blog post"
       eyebrow="Blog posts"
-      goesLive="Mark it Published in CMS, then use Make changes live."
+      goesLive="Tick Approved, then deploy."
       intro="Write a formatted article with inline images, or create a shared-link post for press and external coverage. Save before previewing."
       title="Publish an article or shared link."
       whatChanges="A designed post on the main blog and the selected location blog."

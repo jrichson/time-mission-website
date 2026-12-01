@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
           <strong>CMS</strong>
         </div>
         <div className={styles.heading}>
-          <p>Mission Control</p>
+          <p>Website editor</p>
           <h1 id="login-title">Sign in to edit the website.</h1>
           <span>Use the CMS account created for your email address.</span>
         </div>
@@ -58,10 +58,10 @@ export default async function LoginPage({ searchParams }: PageProps) {
             <span>Password</span>
             <input autoComplete="current-password" name="password" required type="password" />
           </label>
-          <button type="submit">Enter Mission Control</button>
+          <button type="submit">Sign in</button>
         </form>
         <p className={styles.note}>
-          Need access or a password reset? Ask the CMS owner for a new setup link.
+          Forgot your password or need an account? Ask the CMS owner for a new setup link.
         </p>
       </section>
     </main>

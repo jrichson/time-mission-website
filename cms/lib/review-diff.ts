@@ -69,7 +69,7 @@ function locationFields(doc: Doc): Array<[string, string]> {
   const links = record(data.externalLinks);
   return [
     ['Venue name (internal)', text(data.title)],
-    ['Published in CMS', text(data.published)],
+    ['Approved', text(data.published)],
     ...LOCATION_HOUR_DAYS.map((entry): [string, string] => [`${entry.label} hours`, day(record(data.hours)[entry.name])]),
     [
       'Holiday and special hours',
@@ -114,7 +114,7 @@ function bannerFields(doc: Doc): Array<[string, string]> {
   return [
     ['Internal title', text(data.title)],
     ['Message', text(data.message)],
-    ['Published in CMS', text(data.published)],
+    ['Approved', text(data.published)],
     ['Audience', bannerAudience(data)],
     ['Starts', dateOnly(data.startsAt)],
     ['Ends', dateOnly(data.endsAt)],
@@ -133,7 +133,7 @@ function blogFields(doc: Doc): Array<[string, string]> {
     ['Title', text(data.title)],
     ['Post URL', text(data.slug) ? `/blog/${text(data.slug)}` : ''],
     ['Venue', venue(data.locationSlug) || 'Company-wide'],
-    ['Published in CMS', text(data.published)],
+    ['Approved', text(data.published)],
     ['Press Room', text(data.showInPressRoom)],
     ['Publish date', dateOnly(data.publishDate)],
     ['Post type', text(data.postType)],

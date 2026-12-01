@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
 import { HOURS_COPY_FORMATS } from '../../lib/hours-copy-check';
 import { requireCmsUser } from '../../lib/cms-auth';
 import { REVIEW_COLLECTION_LABELS, type FieldChange } from '../../lib/review-diff';
@@ -143,36 +144,11 @@ export default async function ReviewPage({ searchParams }: PageProps) {
 
   return (
     <main className={workspaceStyles.shell}>
-      <nav className={workspaceStyles.topbar} aria-label="CMS shortcuts">
-        <Link className={workspaceStyles.brand} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-        <nav aria-label="Review actions">
-          <Link href="/deploy">Deploy</Link>
-        </nav>
-      </nav>
+      <CmsTopbar crumbs={[{ label: 'Review changes' }]} current="review" user={user} />
 
-      <nav className={workspaceStyles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Review changes</span>
-      </nav>
-
-      <header className={workspaceStyles.header}>
-        <div>
-          <p className={workspaceStyles.kicker}>Venue manager changes</p>
-          <h1>Review before anything goes live.</h1>
-          <p>
-            Each card shows who changed what since the last approval and which live pages it touches. Approve it, or
-            revert it to the last approved version. Deploy is blocked while venue hours wait for review.
-          </p>
-        </div>
-        <div className={workspaceStyles.headerFact}>
-          <span>Waiting for review</span>
-          <strong>{pending.length}</strong>
-        </div>
-      </header>
+      <PageIntro fact={{ label: 'Waiting for review', value: pending.length }} title="Review changes">
+        Approve or undo what venue managers changed. Deploys wait until venue hours are reviewed.
+      </PageIntro>
 
       <section className={workspaceStyles.workspace}>
         {message ? (
@@ -195,8 +171,8 @@ export default async function ReviewPage({ searchParams }: PageProps) {
 
         <section className={styles.card} aria-labelledby="recent-title">
           <div>
-            <span className={styles.eyebrow}>Edit history</span>
             <h2 id="recent-title">Recently changed</h2>
+            <p className={styles.meta}>Open one to see its saved versions and restore an earlier one.</p>
           </div>
           <ul className={styles.recent}>
             {recent.map((item) => (

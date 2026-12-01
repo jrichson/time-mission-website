@@ -124,7 +124,7 @@ describe('CMS deploy gate', () => {
     })).toBe(doc);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(req.payload.logger.info).toHaveBeenCalledWith(
-      '[cms-deploy] landings change is Published in CMS; manual deploy is required.',
+      '[cms-deploy] landings change is approved; it goes live at the next deploy.',
     );
   });
 

@@ -178,7 +178,7 @@ export function markCmsDeployNeeded({ action, collection, doc, previousDoc, req 
       : publishedContentChanged({ doc, previousDoc });
 
   if (needsDeploy) {
-    logger(req).info?.(`[cms-deploy] ${collection} ${action} is Published in CMS; manual deploy is required.`);
+    logger(req).info?.(`[cms-deploy] ${collection} ${action} is approved; it goes live at the next deploy.`);
   }
 
   // Payload collection hooks must return the document, not the deploy-needed flag.
@@ -392,13 +392,13 @@ export function runOutcomesById(runs) {
 // What a person should read for one deploy log entry.
 export function deployOutcome(entry, run, now = Date.now()) {
   if (entry?.status !== 'triggered') {
-    return { label: 'Not started', tone: 'muted', detail: entry?.message || 'The deploy runner was not reached.' };
+    return { label: 'Not started', tone: 'muted', detail: 'The deploy did not start. Try again, or ask Time Mission if it keeps failing.' };
   }
   if (!run) {
     const age = now - new Date(entry.createdAt).getTime();
     return age > 60 * 60_000
-      ? { label: 'Sent', tone: 'muted', detail: 'The runner accepted it. Its outcome is no longer listed.' }
-      : { label: 'Sent', tone: 'pending', detail: 'Waiting for the deploy runner to pick it up.' };
+      ? { label: 'Sent', tone: 'muted', detail: 'The deploy started. Its result is no longer listed.' }
+      : { label: 'Sent', tone: 'pending', detail: 'Waiting to start.' };
   }
   if (run.status !== 'completed') return { label: 'Building', tone: 'pending', detail: 'Building and checking both sites.' };
   if (run.conclusion === 'success') return { label: 'Live', tone: 'success', detail: 'Both sites passed their checks and were updated.' };
@@ -406,6 +406,6 @@ export function deployOutcome(entry, run, now = Date.now()) {
   return {
     label: 'Failed',
     tone: 'error',
-    detail: 'A site that failed its checks kept its previous version. Open the run for details.',
+    detail: 'A site that failed its checks kept its previous version.',
   };
 }

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { CmsTopbar, PageIntro, primaryActionClass } from '../../components/CmsChrome';
 import type { Landing } from '../../payload-types';
 import { requireCmsUser } from '../../lib/cms-auth';
 import styles from '../blog/blog.module.css';
@@ -37,43 +38,25 @@ export default async function LandingWorkspacePage() {
 
   return (
     <main className={styles.shell}>
-      <nav className={styles.topbar} aria-label="CMS shortcuts">
-        <Link className={styles.brand} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-        <nav aria-label="Landing actions">
-          <Link href="/deploy">Deploy</Link>
-          <Link className={styles.primary} href="/landings/new">New landing page</Link>
-        </nav>
-      </nav>
+      <CmsTopbar
+        action={
+          <Link className={primaryActionClass} href="/landings/new">
+            New landing page
+          </Link>
+        }
+        crumbs={[{ label: 'Landing pages' }]}
+        user={user}
+      />
 
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Landing pages</span>
-      </nav>
-
-      <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}>Campaign workspace</p>
-          <h1>Every campaign page, in one place.</h1>
-          <p>
-            Review saved landing drafts, edit the public copy, open the site-design preview, and
-            approve only the pages ready for the next deploy.
-          </p>
-        </div>
-        <div className={styles.headerFact}>
-          <span>Saved pages</span>
-          <strong>{landings.length}</strong>
-        </div>
-      </header>
+      <PageIntro fact={{ label: 'Saved pages', value: landings.length }} title="Landing pages">
+        Campaign pages for ads, events and openings. Open one to edit it or preview it.
+      </PageIntro>
 
       <section className={styles.workspace} aria-labelledby="saved-landings-title">
         <div className={styles.listHeader}>
           <div>
             <h2 id="saved-landings-title">Saved landing pages</h2>
-            <p>Select a page to edit its public copy and release settings.</p>
+            <p>Approved pages go live at the next deploy. Drafts stay hidden.</p>
           </div>
         </div>
 
@@ -87,8 +70,8 @@ export default async function LandingWorkspacePage() {
                   <p>/c/{landing.slug}</p>
                 </div>
                 <div className={styles.postMeta}>
-                  <span>CTA</span>
-                  <strong>{landing.content?.primaryCtaLabel || 'CTA needed'}</strong>
+                  <span>Button</span>
+                  <strong>{landing.content?.primaryCtaLabel || 'No button text'}</strong>
                 </div>
                 <div className={styles.postMeta}>
                   <span>Last edited</span>
@@ -99,7 +82,7 @@ export default async function LandingWorkspacePage() {
                   </strong>
                 </div>
                 <span className={`${styles.status} ${landing.published ? styles.published : ''}`}>
-                  {landing.published ? 'Published in CMS' : 'Draft'}
+                  {landing.published ? 'Approved' : 'Draft'}
                 </span>
               </Link>
             ))}
@@ -107,8 +90,8 @@ export default async function LandingWorkspacePage() {
         ) : (
           <div className={styles.empty}>
             <div>
-              <strong>No landing drafts yet</strong>
-              <p>Start with the guided campaign-page wizard.</p>
+              <strong>No landing pages yet</strong>
+              <p>Pick a starting template and fill in a few fields.</p>
               <Link href="/landings/new">Create a landing page</Link>
             </div>
           </div>

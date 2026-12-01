@@ -234,7 +234,7 @@ export const LocationDetails = {
       name: 'published',
       type: 'checkbox',
       defaultValue: true,
-      label: 'Published in CMS',
+      label: 'Approved',
       access: { update: notVenueManager },
       admin: {
         position: 'sidebar',
@@ -242,7 +242,7 @@ export const LocationDetails = {
           Cell: '/components/AdminListCells.tsx#PublishedStatusCell',
         },
         description:
-          'Published in CMS means approved. Address and hours are Live after deploy when the static public site rebuilds.',
+          'Approved changes go live at the next deploy, when the public site rebuilds.',
       },
     },
     NEEDS_REVIEW_FIELD,

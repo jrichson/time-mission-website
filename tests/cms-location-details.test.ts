@@ -94,8 +94,8 @@ describe('CMS location details', () => {
         expect(missionIdField).toMatchObject({ name: 'missionId', type: 'select', required: true });
         expect(missionIdField?.label).toBe('Mission');
         expect(missionIdField?.options).toBe(LOCATION_MISSION_OPTIONS);
-        expect(publishedField?.label).toBe('Published in CMS');
-        expect(publishedField?.admin?.description).toContain('Live after deploy');
+        expect(publishedField?.label).toBe('Approved');
+        expect(publishedField?.admin?.description).toContain('next deploy');
         expect(migration).toContain('CREATE TABLE "location_details"');
         expect(migration).toContain("('Time Mission Philadelphia', 'philadelphia'");
         expect(read('cms/migrations/20260605_160000_location_details_external_links.ts')).toContain(

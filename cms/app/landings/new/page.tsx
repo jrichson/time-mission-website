@@ -21,6 +21,7 @@ import {
   publicAssetPathIsValid,
   PUBLIC_ASSET_PATH_MAX_LENGTH,
 } from '../../../lib/media-library.js';
+import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
 import { requireCmsUser } from '../../../lib/cms-auth';
 import styles from './page.module.css';
 
@@ -261,11 +262,11 @@ function errorCopy(error: string | undefined): string | null {
   if (!error) return null;
   const messages: Record<string, string> = {
     'create-failed': 'The CMS could not create the draft. Check the fields and try again.',
-    'invalid-image-path': 'Use a root-relative image path under /assets/ with no spaces.',
-    'invalid-source-url': 'Use a credential-free https source URL, or leave it empty.',
-    'lookup-failed': 'The CMS could not check that page URL. Try again before creating the draft.',
-    'missing-required-fields': 'Add the page title, page URL, headline, and subheadline.',
-    'slug-exists': 'That page URL already exists. Choose a unique slug.',
+    'invalid-image-path': 'Use an image path that starts with /assets/ and has no spaces.',
+    'invalid-source-url': 'The ad or post link must start with https://, or leave it empty.',
+    'lookup-failed': 'The CMS could not check that page address. Try again.',
+    'missing-required-fields': 'Add the page name, page address, headline, and subheadline.',
+    'slug-exists': 'Another page already uses that address. Choose a different one.',
   };
   return messages[error] || 'The draft could not be created. Check the required fields and try again.';
 }
@@ -279,53 +280,20 @@ export const metadata = {
 };
 
 export default async function NewLandingPage({ searchParams }: PageProps) {
-  await requireCmsUser('/landings/new');
+  const { user } = await requireCmsUser('/landings/new');
   const params = await searchParams;
   const selectedPreset = landingCampaignPreset(params.preset || '') as CampaignPreset | null;
   const defaults = (selectedPreset?.defaults || {}) as Partial<CampaignPresetDefaults>;
   const selectedTemplate = landingTemplate(selectedPreset?.template || params.template || '') as LandingTemplate;
   const error = errorCopy(params.error);
-  const selectedTemplateOption = templateOptions.find((option) => option.value === selectedTemplate) || templateOptions[0];
 
   return (
     <main className={styles.shell}>
-      <nav className={styles.topbar} aria-label="CMS shortcuts">
-        <Link className={styles.brandMark} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-        <div className={styles.topbarActions}>
-          <Link href="/">Back to Mission Control</Link>
-        </div>
-      </nav>
+      <CmsTopbar crumbs={[{ href: '/landings', label: 'Landing pages' }, { label: 'New page' }]} user={user} />
 
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/landings">Landing Pages</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">New Draft</span>
-      </nav>
-
-      <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}>Landing launch wizard</p>
-          <h1>Create a campaign landing draft</h1>
-          <p>
-            Capture the real campaign context, write the first-pass page copy, and create a draft that opens
-            directly in preview.
-          </p>
-        </div>
-        <aside className={styles.statusPanel} aria-label="Landing draft status">
-          <span>Draft only</span>
-          <strong>{selectedTemplateOption.label}</strong>
-          <p>Creates a saved CMS draft and opens preview before any public publish step.</p>
-          {selectedPreset ? <p>Starter: {selectedPreset.label}</p> : null}
-          <Link className={styles.secondaryLink} href="/landings">
-            View landing drafts
-          </Link>
-        </aside>
-      </header>
+      <PageIntro title="New landing page">
+        Pick a starting template, change the words, and save. You&apos;ll see a preview before anything goes live.
+      </PageIntro>
 
       {error ? (
         <p className={styles.error} role="alert">
@@ -336,25 +304,20 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
       <form action={createLandingDraft} className={styles.form}>
         <section className={styles.panel} aria-labelledby="starter-title">
           <div className={styles.panelIntro}>
-            <span>Start here</span>
-            <h2 id="starter-title">Pick the closest starter</h2>
-            <p>Starters fill the internal brief, proof points, CTA, and image so the draft can be created quickly.</p>
-          </div>
-          <div className={styles.presetHeader}>
-            <span>Fast starters</span>
-            <p>Choose one, then adjust the public copy in the short form below.</p>
+            <span>Step 1</span>
+            <h2 id="starter-title">Pick a starting template</h2>
+            <p>Each one fills in suggested words, a button and an image. You can change all of it below.</p>
           </div>
           <div className={styles.presetGrid}>
             {campaignPresets.map((preset) => (
               <Link
                 className={`${styles.presetCard} ${selectedPreset?.id === preset.id ? styles.presetCardActive : ''}`}
+                aria-current={selectedPreset?.id === preset.id ? 'true' : undefined}
                 href={`/landings/new?preset=${preset.id}`}
                 key={preset.id}
               >
-                <span>{preset.meta}</span>
                 <strong>{preset.label}</strong>
                 <p>{preset.intent}</p>
-                <em>{preset.defaults.primaryCtaLabel}</em>
               </Link>
             ))}
           </div>
@@ -364,13 +327,13 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
 
         <section className={styles.panel} aria-labelledby="draft-title">
           <div className={styles.panelIntro}>
-            <span>Short form</span>
-            <h2 id="draft-title">Fill in the public page basics</h2>
-            <p>Only four fields are required. The CMS fills the longer brief from the starter unless you open optional details.</p>
+            <span>Step 2</span>
+            <h2 id="draft-title">Write the page</h2>
+            <p>Four fields are required. Everything else is filled in from the template.</p>
           </div>
           <div className={styles.fieldGrid}>
             <label>
-              Page title
+              Page name (only you see this)
               <input
                 defaultValue={defaults.title || ''}
                 dir="auto"
@@ -381,7 +344,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
               />
             </label>
             <label>
-              Page URL
+              Page address
               <input
                 defaultValue={defaults.slug || ''}
                 dir="ltr"
@@ -391,7 +354,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                 placeholder="summer-adventures"
                 required
               />
-              <span className={styles.fieldHelp}>Lowercase words and hyphens. The public path will be /c/page-url.</span>
+              <span className={styles.fieldHelp}>Lowercase words joined by hyphens. The page will live at /c/your-address.</span>
             </label>
             <label className={styles.wide}>
               Headline
@@ -416,7 +379,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
               />
             </label>
             <label>
-              Primary CTA label
+              Button text
               <input
                 defaultValue={defaults.primaryCtaLabel || ''}
                 dir="auto"
@@ -429,12 +392,11 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
 
           <details className={styles.advancedDetails}>
             <summary>
-              <span>Optional details</span>
-              <strong>Adjust the brief, template, proof, or image</strong>
+              <strong>More details (optional): page layout, reasons to book, button and image</strong>
             </summary>
             <div className={styles.advancedDetailsBody}>
               <fieldset className={styles.templateFieldset}>
-                <legend>Landing shape</legend>
+                <legend>Page layout</legend>
                 <div className={styles.optionGrid}>
                   {templateOptions.map((option) => (
                     <label className={styles.choice} key={option.value}>
@@ -447,7 +409,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                       <strong>{option.label}</strong>
                       <span>{option.help}</span>
                       <em>{option.bestFor}</em>
-                      <span className={styles.previewLabel}>Preview sections</span>
+                      <span className={styles.previewLabel}>Sections on the page</span>
                       <ul>
                         {option.creates.map((section) => (
                           <li key={section}>{section}</li>
@@ -460,7 +422,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
 
               <div className={styles.advancedFields}>
                 <label>
-                  Source channel
+                  Where visitors come from
                   <select name="sourceChannel" defaultValue={defaults.sourceChannel || 'paid_ad'}>
                     {sourceChannelOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -470,7 +432,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                   </select>
                 </label>
                 <label>
-                  Source name
+                  Campaign name
                   <input
                     defaultValue={defaults.sourceName || ''}
                     dir="auto"
@@ -481,7 +443,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                   <span className={styles.fieldHelp}>The campaign, channel, request, or audience this page came from.</span>
                 </label>
                 <label className={styles.wide}>
-                  Source/reference URL
+                  Link to the ad or post
                   <input
                     autoComplete="url"
                     dir="ltr"
@@ -491,10 +453,10 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                     placeholder="https://..."
                     type="url"
                   />
-                  <span className={styles.fieldHelp}>Optional. Use an https URL without usernames, passwords, or spaces.</span>
+                  <span className={styles.fieldHelp}>Optional. A web address starting with https://.</span>
                 </label>
                 <label className={styles.wide}>
-                  Source promise
+                  What the ad or post promised
                   <textarea
                     defaultValue={defaults.sourcePromise || ''}
                     dir="auto"
@@ -505,7 +467,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                   <span className={styles.fieldHelp}>Keep this close to what the visitor already saw or asked for.</span>
                 </label>
                 <label className={styles.wide}>
-                  Visitor intent
+                  What visitors want to do
                   <textarea
                     defaultValue={defaults.visitorIntent || ''}
                     dir="auto"
@@ -513,10 +475,10 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                     name="visitorIntent"
                     placeholder="What is this visitor trying to decide or accomplish?"
                   />
-                  <span className={styles.fieldHelp}>This becomes guidance for the page copy and preview warnings.</span>
+                  <span className={styles.fieldHelp}>Used to check the page in preview.</span>
                 </label>
                 <label>
-                  Success metric
+                  How you&apos;ll measure success
                   <input
                     defaultValue={defaults.successMetric || ''}
                     dir="auto"
@@ -536,7 +498,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                   />
                 </label>
                 <label>
-                  Proof point 1
+                  Reason to book 1
                   <input
                     defaultValue={defaults.proofPoints?.[0] || ''}
                     dir="auto"
@@ -546,7 +508,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                   />
                 </label>
                 <label>
-                  Proof point 2
+                  Reason to book 2
                   <input
                     defaultValue={defaults.proofPoints?.[1] || ''}
                     dir="auto"
@@ -556,7 +518,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                   />
                 </label>
                 <label>
-                  Proof point 3
+                  Reason to book 3
                   <input
                     defaultValue={defaults.proofPoints?.[2] || ''}
                     dir="auto"
@@ -566,24 +528,24 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                   />
                 </label>
                 <label>
-                  CTA target
+                  Button opens
                   <select name="ctaSurface" defaultValue={defaults.ctaSurface || ''}>
-                    <option value="">Use recommended target</option>
+                    <option value="">Recommended for this template</option>
                     {ctaSurfaceOptions.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
                       </option>
                     ))}
                   </select>
-                  <span className={styles.fieldHelp}>Leave recommended unless the campaign has a specific conversion path.</span>
+                  <span className={styles.fieldHelp}>Leave this unless the button should go somewhere specific.</span>
                 </label>
                 <label>
-                  Launch state
+                  Venue status
                   <select name="launchState" defaultValue={defaults.launchState || 'open'}>
                     <option value="open">Open for booking</option>
                     <option value="coming_soon">Coming soon</option>
                   </select>
-                  <span className={styles.fieldHelp}>Coming soon changes the default action away from booking.</span>
+                  <span className={styles.fieldHelp}>Coming soon pages ask for sign-ups instead of bookings.</span>
                 </label>
                 <label>
                   Location or city
@@ -616,7 +578,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                   />
                 </label>
                 <label>
-                  Group-size framing
+                  Group size
                   <input
                     defaultValue={defaults.groupSize || ''}
                     dir="auto"
@@ -626,7 +588,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                   />
                 </label>
                 <label className={styles.wide}>
-                  Hero / social image
+                  Main image
                   <input
                     dir="ltr"
                     maxLength={PUBLIC_ASSET_PATH_MAX_LENGTH}
@@ -634,7 +596,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
                     defaultValue={defaults.ogImage || DEFAULT_LANDING_HERO_IMAGE}
                     pattern="/assets/.*"
                   />
-                  <span className={styles.fieldHelp}>Use a root-relative public asset path, for example /assets/photos/example.webp.</span>
+                  <span className={styles.fieldHelp}>A website image path, for example /assets/photos/example.webp.</span>
                 </label>
               </div>
             </div>
@@ -642,7 +604,7 @@ export default async function NewLandingPage({ searchParams }: PageProps) {
         </section>
 
         <footer className={styles.footer}>
-          <p>The wizard creates a draft, not a live page. Publish and deploy only after preview review.</p>
+          <p>This saves a draft and opens its preview. Nothing goes live until it&apos;s approved and deployed.</p>
           <button type="submit">Create draft and preview</button>
         </footer>
       </form>

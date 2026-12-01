@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
+import { CmsTopbar, PageIntro } from '../../../../../components/CmsChrome';
 import { requireCmsUser } from '../../../../../lib/cms-auth';
 import { REVIEW_COLLECTION_LABELS, isReviewCollection } from '../../../../../lib/review-diff';
 import { canReview, loadHistory } from '../../../../../lib/review-queue';
@@ -48,32 +48,19 @@ export default async function HistoryPage({ params, searchParams }: PageProps) {
 
   return (
     <main className={workspaceStyles.shell}>
-      <nav className={workspaceStyles.topbar} aria-label="CMS shortcuts">
-        <Link className={workspaceStyles.brand} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-      </nav>
+      <CmsTopbar
+        crumbs={[{ href: '/review', label: 'Review changes' }, { label: 'History' }]}
+        current="review"
+        user={user}
+      />
 
-      <nav className={workspaceStyles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/review">Review changes</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">History</span>
-      </nav>
-
-      <header className={workspaceStyles.header}>
-        <div>
-          <p className={workspaceStyles.kicker}>{REVIEW_COLLECTION_LABELS[collection]}</p>
-          <h1>{history.title}</h1>
-          <p>Every save, newest first, with what changed from the save before it. Restore any earlier version.</p>
-        </div>
-        <div className={workspaceStyles.headerFact}>
-          <span>Saved versions</span>
-          <strong>{history.entries.length}</strong>
-        </div>
-      </header>
+      <PageIntro
+        fact={{ label: 'Saved versions', value: history.entries.length }}
+        label={REVIEW_COLLECTION_LABELS[collection]}
+        title={history.title}
+      >
+        Every save, newest first, with what changed. You can restore any earlier version.
+      </PageIntro>
 
       <section className={workspaceStyles.workspace}>
         {message ? (
@@ -83,7 +70,7 @@ export default async function HistoryPage({ params, searchParams }: PageProps) {
         ) : null}
 
         {history.entries.length ? null : (
-          <p className={styles.notice}>No saved versions yet. History starts with the next save.</p>
+          <p className={styles.notice}>No earlier versions are saved for this yet. The next save starts its history.</p>
         )}
 
         {history.entries.map((entry) => (

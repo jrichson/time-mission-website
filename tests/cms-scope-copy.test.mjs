@@ -23,13 +23,13 @@ describe('CMS scope copy', () => {
     expect(home).toContain('without changing page copy or layout');
   });
 
-  it('uses deploy-gated CMS publishing language', () => {
+  it('uses the same plain publishing language everywhere', () => {
     const landings = read('cms/collections/Landings.js');
     const locationDetails = read('cms/collections/LocationDetails.js');
     const sitePages = read('cms/collections/SitePages.js');
     const home = read('cms/app/page.tsx');
 
-    for (const copy of ['Published in CMS', 'Live after deploy']) {
+    for (const copy of ['Approved', 'next deploy']) {
       expect(landings).toContain(copy);
       expect(locationDetails).toContain(copy);
       expect(sitePages).toContain(copy);

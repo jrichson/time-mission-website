@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
 import { isOwner, normalizeEmail } from '../../collections/Users.js';
 import type { User } from '../../payload-types';
 import { requireCmsUser } from '../../lib/cms-auth';
@@ -55,7 +55,7 @@ function VenueChecklist({ name, selected }: { name: string; selected?: string[] 
   const chosen = new Set(selected || []);
   return (
     <details className={styles.venueList}>
-      <summary>Venues {chosen.size ? `(${chosen.size})` : ''}</summary>
+      <summary>{chosen.size ? `Venues: ${chosen.size} chosen` : 'Venues (venue managers only)'}</summary>
       <div>
         {LOCATION_DETAIL_OPTIONS.map((option) => (
           <label key={option.value}>
@@ -91,6 +91,12 @@ async function createInvite(formData: FormData) {
   redirect('/access?status=invite-created');
 }
 
+function roleLabel(role: string | null | undefined): string {
+  if (role === 'admin') return 'Admin';
+  if (role === VENUE_MANAGER_ROLE) return 'Venue manager';
+  return 'Editor';
+}
+
 function userKey(id: number | string, field: string): string {
   return `user:${id}:${field}`;
 }
@@ -108,8 +114,8 @@ async function saveUserPermissions(formData: FormData) {
     await payload.update({
       collection: 'users',
       data: {
-        // Deploy stays admin-only in the CMS; never grant it to a venue manager.
-        canDeploy: role !== VENUE_MANAGER_ROLE && formData.has(userKey(id, 'canDeploy')),
+        // Admins and venue managers can be allowed to deploy; editors cannot.
+        canDeploy: role !== 'editor' && formData.has(userKey(id, 'canDeploy')),
         role,
         venues: venueValues(formData, userKey(id, 'venues'), role),
       },
@@ -125,15 +131,15 @@ function notice(status: string | undefined): { error?: boolean; text: string } |
   const messages: Record<string, { error?: boolean; text: string }> = {
     forbidden: { error: true, text: 'Only the CMS owner can change access.' },
     'invalid-email': { error: true, text: 'Enter a valid email address.' },
-    'invite-created': { text: 'Invite created. Review its delivery status below.' },
-    'users-saved': { text: 'User permissions saved.' },
+    'invite-created': { text: 'Invite created. Its setup link or email status is listed below.' },
+    'users-saved': { text: 'Changes saved.' },
     'venues-required': { error: true, text: 'Choose at least one venue for a venue manager.' },
   };
   return status ? messages[status] || null : null;
 }
 
 export const metadata = {
-  title: 'CMS access - Time Mission CMS',
+  title: 'People and access - Time Mission CMS',
 };
 
 export default async function AccessPage({ searchParams }: PageProps) {
@@ -168,37 +174,13 @@ export default async function AccessPage({ searchParams }: PageProps) {
 
   return (
     <main className={workspaceStyles.shell}>
-      <nav className={workspaceStyles.topbar} aria-label="CMS shortcuts">
-        <Link className={workspaceStyles.brand} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-        <nav aria-label="Access actions">
-          <Link href="/">Mission Control</Link>
-        </nav>
-      </nav>
+      <CmsTopbar crumbs={[{ label: 'People and access' }]} user={user} />
 
-      <nav className={workspaceStyles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Access</span>
-      </nav>
-
-      <header className={workspaceStyles.header}>
-        <div>
-          <p className={workspaceStyles.kicker}>Account control</p>
-          <h1>CMS access without the control panel.</h1>
-          <p>
-            Invite editors and venue managers, create secure setup links, and decide who can approve or
-            deploy website changes. Venues apply only to venue managers. Only the CMS owner can change
-            these settings.
-          </p>
-        </div>
-        <div className={workspaceStyles.headerFact}>
-          <span>Your access</span>
-          <strong>{owner ? 'CMS owner' : user.role || 'Editor'}</strong>
-        </div>
-      </header>
+      <PageIntro fact={{ label: 'You are', value: owner ? 'Owner' : roleLabel(user.role) }} title="People and access">
+        {owner
+          ? 'Invite people, choose what each person can do, and decide who can publish changes to the website.'
+          : 'Everyone who can sign in to the CMS. Only the owner can change this.'}
+      </PageIntro>
 
       <section className={workspaceStyles.workspace}>
         {message ? (
@@ -211,10 +193,9 @@ export default async function AccessPage({ searchParams }: PageProps) {
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
-                <span>Invite someone</span>
-                <h2>Create CMS access</h2>
+                <h2>Invite someone</h2>
               </div>
-              <p>Email delivery requires configured SMTP. A setup link can be copied and sent manually.</p>
+              <p>If invite emails aren&apos;t set up, choose &quot;Create a setup link&quot; and send the link yourself.</p>
             </div>
             <form action={createInvite} className={styles.inviteForm}>
               <label>
@@ -246,7 +227,6 @@ export default async function AccessPage({ searchParams }: PageProps) {
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
-                <span>Invite history</span>
                 <h2>Recent invitations</h2>
               </div>
               <p>Setup links expire after 24 hours. Create a new invite if an old link expires.</p>
@@ -256,7 +236,9 @@ export default async function AccessPage({ searchParams }: PageProps) {
                 <div className={styles.inviteRow} key={invite.id}>
                   <div>
                     <strong>{invite.email}</strong>
-                    <span>{invite.role || 'editor'} · {invite.deliveryMethod || 'email'}</span>
+                    <span>
+                      {roleLabel(invite.role)} · {invite.deliveryMethod === 'link' ? 'Setup link' : 'Email'}
+                    </span>
                   </div>
                   <span className={styles.status}>{invite.status || 'pending'}</span>
                   {invite.inviteLink ? (
@@ -273,10 +255,12 @@ export default async function AccessPage({ searchParams }: PageProps) {
         <section className={styles.panel}>
           <div className={styles.panelHeader}>
             <div>
-              <span>CMS accounts</span>
-              <h2>Users and permissions</h2>
+              <h2>People</h2>
             </div>
-            <p>Deploy permission is separate from role access so publishing remains deliberate.</p>
+            <p>
+              Editors change any content. Venue managers change only their venues, and Time Mission reviews it.
+              Tick Can deploy to let an admin or venue manager publish approved changes; editors can&apos;t deploy.
+            </p>
           </div>
           <form action={saveUserPermissions}>
             <div className={styles.userList}>
@@ -285,7 +269,7 @@ export default async function AccessPage({ searchParams }: PageProps) {
                   <input name="userId" type="hidden" value={String(cmsUser.id)} />
                   <div>
                     <strong>{cmsUser.email}</strong>
-                    <span>{String(cmsUser.id) === String(user.id) ? 'Current account' : 'CMS account'}</span>
+                    <span>{String(cmsUser.id) === String(user.id) ? 'You' : roleLabel(cmsUser.role)}</span>
                   </div>
                   {owner ? (
                     <>
@@ -298,22 +282,26 @@ export default async function AccessPage({ searchParams }: PageProps) {
                         </select>
                       </label>
                       <VenueChecklist name={userKey(cmsUser.id, 'venues')} selected={cmsUser.venues} />
-                      <label className={styles.deployCheck}>
-                        <input
-                          defaultChecked={cmsUser.canDeploy === true}
-                          name={userKey(cmsUser.id, 'canDeploy')}
-                          type="checkbox"
-                        />
-                        <span>Can deploy</span>
-                      </label>
+                      {String(cmsUser.id) === String(user.id) ? (
+                        <span className={styles.deployCheck}>Owner: can always deploy</span>
+                      ) : (
+                        <label className={styles.deployCheck}>
+                          <input
+                            defaultChecked={cmsUser.canDeploy === true && cmsUser.role !== 'editor'}
+                            name={userKey(cmsUser.id, 'canDeploy')}
+                            type="checkbox"
+                          />
+                          <span>Can deploy</span>
+                        </label>
+                      )}
                     </>
                   ) : (
-                    <span className={styles.status}>{cmsUser.role}</span>
+                    <span className={styles.status}>{roleLabel(cmsUser.role)}</span>
                   )}
                 </div>
               ))}
             </div>
-            {owner ? <button className={styles.saveUsers} type="submit">Save user permissions</button> : null}
+            {owner ? <button className={styles.saveUsers} type="submit">Save changes</button> : null}
           </form>
         </section>
       </section>

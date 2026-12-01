@@ -26,20 +26,20 @@
 .eyebrow {
   color: #7ee7f2;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.67rem;
+  font-size: 0.75rem;
   font-weight: 740;
   text-transform: uppercase;
 }
 
 .meta {
   color: rgba(248, 244, 238, 0.62);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .diff {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.84rem;
+  font-size: 0.875rem;
 }
 
 .diff th,
@@ -61,7 +61,7 @@
 .diff thead th {
   border-top: 0;
   color: rgba(248, 244, 238, 0.5);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
 }
 
@@ -81,7 +81,7 @@
 .pages {
   display: grid;
   gap: 6px;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .pages ul {
@@ -129,7 +129,7 @@
   color: inherit;
   cursor: pointer;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   padding: 0 14px;
 }
 
@@ -144,12 +144,12 @@
   display: flex;
   gap: 6px;
   align-items: center;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .historyLink {
   color: rgba(248, 244, 238, 0.7);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .notice,
@@ -159,7 +159,7 @@
   border-radius: 10px;
   background: rgba(126, 231, 242, 0.07);
   color: #bff7fc;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   padding: 13px 15px;
 }
 
@@ -175,7 +175,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.84rem;
+  font-size: 0.875rem;
 }
 
 .recent a {
@@ -191,15 +191,6 @@
 
 .recent a:hover strong {
   color: #ff7a32;
-}
-
-.tag {
-  border-radius: 999px;
-  background: rgba(255, 122, 50, 0.16);
-  color: #ffb98f;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 2px 8px;
 }
 
 @media (max-width: 640px) {
