@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { currentCmsUser } from '../../lib/cms-auth';
@@ -61,7 +62,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
           <button type="submit">Sign in</button>
         </form>
         <p className={styles.note}>
-          Forgot your password or need an account? Ask the CMS owner for a new setup link.
+          <Link href="/forgot">Forgot your password?</Link> New accounts come from the CMS owner.
         </p>
       </section>
     </main>

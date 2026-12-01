@@ -137,7 +137,32 @@
 
 .note {
   margin: 24px 0 0;
-  color: rgba(248, 244, 238, 0.46);
+  color: rgba(248, 244, 238, 0.62);
   font-size: 0.875rem;
   line-height: 1.55;
+}
+
+.note a {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  color: #f8f4ee;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.note a:hover,
+.note a:focus-visible {
+  color: #ff7a32;
+  outline: 0;
+}
+
+.note[role='status'] {
+  margin-top: 0;
+  border: 1px solid rgba(126, 231, 242, 0.3);
+  border-radius: 10px;
+  background: rgba(126, 231, 242, 0.06);
+  color: #dff8fb;
+  padding: 12px 14px;
 }

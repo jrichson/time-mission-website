@@ -217,6 +217,18 @@ function removeWorktree(dir) {
   if (result.status !== 0) console.warn(`Could not remove release checkout ${dir}: ${result.stderr}`);
 }
 
+async function notifyCmsLiveChanges() {
+  try {
+    const res = await fetch(new URL('/api/cms-change-notices/check', CMS_PRODUCTION.origin), {
+      method: 'POST',
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) console.log(`  CMS live check answered ${res.status}; "now live" emails may be late.`);
+  } catch (error) {
+    console.log(`  CMS live check skipped: ${error.message}`);
+  }
+}
+
 async function main() {
   step('Checking the commit to release');
   const branch = git(['symbolic-ref', '--short', '-q', 'HEAD']).stdout;
@@ -325,6 +337,9 @@ async function main() {
   } finally {
     for (const dir of worktrees.values()) removeWorktree(dir);
   }
+  // Approved venue-manager changes that are now live get their "now live"
+  // email. This never fails the release.
+  if (!verifyOnly && deployed.some((name) => name !== 'cms')) await notifyCmsLiveChanges();
   if (failure) fail(failure);
 
   if (verifyOnly) {
