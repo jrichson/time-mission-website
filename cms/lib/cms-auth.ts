@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { generatePayloadCookie, getPayload } from 'payload';
 import type { Payload } from 'payload';
 
+import { isVenueManager, venueManagerCan } from './venue-scope.js';
+
 function userAuthConfig(payload: Payload) {
   const collection = payload.config.collections.find((item) => item.slug === 'users');
   if (!collection?.auth) {
@@ -60,4 +62,16 @@ export async function setCmsAuthToken(payload: Payload, token: string) {
 export async function clearCmsAuthToken(payload: Payload) {
   const cookieStore = await cookies();
   cookieStore.delete(`${payload.config.cookiePrefix}-token`);
+}
+
+type VenueArea = 'announcements' | 'blog' | 'bookingLinks' | 'hours';
+
+/**
+ * Venue managers reach a page only if the owner switched on one of its areas
+ * (People and access). Anyone else passes; collection access still applies.
+ */
+export function requireVenueArea(user: unknown, ...areas: VenueArea[]) {
+  if (isVenueManager(user) && !areas.some((area) => venueManagerCan(user, area))) {
+    redirect('/');
+  }
 }

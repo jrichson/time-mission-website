@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { CmsTopbar, PageIntro, primaryActionClass } from '../../components/CmsChrome';
-import { requireCmsUser } from '../../lib/cms-auth';
+import { requireCmsUser, requireVenueArea } from '../../lib/cms-auth';
 import styles from './blog.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +40,7 @@ export const metadata = {
 
 export default async function BlogWorkspacePage() {
   const { payload, user } = await requireCmsUser('/blog');
+  requireVenueArea(user, 'blog');
   const result = await payload.find({
     collection: 'blog-posts' as never,
     depth: 0,

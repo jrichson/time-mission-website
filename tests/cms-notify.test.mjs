@@ -118,6 +118,15 @@ describe('"needs review" emails', () => {
     expect(payload.tables[CHANGE_NOTICE_COLLECTION]).toHaveLength(1);
   });
 
+  it('says the live version stays up when an approved item was changed', async () => {
+    const payload = fakePayload({ users: people });
+    const liveBanner = notifyReviewNeeded('announcement-banners');
+    await liveBanner({ doc: { ...saved, id: 9, published: true, title: 'Late night special' }, req: { payload, user: asUser(manager) } });
+    await hook({ doc: { ...saved, id: 10, published: false }, req: { payload, user: asUser(manager) } });
+    expect(payload.emails[0].text).toContain('The website keeps the current version until you approve the change.');
+    expect(payload.emails[1].text).toContain('It stays off the website until you approve it.');
+  });
+
   it('ignores saves by reviewers and records that need no review', async () => {
     const payload = fakePayload({ users: people });
     await hook({ doc: saved, req: { payload, user: asUser(editor) } });

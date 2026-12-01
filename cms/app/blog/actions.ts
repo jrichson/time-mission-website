@@ -67,7 +67,7 @@ export async function saveBlogPost(formData: FormData) {
   const postType = formString(formData, 'postType', 20) === 'external' ? 'external' : 'article';
   const excerptText = formString(formData, 'excerpt', 600);
   const body = parseLexicalState(formString(formData, 'bodyJson', 2_000_000));
-  // Venue managers save drafts only; the CMS enforces this too.
+  // Venue managers can't approve or set the Press Room; the CMS keeps the stored values.
   const venueManager = isVenueManager(user);
   const published = !venueManager && formData.get('published') === 'on';
   const showInPressRoom = !venueManager && formData.get('showInPressRoom') === 'on';

@@ -1,7 +1,7 @@
 import path from 'path';
 
 import { isAdminOrEditor } from './Users.js';
-import { isVenueManager } from '../lib/venue-scope.js';
+import { venueManagerCan } from '../lib/venue-scope.js';
 
 function isCmsAdmin(user) {
   return user?.collection === 'users' && user?.role === 'admin';
@@ -30,9 +30,9 @@ export const Media = {
   },
   access: {
     admin: canManageMedia,
-    // Venue managers upload images for their blog drafts. They cannot edit or
-    // delete existing library images, which other pages may use.
-    create: ({ req }) => canManageMedia({ req }) || isVenueManager(req.user),
+    // Venue managers allowed to write blog posts upload images for them. They
+    // cannot edit or delete existing library images, which other pages may use.
+    create: ({ req }) => canManageMedia({ req }) || venueManagerCan(req.user, 'blog'),
     delete: ({ req: { user } }) => isCmsAdmin(user),
     read: () => true,
     update: canManageMedia,

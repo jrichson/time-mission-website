@@ -6,6 +6,7 @@ import {
   isVenueManager,
   managesAllVenues,
   notVenueManager,
+  venueManagerCan,
   venueScopeError,
   venueWhere,
 } from '../lib/venue-scope.js';
@@ -47,9 +48,22 @@ function readLocationDetails({ req }) {
 
 function updateLocationDetails({ req }) {
   if (canManageLocationDetails({ req })) return true;
-  if (isVenueManager(req.user)) return venueWhere(req.user, 'locationSlug');
+  if (venueManagerCan(req.user, 'hours') || venueManagerCan(req.user, 'bookingLinks')) {
+    return venueWhere(req.user, 'locationSlug');
+  }
 
   return false;
+}
+
+// Hours: everyone who can update the record, except venue managers the owner
+// switched off. Payload keeps the stored value for a field the user can't write.
+function canWriteHours({ req }) {
+  return !isVenueManager(req.user) || venueManagerCan(req.user, 'hours');
+}
+
+// Booking and visitor links: admins, and venue managers the owner allowed.
+function canWriteBookingLinks({ req: { user } }) {
+  return isCmsAdmin(user) || venueManagerCan(user, 'bookingLinks');
 }
 
 // Backstop for the where clause above: a venue manager save must stay on one
@@ -61,7 +75,7 @@ function guardVenueManagerLocationSave({ data, operation, originalDoc, req }) {
 
   const stored = operation === 'update' ? originalDoc : null;
   if (!stored || !managesAllVenues(req.user, [stored.locationSlug])) {
-    throw venueScopeError('You can only change hours for the venues assigned to you.');
+    throw venueScopeError('You can only change the venues assigned to you.');
   }
 
   return { ...data, needsReview: true };
@@ -322,6 +336,7 @@ export const LocationDetails = {
               name: 'hours',
               type: 'group',
               label: 'Public hours',
+              access: { update: canWriteHours },
               admin: {
                 description:
                   'Leave a day blank only when this location does not have public hours yet.',
@@ -332,6 +347,7 @@ export const LocationDetails = {
               name: 'specialHours',
               type: 'array',
               label: 'Holiday and special hours',
+              access: { update: canWriteHours },
               labels: {
                 singular: 'Special-hours date',
                 plural: 'Special-hours dates',
@@ -412,10 +428,11 @@ export const LocationDetails = {
               type: 'group',
               label: 'Booking and visitor links',
               access: {
-                update: ({ req: { user } }) => isCmsAdmin(user),
+                update: canWriteBookingLinks,
               },
               admin: {
-                description: 'Only administrators can change these destinations.',
+                description:
+                  'Only administrators, and venue managers the owner allows, can change these destinations. A venue manager change waits for review.',
               },
               fields: [
                 {

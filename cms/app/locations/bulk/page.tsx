@@ -5,12 +5,12 @@ import {
   LOCATION_MISSION_OPTIONS,
 } from '../../../lib/location-details-options.js';
 import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
-import { requireCmsUser } from '../../../lib/cms-auth';
+import { requireCmsUser, requireVenueArea } from '../../../lib/cms-auth';
 import { HOURS_COPY_FORMATS, untranslatedHoursCopy } from '../../../lib/hours-copy-check';
 import { dayNameFromDate, isAutomaticLabel, labelFromTimes, resolveHoursLabel } from '../../../lib/hours-labels';
 import { fieldElementId, firstPayloadError, rowErrorFromParams, rowErrorQuery, type RowError } from '../../../lib/row-errors';
 import { BulkFormGuard } from '../../../components/BulkFormGuard';
-import { isVenueManager } from '../../../lib/venue-scope.js';
+import { isVenueManager, venueManagerCan } from '../../../lib/venue-scope.js';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -173,13 +173,29 @@ function normalizedMissionIds(doc: LocationDocument): string[] {
     .filter((missionId) => selected.has(missionId));
 }
 
+type VenueManagerScope = { hours: boolean; links: boolean } | null;
+
+function venueManagerScope(user: unknown): VenueManagerScope {
+  if (!isVenueManager(user)) return null;
+  return { hours: venueManagerCan(user, 'hours'), links: venueManagerCan(user, 'bookingLinks') };
+}
+
+function submittedLinks(formData: FormData, doc: LocationDocument) {
+  return Object.fromEntries(linkFields.map((field) => [field, formText(formData, doc.id, `externalLinks.${field}`)]));
+}
+
 function buildSubmittedData(
   formData: FormData,
   doc: LocationDocument,
   canEditProtectedLinks: boolean,
-  hoursOnly: boolean,
+  venueManager: VenueManagerScope,
 ) {
   const errors: RowError[] = [];
+  // Venue managers send only the areas the owner switched on for them.
+  if (venueManager && !venueManager.hours) {
+    const data: Record<string, unknown> = venueManager.links ? { externalLinks: submittedLinks(formData, doc) } : {};
+    return { data, errors, specialFormIndex: [] as number[] };
+  }
   const address = Object.fromEntries(
     textFields.map((field) => [field, formText(formData, doc.id, `address.${field}`)]),
   );
@@ -207,8 +223,11 @@ function buildSubmittedData(
   // Payload reports errors by saved position; the form names rows by their on-screen position.
   const specialFormIndex = specialRows.map(({ formIndex }) => formIndex);
 
-  // Venue managers edit hours only; the CMS ignores their other fields.
-  if (hoursOnly) return { data: { hours, specialHours } as Record<string, unknown>, errors, specialFormIndex };
+  if (venueManager) {
+    const data: Record<string, unknown> = { hours, specialHours };
+    if (venueManager.links) data.externalLinks = submittedLinks(formData, doc);
+    return { data, errors, specialFormIndex };
+  }
 
   const hiddenMissionIds = LOCATION_MISSION_OPTIONS
     .filter((option) => formData.has(inputName(doc.id, `mission.${option.value}`)))
@@ -225,26 +244,20 @@ function buildSubmittedData(
   if (!address.country) errors.push({ field: 'address.country', message: 'Add the country.', row: String(doc.id) });
 
   if (canEditProtectedLinks) {
-    data.externalLinks = Object.fromEntries(
-      linkFields.map((field) => [field, formText(formData, doc.id, `externalLinks.${field}`)]),
-    );
+    data.externalLinks = submittedLinks(formData, doc);
   }
 
   return { data, errors, specialFormIndex };
 }
 
-function locationChanged(
-  doc: LocationDocument,
-  data: Record<string, unknown>,
-  canEditProtectedLinks: boolean,
-): boolean {
+function locationChanged(doc: LocationDocument, data: Record<string, unknown>): boolean {
   const current: Record<string, unknown> = {
     address: normalizedAddress(doc),
+    externalLinks: normalizedLinks(doc),
     hiddenMissionIds: normalizedMissionIds(doc).map((missionId) => ({ missionId })),
     hours: normalizedHours(doc),
     published: doc.published === true,
     specialHours: normalizedSpecialHours(doc),
-    ...(canEditProtectedLinks ? { externalLinks: normalizedLinks(doc) } : {}),
   };
   // Compare only the fields this user submitted (venue managers send hours only).
   const compared = Object.fromEntries(Object.keys(data).map((key) => [key, current[key]]));
@@ -256,6 +269,7 @@ async function saveBulkLocations(formData: FormData) {
   'use server';
 
   const { payload, user } = await requireCmsUser('/locations/bulk');
+  requireVenueArea(user, 'hours', 'bookingLinks');
   const submittedIds = formData
     .getAll('locationId')
     .map(cleanText)
@@ -289,10 +303,10 @@ async function saveBulkLocations(formData: FormData) {
     redirect('/locations/bulk?status=location-mismatch');
   }
 
-  const canEditProtectedLinks = user.role === 'admin';
-  const hoursOnly = isVenueManager(user);
-  const built = docs.map((doc) => ({ doc, ...buildSubmittedData(formData, doc, canEditProtectedLinks, hoursOnly) }));
-  const updates = built.filter(({ data, doc }) => locationChanged(doc, data, canEditProtectedLinks));
+  const venueManager = venueManagerScope(user);
+  const canEditProtectedLinks = user.role === 'admin' || Boolean(venueManager?.links);
+  const built = docs.map((doc) => ({ doc, ...buildSubmittedData(formData, doc, canEditProtectedLinks, venueManager) }));
+  const updates = built.filter(({ data, doc }) => Object.keys(data).length > 0 && locationChanged(doc, data));
   const firstError = updates.flatMap(({ errors }) => errors)[0];
 
   if (firstError) {
@@ -406,6 +420,7 @@ export const metadata = {
 
 export default async function BulkLocationsPage({ searchParams }: PageProps) {
   const { payload, user } = await requireCmsUser('/locations/bulk');
+  requireVenueArea(user, 'hours', 'bookingLinks');
   const params = await searchParams;
   const result = await payload.find({
     collection: 'location-details' as never,
@@ -416,8 +431,18 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
     user,
   });
   const locations = result.docs as unknown as LocationDocument[];
-  const canEditProtectedLinks = user.role === 'admin';
-  const hoursOnly = isVenueManager(user);
+  const venueManager = venueManagerScope(user);
+  const canEditProtectedLinks = user.role === 'admin' || Boolean(venueManager?.links);
+  // Venue managers see only their venue's hours and/or links, never address or missions.
+  const hoursOnly = Boolean(venueManager);
+  const showHours = !venueManager || venueManager.hours;
+  const venueTitle = !venueManager
+    ? 'Venue hours and details'
+    : !showHours
+      ? 'Your venue booking links'
+      : canEditProtectedLinks
+        ? 'Your venue hours and links'
+        : 'Your venue hours';
   const error = rowErrorFromParams(params);
   const message = error ? null : statusMessage(params.status, params.count);
   const errorLocation = error ? locations.find((location) => String(location.id) === error.row) : undefined;
@@ -430,14 +455,14 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
 
   return (
     <main className={styles.shell}>
-      <CmsTopbar crumbs={[{ label: hoursOnly ? 'Your venue hours' : 'Venues' }]} user={user} />
+      <CmsTopbar crumbs={[{ label: venueTitle }]} user={user} />
 
       <PageIntro
         fact={hoursOnly ? undefined : { label: 'Venues', value: locations.length }}
-        title={hoursOnly ? 'Your venue hours' : 'Venue hours and details'}
+        title={venueTitle}
       >
         {hoursOnly
-          ? 'Change weekly or holiday hours, then save. Time Mission checks every change before it goes live.'
+          ? 'Make your changes, then save. Time Mission checks every change before it goes live, and the website keeps the current version until then.'
           : 'Open a section to edit it, then save once at the bottom.'}
       </PageIntro>
 
@@ -562,6 +587,8 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                 )}
 
                 <div className={styles.detailGrid}>
+                  {showHours ? (
+                  <>
                   <details open={hoursOnly || errorIn(location, 'hours.')}>
                     <summary>
                       <span>Hours</span>
@@ -766,6 +793,9 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                     })()}
                   </details>
 
+                  </>
+                  ) : null}
+
                   {hoursOnly ? null : (
                     <details open={errorIn(location, 'mission.')}>
                       <summary>
@@ -789,10 +819,10 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                   )}
 
                   {canEditProtectedLinks ? (
-                    <details open={errorIn(location, 'externalLinks.')}>
+                    <details open={(hoursOnly && !showHours) || errorIn(location, 'externalLinks.')}>
                       <summary>
                         <span>Booking links</span>
-                        <small>Only admins can change these</small>
+                        <small>{hoursOnly ? 'Time Mission checks link changes before they go live' : 'Admins, and venue managers you allow'}</small>
                       </summary>
                       <div className={styles.linkGrid}>
                         <label>

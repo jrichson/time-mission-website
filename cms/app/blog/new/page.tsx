@@ -1,7 +1,7 @@
 import BlogAuthoringForm from '../../../components/BlogAuthoringForm';
 import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
 import type { BlogMediaOption } from '../../../components/BlogHeroPicker';
-import { requireCmsUser } from '../../../lib/cms-auth';
+import { requireCmsUser, requireVenueArea } from '../../../lib/cms-auth';
 import { LOCATION_DETAIL_OPTIONS } from '../../../lib/location-details-options.js';
 import { isVenueManager, managedVenues } from '../../../lib/venue-scope.js';
 import styles from '../blog.module.css';
@@ -20,6 +20,7 @@ export const metadata = {
 
 export default async function NewBlogPostPage({ searchParams }: PageProps) {
   const { payload, user } = await requireCmsUser('/blog/new');
+  requireVenueArea(user, 'blog');
   const [params, mediaResult] = await Promise.all([
     searchParams,
     payload.find({

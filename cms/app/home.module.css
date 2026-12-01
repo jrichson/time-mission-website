@@ -291,3 +291,10 @@
     transition: none;
   }
 }
+
+.empty {
+  margin: 12px 0 0;
+  color: rgba(248, 244, 238, 0.7);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}

@@ -293,8 +293,12 @@ export default function BlogAuthoringForm({
           {venueManager ? (
             <p className={styles.checkField}>
               <span>
-                <strong>{document?.published ? 'Approved by Time Mission' : 'Draft waiting for Time Mission review'}</strong>
-                <small>Every save goes back to Time Mission for approval before it appears on the website.</small>
+                <strong>{document?.published ? 'On the website' : 'Draft waiting for Time Mission review'}</strong>
+                <small>
+                  {document?.published
+                    ? "Your changes wait for Time Mission's approval. The current version stays on the website until then."
+                    : 'Time Mission reviews it before it appears on the website.'}
+                </small>
               </span>
             </p>
           ) : (

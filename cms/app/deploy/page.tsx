@@ -102,7 +102,7 @@ function statusCopy(status: string | undefined, wait?: string): DeployStatusMess
       tone: 'noticeWarning',
     },
     'pending-review': {
-      body: 'A venue manager changed something that has not been reviewed. Approve or revert it on Review, then deploy.',
+      body: 'A venue manager changed something that is already on the website. Approve or revert it on Review, then deploy. The website keeps the current version until then.',
       title: 'Changes waiting for review',
       tone: 'noticeWarning',
     },
