@@ -5,12 +5,23 @@
 // there (and not marked noindex) is split into heading-led passages taken from
 // its <main> element. The citation-ready Markdown files (ai-context.md,
 // pricing.md) are indexed too. Runs on the final HTML, so CMS overrides and the
-// active site profile (US/EU) are already applied.
+// active site profile (US/EU) are already applied. Each passage is also
+// embedded with Workers AI into dist/data/agent-search-vectors.bin for the
+// semantic half of the search.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
 import { AGENT_SEARCH_INDEX_PATH, buildIndexDocument } from '../functions/_shared/agent-search.mjs';
+import {
+  AGENT_SEARCH_VECTORS_PATH,
+  EMBEDDING_DIMS,
+  EMBEDDING_MODEL,
+  passageEmbeddingText,
+  quantizeVectors,
+} from '../functions/_shared/agent-search-semantic.mjs';
+import { embedTexts, resolveCredentials } from './lib/workers-ai-embeddings.mjs';
 
 const MAX_PASSAGE_CHARS = 1200;
 const MIN_PASSAGE_CHARS = 40;
@@ -278,7 +289,47 @@ export function collectPassages(distDir) {
   return { origin, passages: unique, missing };
 }
 
-export function writeAgentSearchIndex(distDir) {
+// Whether the build must produce the semantic vectors. Releases
+// (TM_RELEASE_COMMIT set) require them; other builds add them when Cloudflare
+// credentials are available. TM_AGENT_SEARCH_SEMANTIC=required|off overrides.
+export function semanticMode(env = process.env) {
+  const explicit = String(env.TM_AGENT_SEARCH_SEMANTIC || '').trim().toLowerCase();
+  if (explicit === 'off' || explicit === 'required') return explicit;
+  return String(env.TM_RELEASE_COMMIT || '').trim() ? 'required' : 'optional';
+}
+
+// Embeds every passage with Workers AI and writes the int8 vectors beside the
+// index. Returns the index's `semantic` entry, or null when skipped.
+async function writeSemanticVectors(distDir, index, mode) {
+  if (mode === 'off') return null;
+  let credentials = null;
+  try {
+    credentials = await resolveCredentials(path.resolve(__dirname, '..'));
+  } catch (error) {
+    if (mode === 'required') throw error;
+    console.warn(`Agent search: semantic vectors skipped (${error.message}).`);
+    return null;
+  }
+  if (!credentials) {
+    if (mode === 'required') throw new Error('Agent search: semantic vectors are required for a release, but there are no Cloudflare credentials. Run `npx wrangler login`.');
+    console.warn('Agent search: semantic vectors skipped (no Cloudflare credentials); keyword search only.');
+    return null;
+  }
+  const { vectors, embedded, cached } = await embedTexts(credentials, index.passages.map(passageEmbeddingText));
+  const bytes = quantizeVectors(vectors);
+  const outFile = path.join(distDir, AGENT_SEARCH_VECTORS_PATH.replace(/^\//, ''));
+  fs.writeFileSync(outFile, bytes);
+  console.log(`Agent search vectors: ${vectors.length} passages (${embedded} embedded, ${cached} cached, ${Math.round(bytes.length / 1024)} KB) → ${path.relative(process.cwd(), outFile)}`);
+  return {
+    model: EMBEDDING_MODEL,
+    dims: EMBEDDING_DIMS,
+    count: vectors.length,
+    path: AGENT_SEARCH_VECTORS_PATH,
+    sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+  };
+}
+
+export async function writeAgentSearchIndex(distDir, { mode = semanticMode() } = {}) {
   const { origin, passages, missing } = collectPassages(distDir);
   if (missing.length) {
     throw new Error(`Sitemap URLs with no built HTML: ${missing.join(', ')}`);
@@ -286,13 +337,17 @@ export function writeAgentSearchIndex(distDir) {
   const index = buildIndexDocument({ origin, passages, generatedAt: new Date().toISOString() });
   const outFile = path.join(distDir, AGENT_SEARCH_INDEX_PATH.replace(/^\//, ''));
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  const vectorsFile = path.join(distDir, AGENT_SEARCH_VECTORS_PATH.replace(/^\//, ''));
+  fs.rmSync(vectorsFile, { force: true });
+  const semantic = await writeSemanticVectors(distDir, index, mode);
+  if (semantic) index.semantic = semantic;
   fs.writeFileSync(outFile, JSON.stringify(index));
   return { outFile, index };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const distDir = path.resolve(__dirname, '..', process.argv[2] || 'dist');
-  const { outFile, index } = writeAgentSearchIndex(distDir);
+  const { outFile, index } = await writeAgentSearchIndex(distDir);
   const pages = new Set(index.passages.map((p) => p.path)).size;
   const kb = Math.round(fs.statSync(outFile).size / 1024);
   console.log(`Agent search index: ${index.passages.length} passages from ${pages} pages (${kb} KB) → ${path.relative(process.cwd(), outFile)}`);

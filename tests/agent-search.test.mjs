@@ -9,6 +9,14 @@ import {
   searchIndex,
   tokenize,
 } from '../functions/_shared/agent-search.mjs';
+import {
+  AGENT_SEARCH_VECTORS_PATH,
+  EMBEDDING_DIMS,
+  fuseRankings,
+  hybridSearch,
+  quantizeVectors,
+  semanticRanking,
+} from '../functions/_shared/agent-search-semantic.mjs';
 import { onRequest } from '../functions/.well-known/search.js';
 import { collectPassages } from '../scripts/build-agent-search-index.mjs';
 
@@ -30,12 +38,22 @@ const index = buildIndexDocument({
   ],
 });
 
-function call(url, init = {}) {
+// Synthetic embeddings: passage i points along axis i, so a query vector along
+// axis i means "passage i" without any shared words.
+const axis = (i, extra = {}) => Array.from({ length: EMBEDDING_DIMS }, (_, d) => (d === i ? 1 : extra[d] || 0));
+const vectors = quantizeVectors(index.passages.map((_, i) => axis(i)));
+const semanticIndex = {
+  ...index,
+  semantic: { model: '@cf/baai/bge-m3', dims: EMBEDDING_DIMS, count: index.passages.length, path: AGENT_SEARCH_VECTORS_PATH, sha256: 'test' },
+};
+const DALLAS = index.passages.findIndex((p) => p.path === '/dallas');
+
+function call(url, init = {}, { ai = null, idx = index, assets = null } = {}) {
   const request = new Request(url, init);
-  return onRequest({
-    request,
-    env: { ASSETS: { fetch: async () => new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }) } },
-  });
+  const fetchAsset = assets || (async (req) => (new URL(req.url).pathname === AGENT_SEARCH_VECTORS_PATH
+    ? new Response(vectors)
+    : new Response(JSON.stringify(idx), { headers: { 'Content-Type': 'application/json' } })));
+  return onRequest({ request, env: { ASSETS: { fetch: fetchAsset }, ...(ai ? { AI: ai } : {}) } });
 }
 
 describe('agent search ranking', () => {
@@ -101,6 +119,31 @@ describe('agent search ranking', () => {
     expect(md).toContain('## /faq');
     expect(md).toContain('score: 1.000');
     expect(md).toContain(`url: ${ORIGIN}/faq`);
+  });
+});
+
+describe('agent search semantic ranking', () => {
+  it('ranks passages by cosine similarity and drops weak matches', () => {
+    const ranked = semanticRanking(axis(DALLAS, { [DALLAS + 1]: 0.3 }), vectors, { minSimilarity: 0.2 });
+    expect(ranked[0][0]).toBe(DALLAS);
+    expect(ranked[0][1]).toBeGreaterThan(0.9);
+    expect(ranked.map(([row]) => row)).toEqual([DALLAS, DALLAS + 1]);
+  });
+
+  it('fuses rankings so passages both agree on rise to the top', () => {
+    const fused = fuseRankings([1, 2, 3], [3, 4, 1]).map(([i]) => i);
+    expect(fused.slice(0, 2).sort()).toEqual([1, 3]);
+    expect(fused).toContain(4);
+  });
+
+  it('finds a passage on meaning alone when no words match', () => {
+    expect(searchIndex(index, 'where is the venue in texas')).toEqual([]);
+    const [top] = hybridSearch(index, 'where is the venue in texas', { vectors, queryVector: axis(DALLAS) });
+    expect(top.path).toBe('/dallas');
+  });
+
+  it('keeps keyword results when there is no query vector', () => {
+    expect(hybridSearch(index, 'birthday party', { vectors, queryVector: null })).toEqual(searchIndex(index, 'birthday party'));
   });
 });
 
@@ -175,6 +218,29 @@ describe('/.well-known/search function', () => {
     expect((await call(`${ORIGIN}/.well-known/search?q=${'a'.repeat(600)}`)).status).toBe(400);
     const big = await call(`${ORIGIN}/.well-known/search`, { method: 'QUERY', body: 'a'.repeat(5000) });
     expect(big.status).toBe(400);
+  });
+
+  it('uses Workers AI and the deployed vectors for semantic matches', async () => {
+    const ai = { run: async (model, { text }) => ({ shape: [1, EMBEDDING_DIMS], data: text.map(() => axis(DALLAS)) }) };
+    const response = await call(`https://semantic-1.example/.well-known/search?q=${encodeURIComponent('venue in texas')}`, {}, { ai, idx: semanticIndex });
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('## /dallas');
+  });
+
+  it('falls back to keyword results when Workers AI fails or the vectors are missing', async () => {
+    const failing = { run: async () => { throw new Error('AI unavailable'); } };
+    const viaAi = await call('https://semantic-2.example/.well-known/search?q=birthday', {}, { ai: failing, idx: semanticIndex });
+    expect(viaAi.status).toBe(200);
+    expect(await viaAi.text()).toContain('## /groups/birthdays');
+    const noVectors = await call('https://semantic-3.example/.well-known/search?q=birthday', {}, {
+      ai: failing,
+      idx: semanticIndex,
+      assets: async (req) => (new URL(req.url).pathname === AGENT_SEARCH_VECTORS_PATH
+        ? new Response('missing', { status: 404 })
+        : new Response(JSON.stringify(semanticIndex))),
+    });
+    expect(noVectors.status).toBe(200);
+    expect(await noVectors.text()).toContain('## /groups/birthdays');
   });
 
   it('returns 503 when the index cannot be loaded', async () => {

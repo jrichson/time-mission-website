@@ -1,5 +1,6 @@
 // GET /.well-known/search?q=…  (also QUERY with a text or JSON body)
-// Site search for AI agents. See functions/_shared/agent-search.mjs.
+// Site search for AI agents: keyword ranking (functions/_shared/agent-search.mjs)
+// fused with semantic ranking (functions/_shared/agent-search-semantic.mjs).
 import {
   AGENT_SEARCH_INDEX_PATH,
   AGENT_SEARCH_INDEX_VERSION,
@@ -7,9 +8,9 @@ import {
   MAX_QUERY_LENGTH,
   MAX_RESULT_LIMIT,
   formatResultsMarkdown,
-  searchIndex,
   usageMarkdown,
 } from '../_shared/agent-search.mjs';
+import { EMBEDDING_DIMS, embedQuery, hybridSearch } from '../_shared/agent-search-semantic.mjs';
 
 const ALLOWED_METHODS = 'GET, HEAD, QUERY, OPTIONS';
 const MAX_BODY_BYTES = 4096;
@@ -18,6 +19,8 @@ const MAX_BODY_BYTES = 4096;
 // deploy (new isolate) never serves a stale index.
 let cachedIndex = null;
 let cachedIndexKey = '';
+let cachedVectors = null;
+let cachedVectorsKey = '';
 
 async function loadIndex(context) {
   const indexUrl = new URL(AGENT_SEARCH_INDEX_PATH, context.request.url).toString();
@@ -30,6 +33,27 @@ async function loadIndex(context) {
   cachedIndex = index;
   cachedIndexKey = indexUrl;
   return index;
+}
+
+// The semantic vectors listed in the index, or null (keyword search only)
+// when the index has none or they cannot be loaded.
+async function loadVectors(context, index) {
+  const semantic = index.semantic;
+  if (!semantic?.path) return null;
+  const vectorsUrl = new URL(semantic.path, context.request.url).toString();
+  if (cachedVectors && cachedVectorsKey === `${vectorsUrl}|${semantic.sha256}`) return cachedVectors;
+  try {
+    const response = await context.env.ASSETS.fetch(new Request(vectorsUrl));
+    if (!response.ok) throw new Error(`vectors fetch returned ${response.status}`);
+    const vectors = new Int8Array(await response.arrayBuffer());
+    if (vectors.length !== semantic.count * EMBEDDING_DIMS) throw new Error('vector file size does not match the index');
+    cachedVectors = vectors;
+    cachedVectorsKey = `${vectorsUrl}|${semantic.sha256}`;
+    return vectors;
+  } catch (error) {
+    console.error('agent search vectors unavailable', error);
+    return null;
+  }
 }
 
 function markdown(body, status = 200, extraHeaders = {}) {
@@ -117,7 +141,11 @@ export async function onRequest(context) {
     return markdown('Search is temporarily unavailable. Start from /llms.txt instead.\n', 503, { 'Retry-After': '60' });
   }
 
-  const results = searchIndex(index, q, { limit: clampLimit(params.limit), lang });
+  // Semantic matching needs the vectors and one Workers AI call; if either is
+  // unavailable the search answers with keyword results alone.
+  const vectors = await loadVectors(context, index);
+  const queryVector = vectors ? await embedQuery(context.env?.AI, q) : null;
+  const results = hybridSearch(index, q, { vectors, queryVector, limit: clampLimit(params.limit), lang });
   const body = formatResultsMarkdown(q, results);
   return markdown(method === 'HEAD' ? null : body);
 }
