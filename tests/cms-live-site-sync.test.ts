@@ -17,6 +17,7 @@ import {
 } from '../cms/migration-data/20261022_brussels_late_night_special_snapshot';
 import { ANTWERP_TICKER_SNAPSHOT } from '../cms/migration-data/20261007_antwerp_ticker_snapshot';
 import { DALLAS_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261113_dallas_now_open_snapshot';
+import { DALLAS_SUITE_210_SNAPSHOT } from '../cms/migration-data/20261130_dallas_suite_210_snapshot';
 import { SCOTTSDALE_LOCATION_SNAPSHOT, SCOTTSDALE_PAGE_SNAPSHOT } from '../cms/migration-data/20261001_scottsdale_snapshot';
 import { EINDHOVEN_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20260925_eindhoven_checkout_snapshot';
 import { EDISON_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20260918_edison_now_open_snapshot';
@@ -186,7 +187,11 @@ describe('live-site-to-CMS sync snapshot', () => {
                 return {
                     ...groupFormLocation,
                     hours: DALLAS_NOW_OPEN_SNAPSHOT.hours,
-                    address: { ...groupFormLocation.address, line1: DALLAS_NOW_OPEN_SNAPSHOT.addressLine1 },
+                    address: {
+                        ...groupFormLocation.address,
+                        line1: DALLAS_NOW_OPEN_SNAPSHOT.addressLine1,
+                        line2: DALLAS_SUITE_210_SNAPSHOT.addressLine2,
+                    },
                     externalLinks: { ...groupFormLocation.externalLinks, bookingUrl: DALLAS_SIGNUP_RETIREMENT_SNAPSHOT.bookingUrl },
                 };
             }

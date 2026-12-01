@@ -6,7 +6,7 @@ import groupsData from '../data/site/groups.json';
 import seoRoutes from '../data/site/seo-routes.json';
 import robots from '../data/site/seo-robots.json';
 import { resolveRobotsForRoute, type RobotsRule } from '../lib/seo/route-patterns';
-import geoAnswerBlocksData from '../data/site/geo-answer-blocks.json';
+import { activeGeoAnswerBlocks } from '../lib/geo-answer-blocks';
 import { sortLocationsForList } from '../lib/location-list';
 import { activeSiteProfile, isInternalLocation } from '../lib/site-profile';
 
@@ -15,16 +15,11 @@ export const prerender = true;
 type FaqItem = { q: string; a: string };
 type FaqSection = { id: string; heading: string; items: FaqItem[] };
 type GroupItem = { id: string; title: string; blurb: string; canonicalPath: string; badge?: string };
-type GeoAnswerBlock = { heading: string; text: string; publicPath: string };
 type SeoEntry = { title: string; description: string };
 type RouteEntry = { canonicalPath: string; sitemap: boolean };
 
 const baseUrl = activeSiteProfile.origin;
-const profileAnswerBlocks = activeSiteProfile.id === 'eu' ? geoAnswerBlocksData.profiles.eu : {};
-const citationBlocks = Object.values({
-    ...geoAnswerBlocksData.blocks,
-    ...profileAnswerBlocks,
-}) as GeoAnswerBlock[];
+const citationBlocks = activeGeoAnswerBlocks();
 const orderedLocations = sortLocationsForList(allLocations, activeSiteProfile.internalRegion);
 
 function canonicalUrl(path: string): string {
@@ -57,6 +52,7 @@ function contactFor(location: LocationRecord): string {
 }
 
 function locationPublicUrl(location: LocationRecord): string {
+    if (location.pagePath) return canonicalUrl(location.pagePath);
     return location.externalUrl || canonicalUrl(`/${location.slug}`);
 }
 
