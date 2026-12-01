@@ -8,6 +8,7 @@ import robots from '../data/site/seo-robots.json';
 import { resolveRobotsForRoute, type RobotsRule } from '../lib/seo/route-patterns';
 import { activeGeoAnswerBlocks } from '../lib/geo-answer-blocks';
 import { sortLocationsForList } from '../lib/location-list';
+import { ticketPriceMarkdown } from '../lib/venue-prices';
 import { activeSiteProfile, isInternalLocation } from '../lib/site-profile';
 
 export const prerender = true;
@@ -166,6 +167,11 @@ export const GET: APIRoute = () => {
         '- Group events and venue buyouts are quote-based when the location requires event-specific planning.',
         '- Gift card availability depends on the selected location and should be verified through the listed gift card or booking flow.',
         '',
+        // Only venues this site hosts: the EU site must not quote US dollar prices.
+        ...ticketPriceMarkdown(
+            sortLocationsForList(allLocations, activeSiteProfile.internalRegion)
+                .filter((location) => isInternalLocation(location, activeSiteProfile)),
+        ),
         '## Primary Source Index',
         '',
         seoRows(),

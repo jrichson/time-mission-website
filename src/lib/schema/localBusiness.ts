@@ -2,6 +2,7 @@ import type { LocationRecord } from '../../data/locations';
 import org from '../../data/site/seo-organization.json';
 import { upcomingLocationSpecialHours } from '../location-hours';
 import { activeSiteProfile } from '../site-profile';
+import { venuePrices } from '../venue-prices';
 
 const baseUrl = activeSiteProfile.origin;
 
@@ -54,6 +55,14 @@ export interface LocalBusinessNode {
         validThrough: string;
     }>;
     sameAs?: string[];
+    makesOffer?: Array<{
+        '@type': 'Offer';
+        name: string;
+        description: string;
+        price: string;
+        priceCurrency: string;
+        url: string;
+    }>;
     areaServed?: string[];
     containedInPlace?: { '@type': 'Place'; name: string };
 }
@@ -149,5 +158,16 @@ export function localBusinessNode(loc: LocationRecord, canonicalPath: string, no
     const containedIn = loc.containedIn ?? loc.localFacts?.containedIn;
     if (containedIn) node.containedInPlace = { '@type': 'Place', name: containedIn };
     if (loc.googleMapsUrl?.trim()) node.sameAs = [loc.googleMapsUrl];
+    const prices = venuePrices(loc);
+    if (prices) {
+        node.makesOffer = prices.sessions.map((session) => ({
+            '@type': 'Offer',
+            name: `${session.minutes} minute session`,
+            description: `Lowest standard price per person, ${prices.taxIncluded ? 'tax included' : 'before tax and fees'}. Checked ${prices.checkedOn}.`,
+            price: session.price.toFixed(2),
+            priceCurrency: prices.currency,
+            url: prices.checkoutUrl,
+        }));
+    }
     return node;
 }

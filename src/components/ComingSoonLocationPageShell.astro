@@ -56,5 +56,6 @@ const pageCss = locationPageCssHref(slug);
     <ComingSoonLocationPage slug={slug} />
     <Fragment slot="after-site-scripts">
         <PageWidgetsScripts pageInit={cityPage.pageInit} />
+        <script defer is:inline src="/js/venue-rating.js?v=1"></script>
     </Fragment>
 </SiteLayout>

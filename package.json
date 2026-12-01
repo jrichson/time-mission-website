@@ -33,6 +33,7 @@
     "check:best-practices": "node scripts/check-best-practices.js",
     "check:seo-output": "node scripts/check-seo-output.js",
     "check:schema-output": "node scripts/check-schema-output.js",
+    "prices:read": "node scripts/read-venue-prices.mjs",
     "check:sitemap-output": "node scripts/check-sitemap-output.js",
     "check:robots-ai": "node scripts/check-robots-ai-bots.js",
     "check:llms-txt": "node scripts/check-llms-txt.js",
