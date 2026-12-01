@@ -159,7 +159,16 @@ export async function approveAndDeployChange(formData: FormData) {
   const { payload, user } = await reviewer('/review');
   const { collection, id } = target(formData);
   const publish = collection !== 'location-details' && formData.get('publish') === 'on';
+  const before = await beforeDecision(payload, collection, id);
   const result = await approveAndDeploy({ collection, id, payload, publish, user });
+  if (before && result.status !== 'approve-failed') {
+    await notifyReviewDecision(payload, {
+      collection,
+      decision: 'approved',
+      doc: before,
+      goesLive: publish || before.published === true,
+    });
+  }
   const wait = result.retryAt
     ? `&wait=${Math.max(1, Math.ceil((new Date(result.retryAt).getTime() - Date.now()) / 60_000))}`
     : '';
