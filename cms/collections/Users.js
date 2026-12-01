@@ -172,6 +172,12 @@ const VENUE_MANAGER_SWITCHES = [
     label: 'Can edit booking & waiver links',
     description: 'Ticket booking, checkout, gift card, waiver and external page links for their venues. Group inquiry links stay admin-only.',
   },
+  {
+    name: 'canEditLocalFacts',
+    defaultValue: false,
+    label: 'Can edit local facts',
+    description: 'Where the venue is, parking, getting there, nearby towns and local tips, shown on the venue page.',
+  },
 ];
 
 export const Users = {

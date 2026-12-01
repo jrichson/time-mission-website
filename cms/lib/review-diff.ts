@@ -2,16 +2,23 @@
 // collection is flattened into labelled display strings; a change is any
 // label whose text differs between two snapshots.
 import { lexicalPlainText } from './blog-authoring';
+import { FACT_LANGUAGES, TEXT_FACTS } from './local-facts.js';
 import { LOCATION_DETAIL_OPTIONS, LOCATION_HOUR_DAYS } from './location-details-options.js';
 
-export const REVIEW_COLLECTIONS = ['location-details', 'announcement-banners', 'blog-posts'] as const;
+export const REVIEW_COLLECTIONS = ['location-details', 'local-facts', 'announcement-banners', 'blog-posts'] as const;
 export type ReviewCollection = (typeof REVIEW_COLLECTIONS)[number];
 
 export const REVIEW_COLLECTION_LABELS: Record<ReviewCollection, string> = {
   'announcement-banners': 'Announcement',
   'blog-posts': 'Blog post',
+  'local-facts': 'Local facts',
   'location-details': 'Venue hours and details',
 };
+
+/** One record per venue that always exists: approving never publishes, and reverting never deletes. */
+export function isVenueRecordCollection(collection: ReviewCollection): boolean {
+  return collection === 'location-details' || collection === 'local-facts';
+}
 
 export function isReviewCollection(value: unknown): value is ReviewCollection {
   return typeof value === 'string' && (REVIEW_COLLECTIONS as readonly string[]).includes(value);
@@ -99,6 +106,30 @@ function locationFields(doc: Doc): Array<[string, string]> {
   ];
 }
 
+function localFactsFields(doc: Doc): Array<[string, string]> {
+  const data = record(doc);
+  const texts = TEXT_FACTS.flatMap(({ label, name }): Array<[string, string]> => {
+    const group = record(data[name]);
+    return [
+      [label, text(group.text)],
+      ...FACT_LANGUAGES.map(({ code, label: language }): [string, string] => [`${label} (${language})`, text(group[code])]),
+    ];
+  });
+  return [
+    ['Approved', text(data.published)],
+    ['Landmark', text(data.landmark)],
+    ['Inside the landmark', text(data.landmarkIsInside)],
+    ...texts,
+    [
+      'Nearby towns and areas',
+      rows(data.nearbyTowns)
+        .map((row) => text(row.name))
+        .filter(Boolean)
+        .join(', '),
+    ],
+  ];
+}
+
 function bannerAudience(data: Record<string, unknown>): string {
   if (data.targetScope === 'locations') {
     return `Venues: ${rows(data.targetLocations).map((row) => venue(row.locationSlug)).join(', ')}`;
@@ -150,6 +181,7 @@ function blogFields(doc: Doc): Array<[string, string]> {
 
 export function reviewFields(collection: ReviewCollection, doc: Doc): Array<[string, string]> {
   if (collection === 'location-details') return locationFields(doc);
+  if (collection === 'local-facts') return localFactsFields(doc);
   if (collection === 'announcement-banners') return bannerFields(doc);
   return blogFields(doc);
 }
@@ -166,5 +198,6 @@ export function diffDocs(collection: ReviewCollection, before: Doc, after: Doc):
 export function docTitle(collection: ReviewCollection, doc: Doc): string {
   const data = record(doc);
   if (collection === 'location-details') return venue(data.locationSlug) || text(data.title);
+  if (collection === 'local-facts') return `${venue(data.locationSlug)} local facts`;
   return text(data.title) || 'Untitled';
 }

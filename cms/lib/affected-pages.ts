@@ -76,6 +76,15 @@ export async function affectedPages(collection: ReviewCollection, doc: Record<st
     };
   }
 
+  if (collection === 'local-facts') {
+    const slug = String(doc.locationSlug || '');
+    const pages = venuePages(urls, slug).filter((url) => new URL(url).pathname.replace(/^\/(es|nl|fr)(?=\/)/, '') === `/${slug}`);
+    return {
+      note: unavailable ?? 'Shown in the Visiting section and questions on the venue page, and in its search data.',
+      urls: pages.length ? pages : [`${SITE_ORIGINS[0]}/${slug}`],
+    };
+  }
+
   if (collection === 'announcement-banners') {
     if (doc.targetScope === 'global') return { note: 'Shown at the top of every page on both sites.', urls: [] };
     if (doc.targetScope === 'regions') {

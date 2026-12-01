@@ -18,6 +18,7 @@ export type WaitingCollection =
   | 'announcement-banners'
   | 'blog-posts'
   | 'landings'
+  | 'local-facts'
   | 'location-details'
   | 'site-pages';
 
@@ -33,6 +34,7 @@ export type WaitingChange = {
 // scripts/generate-public-locations.mjs).
 export const LIVE_CONTENT_COLLECTIONS: WaitingCollection[] = [
   'location-details',
+  'local-facts',
   'announcement-banners',
   'blog-posts',
   'landings',
@@ -40,12 +42,13 @@ export const LIVE_CONTENT_COLLECTIONS: WaitingCollection[] = [
 ];
 
 // Venue managers change only these, so their list is limited to them.
-const VENUE_MANAGER_COLLECTIONS: WaitingCollection[] = ['location-details', 'announcement-banners', 'blog-posts'];
+const VENUE_MANAGER_COLLECTIONS: WaitingCollection[] = ['location-details', 'local-facts', 'announcement-banners', 'blog-posts'];
 
 export const WAITING_COLLECTION_LABELS: Record<WaitingCollection, string> = {
   'announcement-banners': 'Announcement',
   'blog-posts': 'Blog post',
   landings: 'Campaign page',
+  'local-facts': 'Local facts',
   'location-details': 'Venue hours and details',
   'site-pages': 'Search preview',
 };
@@ -60,6 +63,8 @@ export function waitingChangeHref(change: Pick<WaitingChange, 'collection' | 'id
       return '/announcements';
     case 'site-pages':
       return '/search';
+    case 'local-facts':
+      return '/locations/facts';
     default:
       return '/locations/bulk';
   }

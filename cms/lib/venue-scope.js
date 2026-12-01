@@ -6,9 +6,10 @@
 // its live version until the owner approves the change. The owner can also let
 // a venue manager deploy, which publishes only content that is already approved.
 //
-// Page copy (landings, site pages, search previews) is off-limits. If venue
-// managers should one day localize page copy, add a separate collection of
-// "local facts" scoped to a venue, rather than opening the page collections.
+// Page copy (landings, site pages, search previews) is off-limits. Venue-specific
+// visitor facts (where it is, parking, getting there, nearby towns) live in the
+// separate local-facts collection, scoped to a venue and off by default; open
+// that, never the page collections.
 import { APIError } from 'payload';
 
 export const VENUE_MANAGER_ROLE = 'venue_manager';
@@ -41,6 +42,7 @@ export const VENUE_MANAGER_AREAS = {
   announcements: { field: 'canEditAnnouncements', defaultOn: true },
   blog: { field: 'canEditBlog', defaultOn: true },
   bookingLinks: { field: 'canEditBookingLinks', defaultOn: false },
+  localFacts: { field: 'canEditLocalFacts', defaultOn: false },
 };
 
 /** Whether a venue manager may change one area. False for anyone else. */

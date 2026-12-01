@@ -13,6 +13,7 @@ import { BlogPosts } from './collections/BlogPosts.js';
 import { CmsChangeNotices } from './collections/CmsChangeNotices.js';
 import { CmsDeploys } from './collections/CmsDeploys.js';
 import { Landings } from './collections/Landings.js';
+import { LocalFacts } from './collections/LocalFacts.js';
 import { LocationDetails } from './collections/LocationDetails.js';
 import { Media } from './collections/Media.js';
 import { SitePages } from './collections/SitePages.js';
@@ -164,6 +165,7 @@ export default buildConfig({
     SitePages as CollectionConfig,
     AnnouncementBanners as CollectionConfig,
     LocationDetails as CollectionConfig,
+    LocalFacts as CollectionConfig,
     BlogPosts as CollectionConfig,
     Media as CollectionConfig,
     Landings as CollectionConfig,

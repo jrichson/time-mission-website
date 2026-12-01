@@ -19,11 +19,18 @@ describe('People and access venue manager ticks', () => {
       canEditBlog: false,
       canEditBookingLinks: true,
       canEditHours: true,
+      canEditLocalFacts: false,
     });
   });
 
   it('saves the defaults when the row had no ticks or is not a venue manager', () => {
-    const defaults = { canEditAnnouncements: true, canEditBlog: true, canEditBookingLinks: false, canEditHours: true };
+    const defaults = {
+      canEditAnnouncements: true,
+      canEditBlog: true,
+      canEditBookingLinks: false,
+      canEditHours: true,
+      canEditLocalFacts: false,
+    };
     // Just switched to venue manager in this save: no ticks were on the form.
     expect(venueAreaValues(form({}), '7', 'venue_manager')).toEqual(defaults);
     // Editors and admins: ticks are ignored even if sent.

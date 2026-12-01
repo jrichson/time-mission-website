@@ -2,6 +2,7 @@ import * as migration_20261201_100000_press_coverage from './20261201_100000_pre
 import * as migration_20261202_090000_cms_deploy_log from './20261202_090000_cms_deploy_log';
 import * as migration_20261203_090000_cms_change_notices from './20261203_090000_cms_change_notices';
 import * as migration_20261204_090000_venue_manager_switches from './20261204_090000_venue_manager_switches';
+import * as migration_20261205_090000_local_facts from './20261205_090000_local_facts';
 import * as migration_20261125_090000_staff_signup_pages from './20261125_090000_staff_signup_pages';
 import * as migration_20261126_090000_holiday_hours_va_il from './20261126_090000_holiday_hours_va_il';
 import * as migration_20261201_090000_location_landmark_titles from './20261201_090000_location_landmark_titles';
@@ -560,5 +561,10 @@ export const migrations = [
     up: migration_20261204_090000_venue_manager_switches.up,
     down: migration_20261204_090000_venue_manager_switches.down,
     name: '20261204_090000_venue_manager_switches'
+  },
+  {
+    up: migration_20261205_090000_local_facts.up,
+    down: migration_20261205_090000_local_facts.down,
+    name: '20261205_090000_local_facts'
   },
 ];

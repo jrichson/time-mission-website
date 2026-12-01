@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 
 import { requireCmsUser } from '../../lib/cms-auth';
 import { notifyReviewDecision } from '../../lib/cms-notify.js';
-import { isReviewCollection, type ReviewCollection } from '../../lib/review-diff';
+import { isReviewCollection, isVenueRecordCollection, type ReviewCollection } from '../../lib/review-diff';
 import { approveAndDeploy } from '../../lib/review-deploy';
 import { canReview } from '../../lib/review-queue';
 
@@ -88,7 +88,7 @@ async function attempt(operation: () => Promise<unknown>, failure: string) {
 export async function approveChange(formData: FormData) {
   const { payload, user } = await reviewer('/review');
   const { collection, id } = target(formData);
-  const publish = collection !== 'location-details' && formData.get('publish') === 'on';
+  const publish = !isVenueRecordCollection(collection) && formData.get('publish') === 'on';
   const before = await beforeDecision(payload, collection, id);
 
   await attempt(
@@ -127,7 +127,7 @@ export async function revertChange(formData: FormData) {
       const doc = (await payload.findByID({ collection, depth: 0, id, overrideAccess: false, user })) as {
         published?: boolean | null;
       };
-      if (collection === 'location-details' || doc.published === true) throw new Error('No approved version to revert to.');
+      if (isVenueRecordCollection(collection) || doc.published === true) throw new Error('No approved version to revert to.');
       await payload.delete({ collection, id, overrideAccess: false, user });
       return;
     }
@@ -158,7 +158,7 @@ export async function restoreFromHistory(formData: FormData) {
 export async function approveAndDeployChange(formData: FormData) {
   const { payload, user } = await reviewer('/review');
   const { collection, id } = target(formData);
-  const publish = collection !== 'location-details' && formData.get('publish') === 'on';
+  const publish = !isVenueRecordCollection(collection) && formData.get('publish') === 'on';
   const before = await beforeDecision(payload, collection, id);
   const result = await approveAndDeploy({ collection, id, payload, publish, user });
   if (before && result.status !== 'approve-failed') {

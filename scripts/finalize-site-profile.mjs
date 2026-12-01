@@ -26,6 +26,7 @@ import {
   preservedSourceTermsFor,
 } from './lib/page-i18n.mjs';
 import { localizeHoursCopy } from './lib/hours-copy.mjs';
+import { factTranslations, localizeFactCopy } from './lib/local-facts.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
@@ -36,6 +37,25 @@ const i18n = JSON.parse(fs.readFileSync(path.join(root, 'src/data/site/i18n.json
 const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
 // Hours copy (from the CMS) with no translation, by locale; reported after the build.
 const untranslatedHoursCopy = new Map();
+const untranslatedFactCopy = new Map();
+
+// Local facts come from the CMS through public/data/locations.json, written at the
+// start of the build. Labels, questions and translated facts for each locale.
+function mergedLocations() {
+  const merged = path.join(root, 'public', 'data', 'locations.json');
+  try {
+    const document = JSON.parse(fs.readFileSync(merged, 'utf8'));
+    return Array.isArray(document.locations) ? document.locations : locations;
+  } catch {
+    return locations;
+  }
+}
+const factLocations = mergedLocations();
+const factMaps = new Map();
+function factMapFor(locale) {
+  if (!factMaps.has(locale)) factMaps.set(locale, factTranslations(factLocations, locale).map);
+  return factMaps.get(locale);
+}
 
 function htmlEscape(value) {
   return String(value)
@@ -137,7 +157,10 @@ function localizeStructuredData(html, locale, canonicalPath) {
   const context = { canonicalPath, profileId: profile.id };
   const translations = pageTranslationsFor(pageI18n, locale, context);
   const preservedSourceTerms = preservedSourceTermsFor(pageI18n, locale, context);
+  const facts = factMapFor(locale);
   const translate = (value) => {
+    const fromFacts = facts.get(normalizePageCopy(value));
+    if (fromFacts) return fromFacts;
     const translated = effectivePageTranslation(translations, preservedSourceTerms, normalizePageCopy(value));
     return typeof translated === 'string' && translated.trim() ? translated : value;
   };
@@ -213,6 +236,10 @@ function localizeHtml(source, route, locale) {
     pageTranslationsFor(pageI18n, locale, { canonicalPath: route.canonicalPath, profileId: profile.id }),
     untranslatedHoursCopy.get(locale),
   );
+  if (locale !== profile.defaultLocale) {
+    if (!untranslatedFactCopy.has(locale)) untranslatedFactCopy.set(locale, new Set());
+    html = localizeFactCopy(html, factMapFor(locale), untranslatedFactCopy.get(locale));
+  }
   html = localizePageCopy(html, locale, pageI18n, {
     canonicalPath: route.canonicalPath,
     profileId: profile.id,
@@ -250,6 +277,17 @@ function writeLocalizedRoutes() {
     }
   }
   reportUntranslatedHoursCopy();
+  reportUntranslatedFactCopy();
+}
+
+function reportUntranslatedFactCopy() {
+  for (const [locale, values] of untranslatedFactCopy) {
+    if (!values.size) continue;
+    console.warn(
+      `[local-facts] ${locale}: ${values.size} local fact(s) have no translation in the CMS and show in English: `
+      + [...values].map((value) => JSON.stringify(value)).join(', '),
+    );
+  }
 }
 
 function reportUntranslatedHoursCopy() {

@@ -12,6 +12,7 @@ export const LIVE_CHECK_LIMIT = 50;
 const REVIEW_LABELS = {
   'announcement-banners': 'announcement',
   'blog-posts': 'blog post',
+  'local-facts': 'local facts',
   'location-details': 'venue hours and details',
 };
 
@@ -52,12 +53,14 @@ function venueName(slug) {
 
 export function noticeTitle(collection, doc) {
   if (collection === 'location-details') return venueName(doc?.locationSlug) || doc?.title || 'A venue';
+  if (collection === 'local-facts') return `${venueName(doc?.locationSlug) || 'A venue'} local facts`;
   return (typeof doc?.title === 'string' && doc.title.trim()) || 'Untitled';
 }
 
 // Where the venue manager sees the item in the CMS.
 export function cmsPathFor(collection, docId) {
   if (collection === 'location-details') return '/locations/bulk';
+  if (collection === 'local-facts') return '/locations/facts';
   if (collection === 'announcement-banners') return '/announcements';
   if (collection === 'blog-posts') return `/blog/${encodeURIComponent(String(docId))}`;
   return '/';

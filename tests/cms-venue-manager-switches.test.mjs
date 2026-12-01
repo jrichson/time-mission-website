@@ -132,7 +132,7 @@ describe('an approved item keeps its live version while a change waits', () => {
     ).toMatchObject({ needsReview: true, published: true, showInPressRoom: true, title: 'New' });
   });
 
-  it('deploys wait for flagged approved items in all three collections, not for flagged drafts', async () => {
+  it('deploys wait for flagged approved items in every venue-manager collection, not for flagged drafts', async () => {
     const seen = [];
     const flagged = { 'location-details': 0, 'announcement-banners': 1, 'blog-posts': 2 };
     const payload = {
@@ -142,30 +142,32 @@ describe('an approved item keeps its live version while a change waits', () => {
       },
     };
     await expect(pendingReviewCount({ payload })).resolves.toBe(3);
-    expect(seen.map((entry) => entry.collection).sort()).toEqual(['announcement-banners', 'blog-posts', 'location-details']);
+    expect(seen.map((entry) => entry.collection).sort()).toEqual(['announcement-banners', 'blog-posts', 'local-facts', 'location-details']);
     for (const { where } of seen) {
       expect(where).toEqual({ and: [{ needsReview: { equals: true } }, { published: { equals: true } }] });
     }
   });
 });
 
-// Venue managers can change only hours/links, announcements, blog posts and
-// image uploads. Page copy and every other collection stay closed, so new
+// Venue managers can change only hours/links, local facts, announcements, blog
+// posts and image uploads. Page copy and every other collection stay closed, so new
 // collections must be opened to them deliberately.
 describe('venue managers cannot change page copy or any other collection', () => {
   const ALLOWED = {
     'location-details': ['update'],
+    'local-facts': ['update'],
     'announcement-banners': ['create', 'update', 'delete'],
     'blog-posts': ['create', 'update', 'delete'],
     media: ['create'],
   };
-  const everythingOn = { ...manager, canEditBookingLinks: true, canDeploy: true };
+  const everythingOn = { ...manager, canEditBookingLinks: true, canEditLocalFacts: true, canDeploy: true };
   const everythingOff = {
     ...manager,
     canEditAnnouncements: false,
     canEditBlog: false,
     canEditBookingLinks: false,
     canEditHours: false,
+    canEditLocalFacts: false,
   };
 
   it('enumerates every collection in the CMS', async () => {
@@ -175,7 +177,7 @@ describe('venue managers cannot change page copy or any other collection', () =>
     const { default: config } = await import('../cms/payload.config.ts');
     const resolved = await config;
     const slugs = resolved.collections.map((collection) => collection.slug);
-    expect(slugs).toEqual(expect.arrayContaining(['landings', 'site-pages', 'users', 'user-invites', 'cms-deploys']));
+    expect(slugs).toEqual(expect.arrayContaining(['landings', 'site-pages', 'users', 'user-invites', 'cms-deploys', 'local-facts']));
 
     // Payload's own bookkeeping (document locks, preferences, migrations) is
     // open to every signed-in user by design and holds no website content.

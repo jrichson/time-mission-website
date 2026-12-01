@@ -1,10 +1,12 @@
 ---
 import ComingSoonLocationPage from './ComingSoonLocationPage.astro';
 import LocationPageHeadLinks from './LocationPageHeadLinks.astro';
+import { hasVenueFacts } from '../lib/venue-facts';
 import PageWidgetsScripts from './PageWidgetsScripts.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { locationPageCssHref, locationPageLang } from '../lib/location-page-registry';
 import { activeSiteProfile } from '../lib/site-profile';
+import type { LocationRecord } from '../data/locations';
 
 interface Props {
     cityPage: {
@@ -16,7 +18,7 @@ interface Props {
             signupFormId?: string;
         };
         ld: string;
-        location: { slug: string };
+        location: LocationRecord;
         page: { canonicalPath: string };
         pageDescription: string;
         pageInit: unknown;
@@ -48,7 +50,7 @@ const pageCss = locationPageCssHref(slug);
     bookingCtaRollerCheckout={bookingCtaRollerCheckout}
 >
     <Fragment slot="head-extra">
-        <LocationPageHeadLinks pageCss={pageCss} />
+        <LocationPageHeadLinks pageCss={pageCss} venueFacts={hasVenueFacts(cityPage.location)} />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={cityPage.ld}></script>

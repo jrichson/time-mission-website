@@ -5,7 +5,7 @@ import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
 import { HOURS_COPY_FORMATS } from '../../lib/hours-copy-check';
 import { canTriggerCmsDeploy } from '../../collections/Users.js';
 import { requireCmsUser } from '../../lib/cms-auth';
-import { REVIEW_COLLECTION_LABELS, type FieldChange } from '../../lib/review-diff';
+import { REVIEW_COLLECTION_LABELS, isVenueRecordCollection, type FieldChange } from '../../lib/review-diff';
 import { canReview, loadPendingChanges, loadRecentChanges, type PendingChange } from '../../lib/review-queue';
 import workspaceStyles from '../blog/blog.module.css';
 import { approveAndDeployChange, approveChange, revertChange } from './actions';
@@ -93,7 +93,7 @@ function PendingCard({ canDeploy, change }: { canDeploy: boolean; change: Pendin
   const isNew = change.baselineVersionId == null;
   const isLive = change.doc.published === true;
   // An unapproved announcement or blog post can be approved and published in one step.
-  const canPublish = change.collection !== 'location-details' && !isLive;
+  const canPublish = !isVenueRecordCollection(change.collection) && !isLive;
 
   return (
     <article className={styles.card}>
@@ -129,7 +129,11 @@ function PendingCard({ canDeploy, change }: { canDeploy: boolean; change: Pendin
         {change.affected.note ? <span className={styles.meta}>{change.affected.note}</span> : null}
       </section>
 
-      {change.englishOnly.length ? (
+      {change.englishOnly.length && change.collection === 'local-facts' ? (
+        <p className={styles.notice} role="note">
+          No translation yet, so these show in English on the translated pages: {change.englishOnly.join(', ')}.
+        </p>
+      ) : change.englishOnly.length ? (
         <p className={styles.notice} role="note">
           Translated pages will show this hours text in English:{' '}
           {change.englishOnly.map((value) => `"${value}"`).join(', ')}. {HOURS_COPY_FORMATS}
