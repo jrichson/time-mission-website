@@ -10,6 +10,7 @@ import {
   headerCspProblems,
   newestRailwayDeployment,
   pageTrackingProblems,
+  unreviewedVenues,
 } from '../scripts/lib/release-guard.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -95,5 +96,18 @@ describe('release guard', () => {
     expect(release).toContain("TM_PROVIDER_PORT: String(await freePort())");
     expect(release).toContain("['scripts/deploy-pages-profile.mjs', profile, '--build', '--no-deploy']");
     expect(release.indexOf("'--build', '--no-deploy'")).toBeLessThan(release.indexOf("step(`Deploying ${profile.toUpperCase()}`)"));
+  });
+
+  it('stops a release while venue manager changes wait for review', () => {
+    expect(unreviewedVenues({ status: 200, body: { docs: [{ locationSlug: 'manassas' }] } })).toEqual(['manassas']);
+    expect(unreviewedVenues({ status: 200, body: { docs: [] } })).toEqual([]);
+    // A CMS without the review flag yet has nothing pending.
+    expect(
+      unreviewedVenues({ status: 400, body: { errors: [{ message: 'The following path cannot be queried: needsReview' }] } }),
+    ).toBeNull();
+    expect(() => unreviewedVenues({ status: 500, body: null })).toThrow(/500/);
+
+    const release = read('scripts/release.mjs');
+    expect(release.indexOf('await checkUnreviewedVenueChanges()')).toBeLessThan(release.indexOf("step('Deploying the CMS')"));
   });
 });

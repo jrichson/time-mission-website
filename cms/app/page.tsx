@@ -4,6 +4,8 @@ import { signOut } from './logout/actions';
 import { requireCmsUser } from '../lib/cms-auth';
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
 import { isVenueManager, managedVenues } from '../lib/venue-scope.js';
+import { REVIEW_COLLECTIONS } from '../lib/review-diff';
+import { canReview } from '../lib/review-queue';
 import styles from './home.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -125,7 +127,7 @@ const venueManagerTasks = [
 const venueManagerSteps = ['You save a change', 'Time Mission reviews it', 'Live after deploy'];
 
 export default async function Home() {
-  const { user } = await requireCmsUser('/');
+  const { payload, user } = await requireCmsUser('/');
 
   if (isVenueManager(user)) {
     const venues = new Set(managedVenues(user));
@@ -198,6 +200,31 @@ export default async function Home() {
     );
   }
 
+  const reviewer = canReview(user);
+  const pendingReview = reviewer
+    ? (
+        await Promise.all(
+          REVIEW_COLLECTIONS.map((collection) =>
+            payload.count({ collection, overrideAccess: true, where: { needsReview: { equals: true } } }),
+          ),
+        )
+      ).reduce((total, result) => total + result.totalDocs, 0)
+    : 0;
+  const tasks = reviewer
+    ? [
+        {
+          href: '/review',
+          label: pendingReview ? `Review venue changes (${pendingReview})` : 'Review venue changes',
+          meta: pendingReview ? 'Waiting for you' : 'Edit history',
+          description: pendingReview
+            ? 'Venue managers saved changes. Approve or revert them before you deploy.'
+            : 'Nothing is waiting. See recent changes and restore earlier versions.',
+          action: 'Review',
+        },
+        ...primaryTasks,
+      ]
+    : primaryTasks;
+
   return (
     <main className={styles.shell}>
       <nav className={styles.topbar} aria-label="CMS shortcuts">
@@ -206,6 +233,7 @@ export default async function Home() {
           <strong>CMS</strong>
         </Link>
         <div className={styles.topbarActions}>
+          {pendingReview ? <Link href="/review">Review ({pendingReview})</Link> : null}
           <Link href="/deploy">Deploy</Link>
           <form action={signOut}>
             <button type="submit">Sign out {user.email ? `· ${user.email}` : ''}</button>
@@ -233,7 +261,7 @@ export default async function Home() {
             </div>
 
             <div className={styles.linkList}>
-              {primaryTasks.map((item) => (
+              {tasks.map((item) => (
                 <Link className={styles.linkRow} href={item.href} key={item.href}>
                   <span className={styles.rowMeta}>{item.meta}</span>
                   <strong>{item.label}</strong>

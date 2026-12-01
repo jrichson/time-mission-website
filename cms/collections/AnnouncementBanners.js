@@ -9,6 +9,13 @@ import {
   venueScopeError,
   venueWhere,
 } from '../lib/venue-scope.js';
+import {
+  EDITED_BY_FIELD,
+  VERSION_HISTORY,
+  canReadHistory,
+  ensureBaselineVersion,
+  stampEditor,
+} from '../lib/change-tracking.js';
 
 const bannerTargetScopeOptions = [
   { label: 'All visitors', value: 'global' },
@@ -176,7 +183,9 @@ export const AnnouncementBanners = {
     description:
       'Short messages shown in the ticker at the top of the public website.',
   },
+  versions: VERSION_HISTORY,
   access: {
+    readVersions: canReadHistory,
     admin: createAnnouncementBanners,
     read: readAnnouncementBanners,
     create: createAnnouncementBanners,
@@ -206,6 +215,7 @@ export const AnnouncementBanners = {
       },
     },
     NEEDS_REVIEW_FIELD,
+    EDITED_BY_FIELD,
     {
       type: 'tabs',
       tabs: [
@@ -286,6 +296,12 @@ export const AnnouncementBanners = {
                   required: true,
                   label: 'Location',
                   options: bannerLocationOptions,
+                  // The default enum name for the version history table is
+                  // longer than Postgres allows. Keep the live table's name.
+                  enumName: ({ tableName }) =>
+                    String(tableName).startsWith('_')
+                      ? 'enum__announcement_banners_v_target_location_slug'
+                      : 'enum_announcement_banners_target_locations_location_slug',
                 },
               ],
             },
@@ -356,7 +372,7 @@ export const AnnouncementBanners = {
     },
   ],
   hooks: {
-    beforeChange: [guardVenueManagerBannerSave],
+    beforeChange: [ensureBaselineVersion('announcement-banners'), stampEditor, guardVenueManagerBannerSave],
     beforeDelete: [guardVenueManagerBannerDelete],
     afterChange: [
       ({ doc, previousDoc, req }) =>

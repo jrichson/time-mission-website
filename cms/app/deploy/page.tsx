@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { canTriggerCmsDeploy } from '../../collections/Users.js';
 import { requireCmsUser } from '../../lib/cms-auth';
-import { triggerCmsDeploy } from '../../lib/cms-deploy-gate.js';
+import { pendingReviewCount, triggerCmsDeploy } from '../../lib/cms-deploy-gate.js';
 import styles from '../home.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -49,6 +49,16 @@ function statusCopy(status: string | undefined): DeployStatusMessage | null {
       title: 'Deploy not connected',
       tone: 'statusNoticeWarning',
     },
+    'pending-review': {
+      body: 'Venue hours changed by a venue manager are waiting for review. Approve or revert them on Review changes, then deploy.',
+      title: 'Deploy waiting for review',
+      tone: 'statusNoticeWarning',
+    },
+    'review-check-failed': {
+      body: 'The CMS could not check for unreviewed changes, so it did not deploy. Try again in a moment.',
+      title: 'Deploy not started',
+      tone: 'statusNoticeError',
+    },
     triggered: {
       body: 'The CMS sent the request to the remote deploy runner. The public site updates only after that build and upload finish.',
       title: 'Deploy request sent',
@@ -71,7 +81,8 @@ export default async function DeployPage({ searchParams }: PageProps) {
   const { payload, user } = await requireCmsUser('/deploy');
   const params = await searchParams;
   const canDeploy = await canTriggerCmsDeploy({ req: { payload, user } });
-  const message = statusCopy(params.status);
+  const pendingReview = await pendingReviewCount({ payload }).catch(() => 0);
+  const message = statusCopy(params.status) || (pendingReview ? statusCopy('pending-review') : null);
   const publicSiteOrigin = process.env.PAYLOAD_PUBLIC_SITE_ORIGIN?.trim().replace(/\/+$/, '') || 'https://www.timemission.com';
 
   return (
@@ -112,10 +123,15 @@ export default async function DeployPage({ searchParams }: PageProps) {
           </p>
           <div className={styles.actions}>
             <form action={triggerDeployAction}>
-              <button className={styles.primaryAction} disabled={!canDeploy} type="submit">
+              <button className={styles.primaryAction} disabled={!canDeploy || pendingReview > 0} type="submit">
                 Trigger site deploy
               </button>
             </form>
+            {pendingReview > 0 ? (
+              <Link className={styles.secondaryAction} href="/review">
+                Review {pendingReview} {pendingReview === 1 ? 'change' : 'changes'}
+              </Link>
+            ) : null}
             <a className={styles.secondaryAction} href={publicSiteOrigin} rel="noreferrer" target="_blank">
               Open public site
             </a>
