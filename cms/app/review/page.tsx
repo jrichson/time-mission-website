@@ -131,7 +131,7 @@ function PendingCard({ canDeploy, change }: { canDeploy: boolean; change: Pendin
 
       {change.englishOnly.length && change.collection === 'local-facts' ? (
         <p className={styles.notice} role="note">
-          No translation yet, so these show in English on the translated pages: {change.englishOnly.join(', ')}.
+          No translation typed yet: {change.englishOnly.join(', ')}. Time Mission translates these before the next release.
         </p>
       ) : change.englishOnly.length ? (
         <p className={styles.notice} role="note">

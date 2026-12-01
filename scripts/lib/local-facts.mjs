@@ -10,6 +10,7 @@
 // translation keeps its English and is reported, like venue hours.
 import { normalizeLocalFacts, TEXT_FACTS } from '../../cms/lib/local-facts.js';
 import copy from '../../src/data/site/local-facts-copy.json' with { type: 'json' };
+import releaseCatalog from '../../src/data/site/local-facts-translations.json' with { type: 'json' };
 
 export { normalizeLocalFacts };
 export const FACT_NAMES = TEXT_FACTS.map((fact) => fact.name);
@@ -120,7 +121,7 @@ export function factCopy(key, locale, name = '') {
  * (translated when the CMS has a translation). `missing` lists facts that will
  * show in English.
  */
-export function factTranslations(locations, locale) {
+export function factTranslations(locations, locale, catalog = releaseCatalog) {
   const map = new Map();
   const missing = [];
   if (!copy[locale]) return { map, missing };
@@ -132,7 +133,8 @@ export function factTranslations(locations, locale) {
     const venueFacts = location?.venueFacts;
     if (!venueFacts) continue;
     for (const [field, english] of Object.entries(venueFacts.facts || {})) {
-      const translated = clean(venueFacts.translations?.[locale]?.[field]);
+      // A translation typed in the CMS wins; otherwise the release catalog.
+      const translated = clean(venueFacts.translations?.[locale]?.[field]) || clean(catalog?.[locale]?.[english]);
       if (translated) map.set(english, translated);
       else missing.push(`${location.slug} ${field}`);
     }
@@ -179,4 +181,24 @@ export function localizeFactCopy(html, map, untranslated = null) {
     const trailing = body.match(/\s*$/)[0];
     return `${open}${leading}${htmlEscape(translated)}${trailing}${close}`;
   });
+}
+
+/**
+ * Approved facts that still need a translation before release: for each
+ * venue, every text fact in each of its site's languages that has no
+ * translation in the CMS or in the release catalog.
+ */
+export function missingFactTranslations(entries, languagesFor, catalog = releaseCatalog) {
+  const missing = [];
+  for (const entry of entries || []) {
+    for (const [field, english] of Object.entries(entry?.facts || {})) {
+      const source = clean(english);
+      if (!source) continue;
+      for (const locale of languagesFor(entry.slug)) {
+        if (clean(entry.translations?.[locale]?.[field]) || clean(catalog?.[locale]?.[source])) continue;
+        missing.push({ slug: entry.slug, field, locale, english: source });
+      }
+    }
+  }
+  return missing;
 }

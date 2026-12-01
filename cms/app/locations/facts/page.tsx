@@ -232,7 +232,7 @@ function VenueFacts({
                   {languages.map((language) => (
                     <label key={language.code}>
                       <span>
-                        {language.label} <small>Blank shows the English</small>
+                        {language.label} <small>Leave blank and Time Mission translates it before it goes live</small>
                       </span>
                       <textarea
                         defaultValue={group?.[language.code as 'es'] || ''}
