@@ -5,7 +5,7 @@ import { hasTicketBooking, locationDisplayStatus, locationOpeningDateText, locat
 import { locationCtaView, locationSignupFormId } from './location-view';
 import { buildLocationGraph, serializeGraph } from './schema/graph';
 import { getSeoForRoute } from './seo/catalog';
-import { locationPurchaseTermsFaqItemHtml } from './location-policy-faq';
+import { applyLocationPageCopy, locationPageFaqItems, type LocationFaqItem } from './location-page-copy';
 import { locationTeamSize } from './location-team-size';
 import { applyTmMediaBase } from './tm-media';
 import { LOCAL_GROUP_TYPES, hasLocalGroupPage, localGroupPath } from './local-venue-pages';
@@ -18,14 +18,19 @@ function locationBySlug(slug: string): LocationRecord {
     return location;
 }
 
-function locationJsonLd(location: LocationRecord) {
+function locationJsonLd(location: LocationRecord, faqItems: LocationFaqItem[]) {
     const canonicalPath = `/${location.slug}`;
     return serializeGraph(
-        buildLocationGraph(location.slug, canonicalPath, [
-            { label: 'Home', href: '/' },
-            { label: 'Locations', href: '/locations' },
-            { label: location.shortName, href: canonicalPath },
-        ]),
+        buildLocationGraph(
+            location.slug,
+            canonicalPath,
+            [
+                { label: 'Home', href: '/' },
+                { label: 'Locations', href: '/locations' },
+                { label: location.shortName, href: canonicalPath },
+            ],
+            faqItems,
+        ),
     );
 }
 
@@ -69,20 +74,14 @@ function locationPrimaryCtaAttrs(location: LocationRecord): string {
     return `data-tm-booking-trigger="" data-tm-booking-kind="tickets" data-tm-location="${escapeHtml(location.slug)}" data-tm-booking-url="${escapeHtml(checkoutUrl)}"`;
 }
 
-function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): string {
-    if (!mainRaw.includes('{{')) return mainRaw;
+function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): { html: string; faqItems: LocationFaqItem[] } {
+    if (!mainRaw.includes('{{')) return { html: mainRaw, faqItems: [] };
 
     const isBookable = hasTicketBooking(location);
     const teamSize = locationTeamSize(location);
     const primaryCta = locationCtaView(location);
     const openingLabel = location.status === 'open' ? '' : locationOpeningLabel(location);
     const openingDateText = openingLabel ? locationOpeningDateText(location) : '';
-    const bookingFaqQuestion = isBookable ? 'Can I book now?' : 'When can I book?';
-    const bookingFaqAnswer = isBookable
-        ? openingLabel
-            ? `${location.shortName} opens ${openingDateText}. Online booking is available now, so use Book Now to choose your date and time through our secure checkout.`
-            : `Yes. Online booking is available for ${location.shortName}. Use Book Now to choose your date and time through our secure checkout.`
-        : `Booking opens closer to launch. Contact the ${location.shortName} team for opening updates and launch timing.`;
     const finalCtaTitle = isBookable ? (openingLabel ? 'BOOK AHEAD' : 'BOOK YOUR MISSION') : 'STAY CLOSE TO LAUNCH';
     const finalCtaText = isBookable
         ? openingLabel
@@ -90,7 +89,8 @@ function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): 
             : `Tickets for ${location.shortName} are available now. Choose your date, rally your team, and get ready to play.`
         : `Reach out about ${location.shortName} and we will route your message to the right team.`;
 
-    let resolved = mainRaw;
+    const pageCopy = applyLocationPageCopy(mainRaw, location, locationPageStatusLabel(location));
+    let resolved = pageCopy.html;
     resolved = replaceToken(resolved, 'LOCATION_NAME', location.name);
     resolved = replaceToken(resolved, 'LOCATION_SHORT_NAME', location.shortName);
     resolved = replaceToken(resolved, 'LOCATION_SLUG', location.slug);
@@ -101,12 +101,9 @@ function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): 
     resolved = replaceToken(resolved, 'PRIMARY_CTA_HREF', primaryCta.href);
     resolved = replaceToken(resolved, 'PRIMARY_CTA_CLASS', isBookable ? 'btn-location-book' : 'btn-location-lead');
     resolved = replaceRawToken(resolved, 'PRIMARY_CTA_ATTRS', locationPrimaryCtaAttrs(location));
-    resolved = replaceToken(resolved, 'BOOKING_FAQ_QUESTION', bookingFaqQuestion);
-    resolved = replaceToken(resolved, 'BOOKING_FAQ_ANSWER', bookingFaqAnswer);
-    resolved = replaceRawToken(resolved, 'LOCATION_POLICY_FAQ_ITEM', locationPurchaseTermsFaqItemHtml(location));
     resolved = replaceToken(resolved, 'FINAL_CTA_TITLE', finalCtaTitle);
     resolved = replaceToken(resolved, 'FINAL_CTA_TEXT', finalCtaText);
-    return resolved;
+    return { html: resolved, faqItems: pageCopy.faqItems };
 }
 
 function contactHref(slug: string, type = 'closure'): string {
@@ -232,11 +229,12 @@ export function buildOpenLocationPage({
 }) {
     const location = locationBySlug(slug);
     const canonicalPath = `/${slug}`;
+    const main = withLocationTemplateTokens(mainRaw, location);
     return {
         canonicalPath,
-        ld: locationJsonLd(location),
+        ld: locationJsonLd(location, main.faqItems),
         location,
-        mainHtml: applyTmMediaBase(withLocalGroupLinks(withLocalSubpageLinks(withTemporaryClosureStrip(withLocationTemplateTokens(mainRaw, location), location), location), location)),
+        mainHtml: applyTmMediaBase(withLocalGroupLinks(withLocalSubpageLinks(withTemporaryClosureStrip(main.html, location), location), location)),
         page: definePage({ canonicalPath }),
         pageInit: cityPageInit(location, locationPageTaglines(slug)),
     };
@@ -257,7 +255,8 @@ export function buildComingSoonLocationPage(slug: string) {
         canonicalPath,
         cta: locationCtaView(location),
         isBookable,
-        ld: locationJsonLd(location),
+        // ComingSoonLocationPage renders the shared partial, whose FAQ block comes from the same items.
+        ld: locationJsonLd(location, locationPageFaqItems(location)),
         location,
         openingDateText,
         openingLabel,

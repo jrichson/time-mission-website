@@ -5,6 +5,7 @@ import { websiteNode } from './website';
 import { serviceNode } from './service';
 import { breadcrumbNode, type Crumb } from './breadcrumb';
 import { localBusinessNode } from './localBusiness';
+import { faqPageNode, type FaqEntry } from './faqPage';
 import { homeHeroMediaNodes } from './media';
 
 interface Graph {
@@ -52,8 +53,7 @@ export function buildArticleGraph(opts: {
  * Builds the graph for a group-event landing page. Adds a Service node
  * alongside the standard Organization + BreadcrumbList so AI search
  * engines treat each /groups/<type> page as a distinct commercial offering.
- * Visible FAQs stay on-page, but FAQPage JSON-LD is intentionally omitted
- * because Google restricts FAQ rich results to government and health sites.
+ * Group pages carry no FAQPage markup; /faq and the venue pages do (see faqPage.ts).
  */
 export function buildGroupEventGraph(opts: {
     canonicalPath: string;
@@ -85,11 +85,17 @@ export function buildGroupEventGraph(opts: {
     return withContext(nodes);
 }
 
-export function buildFaqGraph(): Graph {
-    return withContext([organizationNode()]);
+export function buildFaqGraph(items: FaqEntry[]): Graph {
+    const faq = faqPageNode('/faq', items);
+    return withContext([organizationNode(), ...(faq ? [faq] : [])]);
 }
 
-export function buildLocationGraph(slug: string, canonicalPath: string, crumbs: Crumb[]): Graph {
+export function buildLocationGraph(
+    slug: string,
+    canonicalPath: string,
+    crumbs: Crumb[],
+    faqItems: FaqEntry[] = [],
+): Graph {
     const loc = allLocations.find((l) => l.slug === slug);
     if (!loc) throw new Error(`buildLocationGraph: unknown slug ${slug}`);
 
@@ -97,6 +103,9 @@ export function buildLocationGraph(slug: string, canonicalPath: string, crumbs: 
 
     const business = localBusinessNode(loc, canonicalPath);
     if (business) nodes.push(business);
+
+    const faq = faqPageNode(canonicalPath, faqItems, business?.['@id']);
+    if (faq) nodes.push(faq);
 
     return withContext(nodes);
 }

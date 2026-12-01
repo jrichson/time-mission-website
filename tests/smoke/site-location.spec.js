@@ -168,7 +168,7 @@ test('Edison has a local location page whose action links lead to Supercharged N
 
   await edison.click();
   await expect(page).toHaveURL(/\/edison\?utm_source=paid&utm_campaign=edison$/);
-  await expect(page).toHaveTitle('Time Mission Edison, NJ – 25+ Interactive Mission Rooms');
+  await expect(page).toHaveTitle('Time Mission Edison, NJ at Supercharged Entertainment – 25+ Mission Rooms');
   await expect(page.locator('.ticker-bar')).toHaveCount(0);
   await expect(page.locator('.hero .btn-location-book')).toHaveAttribute(
     'href',
@@ -355,7 +355,7 @@ test('Philadelphia is now open across its banner, selector, and booking experien
   const checkoutUrl = 'https://book.philadelphia.timemission.com/timemissionphiladelphiapa/onlinecheckout/en-us/home';
   const philadelphiaMenuLink = page.locator('#locationDropdown a[data-tm-location-slug="philadelphia"]').first();
 
-  await expect(page).toHaveTitle('Time Mission Philadelphia, PA – 25+ Interactive Mission Rooms');
+  await expect(page).toHaveTitle('Time Mission Philadelphia, PA in Center City – 25+ Mission Rooms');
   await expect(page.locator('.tm-closure-strip')).toHaveCount(0);
   await expect(page.locator('#temporaryClosureModal')).toHaveCount(0);
   await expect(page.locator('.ticker-bar')).toHaveCount(0);
