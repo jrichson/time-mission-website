@@ -114,7 +114,7 @@ jobs:
   deploy-eu:
     if: ${{ inputs.target == 'eu' || inputs.target == 'both' }}
     name: Build and direct-upload EU Pages
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -204,7 +204,7 @@ jobs:
     needs: [deploy-us, deploy-eu]
     if: ${{ always() && (needs.deploy-us.result == 'success' || needs.deploy-eu.result == 'success') }}
     name: Tell the CMS which approved changes are live
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       CMS_URL: https://time-mission-website-production.up.railway.app
@@ -215,7 +215,7 @@ jobs:
   deploy-eu-preview:
     if: ${{ inputs.target == 'eu-preview' }}
     name: Build and direct-upload EU Pages preview
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

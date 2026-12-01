@@ -70,6 +70,19 @@ describe('monitor email transitions', () => {
       expect(writes).toHaveLength(1);
     } finally { vi.unstubAllGlobals(); }
   });
+  it('accepts the full daily monitor report and refuses absurd ones', async () => {
+    const db = { prepare: () => ({ run: async () => ({}), all: async () => ({ results: [] }), first: async () => null, bind: () => ({ run: async () => {} }) }) };
+    const post = (count) => monitorStatus({
+      request: new Request(origin, { method: 'POST', headers: { authorization: 'Bearer test-secret' }, body: JSON.stringify({
+        checks: Array.from({ length: count }, (_, i) => ({ id: `desktop: group inquiry location-${i} loads without Worker routing`, status: 'passed' })),
+        runUrl: 'https://github.com/jrichson/time-mission-website/actions/runs/123',
+      }) }),
+      env: { TM_MONITOR_TOKEN: 'test-secret', FORM_SUBMISSIONS_DB: db, FORM_EMAIL_API_KEY: 'fake', FORM_FROM_EMAIL: 'test@example.com' },
+    });
+    expect((await post(54)).status).toBe(200);
+    expect((await post(150)).status).toBe(200);
+    expect((await post(151)).status).toBe(400);
+  });
   it('keeps the previous state when email fails so the next run can retry', async () => {
     const write = vi.fn();
     const db = { prepare: () => ({ run: async () => ({}), all: async () => ({ results: [] }), first: async () => null, bind: () => ({ run: write }) }) };
