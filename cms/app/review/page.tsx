@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { HOURS_COPY_FORMATS } from '../../lib/hours-copy-check';
 import { requireCmsUser } from '../../lib/cms-auth';
 import { REVIEW_COLLECTION_LABELS, type FieldChange } from '../../lib/review-diff';
 import { canReview, loadPendingChanges, loadRecentChanges, type PendingChange } from '../../lib/review-queue';
@@ -96,6 +97,13 @@ function PendingCard({ change }: { change: PendingChange }) {
         ) : null}
         {change.affected.note ? <span className={styles.meta}>{change.affected.note}</span> : null}
       </section>
+
+      {change.englishOnly.length ? (
+        <p className={styles.notice} role="note">
+          Translated pages will show this hours text in English:{' '}
+          {change.englishOnly.map((value) => `"${value}"`).join(', ')}. {HOURS_COPY_FORMATS}
+        </p>
+      ) : null}
 
       <div className={styles.actions}>
         <form action={approveChange}>

@@ -107,7 +107,7 @@ export function localFactsHtml(location: LocationRecord, headingLevel: 2 | 3 = 2
         .join('');
     const hoursRows = hours
         .map((row) => `
-                    <li><span class="local-hours-day">${escapeHtml(row.day)}</span> <span class="local-hours-time">${escapeHtml(row.label)}</span></li>`)
+                    <li><span class="local-hours-day"${row.special ? ' data-i18n-hours' : ''}>${escapeHtml(row.day)}</span> <span class="local-hours-time" data-i18n-hours>${escapeHtml(row.label)}</span></li>`)
         .join('');
     return `
     <section class="local-venue" id="visiting" aria-labelledby="local-venue-title-${escapeHtml(location.slug)}">

@@ -25,6 +25,7 @@ import {
   pageTranslationsFor,
   preservedSourceTermsFor,
 } from './lib/page-i18n.mjs';
+import { localizeHoursCopy } from './lib/hours-copy.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
@@ -33,6 +34,8 @@ const routesDocument = JSON.parse(fs.readFileSync(path.join(root, 'src/data/rout
 const locationsDocument = JSON.parse(fs.readFileSync(path.join(root, 'data/locations.json'), 'utf8'));
 const i18n = JSON.parse(fs.readFileSync(path.join(root, 'src/data/site/i18n.json'), 'utf8'));
 const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
+// Hours copy (from the CMS) with no translation, by locale; reported after the build.
+const untranslatedHoursCopy = new Map();
 
 function htmlEscape(value) {
   return String(value)
@@ -203,6 +206,13 @@ function localizeHtml(source, route, locale) {
     .replace(/(<meta property="og:url" content=")[^"]*(">)/i, `$1${canonicalUrl}$2`);
 
   html = replaceTranslatedElements(html, translations);
+  if (!untranslatedHoursCopy.has(locale)) untranslatedHoursCopy.set(locale, new Set());
+  html = localizeHoursCopy(
+    html,
+    locale,
+    pageTranslationsFor(pageI18n, locale, { canonicalPath: route.canonicalPath, profileId: profile.id }),
+    untranslatedHoursCopy.get(locale),
+  );
   html = localizePageCopy(html, locale, pageI18n, {
     canonicalPath: route.canonicalPath,
     profileId: profile.id,
@@ -238,6 +248,17 @@ function writeLocalizedRoutes() {
       fs.mkdirSync(path.dirname(destination), { recursive: true });
       fs.writeFileSync(destination, localizeHtml(source, route, locale), 'utf8');
     }
+  }
+  reportUntranslatedHoursCopy();
+}
+
+function reportUntranslatedHoursCopy() {
+  for (const [locale, values] of untranslatedHoursCopy) {
+    if (!values.size) continue;
+    console.warn(
+      `[hours-copy] ${locale}: ${values.size} venue hours string(s) have no translation and show in English: `
+      + [...values].map((value) => JSON.stringify(value)).join(', '),
+    );
   }
 }
 
