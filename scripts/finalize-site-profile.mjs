@@ -18,7 +18,13 @@ import {
   locationForCanonicalPath,
 } from './lib/regional-html-routes.mjs';
 import pageI18n from '../src/data/site/page-i18n.json' with { type: 'json' };
-import { localizePageCopy } from './lib/page-i18n.mjs';
+import {
+  effectivePageTranslation,
+  localizePageCopy,
+  normalizePageCopy,
+  pageTranslationsFor,
+  preservedSourceTermsFor,
+} from './lib/page-i18n.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
@@ -118,9 +124,20 @@ function prefixInternalLinks(html, locale) {
   });
 }
 
-function localizeStructuredData(html, locale) {
+// FAQ markup has to say what the localized page shows, so questions and answers go
+// through the same page translations as the visible FAQ block.
+const TRANSLATED_FAQ_FIELDS = { Question: 'name', Answer: 'text' };
+
+function localizeStructuredData(html, locale, canonicalPath) {
   if (locale === profile.defaultLocale) return html;
   const excluded = /^(?:assets|css|data|fonts|js)(?:\/|$)/;
+  const context = { canonicalPath, profileId: profile.id };
+  const translations = pageTranslationsFor(pageI18n, locale, context);
+  const preservedSourceTerms = preservedSourceTermsFor(pageI18n, locale, context);
+  const translate = (value) => {
+    const translated = effectivePageTranslation(translations, preservedSourceTerms, normalizePageCopy(value));
+    return typeof translated === 'string' && translated.trim() ? translated : value;
+  };
 
   function localizeValue(value) {
     if (Array.isArray(value)) return value.map(localizeValue);
@@ -129,6 +146,8 @@ function localizeStructuredData(html, locale) {
         Object.entries(value).map(([key, child]) => [key, localizeValue(child)]),
       );
       if (localized['@type'] === 'WebSite') localized.inLanguage = locale;
+      const faqField = TRANSLATED_FAQ_FIELDS[localized['@type']];
+      if (faqField && typeof localized[faqField] === 'string') localized[faqField] = translate(localized[faqField]);
       return localized;
     }
     if (typeof value !== 'string' || !value.startsWith(profile.origin)) return value;
@@ -188,7 +207,7 @@ function localizeHtml(source, route, locale) {
     canonicalPath: route.canonicalPath,
     profileId: profile.id,
   });
-  html = localizeStructuredData(html, locale);
+  html = localizeStructuredData(html, locale, route.canonicalPath);
   html = prefixInternalLinks(html, locale);
   return html;
 }

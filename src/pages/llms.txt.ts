@@ -77,8 +77,9 @@ function openLocationsSection(baseUrl: string): string {
         .sort((a, b) => a.shortName.localeCompare(b.shortName))
         .map((location) => {
             const place = [location.address.line1, location.address.city, location.address.state].filter(Boolean).join(', ');
-            const hostName = location.venueName && location.venueName !== location.shortName ? location.venueName : '';
-            const host = hostName ? ` (${hostName})` : '';
+            const landmark = location.landmark
+                || (location.venueName && location.venueName !== location.shortName ? location.venueName : '');
+            const host = landmark ? ` (${landmark})` : '';
             return `- [${location.name}](${abs(baseUrl, location.pagePath || `/${location.slug}`)}): ${place}${host}`;
         });
     if (lines.length === 0) return '';

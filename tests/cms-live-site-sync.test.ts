@@ -18,6 +18,7 @@ import {
 import { ANTWERP_TICKER_SNAPSHOT } from '../cms/migration-data/20261007_antwerp_ticker_snapshot';
 import { DALLAS_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261113_dallas_now_open_snapshot';
 import { DALLAS_SUITE_210_SNAPSHOT } from '../cms/migration-data/20261130_dallas_suite_210_snapshot';
+import { LOCATION_LANDMARK_TITLES_SNAPSHOT } from '../cms/migration-data/20261201_location_landmark_titles_snapshot';
 import { SCOTTSDALE_LOCATION_SNAPSHOT, SCOTTSDALE_PAGE_SNAPSHOT } from '../cms/migration-data/20261001_scottsdale_snapshot';
 import { EINDHOVEN_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20260925_eindhoven_checkout_snapshot';
 import { EDISON_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20260918_edison_now_open_snapshot';
@@ -286,8 +287,15 @@ describe('live-site-to-CMS sync snapshot', () => {
         );
         const pressSeoByPath = new Map(PRESS_SEO_SNAPSHOT.map((page) => [page.path, page]));
         const educatorExtensionByPath = new Map(EDUCATORS_DECEMBER_EXTENSION_PAGE_SNAPSHOT.map((page) => [page.path, page]));
+        const landmarkTitleByPath = new Map<string, string>(
+            LOCATION_LANDMARK_TITLES_SNAPSHOT.map((page) => [page.path, page.title]),
+        );
         const effectiveSnapshot = expected.map(({ path: routePath }) => {
-            const snapshotPage = pageSnapshotByPath.get(routePath);
+            const basePage = pageSnapshotByPath.get(routePath);
+            const landmarkTitle = landmarkTitleByPath.get(routePath);
+            const snapshotPage = basePage && landmarkTitle
+                ? { ...basePage, title: landmarkTitle, metaTitle: landmarkTitle }
+                : basePage;
             const educatorExtension = educatorExtensionByPath.get(routePath);
             const page = snapshotPage && educatorExtension ? { ...snapshotPage, ...educatorExtension } : snapshotPage;
             const pressSeo = pressSeoByPath.get(routePath);

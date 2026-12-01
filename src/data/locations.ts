@@ -44,6 +44,14 @@ export interface LocationRecord {
     };
     /** The mall or complex the venue is inside, for schema.org containedInPlace. Use this when the venue has no localFacts record. */
     containedIn?: string;
+    /** The mall, centre or neighbourhood people know the venue by. Used in the AI files. */
+    landmark?: string;
+    /** The venue page's H1 text. Without it the page keeps the partial's default H1. */
+    pageH1?: string;
+    /** The local paragraph that opens the venue page, 40 to 60 words. */
+    pageIntro?: string;
+    /** The venue's Google Business Profile, for schema.org sameAs. */
+    googleMapsUrl?: string;
     region: string;
     status: 'open' | 'coming-soon' | 'temporarily-closed';
     temporaryClosure?: {
