@@ -5,6 +5,7 @@ import { isOwner, normalizeEmail } from '../../collections/Users.js';
 import type { User } from '../../payload-types';
 import { requireCmsUser } from '../../lib/cms-auth';
 import { LOCATION_DETAIL_OPTIONS } from '../../lib/location-details-options.js';
+import { VENUE_AREAS, areaIsOn, venueAreaValues } from '../../lib/venue-areas';
 import { VENUE_MANAGER_ROLE } from '../../lib/venue-scope.js';
 import workspaceStyles from '../blog/blog.module.css';
 import styles from './page.module.css';
@@ -101,6 +102,7 @@ function userKey(id: number | string, field: string): string {
   return `user:${id}:${field}`;
 }
 
+
 async function saveUserPermissions(formData: FormData) {
   'use server';
 
@@ -118,6 +120,7 @@ async function saveUserPermissions(formData: FormData) {
         canDeploy: role !== 'editor' && formData.has(userKey(id, 'canDeploy')),
         role,
         venues: venueValues(formData, userKey(id, 'venues'), role),
+        ...venueAreaValues(formData, id, role),
       },
       id,
       overrideAccess: false,
@@ -258,8 +261,9 @@ export default async function AccessPage({ searchParams }: PageProps) {
               <h2>People</h2>
             </div>
             <p>
-              Editors change any content. Venue managers change only their venues, and Time Mission reviews it.
-              Tick Can deploy to let an admin or venue manager publish approved changes; editors can&apos;t deploy.
+              Editors change any content. Venue managers change only what you tick, for their venues, and you
+              review every change. They can never change page copy. Tick Can deploy to let an admin or venue manager
+              publish approved changes; editors can&apos;t deploy.
             </p>
           </div>
           <form action={saveUserPermissions}>
@@ -298,6 +302,22 @@ export default async function AccessPage({ searchParams }: PageProps) {
                   ) : (
                     <span className={styles.status}>{roleLabel(cmsUser.role)}</span>
                   )}
+                  {owner && cmsUser.role === VENUE_MANAGER_ROLE ? (
+                    <fieldset className={styles.areaChecks}>
+                      <legend>Can change</legend>
+                      <input name={userKey(cmsUser.id, 'areas')} type="hidden" value="1" />
+                      {VENUE_AREAS.map((area) => (
+                        <label key={area.field}>
+                          <input
+                            defaultChecked={areaIsOn(cmsUser, area)}
+                            name={userKey(cmsUser.id, area.field)}
+                            type="checkbox"
+                          />
+                          <span>{area.label}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  ) : null}
                 </div>
               ))}
             </div>

@@ -185,18 +185,25 @@ export function markCmsDeployNeeded({ action, collection, doc, previousDoc, req 
   return doc;
 }
 
-// Published venue records with unreviewed venue manager changes. A deploy would
-// publish them, so it waits until they are approved or reverted. Pending
-// announcements and blog posts are saved unpublished and do not block.
+// Collections where a venue manager's edit to an approved (published) record
+// waits for review. Their live version stays up, but a deploy would publish the
+// edit, so deploys wait until it is approved or reverted. Unapproved drafts
+// with changes do not block: a deploy leaves them off the website.
+export const REVIEW_BLOCKING_COLLECTIONS = ['location-details', 'announcement-banners', 'blog-posts'];
+
 export async function pendingReviewCount(req) {
   if (typeof req?.payload?.count !== 'function') return 0;
 
-  const result = await req.payload.count({
-    collection: 'location-details',
-    overrideAccess: true,
-    where: { and: [{ needsReview: { equals: true } }, { published: { equals: true } }] },
-  });
-  return result?.totalDocs ?? 0;
+  const counts = await Promise.all(
+    REVIEW_BLOCKING_COLLECTIONS.map((collection) =>
+      req.payload.count({
+        collection,
+        overrideAccess: true,
+        where: { and: [{ needsReview: { equals: true } }, { published: { equals: true } }] },
+      }),
+    ),
+  );
+  return counts.reduce((total, result) => total + (result?.totalDocs ?? 0), 0);
 }
 
 // "us 1d55514 · eu 1d55514": the released commit each live site serves now.
@@ -273,7 +280,7 @@ export async function triggerCmsDeploy({ reason = 'manual-cms-deploy', req, now 
     return {
       ok: false,
       status: 'pending-review',
-      message: `${pending} venue ${pending === 1 ? 'record has' : 'records have'} unreviewed changes.`,
+      message: `${pending} approved ${pending === 1 ? 'item has' : 'items have'} unreviewed changes.`,
     };
   }
 

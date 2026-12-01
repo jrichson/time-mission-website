@@ -162,7 +162,9 @@ export function notifyReviewNeeded(collection) {
       const { html, text } = emailBody(
         [
           `${user.email} changed the ${label} for ${title}.`,
-          'It stays off the website until you approve it.',
+          doc.published === true
+            ? 'The website keeps the current version until you approve the change. Deploys wait until you review it.'
+            : 'It stays off the website until you approve it.',
         ],
         { label: 'Review the change', url: `${cmsServerURL(payload)}/review` },
       );

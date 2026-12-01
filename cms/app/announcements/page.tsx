@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 
 import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
 import type { AnnouncementBanner } from '../../payload-types';
-import { requireCmsUser } from '../../lib/cms-auth';
+import { requireCmsUser, requireVenueArea } from '../../lib/cms-auth';
 import { announcementDataChanged, announcementDateForSave } from '../../lib/announcement-authoring';
 import { announcementHasEnded, announcementRowError, safeAnnouncementLink } from '../../lib/announcement-checks';
 import { fieldElementId, firstPayloadError, rowErrorFromParams, rowErrorQuery, type RowError } from '../../lib/row-errors';
@@ -69,6 +69,7 @@ async function saveAnnouncements(formData: FormData) {
   'use server';
 
   const { payload, user } = await requireCmsUser('/announcements');
+  requireVenueArea(user, 'announcements');
   const venueOnly = isVenueManager(user);
   const ids = formData
     .getAll('announcementId')
@@ -357,7 +358,11 @@ function AnnouncementFields({
           <p className={styles.publish}>
             <span>
               <strong>{announcement?.published ? 'On the website' : 'Waiting for Time Mission'}</strong>
-              <small>Every change you save goes to Time Mission to approve before it appears.</small>
+              <small>
+                {announcement?.published
+                  ? "Your changes wait for Time Mission's approval. The current version stays on the website until then."
+                  : 'Time Mission approves it before it appears on the website.'}
+              </small>
             </span>
           </p>
         ) : (
@@ -422,6 +427,7 @@ export default async function AnnouncementsPage({ searchParams }: PageProps) {
     requireCmsUser('/announcements'),
     searchParams,
   ]);
+  requireVenueArea(user, 'announcements');
   const result = await payload.find({
     collection: 'announcement-banners',
     depth: 0,

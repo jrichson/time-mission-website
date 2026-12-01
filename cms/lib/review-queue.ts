@@ -184,14 +184,3 @@ export async function loadRecentChanges(payload: Payload, user: CmsUser) {
     .slice(0, 15);
 }
 
-// Published location records with unreviewed venue manager changes. These are
-// the only pending changes a deploy would publish (pending announcements and
-// blog posts are saved unpublished).
-export async function pendingLiveChangeCount(payload: Payload): Promise<number> {
-  const result = await payload.count({
-    collection: 'location-details',
-    overrideAccess: true,
-    where: { and: [{ needsReview: { equals: true } }, { published: { equals: true } }] },
-  });
-  return result.totalDocs;
-}

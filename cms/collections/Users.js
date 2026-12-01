@@ -145,6 +145,35 @@ function generatePasswordEmailSubject() {
   return 'Set your Time Mission CMS password';
 }
 
+// What each venue manager may change. Only the owner sets these. They have no
+// effect on admins or editors.
+const VENUE_MANAGER_SWITCHES = [
+  {
+    name: 'canEditHours',
+    defaultValue: true,
+    label: 'Can edit hours',
+    description: 'Weekly and holiday hours for their venues.',
+  },
+  {
+    name: 'canEditAnnouncements',
+    defaultValue: true,
+    label: 'Can edit announcements',
+    description: 'Banners shown only on their venues.',
+  },
+  {
+    name: 'canEditBlog',
+    defaultValue: true,
+    label: 'Can edit blog posts',
+    description: 'Blog posts for their venues, and the images in them.',
+  },
+  {
+    name: 'canEditBookingLinks',
+    defaultValue: false,
+    label: 'Can edit booking & waiver links',
+    description: 'Ticket booking, checkout, gift card, waiver and external page links for their venues. Group inquiry links stay admin-only.',
+  },
+];
+
 export const Users = {
   slug: USER_COLLECTION,
   labels: {
@@ -195,7 +224,7 @@ export const Users = {
       admin: {
         position: 'sidebar',
         description:
-          'Only the CMS owner can assign roles. Editors manage website content. Venue managers edit hours, announcements, and blog drafts for their venues only.',
+          'Only the CMS owner can assign roles. Editors manage website content. Venue managers change only what the owner allows, for their venues only, and never page copy.',
       },
     },
     {
@@ -230,5 +259,20 @@ export const Users = {
       },
       label: 'Managed venues',
     },
+    ...VENUE_MANAGER_SWITCHES.map(({ defaultValue, description, label, name }) => ({
+      name,
+      type: 'checkbox',
+      defaultValue,
+      access: {
+        read: isOwner,
+        update: isOwner,
+      },
+      admin: {
+        position: 'sidebar',
+        condition: (data) => data?.role === 'venue_manager',
+        description,
+      },
+      label,
+    })),
   ],
 };

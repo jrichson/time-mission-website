@@ -6,7 +6,7 @@ import { WaitingToGoLive } from '../components/WaitingToGoLive';
 import { requireCmsUser } from '../lib/cms-auth';
 import { changesWaitingToGoLive } from '../lib/live-content';
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
-import { isVenueManager, managedVenues } from '../lib/venue-scope.js';
+import { isVenueManager, managedVenues, venueManagerCan } from '../lib/venue-scope.js';
 import { REVIEW_COLLECTIONS } from '../lib/review-diff';
 import { canReview } from '../lib/review-queue';
 import styles from './home.module.css';
@@ -126,25 +126,42 @@ export default async function Home() {
     const venueNames = LOCATION_DETAIL_OPTIONS.filter((option) => venues.has(option.value))
       .map((option) => option.label.replace('Time Mission ', ''))
       .join(', ');
+    const canHours = venueManagerCan(user, 'hours');
+    const canLinks = venueManagerCan(user, 'bookingLinks');
+    // Only what the owner allows this person to change (People and access).
     const tasks: Task[] = [
-      {
-        href: '/locations/bulk',
-        label: 'Update hours',
-        description: 'Change weekly hours, or add closures and special dates under Holiday hours.',
-        action: 'Edit',
-      },
-      {
-        href: '/announcements',
-        label: 'Add a venue announcement',
-        description: 'A short message at the top of your venue pages only.',
-        action: 'Edit',
-      },
-      {
-        href: '/blog',
-        label: 'Write a blog post',
-        description: 'Draft an article for your venue. Time Mission reviews and publishes it.',
-        action: 'Write',
-      },
+      ...(canHours || canLinks
+        ? [
+            {
+              href: '/locations/bulk',
+              label: canHours && canLinks ? 'Update hours and booking links' : canHours ? 'Update hours' : 'Update booking links',
+              description: canHours
+                ? 'Change weekly hours, or add closures and special dates under Holiday hours.'
+                : 'Change the ticket booking, gift card and waiver links for your venue.',
+              action: 'Edit',
+            },
+          ]
+        : []),
+      ...(venueManagerCan(user, 'announcements')
+        ? [
+            {
+              href: '/announcements',
+              label: 'Add a venue announcement',
+              description: 'A short message at the top of your venue pages only.',
+              action: 'Edit',
+            },
+          ]
+        : []),
+      ...(venueManagerCan(user, 'blog')
+        ? [
+            {
+              href: '/blog',
+              label: 'Write a blog post',
+              description: 'Draft an article for your venue. Time Mission reviews and publishes it.',
+              action: 'Write',
+            },
+          ]
+        : []),
       ...(canDeploy
         ? [
             {
@@ -179,7 +196,11 @@ export default async function Home() {
         <div className={styles.layout}>
           <section className={styles.panel} aria-labelledby="venue-tasks-title">
             <h2 id="venue-tasks-title">Your venue</h2>
-            <TaskList tasks={tasks} />
+            {tasks.length ? (
+              <TaskList tasks={tasks} />
+            ) : (
+              <p className={styles.empty}>Nothing is switched on for your account yet. Ask Time Mission what you can update.</p>
+            )}
           </section>
           <div className={styles.side}>
             {canDeploy ? <WaitingToGoLive action={{ href: '/deploy', label: 'Deploy' }} changes={waiting} /> : null}

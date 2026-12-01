@@ -7,7 +7,7 @@ import BlogAuthoringForm, {
 import type { BlogMediaOption } from '../../../components/BlogHeroPicker';
 import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
 import { lexicalPlainText } from '../../../lib/blog-authoring';
-import { requireCmsUser } from '../../../lib/cms-auth';
+import { requireCmsUser, requireVenueArea } from '../../../lib/cms-auth';
 import { LOCATION_DETAIL_OPTIONS } from '../../../lib/location-details-options.js';
 import { isVenueManager, managedVenues } from '../../../lib/venue-scope.js';
 import styles from '../blog.module.css';
@@ -35,6 +35,7 @@ export const metadata = {
 export default async function EditBlogPostPage({ params, searchParams }: PageProps) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const { payload, user } = await requireCmsUser(`/blog/${id}`);
+  requireVenueArea(user, 'blog');
   const [post, mediaResult] = await Promise.all([
     payload
       .findByID({

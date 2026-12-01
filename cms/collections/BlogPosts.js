@@ -12,6 +12,7 @@ import {
   isVenueManager,
   managesAllVenues,
   notVenueManager,
+  venueManagerCan,
   venueScopeError,
   venueWhere,
 } from '../lib/venue-scope.js';
@@ -48,9 +49,13 @@ function readBlogPosts({ req }) {
   return { published: { equals: true } };
 }
 
+function createBlogPosts({ req }) {
+  return canManageBlogPosts({ req }) || venueManagerCan(req.user, 'blog');
+}
+
 function updateBlogPosts({ req }) {
   if (canManageBlogPosts({ req })) return true;
-  if (isVenueManager(req.user)) return venueWhere(req.user, 'locationSlug');
+  if (venueManagerCan(req.user, 'blog')) return venueWhere(req.user, 'locationSlug');
 
   return false;
 }
@@ -58,7 +63,7 @@ function updateBlogPosts({ req }) {
 // Venue managers may delete only their own drafts, never a published post.
 async function deleteBlogPosts({ id, req }) {
   if (canManageBlogPosts({ req })) return true;
-  if (!isVenueManager(req.user)) return false;
+  if (!venueManagerCan(req.user, 'blog')) return false;
 
   const venues = venueWhere(req.user, 'locationSlug');
   if (!venues) return false;
@@ -69,8 +74,8 @@ async function deleteBlogPosts({ id, req }) {
 }
 
 // Backstop for every venue manager save: the post must stay on one of their
-// venues. It goes back to an unpublished draft flagged for review, so the
-// owner approves it before it can go live.
+// venues, and it is flagged for review so the owner approves it before the
+// change can go live.
 function guardVenueManagerBlogSave({ data, operation, originalDoc, req }) {
   if (!isVenueManager(req.user)) return data;
 
@@ -84,7 +89,15 @@ function guardVenueManagerBlogSave({ data, operation, originalDoc, req }) {
     throw venueScopeError('Choose one of the venues assigned to you for this post.');
   }
 
-  return { ...data, needsReview: true, published: false, showInPressRoom: false };
+  // An approved post stays approved, so its live version stays up and deploys
+  // wait for the owner's review (see pendingReviewCount). A new post starts as
+  // an unapproved draft, outside the Press Room.
+  return {
+    ...data,
+    needsReview: true,
+    published: stored ? stored.published === true : false,
+    showInPressRoom: stored ? stored.showInPressRoom === true : false,
+  };
 }
 
 async function guardVenueManagerBlogDelete({ id, req }) {
@@ -213,7 +226,7 @@ export const BlogPosts = {
     readVersions: canReadHistory,
     admin: canOpenBlogPosts,
     read: readBlogPosts,
-    create: canOpenBlogPosts,
+    create: createBlogPosts,
     update: updateBlogPosts,
     delete: deleteBlogPosts,
   },

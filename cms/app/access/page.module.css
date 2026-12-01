@@ -236,3 +236,41 @@
     width: fit-content;
   }
 }
+
+/* What a venue manager may change: one row of ticks under their details. */
+.areaChecks {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 6px 18px;
+  align-items: center;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid rgba(248, 244, 238, 0.08);
+  padding: 10px 0 0;
+}
+
+.areaChecks legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 2px;
+  color: rgba(248, 244, 238, 0.62);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.userRow .areaChecks label {
+  display: inline-flex;
+  min-height: 36px;
+  gap: 8px;
+  align-items: center;
+  color: rgba(248, 244, 238, 0.82);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.areaChecks input {
+  width: 19px;
+  height: 19px;
+  accent-color: #ff7a32;
+}

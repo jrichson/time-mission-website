@@ -1,9 +1,14 @@
 // Venue managers are owner-invited CMS accounts tied to one or more venues.
-// They can edit hours for those venues, write announcements targeted only at
-// them, and draft blog posts for them. They never publish: their saves are
-// left unpublished (announcements, blog posts) or flagged for review (location
-// hours) so the CMS owner approves every change. The owner can also let a venue
-// manager deploy, which publishes only content that is already approved.
+// What they may change is set per person by the owner (see VENUE_MANAGER_AREAS):
+// hours, announcements targeted only at their venues, blog posts for their
+// venues, and (off by default) their venues' booking and waiver links. They
+// never approve: every save is flagged for review, and an approved item keeps
+// its live version until the owner approves the change. The owner can also let
+// a venue manager deploy, which publishes only content that is already approved.
+//
+// Page copy (landings, site pages, search previews) is off-limits. If venue
+// managers should one day localize page copy, add a separate collection of
+// "local facts" scoped to a venue, rather than opening the page collections.
 import { APIError } from 'payload';
 
 export const VENUE_MANAGER_ROLE = 'venue_manager';
@@ -26,6 +31,25 @@ function isCmsUser(user) {
 
 export function isVenueManager(user) {
   return isCmsUser(user) && user.role === VENUE_MANAGER_ROLE;
+}
+
+// Per-person switches the owner sets on People and access. Hours,
+// announcements and blog posts default to on (a manager saved before the
+// switches existed keeps today's access); booking links default to off.
+export const VENUE_MANAGER_AREAS = {
+  hours: { field: 'canEditHours', defaultOn: true },
+  announcements: { field: 'canEditAnnouncements', defaultOn: true },
+  blog: { field: 'canEditBlog', defaultOn: true },
+  bookingLinks: { field: 'canEditBookingLinks', defaultOn: false },
+};
+
+/** Whether a venue manager may change one area. False for anyone else. */
+export function venueManagerCan(user, area) {
+  if (!isVenueManager(user)) return false;
+  const setting = VENUE_MANAGER_AREAS[area];
+  if (!setting) return false;
+  const value = user[setting.field];
+  return setting.defaultOn ? value !== false : value === true;
 }
 
 export function managedVenues(user) {

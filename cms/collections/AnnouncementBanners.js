@@ -6,6 +6,7 @@ import {
   isVenueManager,
   managesAllVenues,
   notVenueManager,
+  venueManagerCan,
   venueScopeError,
   venueWhere,
 } from '../lib/venue-scope.js';
@@ -82,14 +83,14 @@ function readAnnouncementBanners({ req }) {
 }
 
 function createAnnouncementBanners({ req }) {
-  return canManageAnnouncementBanners({ req }) || isVenueManager(req.user);
+  return canManageAnnouncementBanners({ req }) || venueManagerCan(req.user, 'announcements');
 }
 
 // With an id, check every target of the stored banner. A banner shared with a
 // venue the manager does not run stays read-only to them.
 async function updateAnnouncementBanners({ id, req }) {
   if (canManageAnnouncementBanners({ req })) return true;
-  if (!isVenueManager(req.user)) return false;
+  if (!venueManagerCan(req.user, 'announcements')) return false;
   if (id == null) return venueManagerBannerWhere(req.user);
 
   const stored = await findDocWithoutAccess(req, 'announcement-banners', id);
@@ -99,7 +100,7 @@ async function updateAnnouncementBanners({ id, req }) {
 // Venue managers may delete only their own banners that are not published.
 async function deleteAnnouncementBanners({ id, req }) {
   if (canManageAnnouncementBanners({ req })) return true;
-  if (!isVenueManager(req.user)) return false;
+  if (!venueManagerCan(req.user, 'announcements')) return false;
   if (id == null) {
     const where = venueManagerBannerWhere(req.user);
     return where ? { and: [where, { published: { not_equals: true } }] } : false;
@@ -110,8 +111,10 @@ async function deleteAnnouncementBanners({ id, req }) {
 }
 
 // Backstop for every venue manager save, including bulk updates: the stored
-// banner and the result must both stay on their venues. The save goes back to
-// unpublished and flagged, so the owner approves it before it can go live.
+// banner and the result must both stay on their venues. The save is flagged
+// for review. An approved banner stays approved, so its live version stays up,
+// and deploys wait until the owner approves or reverts the change (see
+// pendingReviewCount). A new banner starts unapproved.
 function guardVenueManagerBannerSave({ data, operation, originalDoc, req }) {
   if (!isVenueManager(req.user)) return data;
 
@@ -125,7 +128,7 @@ function guardVenueManagerBannerSave({ data, operation, originalDoc, req }) {
     throw venueScopeError('Choose Locations and target only the venues assigned to you.');
   }
 
-  return { ...data, needsReview: true, published: false };
+  return { ...data, needsReview: true, published: stored ? stored.published === true : false };
 }
 
 async function guardVenueManagerBannerDelete({ id, req }) {

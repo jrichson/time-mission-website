@@ -91,7 +91,9 @@ function DiffTable({ changes }: { changes: FieldChange[] }) {
 
 function PendingCard({ canDeploy, change }: { canDeploy: boolean; change: PendingChange }) {
   const isNew = change.baselineVersionId == null;
-  const canPublish = change.collection !== 'location-details';
+  const isLive = change.doc.published === true;
+  // An unapproved announcement or blog post can be approved and published in one step.
+  const canPublish = change.collection !== 'location-details' && !isLive;
 
   return (
     <article className={styles.card}>
@@ -100,6 +102,7 @@ function PendingCard({ canDeploy, change }: { canDeploy: boolean; change: Pendin
           <span className={styles.eyebrow}>
             {REVIEW_COLLECTION_LABELS[change.collection]}
             {isNew ? ' · new' : ''}
+            {isLive ? ' · live version stays up until you approve' : ''}
           </span>
           <h2>{change.title}</h2>
         </div>
@@ -176,14 +179,14 @@ export default async function ReviewPage({ searchParams }: PageProps) {
     canTriggerCmsDeploy({ req: { payload, user } }),
   ]);
   const message = statusMessage(query.status, query.wait);
-  const pendingLocations = pending.filter((change) => change.collection === 'location-details').length;
+  const pendingLive = pending.filter((change) => change.doc.published === true).length;
 
   return (
     <main className={workspaceStyles.shell}>
       <CmsTopbar crumbs={[{ label: 'Review changes' }]} current="review" user={user} />
 
       <PageIntro fact={{ label: 'Waiting for review', value: pending.length }} title="Review changes">
-        Approve or undo what venue managers changed. Deploys wait until venue hours are reviewed.
+        Approve or undo what venue managers changed. Deploys wait while a live item has a change to review.
       </PageIntro>
 
       <section className={workspaceStyles.workspace}>
@@ -192,10 +195,10 @@ export default async function ReviewPage({ searchParams }: PageProps) {
             {message.text}
           </p>
         ) : null}
-        {pendingLocations ? (
+        {pendingLive ? (
           <p className={styles.error} role="status">
-            {pendingLocations} venue {pendingLocations === 1 ? 'record has' : 'records have'} unreviewed hours changes.
-            Deploys are blocked until they are approved or reverted.
+            {pendingLive} live {pendingLive === 1 ? 'item has a change' : 'items have changes'} to review. The website
+            keeps the current version, and deploys wait until each change is approved or reverted.
           </p>
         ) : null}
 

@@ -79,8 +79,11 @@ describe('venue manager access', () => {
       expect(fieldNamed(LocationDetails.fields, name).access.update({ req: reqFor(manager) }), name).toBe(false);
       expect(fieldNamed(LocationDetails.fields, name).access.update({ req: reqFor(editor) }), name).toBe(true);
     }
-    expect(fieldNamed(LocationDetails.fields, 'hours').access).toBeUndefined();
-    expect(fieldNamed(LocationDetails.fields, 'specialHours').access).toBeUndefined();
+    // Hours stay writable for venue managers unless the owner switches hours off.
+    for (const name of ['hours', 'specialHours']) {
+      expect(fieldNamed(LocationDetails.fields, name).access.update({ req: reqFor(manager) }), name).toBe(true);
+      expect(fieldNamed(LocationDetails.fields, name).access.update({ req: reqFor(editor) }), name).toBe(true);
+    }
   });
 
   it('flags a venue manager location save and refuses other venues', () => {
@@ -94,7 +97,7 @@ describe('venue manager access', () => {
     expect(guard({ data, operation: 'update', originalDoc: { locationSlug: 'boston' }, req: reqFor(editor) })).toBe(data);
   });
 
-  it('keeps announcements on the manager venues, unpublished', () => {
+  it('keeps new announcements on the manager venues, unpublished', () => {
     const guard = bannerHook('beforeChange');
     const own = { targetScope: 'locations', targetLocations: [{ locationSlug: 'manassas' }], published: true };
 
@@ -136,7 +139,7 @@ describe('venue manager access', () => {
     expect(fieldNamed(AnnouncementBanners.fields, 'priority').access.update({ req: reqFor(manager) })).toBe(false);
   });
 
-  it('keeps blog posts as unpublished drafts on the manager venues', async () => {
+  it('keeps new blog posts as unpublished drafts on the manager venues', async () => {
     const guard = BlogPosts.hooks.beforeChange.at(-1);
 
     expect(

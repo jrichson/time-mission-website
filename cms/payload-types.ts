@@ -273,7 +273,7 @@ export interface AnnouncementBanner {
 export interface User {
   id: number;
   /**
-   * Only the CMS owner can assign roles. Editors manage website content. Venue managers edit hours, announcements, and blog drafts for their venues only.
+   * Only the CMS owner can assign roles. Editors manage website content. Venue managers change only what the owner allows, for their venues only, and never page copy.
    */
   role: 'admin' | 'editor' | 'venue_manager';
   /**
@@ -302,6 +302,22 @@ export interface User {
         | 'scottsdale'
       )[]
     | null;
+  /**
+   * Weekly and holiday hours for their venues.
+   */
+  canEditHours?: boolean | null;
+  /**
+   * Banners shown only on their venues.
+   */
+  canEditAnnouncements?: boolean | null;
+  /**
+   * Blog posts for their venues, and the images in them.
+   */
+  canEditBlog?: boolean | null;
+  /**
+   * Ticket booking, checkout, gift card, waiver and external page links for their venues. Group inquiry links stay admin-only.
+   */
+  canEditBookingLinks?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -522,7 +538,7 @@ export interface LocationDetail {
       }[]
     | null;
   /**
-   * Only administrators can change these destinations.
+   * Only administrators, and venue managers the owner allows, can change these destinations. A venue manager change waits for review.
    */
   externalLinks?: {
     /**
@@ -1472,6 +1488,10 @@ export interface UsersSelect<T extends boolean = true> {
   role?: T;
   canDeploy?: T;
   venues?: T;
+  canEditHours?: T;
+  canEditAnnouncements?: T;
+  canEditBlog?: T;
+  canEditBookingLinks?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
