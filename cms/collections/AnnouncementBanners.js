@@ -16,6 +16,7 @@ import {
   ensureBaselineVersion,
   stampEditor,
 } from '../lib/change-tracking.js';
+import { notifyReviewNeeded } from '../lib/cms-notify.js';
 
 const bannerTargetScopeOptions = [
   { label: 'All visitors', value: 'global' },
@@ -377,6 +378,7 @@ export const AnnouncementBanners = {
     afterChange: [
       ({ doc, previousDoc, req }) =>
         markCmsDeployNeeded({ action: 'change', collection: 'announcement-banners', doc, previousDoc, req }),
+      notifyReviewNeeded('announcement-banners'),
     ],
     afterDelete: [
       ({ doc, req }) => markCmsDeployNeeded({ action: 'delete', collection: 'announcement-banners', doc, req }),

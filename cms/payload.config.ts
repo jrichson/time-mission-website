@@ -10,6 +10,7 @@ import sharp from 'sharp';
 
 import { AnnouncementBanners } from './collections/AnnouncementBanners.js';
 import { BlogPosts } from './collections/BlogPosts.js';
+import { CmsChangeNotices } from './collections/CmsChangeNotices.js';
 import { CmsDeploys } from './collections/CmsDeploys.js';
 import { Landings } from './collections/Landings.js';
 import { LocationDetails } from './collections/LocationDetails.js';
@@ -169,6 +170,7 @@ export default buildConfig({
     UserInvites as CollectionConfig,
     Users as CollectionConfig,
     CmsDeploys as CollectionConfig,
+    CmsChangeNotices as CollectionConfig,
   ],
   cors: allowedOrigins,
   csrf: allowedOrigins,

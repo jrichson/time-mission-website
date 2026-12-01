@@ -197,6 +197,21 @@ jobs:
             echo "- Released commit rebuilt: ${{ steps.live.outputs.commit }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  notify-cms:
+    # Once a site is updated, venue managers whose approved changes are now on
+    # both live sites get a "now live" email. The CMS checks the live sites
+    # itself and sends each email once, so this call needs no secret.
+    needs: [deploy-us, deploy-eu]
+    if: ${{ always() && (needs.deploy-us.result == 'success' || needs.deploy-eu.result == 'success') }}
+    name: Tell the CMS which approved changes are live
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CMS_URL: https://time-mission-website-production.up.railway.app
+    steps:
+      - name: Send "now live" emails
+        run: curl -fsS -X POST "$CMS_URL/api/cms-change-notices/check" || echo "::warning::The CMS live check did not respond."
+
   deploy-eu-preview:
     if: ${{ inputs.target == 'eu-preview' }}
     name: Build and direct-upload EU Pages preview
