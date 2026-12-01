@@ -243,6 +243,72 @@
         }
 
         /* Steps Section, Horizontal Timeline */
+        /* Venue openings, oldest first */
+        .openings {
+            padding: 4.5rem 2rem 3.5rem;
+            background: var(--black);
+            text-align: center;
+        }
+
+        .openings-inner {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .openings-list {
+            list-style: none;
+            margin: 2rem 0 0;
+            padding: 0;
+            text-align: left;
+        }
+
+        .openings-item {
+            display: grid;
+            grid-template-columns: 11rem 1fr;
+            gap: 0.25rem 1.25rem;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+        }
+
+        .openings-date {
+            color: var(--orange);
+            font-family: var(--tech);
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding-top: 0.15rem;
+        }
+
+        .openings-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .openings-place {
+            color: var(--white);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .openings-place:hover,
+        .openings-place:focus-visible {
+            text-decoration: underline;
+        }
+
+        .openings-landmark,
+        .openings-note {
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 600px) {
+            .openings-item {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
         .steps {
             padding: 5rem 2rem 4rem;
             background: var(--dark);
