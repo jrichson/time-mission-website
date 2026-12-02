@@ -89,16 +89,24 @@ export async function embedQuery(ai, text, { timeoutMs = 1500 } = {}) {
 }
 
 // Keyword ranking fused with the semantic ranking. Without vectors or a query
-// vector it returns the keyword results unchanged.
-export function hybridSearch(index, query, { vectors = null, queryVector = null, limit, lang = '', tuning = {} } = {}) {
+// vector it returns the keyword results unchanged. A `diagnostics` object, when
+// given, receives how many passages matched by keyword and the best semantic
+// similarity (null without semantic ranking), so callers can spot weak answers.
+export function hybridSearch(index, query, { vectors = null, queryVector = null, limit, lang = '', tuning = {}, diagnostics = null } = {}) {
   const { ranked, preferredLang } = keywordRanking(index, query, { lang });
+  if (diagnostics) {
+    diagnostics.keywordMatches = ranked.length;
+    diagnostics.bestSimilarity = null;
+  }
   if (!vectors || !queryVector) return assembleResults(index, ranked, limit);
   const wantLang = String(lang || '').toLowerCase();
   const allow = wantLang
     ? (row) => String(index.passages[row]?.lang || '').toLowerCase().startsWith(wantLang)
     : null;
   const minSimilarity = tuning.minSimilarity ?? MIN_SEMANTIC_SIMILARITY;
-  const semantic = semanticRanking(queryVector, vectors, { allow, minSimilarity }).slice(0, FUSION_DEPTH).map(([row]) => row);
+  const semanticRanked = semanticRanking(queryVector, vectors, { allow, minSimilarity: 0 });
+  if (diagnostics) diagnostics.bestSimilarity = semanticRanked[0]?.[1] ?? null;
+  const semantic = semanticRanked.filter(([, similarity]) => similarity >= minSimilarity).slice(0, FUSION_DEPTH).map(([row]) => row);
   const keyword = ranked.slice(0, FUSION_DEPTH).map(([i]) => i);
   let fused = fuseRankings(keyword, semantic, tuning);
   // Meaning crosses languages, so keep the keyword step's language preference:
