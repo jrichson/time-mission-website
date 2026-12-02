@@ -5,6 +5,7 @@ import { CmsTopbar, PageIntro } from '../components/CmsChrome';
 import { WaitingToGoLive } from '../components/WaitingToGoLive';
 import { requireCmsUser } from '../lib/cms-auth';
 import { changesWaitingToGoLive } from '../lib/live-content';
+import { localFactsShown } from '../lib/site-settings.js';
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
 import { isVenueManager, managedVenues, venueManagerCan } from '../lib/venue-scope.js';
 import { REVIEW_COLLECTIONS } from '../lib/review-diff';
@@ -124,6 +125,8 @@ function PublishSteps({ steps }: { steps: { body: string; title: string }[] }) {
 
 export default async function Home() {
   const { payload, user } = await requireCmsUser('/');
+  const factsShown = await localFactsShown(payload);
+  const factsNote = factsShown ? '' : ' Hidden on the website until an admin turns them on.';
 
   if (isVenueManager(user)) {
     const canDeploy = await canTriggerCmsDeploy({ req: { payload, user } });
@@ -153,7 +156,9 @@ export default async function Home() {
             {
               href: '/locations/facts',
               label: 'Update local facts',
-              description: 'Where your venue is, parking and getting there, shown on your venue page.',
+              description: factsShown
+                ? 'Where your venue is, parking and getting there, shown on your venue page.'
+                : 'Where your venue is, parking and getting there. Not on the website yet.',
               action: 'Edit',
             },
           ]
@@ -263,7 +268,11 @@ export default async function Home() {
         <div className={styles.main}>
           <section className={styles.panel} aria-labelledby="primary-cms-work-title">
             <h2 id="primary-cms-work-title">Edit the website</h2>
-            <TaskList tasks={primaryTasks} />
+            <TaskList
+              tasks={primaryTasks.map((task) =>
+                task.href === '/locations/facts' ? { ...task, description: `${task.description}${factsNote}` } : task,
+              )}
+            />
           </section>
 
           <section className={styles.panel} aria-labelledby="campaign-starters-title">

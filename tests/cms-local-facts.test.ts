@@ -318,9 +318,11 @@ describe('reading local facts at build time', () => {
     process.env.PAYLOAD_CMS_ALLOWED_HOSTS = 'cms.example.com';
     process.env.TM_SITE_PROFILE = 'us';
     vi.stubGlobal('fetch', vi.fn(async (url: string) =>
-      String(url).includes('/api/local-facts')
-        ? new Response('Not found', { status: 404 })
-        : Response.json({ docs: [] }),
+      String(url).includes('/api/globals/site-settings')
+        ? Response.json({ showLocalFacts: true })
+        : String(url).includes('/api/local-facts')
+          ? new Response('Not found', { status: 404 })
+          : Response.json({ docs: [] }),
     ));
     try {
       await generatePublicLocations({ origin: 'https://cms.example.com', outputPath });
@@ -328,6 +330,47 @@ describe('reading local facts at build time', () => {
       const manassas = written.locations.find((entry: { slug: string }) => entry.slug === 'manassas');
       expect(manassas.venueFacts.facts.parking).toMatch(/^Parking is free/);
       expect(manassas.containedIn).toBe('Manassas Mall');
+    } finally {
+      vi.unstubAllGlobals();
+      process.env = previous;
+    }
+  });
+
+  // With the switch off (or a CMS that predates it), the location records stay exactly
+  // as data/locations.json had them before local facts existed.
+  it.each([
+    ['off', () => Response.json({ showLocalFacts: false })],
+    ['missing (404)', () => new Response('Not found', { status: 404 })],
+  ])('leaves the location records untouched when the switch is %s', async (_label, settings) => {
+    const { vi } = await import('vitest');
+    const os = await import('node:os');
+    const { generatePublicLocations } = await import('../scripts/generate-public-locations.mjs');
+    const outputPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tm-lf-')), 'locations.json');
+    const previous = { ...process.env };
+    process.env.PAYLOAD_CMS_BUILD_STRICT = 'true';
+    process.env.PAYLOAD_CMS_ALLOWED_HOSTS = 'cms.example.com';
+    process.env.TM_SITE_PROFILE = 'us';
+    const factDoc = { locationSlug: 'manassas', landmark: 'CMS Landmark', landmarkIsInside: true, parking: { text: 'CMS parking.' }, published: true };
+    const fetchMock = vi.fn(async (url: string) =>
+      String(url).includes('/api/globals/site-settings')
+        ? settings()
+        : String(url).includes('/api/local-facts')
+          ? Response.json({ docs: [factDoc] })
+          : Response.json({ docs: [] }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      await generatePublicLocations({ origin: 'https://cms.example.com', outputPath });
+      const written = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
+      const repo = JSON.parse(fs.readFileSync(path.join(root, 'data/locations.json'), 'utf8'));
+      const manassas = written.locations.find((entry: { slug: string }) => entry.slug === 'manassas');
+      const repoManassas = repo.locations.find((entry: { slug: string }) => entry.slug === 'manassas');
+      expect(manassas.venueFacts).toBeUndefined();
+      expect(manassas.areaServed).toBeUndefined();
+      expect(manassas.landmark).toBe(repoManassas.landmark);
+      expect(manassas.containedIn).toBe(repoManassas.containedIn);
+      expect(manassas.localFacts).toEqual(repoManassas.localFacts);
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/api/local-facts'))).toBe(false);
     } finally {
       vi.unstubAllGlobals();
       process.env = previous;

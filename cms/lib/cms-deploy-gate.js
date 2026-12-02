@@ -1,5 +1,6 @@
 import { CMS_DEPLOY_COLLECTION } from '../collections/CmsDeploys.js';
 import { canTriggerCmsDeploy, isOwner } from '../collections/Users.js';
+import { localFactsShown } from './site-settings.js';
 import { isVenueManager } from './venue-scope.js';
 
 const CLOUDFLARE_DEPLOY_HOOK_TIMEOUT_MS = 15_000;
@@ -194,8 +195,11 @@ export const REVIEW_BLOCKING_COLLECTIONS = ['location-details', 'local-facts', '
 export async function pendingReviewCount(req) {
   if (typeof req?.payload?.count !== 'function') return 0;
 
+  // Hidden local facts never reach the website, so their edits don't hold up deploys.
+  const showFacts = await localFactsShown(req.payload);
+  const collections = REVIEW_BLOCKING_COLLECTIONS.filter((collection) => showFacts || collection !== 'local-facts');
   const counts = await Promise.all(
-    REVIEW_BLOCKING_COLLECTIONS.map((collection) =>
+    collections.map((collection) =>
       req.payload.count({
         collection,
         overrideAccess: true,

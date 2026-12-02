@@ -13,6 +13,8 @@ export function proxy(request: NextRequest) {
     destination = '/setup';
   } else if (segments[1] === 'reset' && segments[2]) {
     destination = `/reset/${encodeURIComponent(segments[2])}`;
+  } else if (segments[1] === 'globals' && segments[2] === 'site-settings') {
+    destination = '/locations/facts';
   } else if (segments[1] === 'collections') {
     if (collection === 'blog-posts') {
       destination = record === 'create'

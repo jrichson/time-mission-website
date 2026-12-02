@@ -24,9 +24,25 @@ export async function fetchApprovedLocalFacts(origin = DEFAULT_CMS) {
   return (body?.docs || []).map(normalizeLocalFacts).filter(Boolean);
 }
 
+/** The CMS "Show local facts on the website" switch; a CMS without it (404) means off. */
+export async function localFactsShown(origin = DEFAULT_CMS) {
+  const url = new URL('/api/globals/site-settings', `${origin.replace(/\/+$/, '')}/`);
+  url.searchParams.set('depth', '0');
+  const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+  if (response.status === 404) return false;
+  if (!response.ok) throw new Error(`the CMS answered ${response.status} for site settings`);
+  return (await response.json())?.showLocalFacts === true;
+}
+
 export async function untranslatedLocalFacts(origin = DEFAULT_CMS) {
   const entries = await fetchApprovedLocalFacts(origin);
   return entries ? missingFactTranslations(entries, factLanguagesFor) : [];
+}
+
+/** Missing translations, and whether they would block a release (only when facts are shown). */
+export async function localFactTranslationStatus(origin = DEFAULT_CMS) {
+  const [shown, missing] = await Promise.all([localFactsShown(origin), untranslatedLocalFacts(origin)]);
+  return { missing, shown };
 }
 
 export function describeMissing(missing) {
@@ -38,16 +54,20 @@ if (isMain) {
   const cmsArg = process.argv.find((arg) => arg.startsWith('--cms='));
   const origin = cmsArg ? cmsArg.slice('--cms='.length) : DEFAULT_CMS;
   try {
-    const missing = await untranslatedLocalFacts(origin);
+    const { missing, shown } = await localFactTranslationStatus(origin);
     if (process.argv.includes('--json')) {
-      console.log(JSON.stringify(missing, null, 2));
+      console.log(JSON.stringify({ missing, shown }, null, 2));
     } else if (missing.length) {
-      console.log(`${missing.length} local fact translation(s) missing:\n${describeMissing(missing)}`);
+      console.log(
+        shown
+          ? `${missing.length} local fact translation(s) missing:\n${describeMissing(missing)}`
+          : `Local facts are hidden; ${missing.length} translation(s) will be needed before turning them on:\n${describeMissing(missing)}`,
+      );
       console.log('\nAdd them to src/data/site/local-facts-translations.json (keyed by the English text).');
     } else {
-      console.log('Every approved local fact is translated.');
+      console.log(`Every approved local fact is translated${shown ? '' : ' (local facts are hidden on the website)'}.`);
     }
-    process.exit(missing.length ? 1 : 0);
+    process.exit(missing.length && shown ? 1 : 0);
   } catch (error) {
     console.error(`Could not check local fact translations: ${error.message}`);
     process.exit(2);

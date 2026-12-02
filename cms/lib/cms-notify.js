@@ -3,6 +3,7 @@
 // - the venue manager hears when it is approved or put back;
 // - the venue manager hears again once the approved change is on both live sites.
 // Sending never blocks a save or a review: failures are logged and ignored.
+import { localFactsShown } from './site-settings.js';
 import { isVenueManager } from './venue-scope.js';
 
 export const CHANGE_NOTICE_COLLECTION = 'cms-change-notices';
@@ -207,6 +208,9 @@ export async function notifyReviewDecision(
     const link = { label: 'Open it in the CMS', url: `${cmsServerURL(payload)}${cmsPathFor(collection, doc.id)}` };
 
     if (decision === 'approved') {
+      // Hidden local facts are approved but never go on the website, so no "live" email.
+      const factsHidden = collection === 'local-facts' && !(await localFactsShown(payload));
+      if (factsHidden) goesLive = false;
       if (goesLive) {
         await payload.create({
           collection: CHANGE_NOTICE_COLLECTION,
@@ -226,7 +230,9 @@ export async function notifyReviewDecision(
           `Time Mission approved your change to the ${label} for ${title}.`,
           goesLive
             ? 'It goes on the website at the next deploy. We will email you when it is live.'
-            : 'It is approved but not published on the website yet.',
+            : factsHidden
+              ? 'Local facts are hidden on the website until Time Mission turns them on.'
+              : 'It is approved but not published on the website yet.',
         ],
         link,
       );

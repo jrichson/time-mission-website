@@ -50,7 +50,7 @@ describe('liveContentAsOf', () => {
 
 type Doc = Record<string, unknown> & { id: number; updatedAt: string };
 
-function fakePayload(docs: Record<string, Doc[]>) {
+function fakePayload(docs: Record<string, Doc[]>, showLocalFacts = true) {
   const calls: Array<{ collection: string; where: unknown; overrideAccess: unknown }> = [];
   return {
     calls,
@@ -66,6 +66,7 @@ function fakePayload(docs: Record<string, Doc[]>) {
           ),
         };
       }),
+      findGlobal: vi.fn(async () => ({ showLocalFacts })),
       logger: { error: vi.fn() },
     },
   };
@@ -109,6 +110,12 @@ describe('changesWaitingToGoLive', () => {
     const { calls, payload } = fakePayload(docs);
     await changesWaitingToGoLive(payload as never, { ...owner, role: 'venue_manager', venues: ['manassas'] }, { asOf });
     expect(calls.map((call) => call.collection).sort()).toEqual(['announcement-banners', 'blog-posts', 'local-facts', 'location-details']);
+  });
+
+  it('leaves hidden local facts out of the list', async () => {
+    const { calls, payload } = fakePayload(docs, false);
+    await changesWaitingToGoLive(payload as never, owner, { asOf });
+    expect(calls.map((call) => call.collection)).not.toContain('local-facts');
   });
 
   it('returns null when the live content time is unknown', async () => {
