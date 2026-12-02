@@ -117,7 +117,8 @@ for (const origin of ['https://www.timemission.com', 'https://www.timemission.eu
     test.skip(!String(baseURL).startsWith('https://'), 'Checks the live sites only after release');
     const home = await (await request.get(origin + '/')).text();
     expect(home).toContain(`<meta name="agent:endpoint" content="${origin}/.well-known/search?q={query}"`);
-    const response = await request.get(origin + '/.well-known/search?q=birthday%20party');
+    // Named so the search log counts it as our own check, not an agent.
+    const response = await request.get(origin + '/.well-known/search?q=birthday%20party', { headers: { 'User-Agent': 'TimeMissionMonitor/1.0' } });
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('text/markdown');
     expect(await response.text()).toMatch(/^## \/\S*groups\/birthdays/m);
