@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { CMS_PRODUCTION, RELEASE_PROFILES } from '../config/deployment-targets.mjs';
 import { resolveSiteProfile } from '../config/site-profiles.mjs';
-import { describeMissing, untranslatedLocalFacts } from './check-local-fact-translations.mjs';
+import { describeMissing, localFactTranslationStatus } from './check-local-fact-translations.mjs';
 import {
   cmsDeployDecision,
   gitReleaseProblems,
@@ -166,13 +166,20 @@ async function checkUnreviewedVenueChanges() {
 // (or a person types them in the CMS); until then the release stops.
 async function checkLocalFactTranslations() {
   let missing;
+  let shown;
   try {
-    missing = await untranslatedLocalFacts(CMS_PRODUCTION.origin);
+    ({ missing, shown } = await localFactTranslationStatus(CMS_PRODUCTION.origin));
   } catch (error) {
     if (allowUntranslated) return console.log(`  Translation check skipped: ${error.message}`);
     fail(`Could not check local fact translations (${error.message}). Re-run with --allow-untranslated to release anyway.`);
   }
   if (!missing.length) return;
+  if (!shown) {
+    console.log(
+      `  Local facts are hidden; ${missing.length} translation(s) will be needed before turning them on:\n${describeMissing(missing)}`,
+    );
+    return;
+  }
   if (allowUntranslated) {
     console.log(`  Releasing ${missing.length} untranslated local fact(s) in English (--allow-untranslated).`);
     return;

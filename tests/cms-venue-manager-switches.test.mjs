@@ -140,12 +140,26 @@ describe('an approved item keeps its live version while a change waits', () => {
         seen.push({ collection, where });
         return { totalDocs: flagged[collection] ?? 0 };
       },
+      findGlobal: async () => ({ showLocalFacts: true }),
     };
     await expect(pendingReviewCount({ payload })).resolves.toBe(3);
     expect(seen.map((entry) => entry.collection).sort()).toEqual(['announcement-banners', 'blog-posts', 'local-facts', 'location-details']);
     for (const { where } of seen) {
       expect(where).toEqual({ and: [{ needsReview: { equals: true } }, { published: { equals: true } }] });
     }
+  });
+
+  it('hidden local facts do not hold up deploys', async () => {
+    const seen = [];
+    const payload = {
+      count: async ({ collection }) => {
+        seen.push(collection);
+        return { totalDocs: collection === 'local-facts' ? 4 : 0 };
+      },
+      findGlobal: async () => ({ showLocalFacts: false }),
+    };
+    await expect(pendingReviewCount({ payload })).resolves.toBe(0);
+    expect(seen).not.toContain('local-facts');
   });
 });
 

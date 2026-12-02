@@ -5,6 +5,7 @@ import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
 import { HOURS_COPY_FORMATS } from '../../lib/hours-copy-check';
 import { canTriggerCmsDeploy } from '../../collections/Users.js';
 import { requireCmsUser } from '../../lib/cms-auth';
+import { localFactsShown } from '../../lib/site-settings.js';
 import { REVIEW_COLLECTION_LABELS, isVenueRecordCollection, type FieldChange } from '../../lib/review-diff';
 import { canReview, loadPendingChanges, loadRecentChanges, type PendingChange } from '../../lib/review-queue';
 import workspaceStyles from '../blog/blog.module.css';
@@ -89,7 +90,7 @@ function DiffTable({ changes }: { changes: FieldChange[] }) {
   );
 }
 
-function PendingCard({ canDeploy, change }: { canDeploy: boolean; change: PendingChange }) {
+function PendingCard({ canDeploy, change, factsShown }: { canDeploy: boolean; change: PendingChange; factsShown: boolean }) {
   const isNew = change.baselineVersionId == null;
   const isLive = change.doc.published === true;
   // An unapproved announcement or blog post can be approved and published in one step.
@@ -129,6 +130,11 @@ function PendingCard({ canDeploy, change }: { canDeploy: boolean; change: Pendin
         {change.affected.note ? <span className={styles.meta}>{change.affected.note}</span> : null}
       </section>
 
+      {change.collection === 'local-facts' && !factsShown ? (
+        <p className={styles.notice} role="note">
+          Local facts are hidden on the website until an admin turns them on, so approving this doesn&apos;t change any page yet.
+        </p>
+      ) : null}
       {change.englishOnly.length && change.collection === 'local-facts' ? (
         <p className={styles.notice} role="note">
           No translation typed yet: {change.englishOnly.join(', ')}. Time Mission translates these before the next release.
@@ -177,13 +183,17 @@ export default async function ReviewPage({ searchParams }: PageProps) {
   const [{ payload, user }, query] = await Promise.all([requireCmsUser('/review'), searchParams]);
   if (!canReview(user)) redirect('/');
 
-  const [pending, recent, canDeploy] = await Promise.all([
+  const [pending, recent, canDeploy, factsShown] = await Promise.all([
     loadPendingChanges(payload, user),
     loadRecentChanges(payload, user),
     canTriggerCmsDeploy({ req: { payload, user } }),
+    localFactsShown(payload),
   ]);
   const message = statusMessage(query.status, query.wait);
-  const pendingLive = pending.filter((change) => change.doc.published === true).length;
+  // Hidden local facts don't hold up deploys (cms-deploy-gate pendingReviewCount).
+  const pendingLive = pending.filter(
+    (change) => change.doc.published === true && (factsShown || change.collection !== 'local-facts'),
+  ).length;
 
   return (
     <main className={workspaceStyles.shell}>
@@ -207,7 +217,7 @@ export default async function ReviewPage({ searchParams }: PageProps) {
         ) : null}
 
         {pending.length ? (
-          pending.map((change) => <PendingCard canDeploy={canDeploy} change={change} key={`${change.collection}:${change.id}`} />)
+          pending.map((change) => <PendingCard canDeploy={canDeploy} change={change} factsShown={factsShown} key={`${change.collection}:${change.id}`} />)
         ) : (
           <p className={styles.notice}>Nothing is waiting for review.</p>
         )}

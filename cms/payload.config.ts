@@ -4,7 +4,7 @@ import { nodemailerAdapter } from '@payloadcms/email-nodemailer';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import path from 'path';
 import { buildConfig } from 'payload';
-import type { CollectionConfig } from 'payload';
+import type { CollectionConfig, GlobalConfig } from 'payload';
 import { fileURLToPath } from 'url';
 import sharp from 'sharp';
 
@@ -14,6 +14,7 @@ import { CmsChangeNotices } from './collections/CmsChangeNotices.js';
 import { CmsDeploys } from './collections/CmsDeploys.js';
 import { Landings } from './collections/Landings.js';
 import { LocalFacts } from './collections/LocalFacts.js';
+import { SiteSettings } from './globals/SiteSettings.js';
 import { LocationDetails } from './collections/LocationDetails.js';
 import { Media } from './collections/Media.js';
 import { SitePages } from './collections/SitePages.js';
@@ -161,6 +162,7 @@ export default buildConfig({
       titleSuffix: ' - Time Mission CMS',
     },
   },
+  globals: [SiteSettings as GlobalConfig],
   collections: [
     SitePages as CollectionConfig,
     AnnouncementBanners as CollectionConfig,

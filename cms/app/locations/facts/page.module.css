@@ -642,3 +642,80 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Site-wide "Show local facts on the website" switch. */
+.switchPanel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 16px;
+  border: 1px solid rgba(248, 244, 238, 0.16);
+  border-radius: 16px;
+  background: rgba(248, 244, 238, 0.04);
+  padding: 16px 18px;
+}
+
+.switchPanel h2 {
+  margin: 0 0 4px;
+  color: #f8f4ee;
+  font-size: 1rem;
+  font-weight: 740;
+}
+
+.switchPanel p {
+  max-width: 640px;
+  margin: 0;
+  color: rgba(248, 244, 238, 0.7);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.switchForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+}
+
+.switchForm label {
+  display: inline-flex;
+  min-height: 44px;
+  gap: 10px;
+  align-items: center;
+  color: #f8f4ee;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.switchForm input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #ff7a32;
+}
+
+.switchForm button {
+  min-height: 44px;
+  border: 1px solid #ff7a32;
+  border-radius: 999px;
+  background: transparent;
+  color: #ff9a5c;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 740;
+  padding: 0 20px;
+}
+
+.switchForm button:hover {
+  background: rgba(255, 122, 50, 0.12);
+}
+
+.switchForm input:focus-visible,
+.switchForm button:focus-visible {
+  outline: 2px solid #ff7a32;
+  outline-offset: 2px;
+}

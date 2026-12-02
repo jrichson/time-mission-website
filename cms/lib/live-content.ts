@@ -6,6 +6,7 @@ import type { Payload } from 'payload';
 
 import { LIVE_SITES } from './cms-deploy-gate.js';
 import { docTitle, type ReviewCollection } from './review-diff';
+import { localFactsShown } from './site-settings.js';
 import { isVenueManager } from './venue-scope.js';
 
 const FETCH_TIMEOUT_MS = 8_000;
@@ -141,7 +142,11 @@ export async function changesWaitingToGoLive(
   const asOf = options.asOf ?? (await liveContentAsOf());
   if (!asOf.oldest) return null;
   const since = asOf.oldest.toISOString();
-  const collections = isVenueManager(user) ? VENUE_MANAGER_COLLECTIONS : LIVE_CONTENT_COLLECTIONS;
+  const showFacts = await localFactsShown(payload);
+  const collections = (isVenueManager(user) ? VENUE_MANAGER_COLLECTIONS : LIVE_CONTENT_COLLECTIONS).filter(
+    // Hidden local facts don't go live at the next deploy, so they aren't "waiting".
+    (collection) => showFacts || collection !== 'local-facts',
+  );
 
   const results = await Promise.all(
     collections.map(async (collection) => {

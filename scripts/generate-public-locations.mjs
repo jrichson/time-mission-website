@@ -313,6 +313,47 @@ async function fetchLocalFacts(origin) {
   return docs == null ? null : docs.map(normalizeLocalFacts).filter(Boolean);
 }
 
+function siteSettingsUrl(origin) {
+  const url = new URL('/api/globals/site-settings', `${origin}/`);
+  url.searchParams.set('depth', '0');
+  return url;
+}
+
+/**
+ * The CMS "Show local facts on the website" switch. Off when it is off, when the
+ * CMS predates the switch (404), or when the CMS can't be read in a non-strict
+ * build. Strict builds still fail on a CMS that can't be reached.
+ */
+export async function fetchLocalFactsShown(origin) {
+  const strict = cmsBuildStrict();
+  const base = validatedCmsOriginBase(cleanString(origin).replace(/\/+$/, ''));
+  if (!base) {
+    if (strict) {
+      throw new Error('PAYLOAD_CMS_BUILD_STRICT is set but PAYLOAD_CMS_ORIGIN is missing, invalid, or not allowed.');
+    }
+    return false;
+  }
+  const url = siteSettingsUrl(base);
+  try {
+    const res = await fetch(url.toString(), {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(PAYLOAD_FETCH_TIMEOUT_MS),
+    });
+    if (res.status === 404) return false;
+    if (!res.ok) {
+      if (strict) throw new Error(`GET ${url} failed: ${res.status}`);
+      console.warn(`[locations] could not read the local facts switch (GET ${url} returned ${res.status}); hiding local facts.`);
+      return false;
+    }
+    const body = await res.json();
+    return body?.showLocalFacts === true;
+  } catch (err) {
+    if (strict) throw err;
+    console.warn('[locations] could not read the local facts switch; hiding local facts:', err instanceof Error ? err.message : err);
+    return false;
+  }
+}
+
 async function fetchCmsDocs(origin, urlFor, label, { missingIsNull = false, notFoundIsMissing = false } = {}) {
   const none = missingIsNull ? null : [];
   const strict = cmsBuildStrict();
@@ -357,15 +398,23 @@ async function fetchCmsDocs(origin, urlFor, label, { missingIsNull = false, notF
 export async function generatePublicLocations({ origin = cmsOriginFromEnv(), outputPath = publicLocationsPath } = {}) {
   const baseDocument = readLocationsDocument();
   const baseLocations = Array.isArray(baseDocument.locations) ? baseDocument.locations : [];
-  const [docs, factEntries] = await Promise.all([fetchLocationDetails(origin), fetchLocalFacts(origin)]);
+  const docs = await fetchLocationDetails(origin);
+  const showFacts = await fetchLocalFactsShown(origin);
   const overridden = applyLocationDetailsOverrides(baseLocations, docs);
   const appliedCount = overridden.appliedCount;
-  const locations = applyLocalFacts(overridden.locations, factEntries ?? [], pageTranslationsByLocale());
-  console.log(
-    factEntries
-      ? `[locations] local facts: ${factEntries.length} approved CMS record(s).`
-      : '[locations] local facts: from data/locations.json.',
-  );
+  let locations = overridden.locations;
+  if (showFacts) {
+    const factEntries = await fetchLocalFacts(origin);
+    locations = applyLocalFacts(locations, factEntries ?? [], pageTranslationsByLocale());
+    console.log(
+      factEntries
+        ? `[locations] local facts: shown; ${factEntries.length} approved CMS record(s).`
+        : '[locations] local facts: shown; from data/locations.json.',
+    );
+  } else {
+    // Hidden: the location records stay exactly as they were before local facts.
+    console.log('[locations] local facts: hidden (Site settings > Show local facts is off).');
+  }
   const profile = resolveSiteProfile(process.env);
   const resolvedDocument = {
     ...baseDocument,

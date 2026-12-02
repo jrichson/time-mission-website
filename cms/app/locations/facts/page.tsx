@@ -6,6 +6,8 @@ import { FACT_LANGUAGES, LOCAL_FACTS_COLLECTION, TEXT_FACTS, factLanguagesFor } 
 import { factKey, factsChanged, factsDataFromForm } from '../../../lib/local-facts-form';
 import { LOCATION_DETAIL_OPTIONS } from '../../../lib/location-details-options.js';
 import { fieldElementId, firstPayloadError, rowErrorFromParams, rowErrorQuery, type RowError } from '../../../lib/row-errors';
+import { isOwner } from '../../../collections/Users.js';
+import { SITE_SETTINGS_SLUG, localFactsShown } from '../../../lib/site-settings.js';
 import { isVenueManager } from '../../../lib/venue-scope.js';
 import styles from './page.module.css';
 
@@ -109,7 +111,36 @@ async function saveLocalFacts(formData: FormData) {
   redirect(`/locations/facts?status=saved&count=${planned.length}`);
 }
 
+async function canChangeSwitch(payload: unknown, user: { role?: string | null } | null | undefined): Promise<boolean> {
+  if (user?.role === 'admin') return true;
+  return isOwner({ req: { payload, user } } as never);
+}
+
+async function setLocalFactsShown(formData: FormData) {
+  'use server';
+
+  const { payload, user } = await requireCmsUser('/locations/facts');
+  if (!(await canChangeSwitch(payload, user))) redirect('/locations/facts?status=switch-forbidden');
+  const show = formData.get('showLocalFacts') === 'on';
+  try {
+    await payload.updateGlobal({
+      data: { showLocalFacts: show } as never,
+      overrideAccess: false,
+      slug: SITE_SETTINGS_SLUG as never,
+      user,
+    });
+  } catch (error) {
+    console.error('[local-facts] switch save failed', error);
+    redirect('/locations/facts?status=switch-failed');
+  }
+  redirect(`/locations/facts?status=${show ? 'switch-on' : 'switch-off'}`);
+}
+
 function statusMessage(status?: string, count?: string): { text: string; tone: 'error' | 'success' } | null {
+  if (status === 'switch-on') return { text: 'Local facts will show on the website from the next deploy or release.', tone: 'success' };
+  if (status === 'switch-off') return { text: 'Local facts will be hidden on the website from the next deploy or release.', tone: 'success' };
+  if (status === 'switch-forbidden') return { text: 'Only an admin can turn local facts on or off.', tone: 'error' };
+  if (status === 'switch-failed') return { text: 'The CMS could not save the switch. Try again in a minute.', tone: 'error' };
   if (status === 'saved') {
     const saved = Number(count) || 0;
     return {
@@ -289,6 +320,7 @@ export default async function LocalFactsPage({ searchParams }: PageProps) {
   const venueOnly = isVenueManager(user);
   const canApprove = !venueOnly;
   const canCreate = user?.role === 'admin';
+  const [shown, canSwitch] = await Promise.all([localFactsShown(payload), canChangeSwitch(payload, user)]);
 
   const result = await payload.find({
     collection: LOCAL_FACTS_COLLECTION as never,
@@ -319,6 +351,26 @@ export default async function LocalFactsPage({ searchParams }: PageProps) {
       </PageIntro>
 
       <section className={styles.workspace}>
+        <section aria-labelledby="facts-switch-title" className={styles.switchPanel}>
+          <div>
+            <h2 id="facts-switch-title">{shown ? 'Local facts are shown on the website' : 'Local facts are hidden on the website'}</h2>
+            <p>
+              {shown
+                ? 'Venue pages show the Visiting section and the parking and getting-here questions.'
+                : 'Fill them in and approve them here first. Venue pages ignore them until an admin turns them on.'}{' '}
+              Takes effect at the next deploy or release.
+            </p>
+          </div>
+          {canSwitch ? (
+            <form action={setLocalFactsShown} className={styles.switchForm}>
+              <label>
+                <input defaultChecked={shown} name="showLocalFacts" type="checkbox" />
+                <span>Show local facts on the website</span>
+              </label>
+              <button type="submit">Save</button>
+            </form>
+          ) : null}
+        </section>
         {error ? (
           <section className={styles.error} role="alert">
             <strong>Nothing was saved.</strong> {errorVenue ? `${errorVenue}: ` : ''}
@@ -342,7 +394,9 @@ export default async function LocalFactsPage({ searchParams }: PageProps) {
               <span>
                 {venueOnly
                   ? 'Time Mission approves changes before they go live.'
-                  : 'Shown on the venue page after the next deploy. Blank facts are left off.'}
+                  : shown
+                    ? 'Shown on the venue page after the next deploy. Blank facts are left off.'
+                    : 'Saved facts stay off the website until local facts are turned on.'}
               </span>
               <button type="submit">Save changes</button>
             </footer>
