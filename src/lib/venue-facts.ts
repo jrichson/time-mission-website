@@ -40,7 +40,7 @@ export function venueFactsSectionHtml(location: LocationRecord): string {
     const items = FACT_ORDER.filter((name) => factText(location, name))
         .map(
             (name) => `
-                <div class="local-facts-item">
+                <div class="local-facts-item local-facts-item--${name}">
                     <dt data-i18n-fact>${escapeHtml(factCopy(name))}</dt>
                     <dd data-i18n-fact>${escapeHtml(factText(location, name))}</dd>
                 </div>`,
@@ -48,12 +48,13 @@ export function venueFactsSectionHtml(location: LocationRecord): string {
         .join('');
     const directions = location.mapUrl
         ? `
-            <p class="local-venue-links"><a href="${escapeHtml(location.mapUrl)}" target="_blank" rel="noopener noreferrer" data-i18n-fact>${escapeHtml(factCopy('directions'))}</a></p>`
+            <p class="venue-facts-actions"><a class="venue-facts-directions" href="${escapeHtml(location.mapUrl)}" target="_blank" rel="noopener noreferrer"><span data-i18n-fact>${escapeHtml(factCopy('directions'))}</span></a></p>`
         : '';
     return `
     <section class="local-venue venue-facts" id="visiting" aria-labelledby="${titleId}">
         <div class="local-venue-inner">
             <h2 class="local-venue-title" id="${titleId}" data-i18n-fact>${escapeHtml(factCopy('heading', location.name))}</h2>
+            <p class="venue-facts-intro" data-i18n-fact>${escapeHtml(factCopy('intro'))}</p>
             <dl class="local-facts">${items}
             </dl>${directions}
         </div>
