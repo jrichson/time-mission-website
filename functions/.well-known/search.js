@@ -11,6 +11,7 @@ import {
   usageMarkdown,
 } from '../_shared/agent-search.mjs';
 import { EMBEDDING_DIMS, embedQuery, hybridSearch } from '../_shared/agent-search-semantic.mjs';
+import { logSearch } from '../_shared/agent-search-log.mjs';
 
 const ALLOWED_METHODS = 'GET, HEAD, QUERY, OPTIONS';
 const MAX_BODY_BYTES = 4096;
@@ -145,7 +146,9 @@ export async function onRequest(context) {
   // unavailable the search answers with keyword results alone.
   const vectors = await loadVectors(context, index);
   const queryVector = vectors ? await embedQuery(context.env?.AI, q) : null;
-  const results = hybridSearch(index, q, { vectors, queryVector, limit: clampLimit(params.limit), lang });
+  const diagnostics = {};
+  const results = hybridSearch(index, q, { vectors, queryVector, limit: clampLimit(params.limit), lang, diagnostics });
+  if (method !== 'HEAD') logSearch(context, { query: q, lang, results, diagnostics });
   const body = formatResultsMarkdown(q, results);
   return markdown(method === 'HEAD' ? null : body);
 }
