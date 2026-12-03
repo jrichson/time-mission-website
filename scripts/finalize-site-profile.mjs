@@ -191,11 +191,23 @@ function localizeStructuredData(html, locale, canonicalPath) {
   const translations = pageTranslationsFor(pageI18n, locale, context);
   const preservedSourceTerms = preservedSourceTermsFor(pageI18n, locale, context);
   const facts = factMapFor(locale);
+  // A venue group page can answer one question with two facts side by side; the page
+  // translates each, so the markup does too.
+  const factsLongestFirst = [...facts.entries()].sort(([a], [b]) => b.length - a.length);
+  const fromFactParts = (text) => {
+    let out = text;
+    for (const [english, translated] of factsLongestFirst) {
+      if (english.length > 20 && out.includes(english)) out = out.split(english).join(translated);
+    }
+    return out !== text ? out : null;
+  };
   const translate = (value) => {
-    const fromFacts = facts.get(normalizePageCopy(value));
+    const normalized = normalizePageCopy(value);
+    const fromFacts = facts.get(normalized);
     if (fromFacts) return fromFacts;
-    const translated = effectivePageTranslation(translations, preservedSourceTerms, normalizePageCopy(value));
-    return typeof translated === 'string' && translated.trim() ? translated : value;
+    const translated = effectivePageTranslation(translations, preservedSourceTerms, normalized);
+    if (typeof translated === 'string' && translated.trim()) return translated;
+    return fromFactParts(normalized) ?? value;
   };
 
   function localizeValue(value) {

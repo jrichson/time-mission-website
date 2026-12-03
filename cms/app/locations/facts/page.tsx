@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { redirect } from 'next/navigation';
 
 import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
@@ -237,8 +238,16 @@ function VenueFacts({
         {TEXT_FACTS.map((fact) => {
           const group = doc?.[fact.name] ?? {};
           const missing = languages.filter((language) => group?.text && !group?.[language.code as 'es']).length;
+          const firstGroupFact = TEXT_FACTS.find((candidate) => 'forGroups' in candidate)?.name === fact.name;
           return (
-            <fieldset className={styles.fact} key={fact.name}>
+            <Fragment key={fact.name}>
+            {firstGroupFact ? (
+              <p className={styles.groupFactsIntro}>
+                <strong>For the group pages.</strong> These answer the lines the national group pages leave as
+                &ldquo;varies by location&rdquo;, on every group page where they fit.
+              </p>
+            ) : null}
+            <fieldset className={styles.fact}>
               <legend>{fact.label}</legend>
               <label>
                 <span className={styles.visuallyHidden}>{fact.label} in English</span>
@@ -279,6 +288,7 @@ function VenueFacts({
                 </div>
               </details>
             </fieldset>
+            </Fragment>
           );
         })}
 

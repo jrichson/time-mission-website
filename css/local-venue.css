@@ -1,4 +1,5 @@
-/* Venue-specific blocks: the local answer, "Visiting <venue>" facts, and local questions.
+/* Venue-specific blocks: "Visiting <venue>" facts and, on venue group pages, the facts
+   strip under the heading, the page note and "Getting to <venue>".
    Used on /<venue>, /<venue>/groups and /<venue>/groups/<type>. */
 
 .hero-title .hero-title-venue {
@@ -9,36 +10,23 @@
     color: var(--white-soft);
 }
 
-.local-answer,
 .local-venue,
-.local-questions,
 .local-more {
     padding: var(--space-section-y-tight) var(--space-page-inline);
     background: var(--black);
 }
 
-.local-answer-inner,
 .local-venue-inner,
-.local-questions-inner,
 .local-more-inner {
     max-width: 57.5rem;
     margin: 0 auto;
 }
 
-.local-answer-inner {
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    padding: 2.5rem 0;
-}
-
-.local-answer .section-badge,
 .local-venue .section-badge {
     margin-bottom: 1rem;
 }
 
-.local-answer h2,
 .local-venue-title,
-.local-questions h2,
 .local-more h2 {
     font-family: var(--display);
     font-size: clamp(2rem, 4vw, 3rem);
@@ -48,7 +36,6 @@
     margin: 0 0 1rem;
 }
 
-.local-answer-lead,
 .local-venue-summary {
     color: var(--white-soft);
     font-size: 1.0625rem;
@@ -65,7 +52,6 @@
 }
 
 .local-facts-item,
-.local-questions-item,
 .local-more-item,
 .local-venue-contact-block {
     background: var(--surface);
@@ -87,7 +73,6 @@
 }
 
 .local-facts dd,
-.local-questions-item p,
 .local-more-item p {
     margin: 0;
     color: var(--copy-bright);
@@ -149,7 +134,6 @@
     color: var(--white);
 }
 
-.local-questions-list,
 .local-more-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
@@ -157,7 +141,6 @@
     margin-top: 1.5rem;
 }
 
-.local-questions-item h3,
 .local-more-item h3 {
     font-family: var(--body);
     font-size: 1.0625rem;
@@ -325,57 +308,91 @@
     }
 }
 
-/* Local group pages: the venue's size line and "Why groups pick <venue>" points. */
-.local-answer-size {
-    margin: 1rem 0 0;
-    color: var(--orange-light);
-    font-weight: 600;
+/* Venue group pages: landmark, address and phone under the heading. */
+.local-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1.25rem 0 1.5rem;
 }
 
-.local-points {
-    padding: 0 var(--space-page-inline) var(--space-section-y-tight);
+.local-strip-item {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid rgba(255, 107, 44, 0.55);
+    border-radius: 999px;
+    background: rgba(255, 107, 44, 0.12);
+    color: var(--white);
+    font-size: 0.9rem;
+    line-height: 1.3;
+    text-decoration: none;
+}
+
+a.local-strip-item {
+    min-height: var(--target-min);
+}
+
+a.local-strip-item:hover,
+a.local-strip-item:focus-visible {
+    background: rgba(255, 107, 44, 0.22);
+}
+
+/* The page's note, under the hero. */
+.local-note {
+    padding: var(--space-section-y-tight) var(--space-page-inline) 0;
     background: var(--black);
 }
 
-.local-points-inner {
-    max-width: 57.5rem;
+.local-note-inner {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem;
+    border-left: 3px solid var(--orange);
+    background: var(--surface);
+    border-radius: 0 0.75rem 0.75rem 0;
+}
+
+.local-note-label {
+    margin: 0 0 0.375rem;
+    color: var(--orange-light);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.local-note-text {
+    margin: 0;
+    color: var(--white);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+}
+
+/* "Getting to <venue>" before the call to action on group type pages. */
+.local-getting-here {
+    padding: var(--space-section-y-tight) var(--space-page-inline);
+    background: var(--black);
+}
+
+.local-getting-here-inner {
+    max-width: 46rem;
     margin: 0 auto;
 }
 
-.local-points h2 {
+.local-getting-here h2 {
     font-family: var(--display);
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
-    line-height: 1.1;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    line-height: 1.05;
     letter-spacing: 0.02em;
     color: var(--white);
-    margin: 0 0 1.25rem;
+    margin: 0 0 0.75rem;
 }
 
-.local-points-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: 1rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.local-points-list li {
-    position: relative;
-    padding: 1.25rem 1.25rem 1.25rem 3.25rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
+.local-getting-here p {
+    margin: 0 0 0.5rem;
     color: var(--copy-bright);
-    line-height: 1.6;
-}
-
-.local-points-list li::before {
-    content: "";
-    position: absolute;
-    top: 1.375rem;
-    left: 1.25rem;
-    width: 1.25rem;
-    height: 1.25rem;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8a50' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    line-height: 1.65;
 }

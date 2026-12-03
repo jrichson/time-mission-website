@@ -4,7 +4,7 @@
 import { lexicalPlainText } from './blog-authoring';
 import { FACT_LANGUAGES, TEXT_FACTS } from './local-facts.js';
 import { groupPagePhoto } from './group-page-photos.js';
-import { MAX_POINTS, MAX_QUESTIONS, groupPageLabel } from './local-group-pages.js';
+import { groupPageLabel } from './local-group-pages.js';
 import { LOCATION_DETAIL_OPTIONS, LOCATION_HOUR_DAYS } from './location-details-options.js';
 
 export const REVIEW_COLLECTIONS = [
@@ -149,18 +149,10 @@ function translatedBox(label: string, group: unknown): Array<[string, string]> {
 
 function localGroupPageFields(doc: Doc): Array<[string, string]> {
   const data = record(doc);
-  const points = rows(data.points);
-  const questions = rows(data.questions);
   return [
     ['Approved', text(data.published)],
-    ...translatedBox('Intro', data.intro),
-    ...Array.from({ length: MAX_POINTS }, (_, index) => translatedBox(`Point ${index + 1}`, points[index]?.point)).flat(),
-    ...Array.from({ length: MAX_QUESTIONS }, (_, index) => [
-      ...translatedBox(`Question ${index + 1}`, questions[index]?.question),
-      ...translatedBox(`Answer ${index + 1}`, questions[index]?.answer),
-    ]).flat(),
+    ...translatedBox('Note', data.note),
     ['Hero photo', groupPagePhoto(data.heroPhoto)?.label ?? text(data.heroPhoto)],
-    ['Largest group', text(data.maxGroupSize)],
   ];
 }
 

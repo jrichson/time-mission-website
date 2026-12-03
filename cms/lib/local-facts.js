@@ -1,7 +1,9 @@
 // Local facts: short, venue-specific visitor facts (where it is, parking,
 // getting there, who comes, a local tip, nearby towns). The public site shows
 // them in a "Visiting <venue>" section and FAQ answers on the venue page, and
-// uses the landmark and nearby towns in its search data.
+// uses the landmark and nearby towns in its search data. The group facts
+// (largest group, food & cake, event space) answer the "varies by location"
+// lines on the venue's group pages.
 //
 // Each text fact has English plus optional translations for the languages the
 // venue's site is published in. A blank translation shows the English.
@@ -53,6 +55,25 @@ export const TEXT_FACTS = [
     name: 'localTip',
     label: 'Local tip',
     example: 'Make a night of it with dinner at the restaurants by the entrance.',
+  },
+  // For the group pages: each answers a "varies by location" line there.
+  {
+    name: 'largestGroup',
+    label: 'Largest group',
+    example: 'Groups of up to 60 can play at once, and full-venue buyouts take up to 120.',
+    forGroups: true,
+  },
+  {
+    name: 'foodAndCake',
+    label: 'Food & cake',
+    example: 'Pizza and drinks can be added to any party. You are welcome to bring a cake.',
+    forGroups: true,
+  },
+  {
+    name: 'eventSpace',
+    label: 'Party or event space',
+    example: 'A private party room seats up to 30 for cake and food before or after you play.',
+    forGroups: true,
   },
 ];
 

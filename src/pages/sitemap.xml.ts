@@ -56,8 +56,9 @@ export const GET: APIRoute = async () => {
         addLocalizedUrls(canonicalPath);
     }
 
-    // Venue group pages approved in the CMS (the shared copies other venues serve are not listed).
+    // Venue group pages that are their own page for Google. The rest name the national page as canonical.
     for (const entry of localGroupPageEntries()) {
+        if (!entry.indexable) continue;
         const location = allLocations.find(({ slug }) => slug === entry.slug);
         if (location && isInternalLocation(location, activeSiteProfile)) addLocalizedUrls(entry.path);
     }
