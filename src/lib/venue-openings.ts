@@ -1,4 +1,5 @@
 import type { LocationRecord } from '../data/locations';
+import { locationPricesHtml, locationRatingHtml } from './location-page-copy';
 import { isInternalLocation, activeSiteProfile } from './site-profile';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -23,9 +24,9 @@ export function venueOpenings(locations: LocationRecord[]): LocationRecord[] {
 }
 
 /**
- * The About page's dated list of openings. Empty on a site whose venues have no dates
- * (the EU site today), so the section is simply absent there. Place names are not
- * translated; dates and the fixed wording are.
+ * The About page's dated list of openings. Empty on a site whose venues
+ * have no dates (the EU site today), so the section is simply absent there. Place names
+ * are not translated; dates, the fixed wording and the paragraphs are.
  */
 export function venueOpeningsSectionHtml(locations: LocationRecord[]): string {
     const venues = venueOpenings(locations);
@@ -56,4 +57,28 @@ ${items}
         </div>
     </section>
 `;
+}
+
+/**
+ * One block per open venue for the About page: its name, its own paragraph (address,
+ * landmark, team size, session lengths), live Google rating and ticket prices. All start
+ * hidden; js/venue-about.js shows only the block for the venue in the URL, so /dallas/about
+ * shows Dallas and the plain /about shows none.
+ */
+export function venueAboutSectionsHtml(locations: LocationRecord[]): string {
+    return venueOpenings(locations)
+        .map((location) => {
+            const intro = location.pageIntro?.trim();
+            const rating = locationRatingHtml(location);
+            const prices = locationPricesHtml(location);
+            if (!intro && !rating && !prices) return '';
+            return `
+    <section class="venue-about" data-tm-venue-about="${escapeHtml(location.slug)}" hidden>
+        <div class="venue-about-inner">
+            <h2 class="section-title" data-page-i18n="ignore">${escapeHtml(location.name)}</h2>
+${intro ? `            <p class="venue-about-intro">${escapeHtml(intro)}</p>\n` : ''}${rating}${prices}        </div>
+    </section>
+`;
+        })
+        .join('');
 }

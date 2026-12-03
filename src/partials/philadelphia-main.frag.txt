@@ -44,10 +44,10 @@
         <div class="welcome-content reveal">
             <div class="section-badge">ABOUT US</div>
             <h2 class="section-title">WHAT IS TIME MISSION?</h2>
-{{LOCATION_INTRO}}            <p class="welcome-text">
+            <p class="welcome-text">
                 Step into a real-life video game where behind every door is a new surprise. One ticket unlocks every mission, so race the clock to play them all or run your favorites over and over. Built for every age 6 to 106 and every skill level. Game&nbsp;on!
             </p>
-{{LOCATION_RATING}}{{LOCATION_PRICES}}            <a href="/about" class="btn-secondary welcome-learn-desktop u-mt-lg">Learn About Time Mission</a>
+            <a href="/about" class="btn-secondary welcome-learn-desktop u-mt-lg">Learn About Time Mission</a>
         </div>
     </section>
 

@@ -11,15 +11,22 @@
     function initMinutesCycler() {
         var minutesEl = document.getElementById('minutesCounter');
         if (!minutesEl) return;
+        if (prefersReducedMotion()) {
+            minutesEl.textContent = '60–120';
+            return;
+        }
         var minuteValues = [60, 90, 120];
         var minuteIndex = 0;
         var timer = null;
 
         function cycleMinutes() {
+            if (widgets.motionIsPaused()) return;
             minutesEl.classList.add('fade-out');
             setTimeout(function () {
-                minuteIndex = (minuteIndex + 1) % minuteValues.length;
-                minutesEl.textContent = minuteValues[minuteIndex];
+                if (!widgets.motionIsPaused()) {
+                    minuteIndex = (minuteIndex + 1) % minuteValues.length;
+                    minutesEl.textContent = minuteValues[minuteIndex];
+                }
                 minutesEl.classList.remove('fade-out');
             }, 400);
         }
@@ -63,6 +70,7 @@
         }
 
         function addPoints() {
+            if (widgets.motionIsPaused()) return;
             var value = hitValues[hitIndex % hitValues.length];
             hitIndex++;
             currentScore += value;
@@ -81,6 +89,7 @@
             var startTime = performance.now();
 
             function tick(now) {
+                if (widgets.motionIsPaused()) return;
                 var elapsed = now - startTime;
                 var progress = Math.min(elapsed / duration, 1);
                 var eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic

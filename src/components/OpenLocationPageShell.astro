@@ -50,6 +50,5 @@ const isTemporarilyClosed = cityPage.location.status === 'temporarily-closed';
     <Fragment slot="after-site-scripts">
         {isTemporarilyClosed && <script is:inline src="/js/temporary-closure-notice.js?v=1"></script>}
         <PageWidgetsScripts pageInit={cityPage.pageInit} />
-        <script defer is:inline src="/js/venue-rating.js?v=2"></script>
     </Fragment>
 </SiteLayout>

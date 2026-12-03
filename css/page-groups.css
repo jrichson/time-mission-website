@@ -192,7 +192,7 @@
             align-items: center;
             gap: 0.5rem;
             background: var(--gradient-primary);
-            color: var(--white);
+            color: var(--black);
             padding: 1rem 2rem;
             border-radius: 100px;
             font-family: var(--tech);
@@ -597,7 +597,7 @@
             padding: 0.65rem 1.1rem;
             border-radius: 100px;
             background: var(--gradient-primary);
-            color: var(--white);
+            color: var(--black);
             font-family: var(--tech);
             font-size: 0.7rem;
             font-weight: 400;
@@ -617,6 +617,7 @@
         }
 
         .event-type-cta.ghost {
+            color: var(--white);
             background: rgba(0, 0, 0, 0.5);
             border: 1.5px solid rgba(255, 255, 255, 0.5);
             backdrop-filter: blur(6px);

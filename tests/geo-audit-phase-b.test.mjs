@@ -8,7 +8,6 @@ import { LOCATION_LANDMARK_TITLES_SNAPSHOT } from '../cms/migration-data/2026120
 import { visibleFaqSections } from '../src/lib/faq';
 import {
     applyLocationPageCopy,
-    locationIntroHtml,
     locationPageFaqItems,
     locationPageH1,
 } from '../src/lib/location-page-copy';
@@ -56,7 +55,7 @@ describe('venue titles', () => {
     });
 });
 
-describe('venue H1 and opening paragraph', () => {
+describe('venue H1 and About page paragraph', () => {
     it.each(LANDMARK_VENUES)('%s has an H1 with the brand, city and landmark', (slug) => {
         const location = bySlug(slug);
         const h1 = locationPageH1(location, 'Now Open');
@@ -85,14 +84,9 @@ describe('venue H1 and opening paragraph', () => {
         expect(new Set(intros).size).toBe(intros.length);
     });
 
-    it.each(COMING_SOON)('%s keeps the default H1 and shows no paragraph', (slug) => {
+    it.each(COMING_SOON)('%s keeps the default H1', (slug) => {
         const location = bySlug(slug);
         expect(locationPageH1(location, 'Coming Soon')).toBe(`${location.shortName} — 25+ Interactive Mission Rooms Coming Soon.`);
-        expect(locationIntroHtml(location)).toBe('');
-    });
-
-    it('shows no paragraph for a venue that has one but is not open', () => {
-        expect(locationIntroHtml({ ...bySlug('houston'), status: 'coming-soon' })).toBe('');
     });
 
     it('fills every token in each venue partial', () => {
@@ -103,7 +97,7 @@ describe('venue H1 and opening paragraph', () => {
         };
         for (const [slug, partial] of Object.entries(partials)) {
             const { html } = applyLocationPageCopy(read(`src/partials/${partial}-main.frag.txt`), bySlug(slug), 'Now Open');
-            expect(html).not.toMatch(/\{\{LOCATION_(H1|INTRO|FAQ_ITEMS)\}\}/);
+            expect(html).not.toMatch(/\{\{LOCATION_(H1|FAQ_ITEMS)\}\}/);
             expect(html.match(/<h1/g)).toHaveLength(1);
         }
     });

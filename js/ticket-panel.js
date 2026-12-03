@@ -9,6 +9,8 @@
     var ticketPlayersInfo = document.getElementById('ticketPlayersInfo');
     var pageLocation   = (document.body && document.body.dataset.location) || '';
     var lastFocusedBeforePanel = null;
+    var restoreBackground;
+    var previousOverflow;
 
     if (!ticketPanel || !ticketLocSel) return;
 
@@ -102,6 +104,8 @@
             lastFocusedBeforePanel = document.activeElement && document.activeElement !== document.body
                 ? document.activeElement
                 : null;
+            previousOverflow = document.body.style.overflow;
+            restoreBackground = window.TMA11y.inertOutside(ticketPanel);
         }
         var context = getLocationContext();
         var current = context && typeof context.getCurrent === 'function' ? context.getCurrent() : null;
@@ -115,11 +119,9 @@
         ticketPanel.classList.add('active');
         if (ticketOverlay) ticketOverlay.classList.add('active');
         document.body.style.overflow = 'hidden';
-        window.requestAnimationFrame(function () {
-            if (!ticketPanel.classList.contains('ticket-panel--briq') && ticketClose && typeof ticketClose.focus === 'function') {
-                ticketClose.focus({ preventScroll: true });
-            }
-        });
+        if (!ticketPanel.classList.contains('ticket-panel--briq') && ticketClose) {
+            ticketClose.focus({ preventScroll: true });
+        }
         if (window.TMAnalytics && typeof window.TMAnalytics.track === 'function') {
             window.TMAnalytics.track('ticket_panel_open', {
                 location_slug: ticketLocSel ? ticketLocSel.value : '',
@@ -128,6 +130,7 @@
     }
 
     function closeTicketPanel() {
+        if (!restoreBackground) return;
         if (window.TMBooking && typeof window.TMBooking.closeBriqWidget === 'function') {
             window.TMBooking.closeBriqWidget();
         } else {
@@ -135,7 +138,9 @@
         }
         ticketPanel.classList.remove('active');
         if (ticketOverlay) ticketOverlay.classList.remove('active');
-        document.body.style.overflow = '';
+        restoreBackground();
+        restoreBackground = null;
+        document.body.style.overflow = previousOverflow;
         var restoreTarget = lastFocusedBeforePanel;
         lastFocusedBeforePanel = null;
         if (restoreTarget && document.contains(restoreTarget) && typeof restoreTarget.focus === 'function') {
@@ -170,7 +175,10 @@
     if (ticketOverlay) ticketOverlay.addEventListener('click', closeTicketPanel);
     ticketLocSel.addEventListener('change', syncPlayersInfo);
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && ticketPanel.classList.contains('active')) closeTicketPanel();
+        if (e.key === 'Escape' && !e.defaultPrevented && ticketPanel.classList.contains('active')) {
+            e.preventDefault();
+            closeTicketPanel();
+        }
     });
 
     var ctx = getLocationContext();

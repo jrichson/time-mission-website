@@ -7,9 +7,10 @@ import { formatPrice, priceBasisNote, venuePrices } from './venue-prices';
 import { venueFactFaqItems, withVenueFactsSection } from './venue-facts';
 
 /**
- * Copy on a venue page that comes from the location record: the H1, the local opening
- * paragraph, ticket prices, the Google rating line and the FAQ block. Both page shells and the FAQ markup read it from here,
- * so the visible page and its JSON-LD cannot drift apart.
+ * Copy that comes from the location record: the venue page's H1 and FAQ block, and the
+ * ticket prices and Google rating line the About page shows for each venue. Both venue
+ * page shells and the FAQ markup read it from here, so the visible page and its JSON-LD
+ * cannot drift apart.
  */
 
 export interface LocationFaqItem {
@@ -30,13 +31,6 @@ function escapeHtml(value: string): string {
 /** The venue's stored H1, or the shared partial's default for venues without one. */
 export function locationPageH1(location: LocationRecord, statusLabel: string): string {
     return location.pageH1?.trim() || `${location.shortName} — 25+ Interactive Mission Rooms ${statusLabel}.`;
-}
-
-/** The opening paragraph as HTML. Empty for venues that are not open or have no paragraph. */
-export function locationIntroHtml(location: LocationRecord): string {
-    const intro = location.pageIntro?.trim();
-    if (!intro || location.status !== 'open') return '';
-    return `            <p class="welcome-text welcome-local-intro">${escapeHtml(intro)}</p>\n`;
 }
 
 /**
@@ -135,9 +129,8 @@ export function locationFaqItemsHtml(items: LocationFaqItem[]): string {
 export const LOCATION_FAQ_ITEMS_TOKEN = '{{LOCATION_FAQ_ITEMS}}';
 
 /**
- * Fills the tokens for the H1, opening paragraph and FAQ block. A partial without the
- * FAQ token keeps its hand-written questions, and returns no items so no FAQ markup is
- * generated for it.
+ * Fills the tokens for the H1 and FAQ block. A partial without the FAQ token keeps its
+ * hand-written questions, and returns no items so no FAQ markup is generated for it.
  */
 export function applyLocationPageCopy(
     html: string,
@@ -149,9 +142,6 @@ export function applyLocationPageCopy(
         faqItems,
         html: withVenueFactsSection(html, location)
             .replaceAll('{{LOCATION_H1}}', escapeHtml(locationPageH1(location, statusLabel)))
-            .replaceAll('{{LOCATION_INTRO}}', locationIntroHtml(location))
-            .replaceAll('{{LOCATION_PRICES}}', locationPricesHtml(location))
-            .replaceAll('{{LOCATION_RATING}}', locationRatingHtml(location))
             .replaceAll(LOCATION_FAQ_ITEMS_TOKEN, locationFaqItemsHtml(faqItems)),
     };
 }

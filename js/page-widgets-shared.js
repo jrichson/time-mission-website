@@ -7,6 +7,10 @@
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
+    function motionIsPaused() {
+        return prefersReducedMotion() || document.documentElement.classList.contains('motion-paused');
+    }
+
     function shouldLimitAutoplayMedia() {
         var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
         var effectiveType = connection && typeof connection.effectiveType === 'string'
@@ -58,6 +62,7 @@
     }
 
     widgets.prefersReducedMotion = prefersReducedMotion;
+    widgets.motionIsPaused = motionIsPaused;
     widgets.shouldLimitAutoplayMedia = shouldLimitAutoplayMedia;
     widgets.runAfterFirstPaint = runAfterFirstPaint;
     widgets.runWhenVisible = runWhenVisible;

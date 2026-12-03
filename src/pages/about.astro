@@ -4,11 +4,13 @@ import { definePage } from '../lib/define-page';
 import aboutMain from '../partials/about-main.frag.txt?raw';
 import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
 import { allLocations } from '../data/locations';
-import { venueOpeningsSectionHtml } from '../lib/venue-openings';
+import { venueAboutSectionsHtml, venueOpeningsSectionHtml } from '../lib/venue-openings';
 
 const ld = serializeGraph(buildSimpleGraph());
 const page = definePage({ canonicalPath: '/about' });
-const aboutHtml = aboutMain.replace('{{VENUE_OPENINGS}}', venueOpeningsSectionHtml(allLocations));
+const aboutHtml = aboutMain
+    .replace('{{VENUE_ABOUT}}', venueAboutSectionsHtml(allLocations))
+    .replace('{{VENUE_OPENINGS}}', venueOpeningsSectionHtml(allLocations));
 ---
 
 <SiteLayout
@@ -24,13 +26,14 @@ const aboutHtml = aboutMain.replace('{{VENUE_OPENINGS}}', venueOpeningsSectionHt
             type="image/webp"
             fetchpriority="high"
         />
-        <link rel="stylesheet" href="/css/page-about.css?v=2" />
+        <link rel="stylesheet" href="/css/page-about.css?v=3" />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={ld}></script>
     </Fragment>
     <div set:html={aboutHtml} />
     <Fragment slot="after-site-scripts">
-        <script is:inline defer src="/js/page-about-after.js?v=1"></script>
+        <script is:inline defer src="/js/page-about-after.js?v=2"></script>
+        <script is:inline defer src="/js/venue-about.js?v=1"></script>
     </Fragment>
 </SiteLayout>

@@ -78,6 +78,10 @@
         }
 
         whenHeroVideoMayStart(function () {
+            if (shouldLimitAutoplayMedia()) {
+                heroVideoEl.autoplay = false;
+                return;
+            }
             heroVideoEl.querySelectorAll('source[data-src]').forEach(function (source) {
                 if (source.hasAttribute('data-media') && !source.hasAttribute('media')) {
                     source.setAttribute('media', source.getAttribute('data-media'));

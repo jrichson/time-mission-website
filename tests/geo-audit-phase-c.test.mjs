@@ -11,8 +11,9 @@ import {
     priceSourceFor,
     rollerSessionPrices,
 } from '../scripts/lib/venue-prices.mjs';
-import { applyLocationPageCopy, locationPricesHtml, locationRatingHtml } from '../src/lib/location-page-copy';
+import { locationPricesHtml, locationRatingHtml } from '../src/lib/location-page-copy';
 import { localBusinessNode } from '../src/lib/schema/localBusiness';
+import { venueAboutSectionsHtml, venueOpenings, venueOpeningsSectionHtml } from '../src/lib/venue-openings';
 import { ticketPriceMarkdown, venuePrices } from '../src/lib/venue-prices';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -112,7 +113,7 @@ describe('stored prices', () => {
     });
 });
 
-describe('prices on the venue page', () => {
+describe('ticket prices', () => {
     it('shows one row per stored session and the stored date', () => {
         const location = bySlug('houston');
         const prices = venuePrices(location);
@@ -164,17 +165,28 @@ describe('prices on the venue page', () => {
         expect(ticketPriceMarkdown([{ slug: 'no-such-venue', status: 'open', shortName: 'Nowhere' }])).toEqual([]);
     });
 
-    it('fills the price and rating tokens in every venue partial', () => {
-        expect(applyLocationPageCopy(read('src/partials/antwerp-main.frag.txt'), bySlug('antwerp'), 'Now Open').html).toContain('€28.00');
-        for (const partial of ['philadelphia', 'west-nyack', 'mount-prospect', 'lincoln', 'manassas', 'houston']) {
-            const raw = read(`src/partials/${partial}-main.frag.txt`);
-            expect(raw).toContain('{{LOCATION_RATING}}{{LOCATION_PRICES}}');
-            expect(applyLocationPageCopy(raw, bySlug(partial), 'Now Open').html).not.toMatch(/\{\{LOCATION_(RATING|PRICES)\}\}/);
+    it('keeps the venue paragraph, prices and rating off the venue pages', () => {
+        for (const partial of ['antwerp', 'philadelphia', 'west-nyack', 'mount-prospect', 'lincoln', 'manassas', 'houston']) {
+            expect(read(`src/partials/${partial}-main.frag.txt`)).not.toMatch(/\{\{LOCATION_(INTRO|RATING|PRICES)\}\}/);
         }
+    });
+
+    it('gives each open venue a hidden About page block with its paragraph, rating line and prices', () => {
+        const html = venueAboutSectionsHtml(locations);
+        for (const location of venueOpenings(locations)) {
+            const start = html.indexOf(`data-tm-venue-about="${location.slug}" hidden`);
+            expect(start).toBeGreaterThan(-1);
+            const block = html.slice(start, html.indexOf('</section>', start));
+            if (location.pageIntro) expect(block).toContain(location.pageIntro.replace(/&/g, '&amp;'));
+            if (location.googleMapsUrl) expect(block).toContain(`data-tm-venue-rating="${location.slug}"`);
+            if (venuePrices(location)) expect(block).toContain(`data-tm-location-prices="${location.slug}"`);
+        }
+        expect(html).toContain('Time Mission Dallas is at Mockingbird Station');
+        expect(venueOpeningsSectionHtml(locations)).not.toMatch(/data-tm-venue-rating|data-tm-location-prices|Mockingbird Station, 5321/);
     });
 });
 
-describe('rating line on the venue page', () => {
+describe('rating line on the About page', () => {
     it('is hidden, empty and links to the Google profile until the endpoint answers', () => {
         const html = locationRatingHtml(bySlug('houston'));
         expect(html).toContain('data-tm-venue-rating="houston" hidden');

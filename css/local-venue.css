@@ -262,7 +262,7 @@
     padding: 0.875rem 1.75rem;
     border-radius: 999px;
     background: var(--gradient-primary);
-    color: var(--white);
+    color: var(--black);
     font-family: var(--tech);
     font-size: 0.85rem;
     font-weight: 400;
@@ -353,7 +353,7 @@
 
 .local-points-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     gap: 1rem;
     list-style: none;
     margin: 0;

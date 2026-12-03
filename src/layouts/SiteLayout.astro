@@ -162,15 +162,6 @@ const rendersGtmNoscript = activeSiteProfile.consentProfile === 'us_open' && Boo
         <a class="skip-link" href="#main">Skip to main content</a>
         <header role="banner">
             <slot name="nav">
-                <MobileMenu
-                    currentLang={lang}
-                    bookingCtaHref={bookingCtaHref}
-                    bookingCtaLabel={bookingCtaLabel}
-                    bookingCtaIsBookingTrigger={bookingCtaIsBookingTrigger}
-                    bookingCtaI18n={bookingCtaI18n}
-                    bookingCtaSignupFormId={bookingCtaSignupFormId}
-                    bookingCtaRollerCheckout={bookingCtaRollerCheckout}
-                />
                 <SiteNav
                     currentLang={lang}
                     announcementBanner={announcementBanner}
@@ -183,6 +174,15 @@ const rendersGtmNoscript = activeSiteProfile.consentProfile === 'us_open' && Boo
                     locationTicker={tickerLocation?.ticker}
                     locationTickerI18n={locationTickerI18n}
                     tickerEnabled={tickerEnabled}
+                />
+                <MobileMenu
+                    currentLang={lang}
+                    bookingCtaHref={bookingCtaHref}
+                    bookingCtaLabel={bookingCtaLabel}
+                    bookingCtaIsBookingTrigger={bookingCtaIsBookingTrigger}
+                    bookingCtaI18n={bookingCtaI18n}
+                    bookingCtaSignupFormId={bookingCtaSignupFormId}
+                    bookingCtaRollerCheckout={bookingCtaRollerCheckout}
                 />
                 <LocationOverlay currentLang={lang} />
             </slot>

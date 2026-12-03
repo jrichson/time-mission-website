@@ -137,15 +137,15 @@ function externalLinkAttrs(href: string | null | undefined) {
             data-tm-ticker-fallback-behavior={cmsAnnouncementMessage ? fallbackTickerBehavior : undefined}
             data-tm-ticker-fallback-source={cmsAnnouncementMessage ? fallbackTickerSource : undefined}
         >
-            {tickerMessages.map((m) => (
-                <span class="ticker-item">
+            {tickerMessages.map((m, index) => (
+                <span class="ticker-item" aria-hidden={index > 0 ? 'true' : undefined}>
                     {'text' in m ? (
                         <>
                             <span data-i18n={m.textI18n}>{m.text}</span>
                             {m.href && (
                                 <>
                                     <span class="ticker-separator" aria-hidden="true">-</span>
-                                    <a class="ticker-link" href={m.href} data-i18n={m.linkLabelI18n} {...externalLinkAttrs(m.href)}>{m.linkLabel || 'Learn more'}</a>
+                                    <a class="ticker-link" href={m.href} data-i18n={m.linkLabelI18n} tabindex={index > 0 ? -1 : undefined} {...externalLinkAttrs(m.href)}>{m.linkLabel || 'Learn more'}</a>
                                 </>
                             )}
                         </>
@@ -165,7 +165,7 @@ function externalLinkAttrs(href: string | null | undefined) {
 <!-- Navigation -->
 <nav class={`nav${tickerMessages.length > 0 ? '' : ' nav--no-ticker'}`} id="nav">
     <div class="nav-left">
-        <button class="nav-menu-btn" aria-label="Open menu" data-i18n-aria-label="nav.openMenu">
+        <button type="button" class="nav-menu-btn" aria-label="Menu" data-i18n-aria-label="nav.menu" aria-controls="mobileMenu" aria-expanded="false">
             <div class="hamburger">
                 <span></span>
                 <span></span>
@@ -188,7 +188,7 @@ function externalLinkAttrs(href: string | null | undefined) {
 
     <div class="nav-right">
         <LanguageSwitcher currentLang={currentLang} placement="desktop" />
-        <button class="location-btn" id="locationBtn" aria-label="Change location" data-i18n-aria-label="nav.changeLocation">
+        <button type="button" class="location-btn" id="locationBtn" aria-label="Change location" data-i18n-aria-label="nav.changeLocation" aria-controls="locationDropdown" aria-haspopup="dialog">
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                 <circle cx="12" cy="10" r="3"></circle>
