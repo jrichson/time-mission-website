@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 
+import { CharCounters } from '../../../components/CharCounters';
 import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
 import { requireCmsUser, requireVenueArea } from '../../../lib/cms-auth';
 import {
@@ -15,6 +16,7 @@ import {
   noteRepeats,
   noteSimilarity,
   pageLanguagesFor,
+  translatedMaxLength,
 } from '../../../lib/local-group-pages.js';
 import { LOCAL_FACTS_COLLECTION, TEXT_FACTS, normalizeLocalFacts } from '../../../lib/local-facts.js';
 import { localFactsShown } from '../../../lib/site-settings.js';
@@ -262,7 +264,7 @@ function TextBox({
                 <Input
                   defaultValue={box?.[language.code as 'es'] || ''}
                   lang={language.code}
-                  maxLength={maxLength}
+                  maxLength={translatedMaxLength(maxLength)}
                   name={groupKey(id, `${field}.${language.code}`)}
                   {...sizeProps}
                   {...invalidProps(error, id, `${field}.${language.code}`)}
@@ -550,6 +552,7 @@ export default async function GroupPagesPage({ searchParams }: PageProps) {
           <p className={styles.note}>No venues are assigned to you yet.</p>
         )}
       </section>
+      <CharCounters />
     </main>
   );
 }

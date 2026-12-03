@@ -125,7 +125,7 @@ describe('local group page rules', () => {
     expect(plainTextProblem('<b>hi</b>', 50)).toMatch(/plain text/);
     expect(plainTextProblem('See https://example.com', 50)).toMatch(/web addresses/);
     expect(plainTextProblem('www.example.com', 50)).toMatch(/web addresses/);
-    expect(plainTextProblem('x'.repeat(NOTE_MAX_LENGTH + 1), NOTE_MAX_LENGTH)).toMatch(/Keep it under/);
+    expect(plainTextProblem('x'.repeat(NOTE_MAX_LENGTH + 1), NOTE_MAX_LENGTH)).toMatch(/Keep it to 200 characters/);
     expect(plainTextProblem('Free parking at the mall.', 50)).toBeNull();
   });
 

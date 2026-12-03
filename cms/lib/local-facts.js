@@ -10,7 +10,6 @@
 import { LOCATION_DETAIL_OPTIONS } from './location-details-options.js';
 
 export const LOCAL_FACTS_COLLECTION = 'local-facts';
-export const FACT_MAX_LENGTH = 300;
 export const LANDMARK_MAX_LENGTH = 80;
 export const MAX_NEARBY_TOWNS = 12;
 
@@ -33,44 +32,52 @@ export function factLanguagesFor(slug) {
 export const TEXT_FACTS = [
   {
     name: 'where',
+    maxLength: 160,
     label: 'Where it is',
     example: 'Inside the mall on the upper level, next to the food court.',
   },
   {
     name: 'parking',
+    maxLength: 160,
     label: 'Parking',
     example: 'Parking is free in the mall lots.',
   },
   {
     name: 'transit',
+    maxLength: 200,
     label: 'Getting here',
     example: 'Five minutes from the highway. Bus 12 stops at the main entrance.',
   },
   {
     name: 'goodFor',
+    maxLength: 200,
     label: 'Who comes',
     example: 'Families, birthday groups, school trips and work teams from across the area.',
   },
   {
     name: 'localTip',
+    maxLength: 160,
     label: 'Local tip',
     example: 'Make a night of it with dinner at the restaurants by the entrance.',
   },
   // For the group pages: each answers a "varies by location" line there.
   {
     name: 'largestGroup',
+    maxLength: 160,
     label: 'Largest group',
     example: 'Groups of up to 60 can play at once, and full-venue buyouts take up to 120.',
     forGroups: true,
   },
   {
     name: 'foodAndCake',
+    maxLength: 180,
     label: 'Food & cake',
     example: 'Pizza and drinks can be added to any party. You are welcome to bring a cake.',
     forGroups: true,
   },
   {
     name: 'eventSpace',
+    maxLength: 180,
     label: 'Party or event space',
     example: 'A private party room seats up to 30 for cake and food before or after you play.',
     forGroups: true,
@@ -78,6 +85,19 @@ export const TEXT_FACTS = [
 ];
 
 export const TEXT_FACT_NAMES = TEXT_FACTS.map((fact) => fact.name);
+
+// Translations run longer than English (Spanish and French by a quarter or
+// more), so they get 40% more room, rounded up to the next 10.
+export function translatedMaxLength(englishMax) {
+  return Math.ceil((englishMax * 1.4) / 10) * 10;
+}
+
+/** The character limit for one fact in one language ('en' or a translation code). */
+export function factMaxLength(name, language = 'en') {
+  const fact = TEXT_FACTS.find((candidate) => candidate.name === name);
+  if (!fact) throw new Error(`Unknown local fact: ${name}`);
+  return language === 'en' ? fact.maxLength : translatedMaxLength(fact.maxLength);
+}
 
 export function venueLabel(slug) {
   const option = LOCATION_DETAIL_OPTIONS.find((entry) => entry.value === slug);

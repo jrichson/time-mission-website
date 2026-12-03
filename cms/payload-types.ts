@@ -669,7 +669,7 @@ export interface LocalFact {
    */
   landmarkIsInside?: boolean | null;
   /**
-   * One or two short sentences. Example: Inside the mall on the upper level, next to the food court. Leave blank to leave it off the page.
+   * One or two short sentences, up to 160 characters. Example: Inside the mall on the upper level, next to the food court. Leave blank to leave it off the page.
    */
   where?: {
     text?: string | null;
@@ -687,7 +687,7 @@ export interface LocalFact {
     fr?: string | null;
   };
   /**
-   * One or two short sentences. Example: Parking is free in the mall lots. Leave blank to leave it off the page.
+   * One or two short sentences, up to 160 characters. Example: Parking is free in the mall lots. Leave blank to leave it off the page.
    */
   parking?: {
     text?: string | null;
@@ -705,7 +705,7 @@ export interface LocalFact {
     fr?: string | null;
   };
   /**
-   * One or two short sentences. Example: Five minutes from the highway. Bus 12 stops at the main entrance. Leave blank to leave it off the page.
+   * One or two short sentences, up to 200 characters. Example: Five minutes from the highway. Bus 12 stops at the main entrance. Leave blank to leave it off the page.
    */
   transit?: {
     text?: string | null;
@@ -723,7 +723,7 @@ export interface LocalFact {
     fr?: string | null;
   };
   /**
-   * One or two short sentences. Example: Families, birthday groups, school trips and work teams from across the area. Leave blank to leave it off the page.
+   * One or two short sentences, up to 200 characters. Example: Families, birthday groups, school trips and work teams from across the area. Leave blank to leave it off the page.
    */
   goodFor?: {
     text?: string | null;
@@ -741,7 +741,7 @@ export interface LocalFact {
     fr?: string | null;
   };
   /**
-   * One or two short sentences. Example: Make a night of it with dinner at the restaurants by the entrance. Leave blank to leave it off the page.
+   * One or two short sentences, up to 160 characters. Example: Make a night of it with dinner at the restaurants by the entrance. Leave blank to leave it off the page.
    */
   localTip?: {
     text?: string | null;
@@ -759,7 +759,7 @@ export interface LocalFact {
     fr?: string | null;
   };
   /**
-   * One or two short sentences. Example: Groups of up to 60 can play at once, and full-venue buyouts take up to 120. Leave blank to leave it off the page.
+   * One or two short sentences, up to 160 characters. Example: Groups of up to 60 can play at once, and full-venue buyouts take up to 120. Leave blank to leave it off the page.
    */
   largestGroup?: {
     text?: string | null;
@@ -777,7 +777,7 @@ export interface LocalFact {
     fr?: string | null;
   };
   /**
-   * One or two short sentences. Example: Pizza and drinks can be added to any party. You are welcome to bring a cake. Leave blank to leave it off the page.
+   * One or two short sentences, up to 180 characters. Example: Pizza and drinks can be added to any party. You are welcome to bring a cake. Leave blank to leave it off the page.
    */
   foodAndCake?: {
     text?: string | null;
@@ -795,7 +795,7 @@ export interface LocalFact {
     fr?: string | null;
   };
   /**
-   * One or two short sentences. Example: A private party room seats up to 30 for cake and food before or after you play. Leave blank to leave it off the page.
+   * One or two short sentences, up to 180 characters. Example: A private party room seats up to 30 for cake and food before or after you play. Leave blank to leave it off the page.
    */
   eventSpace?: {
     text?: string | null;
@@ -860,7 +860,7 @@ export interface LocalGroupPage {
   needsReview?: boolean | null;
   lastEditedBy?: (number | null) | User;
   /**
-   * Optional. One or two sentences true of this event at this venue that the local facts and the national page do not already say.
+   * Optional. One or two sentences, up to 200 characters, true of this event at this venue that the local facts and the national page do not already say.
    */
   note?: {
     text?: string | null;

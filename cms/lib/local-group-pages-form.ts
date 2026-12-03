@@ -1,6 +1,6 @@
 // Reads one group page from the /locations/groups form and checks it.
 // Kept apart from the page so the rules can be tested.
-import { NOTE_MAX_LENGTH, PAGE_LANGUAGES, pageLanguagesFor, plainTextProblem } from './local-group-pages.js';
+import { NOTE_MAX_LENGTH, PAGE_LANGUAGES, pageLanguagesFor, plainTextProblem, translatedMaxLength } from './local-group-pages.js';
 import { groupPagePhoto } from './group-page-photos.js';
 
 export function groupKey(id: number | string, field: string): string {
@@ -32,7 +32,7 @@ function readBox(
   for (const { code, label: language } of PAGE_LANGUAGES) {
     if (!languages.includes(code)) continue;
     const translated = value(formData, id, `${field}.${code}`);
-    const problem = plainTextProblem(translated, maxLength);
+    const problem = plainTextProblem(translated, translatedMaxLength(maxLength));
     if (problem) return { field: `${field}.${code}`, message: `${label} (${language}): ${problem}`, ok: false };
     if (translated && !english) {
       return { field: `${field}.text`, message: `${label}: add the English too, or clear the ${language}.`, ok: false };
