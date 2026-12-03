@@ -18,6 +18,7 @@ describe('People and access venue manager ticks', () => {
       canEditAnnouncements: false,
       canEditBlog: false,
       canEditBookingLinks: true,
+      canEditGroupPages: false,
       canEditHours: true,
       canEditLocalFacts: false,
     });
@@ -28,6 +29,7 @@ describe('People and access venue manager ticks', () => {
       canEditAnnouncements: true,
       canEditBlog: true,
       canEditBookingLinks: false,
+      canEditGroupPages: false,
       canEditHours: true,
       canEditLocalFacts: false,
     };

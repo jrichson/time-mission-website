@@ -3,15 +3,24 @@
 // label whose text differs between two snapshots.
 import { lexicalPlainText } from './blog-authoring';
 import { FACT_LANGUAGES, TEXT_FACTS } from './local-facts.js';
+import { groupPagePhoto } from './group-page-photos.js';
+import { MAX_POINTS, MAX_QUESTIONS, groupPageLabel } from './local-group-pages.js';
 import { LOCATION_DETAIL_OPTIONS, LOCATION_HOUR_DAYS } from './location-details-options.js';
 
-export const REVIEW_COLLECTIONS = ['location-details', 'local-facts', 'announcement-banners', 'blog-posts'] as const;
+export const REVIEW_COLLECTIONS = [
+  'location-details',
+  'local-facts',
+  'local-group-pages',
+  'announcement-banners',
+  'blog-posts',
+] as const;
 export type ReviewCollection = (typeof REVIEW_COLLECTIONS)[number];
 
 export const REVIEW_COLLECTION_LABELS: Record<ReviewCollection, string> = {
   'announcement-banners': 'Announcement',
   'blog-posts': 'Blog post',
   'local-facts': 'Local facts',
+  'local-group-pages': 'Group page',
   'location-details': 'Venue hours and details',
 };
 
@@ -130,6 +139,31 @@ function localFactsFields(doc: Doc): Array<[string, string]> {
   ];
 }
 
+function translatedBox(label: string, group: unknown): Array<[string, string]> {
+  const data = record(group);
+  return [
+    [label, text(data.text)],
+    ...FACT_LANGUAGES.map(({ code, label: language }): [string, string] => [`${label} (${language})`, text(data[code])]),
+  ];
+}
+
+function localGroupPageFields(doc: Doc): Array<[string, string]> {
+  const data = record(doc);
+  const points = rows(data.points);
+  const questions = rows(data.questions);
+  return [
+    ['Approved', text(data.published)],
+    ...translatedBox('Intro', data.intro),
+    ...Array.from({ length: MAX_POINTS }, (_, index) => translatedBox(`Point ${index + 1}`, points[index]?.point)).flat(),
+    ...Array.from({ length: MAX_QUESTIONS }, (_, index) => [
+      ...translatedBox(`Question ${index + 1}`, questions[index]?.question),
+      ...translatedBox(`Answer ${index + 1}`, questions[index]?.answer),
+    ]).flat(),
+    ['Hero photo', groupPagePhoto(data.heroPhoto)?.label ?? text(data.heroPhoto)],
+    ['Largest group', text(data.maxGroupSize)],
+  ];
+}
+
 function bannerAudience(data: Record<string, unknown>): string {
   if (data.targetScope === 'locations') {
     return `Venues: ${rows(data.targetLocations).map((row) => venue(row.locationSlug)).join(', ')}`;
@@ -182,6 +216,7 @@ function blogFields(doc: Doc): Array<[string, string]> {
 export function reviewFields(collection: ReviewCollection, doc: Doc): Array<[string, string]> {
   if (collection === 'location-details') return locationFields(doc);
   if (collection === 'local-facts') return localFactsFields(doc);
+  if (collection === 'local-group-pages') return localGroupPageFields(doc);
   if (collection === 'announcement-banners') return bannerFields(doc);
   return blogFields(doc);
 }
@@ -199,5 +234,6 @@ export function docTitle(collection: ReviewCollection, doc: Doc): string {
   const data = record(doc);
   if (collection === 'location-details') return venue(data.locationSlug) || text(data.title);
   if (collection === 'local-facts') return `${venue(data.locationSlug)} local facts`;
+  if (collection === 'local-group-pages') return `${venue(data.locationSlug)} ${groupPageLabel(data.page).toLowerCase()} page`;
   return text(data.title) || 'Untitled';
 }

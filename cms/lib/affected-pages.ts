@@ -2,6 +2,7 @@
 // sitemaps. Sitemaps list every public page, including /es, /nl and /fr
 // versions, so this stays right as routes change. Noindex pages (such as the
 // staff signup pages) are not in a sitemap and are not listed.
+import { groupPagePath } from './local-group-pages.js';
 import type { ReviewCollection } from './review-diff';
 
 const SITE_ORIGINS = [
@@ -82,6 +83,17 @@ export async function affectedPages(collection: ReviewCollection, doc: Record<st
     return {
       note: unavailable ?? 'Shown in the Visiting section and questions on the venue page, and in its search data.',
       urls: pages.length ? pages : [`${SITE_ORIGINS[0]}/${slug}`],
+    };
+  }
+
+  if (collection === 'local-group-pages') {
+    const path = groupPagePath(String(doc.locationSlug || ''), String(doc.page || ''));
+    const pages = urls.filter((url) => new URL(url).pathname.replace(/^\/(es|nl|fr)(?=\/)/, '') === path);
+    return {
+      note:
+        unavailable ??
+        (pages.length ? undefined : 'Becomes its own page once it is approved with an intro and at least two questions.'),
+      urls: pages.length ? pages : [`${SITE_ORIGINS[0]}${path}`],
     };
   }
 

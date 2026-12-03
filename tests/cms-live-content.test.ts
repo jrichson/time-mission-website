@@ -109,7 +109,7 @@ describe('changesWaitingToGoLive', () => {
   it('limits venue managers to the content they can change', async () => {
     const { calls, payload } = fakePayload(docs);
     await changesWaitingToGoLive(payload as never, { ...owner, role: 'venue_manager', venues: ['manassas'] }, { asOf });
-    expect(calls.map((call) => call.collection).sort()).toEqual(['announcement-banners', 'blog-posts', 'local-facts', 'location-details']);
+    expect(calls.map((call) => call.collection).sort()).toEqual(['announcement-banners', 'blog-posts', 'local-facts', 'local-group-pages', 'location-details']);
   });
 
   it('leaves hidden local facts out of the list', async () => {

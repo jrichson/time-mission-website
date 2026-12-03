@@ -165,6 +165,8 @@
     "west-nyack/creators.html"
   ],
   "dynamicLandingModules": [
+    "[venue]/groups.astro",
+    "[venue]/groups/[type].astro",
     "blog/[slug].astro",
     "c/[slug].astro",
     "group-form-thank-you/[location]/[form].astro",

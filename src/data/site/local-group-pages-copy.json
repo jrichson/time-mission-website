@@ -1,0 +1,116 @@
+{
+  "_note": "Wording around the CMS text on local group pages (/<venue>/groups and /<venue>/groups/<type>). {page} and {pageTitle} are the page names below, {place} is the venue's town (with state in the US), {name} is the venue name such as Time Mission Manassas, {count} is a number. The intro, points and questions come from the CMS collection local-group-pages and are translated there. Page titles and descriptions built from these templates are written to src/data/site/page-i18n.json by npm run generate:group-page-i18n.",
+  "en": {
+    "pages": {
+      "hub": "Group events",
+      "birthdays": "Birthday parties",
+      "corporate": "Corporate events",
+      "field-trips": "Field trips",
+      "private-events": "Private events",
+      "holidays": "Holiday parties",
+      "bachelor-ette": "Bachelor and bachelorette parties"
+    },
+    "pageTitles": {
+      "hub": "Group Events",
+      "birthdays": "Birthday Parties",
+      "corporate": "Corporate Events",
+      "field-trips": "Field Trips",
+      "private-events": "Private Events",
+      "holidays": "Holiday Parties",
+      "bachelor-ette": "Bachelor & Bachelorette Parties"
+    },
+    "metaTitle": "{pageTitle} in {place} | Time Mission",
+    "metaDescription": "{page} at {name}: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.",
+    "answerTitle": "{page} in {place}",
+    "heroLine": "in {place}",
+    "pointsTitle": "Why groups pick {name}",
+    "questionsTitle": "Questions about {name}",
+    "largestGroup": "Groups of up to {count} guests"
+  },
+  "es": {
+    "pages": {
+      "hub": "Eventos para grupos",
+      "birthdays": "Fiestas de cumpleaños",
+      "corporate": "Eventos corporativos",
+      "field-trips": "Excursiones escolares",
+      "private-events": "Eventos privados",
+      "holidays": "Fiestas de temporada",
+      "bachelor-ette": "Despedidas de soltero y soltera"
+    },
+    "pageTitles": {
+      "hub": "Eventos para grupos",
+      "birthdays": "Fiestas de cumpleaños",
+      "corporate": "Eventos corporativos",
+      "field-trips": "Excursiones escolares",
+      "private-events": "Eventos privados",
+      "holidays": "Fiestas de temporada",
+      "bachelor-ette": "Despedidas de soltero y soltera"
+    },
+    "metaTitle": "{pageTitle} en {place} | Time Mission",
+    "metaDescription": "{page} en {name}: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo.",
+    "answerTitle": "{page} en {place}",
+    "heroLine": "en {place}",
+    "pointsTitle": "Por qué los grupos eligen {name}",
+    "questionsTitle": "Preguntas sobre {name}",
+    "largestGroup": "Grupos de hasta {count} personas"
+  },
+  "nl": {
+    "pages": {
+      "hub": "Groepsuitjes",
+      "birthdays": "Verjaardagsfeestjes",
+      "corporate": "Bedrijfsuitjes",
+      "field-trips": "Schooluitstapjes",
+      "private-events": "Privé-evenementen",
+      "holidays": "Eindejaarsfeesten",
+      "bachelor-ette": "Vrijgezellenfeesten"
+    },
+    "pageTitles": {
+      "hub": "Groepsuitjes",
+      "birthdays": "Verjaardagsfeestjes",
+      "corporate": "Bedrijfsuitjes",
+      "field-trips": "Schooluitstapjes",
+      "private-events": "Privé-evenementen",
+      "holidays": "Eindejaarsfeesten",
+      "bachelor-ette": "Vrijgezellenfeesten"
+    },
+    "metaTitle": "{pageTitle} in {place} | Time Mission",
+    "metaDescription": "{page} bij {name}: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou.",
+    "answerTitle": "{page} in {place}",
+    "heroLine": "in {place}",
+    "pointsTitle": "Waarom groepen kiezen voor {name}",
+    "questionsTitle": "Vragen over {name}",
+    "largestGroup": "Groepen tot {count} personen"
+  },
+  "fr": {
+    "pages": {
+      "hub": "Événements de groupe",
+      "birthdays": "Fêtes d'anniversaire",
+      "corporate": "Événements d'entreprise",
+      "field-trips": "Sorties scolaires",
+      "private-events": "Événements privés",
+      "holidays": "Fêtes de fin d'année",
+      "bachelor-ette": "Enterrements de vie de garçon et de jeune fille"
+    },
+    "pageTitles": {
+      "hub": "Événements de groupe",
+      "birthdays": "Fêtes d'anniversaire",
+      "corporate": "Événements d'entreprise",
+      "field-trips": "Sorties scolaires",
+      "private-events": "Événements privés",
+      "holidays": "Fêtes de fin d'année",
+      "bachelor-ette": "Enterrements de vie de garçon et de jeune fille"
+    },
+    "metaTitle": "{pageTitle} à {place} | Time Mission",
+    "metaDescription": "{page} chez {name} : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous.",
+    "answerTitle": "{page} à {place}",
+    "heroLine": "à {place}",
+    "pointsTitle": "Pourquoi les groupes choisissent {name}",
+    "questionsTitle": "Questions sur {name}",
+    "largestGroup": "Groupes jusqu'à {count} personnes"
+  },
+  "placeNames": {
+    "nl": { "antwerp": "Antwerpen", "brussels": "Brussel" },
+    "fr": { "antwerp": "Anvers", "brussels": "Bruxelles" },
+    "es": { "antwerp": "Amberes", "brussels": "Bruselas" }
+  }
+}

@@ -324,3 +324,58 @@
         transform: none;
     }
 }
+
+/* Local group pages: the venue's size line and "Why groups pick <venue>" points. */
+.local-answer-size {
+    margin: 1rem 0 0;
+    color: var(--orange-light);
+    font-weight: 600;
+}
+
+.local-points {
+    padding: 0 var(--space-page-inline) var(--space-section-y-tight);
+    background: var(--black);
+}
+
+.local-points-inner {
+    max-width: 57.5rem;
+    margin: 0 auto;
+}
+
+.local-points h2 {
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin: 0 0 1.25rem;
+}
+
+.local-points-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.local-points-list li {
+    position: relative;
+    padding: 1.25rem 1.25rem 1.25rem 3.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    color: var(--copy-bright);
+    line-height: 1.6;
+}
+
+.local-points-list li::before {
+    content: "";
+    position: absolute;
+    top: 1.375rem;
+    left: 1.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8a50' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}

@@ -136,15 +136,18 @@ async function liveReleaseCommit() {
 
 // Published venue records whose latest save came from a venue manager and has
 // not been approved. Building now would publish those changes unreviewed.
+// Group pages are checked the same way (listed as venue/page).
 async function checkUnreviewedVenueChanges() {
-  const url = new URL('/api/location-details', CMS_PRODUCTION.origin);
-  url.searchParams.set('where[needsReview][equals]', 'true');
-  url.searchParams.set('depth', '0');
-  url.searchParams.set('limit', '100');
-  let venues;
+  let venues = [];
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-    venues = unreviewedVenues({ status: res.status, body: await res.json().catch(() => null) });
+    for (const collection of ['location-details', 'local-group-pages']) {
+      const url = new URL(`/api/${collection}`, CMS_PRODUCTION.origin);
+      url.searchParams.set('where[needsReview][equals]', 'true');
+      url.searchParams.set('depth', '0');
+      url.searchParams.set('limit', '100');
+      const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      venues.push(...(unreviewedVenues({ status: res.status, body: await res.json().catch(() => null) }) ?? []));
+    }
   } catch (error) {
     if (allowUnreviewed) return console.log(`  Review check skipped: ${error.message}`);
     fail(`Could not check the CMS for unreviewed venue changes (${error.message}). Re-run with --allow-unreviewed to release anyway.`);

@@ -6,6 +6,7 @@ import type { Payload } from 'payload';
 import { affectedPages, type AffectedPages } from './affected-pages';
 import { untranslatedHoursCopy } from './hours-copy-check';
 import { missingFactTranslations } from './local-facts.js';
+import { missingGroupPageTranslations } from './local-group-pages.js';
 import {
   REVIEW_COLLECTIONS,
   diffDocs,
@@ -111,7 +112,9 @@ export async function loadPendingChanges(payload: Payload, user: CmsUser): Promi
           ? untranslatedHoursCopy(doc)
           : collection === 'local-facts'
             ? missingFactTranslations(doc)
-            : [],
+            : collection === 'local-group-pages'
+              ? missingGroupPageTranslations(doc)
+              : [],
       baselineVersionId: baseline?.id ?? null,
       changes: diffDocs(collection, baseline?.version ?? null, doc),
       collection,

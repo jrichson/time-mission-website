@@ -71,6 +71,7 @@ export interface Config {
     'announcement-banners': AnnouncementBanner;
     'location-details': LocationDetail;
     'local-facts': LocalFact;
+    'local-group-pages': LocalGroupPage;
     'blog-posts': BlogPost;
     media: Media;
     landings: Landing;
@@ -89,6 +90,7 @@ export interface Config {
     'announcement-banners': AnnouncementBannersSelect<false> | AnnouncementBannersSelect<true>;
     'location-details': LocationDetailsSelect<false> | LocationDetailsSelect<true>;
     'local-facts': LocalFactsSelect<false> | LocalFactsSelect<true>;
+    'local-group-pages': LocalGroupPagesSelect<false> | LocalGroupPagesSelect<true>;
     'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     landings: LandingsSelect<false> | LandingsSelect<true>;
@@ -328,6 +330,10 @@ export interface User {
    * Where the venue is, parking, getting there, nearby towns and local tips, shown on the venue page.
    */
   canEditLocalFacts?: boolean | null;
+  /**
+   * The intro, reasons to pick the venue and local questions on their group pages.
+   */
+  canEditGroupPages?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -761,6 +767,125 @@ export interface LocalFact {
         id?: string | null;
       }[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Local text for each venue's group pages: an intro, why groups pick the venue, and local questions.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "local-group-pages".
+ */
+export interface LocalGroupPage {
+  id: number;
+  locationSlug:
+    | 'mount-prospect'
+    | 'philadelphia'
+    | 'west-nyack'
+    | 'lincoln'
+    | 'manassas'
+    | 'houston'
+    | 'antwerp'
+    | 'orland-park'
+    | 'brussels'
+    | 'eindhoven'
+    | 'dallas'
+    | 'nashville'
+    | 'boston'
+    | 'edison'
+    | 'scottsdale';
+  page: 'hub' | 'birthdays' | 'corporate' | 'field-trips' | 'private-events' | 'holidays' | 'bachelor-ette';
+  key?: string | null;
+  /**
+   * Approved pages with an intro and at least two questions go live at the next deploy.
+   */
+  published?: boolean | null;
+  /**
+   * Set automatically when a venue manager saves. Review the change, then clear this before you publish or deploy.
+   */
+  needsReview?: boolean | null;
+  lastEditedBy?: (number | null) | User;
+  /**
+   * Two or three sentences on what this kind of event is like at this venue.
+   */
+  intro?: {
+    text?: string | null;
+    /**
+     * Optional. Left blank, the Spanish page shows the English.
+     */
+    es?: string | null;
+    /**
+     * Optional. Left blank, the Dutch page shows the English.
+     */
+    nl?: string | null;
+    /**
+     * Optional. Left blank, the French page shows the English.
+     */
+    fr?: string | null;
+  };
+  points?:
+    | {
+        point?: {
+          text?: string | null;
+          /**
+           * Optional. Left blank, the Spanish page shows the English.
+           */
+          es?: string | null;
+          /**
+           * Optional. Left blank, the Dutch page shows the English.
+           */
+          nl?: string | null;
+          /**
+           * Optional. Left blank, the French page shows the English.
+           */
+          fr?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  questions?:
+    | {
+        question?: {
+          text?: string | null;
+          /**
+           * Optional. Left blank, the Spanish page shows the English.
+           */
+          es?: string | null;
+          /**
+           * Optional. Left blank, the Dutch page shows the English.
+           */
+          nl?: string | null;
+          /**
+           * Optional. Left blank, the French page shows the English.
+           */
+          fr?: string | null;
+        };
+        answer?: {
+          text?: string | null;
+          /**
+           * Optional. Left blank, the Spanish page shows the English.
+           */
+          es?: string | null;
+          /**
+           * Optional. Left blank, the Dutch page shows the English.
+           */
+          nl?: string | null;
+          /**
+           * Optional. Left blank, the French page shows the English.
+           */
+          fr?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. The large photo at the top of the page, from the approved set. Left blank, the page keeps its usual photo. The All groups page keeps its video.
+   */
+  heroPhoto?: string | null;
+  /**
+   * Optional. The most guests this venue hosts for this kind of event.
+   */
+  maxGroupSize?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1259,6 +1384,10 @@ export interface PayloadLockedDocument {
         value: number | LocalFact;
       } | null)
     | ({
+        relationTo: 'local-group-pages';
+        value: number | LocalGroupPage;
+      } | null)
+    | ({
         relationTo: 'blog-posts';
         value: number | BlogPost;
       } | null)
@@ -1550,6 +1679,64 @@ export interface LocalFactsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "local-group-pages_select".
+ */
+export interface LocalGroupPagesSelect<T extends boolean = true> {
+  locationSlug?: T;
+  page?: T;
+  key?: T;
+  published?: T;
+  needsReview?: T;
+  lastEditedBy?: T;
+  intro?:
+    | T
+    | {
+        text?: T;
+        es?: T;
+        nl?: T;
+        fr?: T;
+      };
+  points?:
+    | T
+    | {
+        point?:
+          | T
+          | {
+              text?: T;
+              es?: T;
+              nl?: T;
+              fr?: T;
+            };
+        id?: T;
+      };
+  questions?:
+    | T
+    | {
+        question?:
+          | T
+          | {
+              text?: T;
+              es?: T;
+              nl?: T;
+              fr?: T;
+            };
+        answer?:
+          | T
+          | {
+              text?: T;
+              es?: T;
+              nl?: T;
+              fr?: T;
+            };
+        id?: T;
+      };
+  heroPhoto?: T;
+  maxGroupSize?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blog-posts_select".
  */
 export interface BlogPostsSelect<T extends boolean = true> {
@@ -1710,6 +1897,7 @@ export interface UsersSelect<T extends boolean = true> {
   canEditBlog?: T;
   canEditBookingLinks?: T;
   canEditLocalFacts?: T;
+  canEditGroupPages?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

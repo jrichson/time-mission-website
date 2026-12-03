@@ -4,8 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PAYLOAD_FETCH_TIMEOUT_MS, validatedCmsOriginBase } from './lib/payload-origin.mjs';
-import { publicLocationsForProfile, resolveSiteProfile } from '../config/site-profiles.mjs';
+import { isInternalLocation, publicLocationsForProfile, resolveSiteProfile } from '../config/site-profiles.mjs';
 import { applyLocalFacts, normalizeLocalFacts } from './lib/local-facts.mjs';
+import { readyGroupPages, writeLocalGroupPages } from './lib/local-group-pages.mjs';
 import pageI18n from '../src/data/site/page-i18n.json' with { type: 'json' };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -82,6 +83,30 @@ function localFactsUrl(origin) {
   url.searchParams.set('where[published][equals]', 'true');
   url.searchParams.sort();
   return url;
+}
+
+function localGroupPagesUrl(origin) {
+  const url = new URL('/api/local-group-pages', `${origin}/`);
+  url.searchParams.set('limit', '500');
+  url.searchParams.set('depth', '0');
+  url.searchParams.set('where[published][equals]', 'true');
+  url.searchParams.sort();
+  return url;
+}
+
+/**
+ * Approved local group pages for this site's venues, written for the Astro pages,
+ * the sitemap and the localization step. With no CMS (or a CMS released before
+ * group pages existed) the file lists none and every venue keeps the shared pages.
+ */
+export async function generateLocalGroupPages({ origin = cmsOriginFromEnv(), locations } = {}) {
+  const docs = await fetchCmsDocs(origin, localGroupPagesUrl, 'group pages', { missingIsNull: true, notFoundIsMissing: true });
+  const profile = resolveSiteProfile(process.env);
+  const internal = new Set((locations || []).filter((location) => isInternalLocation(location, profile)).map((location) => location.slug));
+  const pages = readyGroupPages(docs ?? []).filter((entry) => internal.has(entry.slug));
+  writeLocalGroupPages(pages);
+  console.log(`[group-pages] ${pages.length} local group page(s) for this site.`);
+  return pages;
 }
 
 // English -> translation for each locale, from the site's page translation
@@ -375,7 +400,7 @@ async function fetchCmsDocs(origin, urlFor, label, { missingIsNull = false, notF
     });
     if (!res.ok) {
       if (res.status === 404 && notFoundIsMissing) {
-        console.warn(`[locations] the CMS has no ${label} yet (GET ${url} returned 404); using the facts in data/locations.json.`);
+        console.warn(`[locations] the CMS has no ${label} yet (GET ${url} returned 404); using the code-owned fallback.`);
         return none;
       }
       if (strict) throw new Error(`GET ${url} failed: ${res.status}`);
@@ -424,6 +449,7 @@ export async function generatePublicLocations({ origin = cmsOriginFromEnv(), out
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, `${JSON.stringify(resolvedDocument, null, 2)}\n`);
+  await generateLocalGroupPages({ origin, locations });
 
   console.log(
     appliedCount > 0

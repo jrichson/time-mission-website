@@ -3,6 +3,7 @@
 // - the venue manager hears when it is approved or put back;
 // - the venue manager hears again once the approved change is on both live sites.
 // Sending never blocks a save or a review: failures are logged and ignored.
+import { groupPageLabel } from './local-group-pages.js';
 import { localFactsShown } from './site-settings.js';
 import { isVenueManager } from './venue-scope.js';
 
@@ -14,6 +15,7 @@ const REVIEW_LABELS = {
   'announcement-banners': 'announcement',
   'blog-posts': 'blog post',
   'local-facts': 'local facts',
+  'local-group-pages': 'group page',
   'location-details': 'venue hours and details',
 };
 
@@ -55,6 +57,7 @@ function venueName(slug) {
 export function noticeTitle(collection, doc) {
   if (collection === 'location-details') return venueName(doc?.locationSlug) || doc?.title || 'A venue';
   if (collection === 'local-facts') return `${venueName(doc?.locationSlug) || 'A venue'} local facts`;
+  if (collection === 'local-group-pages') return `${venueName(doc?.locationSlug) || 'A venue'} ${groupPageLabel(doc?.page).toLowerCase()} page`;
   return (typeof doc?.title === 'string' && doc.title.trim()) || 'Untitled';
 }
 
@@ -62,6 +65,7 @@ export function noticeTitle(collection, doc) {
 export function cmsPathFor(collection, docId) {
   if (collection === 'location-details') return '/locations/bulk';
   if (collection === 'local-facts') return '/locations/facts';
+  if (collection === 'local-group-pages') return '/locations/groups';
   if (collection === 'announcement-banners') return '/announcements';
   if (collection === 'blog-posts') return `/blog/${encodeURIComponent(String(docId))}`;
   return '/';
