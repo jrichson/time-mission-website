@@ -8,6 +8,7 @@ import {
   ensureBaselineVersion,
   stampEditor,
 } from '../lib/change-tracking.js';
+import { GROUP_PAGE_PHOTO_OPTIONS } from '../lib/group-page-photos.js';
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
 import {
   ANSWER_MAX_LENGTH,
@@ -195,6 +196,20 @@ export const LocalGroupPages = {
         textBox({ name: 'question', label: 'Question', maxLength: QUESTION_MAX_LENGTH }),
         textBox({ name: 'answer', label: 'Answer', maxLength: ANSWER_MAX_LENGTH }),
       ],
+    },
+    {
+      name: 'heroPhoto',
+      type: 'text',
+      label: 'Hero photo',
+      // Stored as text and checked against the approved list, so adding a photo
+      // to cms/lib/group-page-photos.js needs no database change.
+      validate: (value) =>
+        value == null || value === '' || GROUP_PAGE_PHOTO_OPTIONS.some((option) => option.value === value)
+          ? true
+          : 'Choose one of the approved photos.',
+      admin: {
+        description: 'Optional. The large photo at the top of the page, from the approved set. Left blank, the page keeps its usual photo. The All groups page keeps its video.',
+      },
     },
     {
       name: 'maxGroupSize',

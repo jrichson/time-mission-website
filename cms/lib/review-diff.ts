@@ -3,6 +3,7 @@
 // label whose text differs between two snapshots.
 import { lexicalPlainText } from './blog-authoring';
 import { FACT_LANGUAGES, TEXT_FACTS } from './local-facts.js';
+import { groupPagePhoto } from './group-page-photos.js';
 import { MAX_POINTS, MAX_QUESTIONS, groupPageLabel } from './local-group-pages.js';
 import { LOCATION_DETAIL_OPTIONS, LOCATION_HOUR_DAYS } from './location-details-options.js';
 
@@ -158,6 +159,7 @@ function localGroupPageFields(doc: Doc): Array<[string, string]> {
       ...translatedBox(`Question ${index + 1}`, questions[index]?.question),
       ...translatedBox(`Answer ${index + 1}`, questions[index]?.answer),
     ]).flat(),
+    ['Hero photo', groupPagePhoto(data.heroPhoto)?.label ?? text(data.heroPhoto)],
     ['Largest group', text(data.maxGroupSize)],
   ];
 }

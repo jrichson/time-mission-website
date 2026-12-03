@@ -879,6 +879,10 @@ export interface LocalGroupPage {
       }[]
     | null;
   /**
+   * Optional. The large photo at the top of the page, from the approved set. Left blank, the page keeps its usual photo. The All groups page keeps its video.
+   */
+  heroPhoto?: string | null;
+  /**
    * Optional. The most guests this venue hosts for this kind of event.
    */
   maxGroupSize?: number | null;
@@ -1726,6 +1730,7 @@ export interface LocalGroupPagesSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  heroPhoto?: T;
   maxGroupSize?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -81,28 +81,7 @@ function assertGeoMatches(outFile, label, emitted, sourceGeo) {
   }
 }
 
-function decodeText(value) {
-  return String(value)
-    .replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, '&')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-/** Questions and answers a visitor can read on the page, in order: the venue FAQ block or the /faq list. */
-function visibleFaqEntries(html) {
-  const patterns = [
-    /<button class="mini-faq-q">([\s\S]*?)<svg[\s\S]*?<div class="mini-faq-a">\s*<p\b[^>]*>([\s\S]*?)<\/p>/g,
-    /<button class="faq-question"[^>]*>\s*<span>([\s\S]*?)<\/span>[\s\S]*?<div class="faq-answer-content">([\s\S]*?)<\/div>/g,
-  ];
-  return patterns.flatMap((pattern) =>
-    [...html.matchAll(pattern)].map((match) => ({ q: decodeText(match[1]), a: decodeText(match[2]) })),
-  );
-}
+const { decodeFaqText: decodeText, visibleFaqEntries } = require('./lib/visible-faq.mjs');
 
 /**
  * FAQPage is for AI engines (Google shows no FAQ rich result for this kind of site), so the
@@ -157,6 +136,13 @@ const schemaRoutes = routesData.routes.filter((route) => {
   if (!routeServesProfile(route, profile)) return false;
   return !location || isInternalLocation(location, profile);
 });
+
+// Local group pages are built from the CMS (public/data/local-group-pages.json), not routes.json.
+const { readLocalGroupPages } = require('./lib/local-group-pages.mjs');
+for (const entry of readLocalGroupPages()) {
+  const outputFile = `${String(entry.path).replace(/^\//, '')}.html`;
+  if (fs.existsSync(path.join(distDir, outputFile))) schemaRoutes.push({ canonicalPath: entry.path, outputFile });
+}
 
 for (const route of schemaRoutes) {
   const cp = route.canonicalPath;
@@ -217,9 +203,12 @@ for (const route of schemaRoutes) {
 
   // FAQPage belongs on /faq and on venue pages whose FAQ block is rendered from data.
   const pageLocation = (locationsDoc.locations || []).find((l) => cp === `/${l.slug}`);
-  const faqRequired = cp === '/faq' || (pageLocation?.region === 'us' && html.includes('class="mini-faq-q"'));
-  if (has('FAQPage') && cp !== '/faq' && !pageLocation) {
-    errors.push(`${outFile}: FAQPage is only expected on /faq and venue pages`);
+  // Local group pages (/<venue>/groups...) list their venue questions as FAQPage too.
+  const localGroupPage = html.includes('class="local-questions-item"') && /^\/[a-z-]+\/groups(?:\/[a-z-]+)?$/.test(cp);
+  const faqRequired =
+    cp === '/faq' || localGroupPage || (pageLocation?.region === 'us' && html.includes('class="mini-faq-q"'));
+  if (has('FAQPage') && cp !== '/faq' && !pageLocation && !localGroupPage) {
+    errors.push(`${outFile}: FAQPage is only expected on /faq, venue pages and local group pages`);
   } else if (has('FAQPage') || faqRequired) {
     assertFaqMatchesPage(outFile, html, graph);
     for (const localized of localizedGraphs(route)) assertFaqMatchesPage(localized.file, localized.html, localized.graph);

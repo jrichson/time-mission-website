@@ -7,6 +7,7 @@
 // A page turns local (its own page, canonical and sitemap entry) only when its
 // record is approved and ready: an English intro and at least two questions.
 // Until then the venue serves the shared group page, as before.
+import { groupPagePhoto } from './group-page-photos.js';
 import { FACT_LANGUAGES, factLanguagesFor } from './local-facts.js';
 
 export const LOCAL_GROUP_PAGES_COLLECTION = 'local-group-pages';
@@ -104,6 +105,8 @@ export function normalizeLocalGroupPage(doc) {
     points,
     questions,
     maxGroupSize: Number.isInteger(size) && size > 0 ? size : null,
+    // The groups page keeps its video, so only group type pages take a photo.
+    heroPhoto: page !== 'hub' && groupPagePhoto(doc.heroPhoto) ? doc.heroPhoto : null,
   };
 }
 

@@ -18,6 +18,7 @@ import {
     groupPageCopy,
     readLocalGroupPages,
 } from '../../scripts/lib/local-group-pages.mjs';
+import { groupPagePhoto } from '../../cms/lib/group-page-photos.js';
 import { venueFactsSectionHtml } from './venue-facts';
 
 export const LOCAL_GROUP_TYPES = [
@@ -44,6 +45,41 @@ export interface LocalGroupPageEntry {
     points: Box[];
     questions: Array<{ q: Box; a: Box }>;
     maxGroupSize: number | null;
+    heroPhoto?: string | null;
+}
+
+export interface GroupPagePhoto {
+    value: string;
+    label: string;
+    alt: string;
+    base: string;
+    width: number;
+    height: number;
+    large: string | null;
+}
+
+/** The approved hero photo chosen for this page, or null to keep the shared page's photo. */
+export function localGroupHeroPhoto(entry: LocalGroupPageEntry): GroupPagePhoto | null {
+    if (entry.page === 'hub' || !entry.heroPhoto) return null;
+    return (groupPagePhoto(entry.heroPhoto) as GroupPagePhoto | null) ?? null;
+}
+
+export function heroPhotoSrcset(photo: GroupPagePhoto): string {
+    return [`${photo.base}-480.webp 480w`, `${photo.base}-800.webp 800w`, `${photo.base}-1200.webp 1200w`, photo.large]
+        .filter(Boolean)
+        .join(', ');
+}
+
+/** Swaps the shared page's hero picture (the first one on the page) for the chosen photo. */
+function withHeroPhoto(html: string, photo: GroupPagePhoto | null): string {
+    if (!photo) return html;
+    const start = html.indexOf('<picture>');
+    const end = html.indexOf('</picture>', start);
+    if (start === -1 || end === -1) throw new Error('Group page body has no hero picture');
+    const picture =
+        `<picture><source srcset="${escapeHtml(heroPhotoSrcset(photo))}" sizes="100vw" type="image/webp">` +
+        `<img src="${escapeHtml(`${photo.base}.jpg`)}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" fetchpriority="high" decoding="async"></picture>`;
+    return `${html.slice(0, start)}${picture}${html.slice(end + '</picture>'.length)}`;
 }
 
 let cachedEntries: LocalGroupPageEntry[] | null = null;
@@ -187,6 +223,7 @@ export function buildLocalGroupPage(entry: LocalGroupPageEntry, sharedBody: stri
         // The shared groups page opens with a national answer block; the venue page states its own.
         ? sharedBody.replace(/\s*<section class="geo-answer-section"[\s\S]*?<\/section>/, '')
         : sharedBody;
+    body = withHeroPhoto(body, localGroupHeroPhoto(entry));
     body = withHeroVenueLine(body, location, entry);
     body = insertAfterFirstSection(body, `${answerSectionHtml(location, entry)}${pointsSectionHtml(location, entry)}`);
     body = insertBeforeMarker(

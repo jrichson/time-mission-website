@@ -24,6 +24,7 @@ import {
 } from '../cms/lib/local-group-pages-form';
 import { REVIEW_COLLECTIONS, diffDocs, docTitle, isVenueRecordCollection } from '../cms/lib/review-diff';
 import { venueManagerCan } from '../cms/lib/venue-scope.js';
+import { GROUP_PAGE_PHOTOS, groupPagePhoto } from '../cms/lib/group-page-photos.js';
 import { MANASSAS_GROUP_PAGES_SEED } from '../cms/migration-data/20261208_manassas_group_pages_seed';
 import { withGroupPageHeads } from '../scripts/generate-group-page-i18n.mjs';
 import { unreviewedVenues } from '../scripts/lib/release-guard.mjs';
@@ -180,6 +181,7 @@ describe('the CMS form', () => {
     expect(result).toEqual({
       ok: true,
       data: {
+        heroPhoto: null,
         intro: { text: 'Teams compete.', es: 'Los equipos compiten.' },
         maxGroupSize: 80,
         points: [{ point: { text: 'Free parking.', es: '' } }],
@@ -231,6 +233,42 @@ describe('the CMS form', () => {
     expect(groupPageChanged(stored, { ...same, maxGroupSize: 90 }, 'manassas')).toBe(true);
     expect(groupPageChanged(stored, { ...same, published: false }, 'manassas')).toBe(true);
     expect(groupPageHasContent({ intro: { text: '' }, points: [], questions: [], maxGroupSize: null })).toBe(false);
+  });
+});
+
+describe('hero photos', () => {
+  it('only offers photos whose files exist in every size the page uses', () => {
+    expect(GROUP_PAGE_PHOTOS.length).toBeGreaterThanOrEqual(10);
+    for (const photo of GROUP_PAGE_PHOTOS) {
+      for (const suffix of ['-480.webp', '-800.webp', '-1200.webp', '.jpg']) {
+        expect(fs.existsSync(path.join(root, `${photo.base}${suffix}`)), `${photo.base}${suffix}`).toBe(true);
+      }
+      if (photo.large) expect(fs.existsSync(path.join(root, photo.large.split(' ')[0]))).toBe(true);
+      expect(photo.width).toBeGreaterThan(photo.height);
+      expect(photo.alt).toMatch(/Time Mission/);
+    }
+  });
+
+  it('keeps a chosen photo for group types and ignores it on the groups page', () => {
+    expect(normalizeLocalGroupPage(readyDoc({ heroPhoto: 'corporate-team-big-bang' }))?.heroPhoto).toBe('corporate-team-big-bang');
+    expect(normalizeLocalGroupPage(readyDoc({ page: 'hub', heroPhoto: 'corporate-team-big-bang' }))?.heroPhoto).toBeNull();
+    expect(normalizeLocalGroupPage(readyDoc({ heroPhoto: 'not-a-photo' }))?.heroPhoto).toBeNull();
+    expect(groupPagePhoto('corporate-team-big-bang')?.label).toBe('Coworkers in Big Bang');
+  });
+
+  it('refuses a photo outside the approved set, in the form and the collection', () => {
+    expect(groupPageDataFromForm(form({ heroPhoto: 'uploaded.jpg' }), '5', 'manassas', { canApprove: true })).toMatchObject({
+      ok: false,
+      field: 'heroPhoto',
+    });
+    const field = LocalGroupPages.fields.find((entry) => 'name' in entry && entry.name === 'heroPhoto') as {
+      validate: (value: unknown) => true | string;
+    };
+    expect(field.validate('uploaded.jpg')).toMatch(/approved photos/);
+    expect(field.validate('holiday-parties')).toBe(true);
+    expect(field.validate('')).toBe(true);
+    const changes = diffDocs('local-group-pages', readyDoc(), readyDoc({ heroPhoto: 'holiday-parties' }));
+    expect(changes).toEqual([{ after: 'Holiday party', before: '', label: 'Hero photo' }]);
   });
 });
 

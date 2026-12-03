@@ -12,6 +12,7 @@ import {
   pageLanguagesFor,
   plainTextProblem,
 } from './local-group-pages.js';
+import { groupPagePhoto } from './group-page-photos.js';
 
 export function groupKey(id: number | string, field: string): string {
   return `gp:${id}:${field}`;
@@ -110,7 +111,12 @@ export function groupPageDataFromForm(
     maxGroupSize = size;
   }
 
-  const data: Record<string, unknown> = { intro: intro.group, maxGroupSize, points, questions };
+  const photoRaw = value(formData, id, 'heroPhoto');
+  if (photoRaw && !groupPagePhoto(photoRaw)) {
+    return { field: 'heroPhoto', message: 'Hero photo: choose one of the approved photos.', ok: false };
+  }
+
+  const data: Record<string, unknown> = { heroPhoto: photoRaw || null, intro: intro.group, maxGroupSize, points, questions };
   if (canApprove) data.published = formData.has(groupKey(id, 'published'));
   return { data, ok: true };
 }
@@ -119,7 +125,11 @@ export function groupPageDataFromForm(
 export function groupPageHasContent(data: Record<string, unknown>): boolean {
   const intro = data.intro as Record<string, string> | undefined;
   return Boolean(
-    intro?.text || (data.points as unknown[])?.length || (data.questions as unknown[])?.length || data.maxGroupSize,
+    intro?.text ||
+      (data.points as unknown[])?.length ||
+      (data.questions as unknown[])?.length ||
+      data.maxGroupSize ||
+      data.heroPhoto,
   );
 }
 
@@ -148,6 +158,7 @@ function comparable(doc: Stored, languages: string[]): string {
   const questions = rows(doc.questions).filter((row) => hasText(row.question));
   return JSON.stringify({
     answers: questions.map((row) => boxText(keep(row.answer))),
+    heroPhoto: doc.heroPhoto || null,
     intro: boxText(keep(doc.intro)),
     maxGroupSize: Number(doc.maxGroupSize) || null,
     points: points.map((row) => boxText(keep(row.point))),

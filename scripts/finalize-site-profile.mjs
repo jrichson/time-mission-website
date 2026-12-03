@@ -69,6 +69,27 @@ function factMapFor(locale) {
   return factMaps.get(locale);
 }
 
+/**
+ * Facts and local group page text: the CMS translation, otherwise the page
+ * translation catalog for this route. The structured data uses the same order
+ * (localizeStructuredData), so the FAQ markup always says what the page shows.
+ */
+function factLookupFor(locale, canonicalPath) {
+  const facts = factMapFor(locale);
+  const context = { canonicalPath, profileId: profile.id };
+  const translations = pageTranslationsFor(pageI18n, locale, context);
+  const preservedSourceTerms = preservedSourceTermsFor(pageI18n, locale, context);
+  return {
+    size: facts.size + 1,
+    get(source) {
+      const fromFacts = facts.get(source);
+      if (fromFacts) return fromFacts;
+      const translated = effectivePageTranslation(translations, preservedSourceTerms, source);
+      return typeof translated === 'string' && translated.trim() ? translated : undefined;
+    },
+  };
+}
+
 function htmlEscape(value) {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -250,7 +271,7 @@ function localizeHtml(source, route, locale) {
   );
   if (locale !== profile.defaultLocale) {
     if (!untranslatedFactCopy.has(locale)) untranslatedFactCopy.set(locale, new Set());
-    html = localizeFactCopy(html, factMapFor(locale), untranslatedFactCopy.get(locale));
+    html = localizeFactCopy(html, factLookupFor(locale, route.canonicalPath), untranslatedFactCopy.get(locale));
   }
   html = localizePageCopy(html, locale, pageI18n, {
     canonicalPath: route.canonicalPath,

@@ -64,6 +64,8 @@ export function buildGroupEventGraph(opts: {
     faqs?: unknown[];
     /** Venue-specific group pages: the venue that hosts the event. */
     venueSlug?: string;
+    /** Local group pages: every question the page shows, listed as FAQPage about the venue. */
+    pageFaqs?: FaqEntry[];
 }): Graph {
     const venue = opts.venueSlug ? allLocations.find((l) => l.slug === opts.venueSlug) : undefined;
     if (opts.venueSlug && !venue) throw new Error(`buildGroupEventGraph: unknown slug ${opts.venueSlug}`);
@@ -82,6 +84,8 @@ export function buildGroupEventGraph(opts: {
         }),
     ];
     if (business) nodes.push(business);
+    const faq = opts.pageFaqs?.length ? faqPageNode(opts.canonicalPath, opts.pageFaqs, business?.['@id']) : null;
+    if (faq) nodes.push(faq);
     return withContext(nodes);
 }
 

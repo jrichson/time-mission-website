@@ -28,7 +28,9 @@ import {
 import { LOCATION_DETAIL_OPTIONS } from '../../../lib/location-details-options.js';
 import { fieldElementId, firstPayloadError, rowErrorFromParams, rowErrorQuery, type RowError } from '../../../lib/row-errors';
 import { isVenueManager, managedVenues } from '../../../lib/venue-scope.js';
+import { GROUP_PAGE_PHOTOS } from '../../../lib/group-page-photos.js';
 import styles from '../facts/page.module.css';
+import photoStyles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +44,7 @@ type PageProps = {
 
 type Box = { es?: string | null; fr?: string | null; nl?: string | null; text?: string | null };
 type GroupPageDoc = {
+  heroPhoto?: string | null;
   id: number | string;
   intro?: Box | null;
   locationSlug: string;
@@ -57,6 +60,33 @@ const venueSlugs = new Set(LOCATION_DETAIL_OPTIONS.map((option) => option.value)
 const pageValues = new Set(GROUP_PAGE_TYPES.map((page) => page.value));
 const NEW_PREFIX = 'new~';
 const PATH = '/locations/groups';
+const SITE_ORIGIN = process.env.PAYLOAD_PUBLIC_SITE_ORIGIN?.trim().replace(/\/+$/, '') || 'https://www.timemission.com';
+
+/** The approved photos as choices, with "keep the usual photo" first. */
+function PhotoPicker({ error, id, selected }: { error: RowError | null; id: string; selected: string }) {
+  return (
+    <fieldset className={photoStyles.photos}>
+      <legend>Hero photo</legend>
+      <p className={photoStyles.photoHint}>The large photo at the top of the page. Choose from the approved photos.</p>
+      <div className={photoStyles.photoGrid}>
+        <label className={photoStyles.photoOption}>
+          <input defaultChecked={!selected} name={groupKey(id, 'heroPhoto')} type="radio" value="" />
+          <span className={photoStyles.photoDefault}>Keep the usual photo</span>
+          <span>Usual photo</span>
+        </label>
+        {GROUP_PAGE_PHOTOS.map((photo) => (
+          <label className={photoStyles.photoOption} key={photo.value}>
+            <input defaultChecked={selected === photo.value} name={groupKey(id, 'heroPhoto')} type="radio" value={photo.value} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt={photo.alt} height={200} loading="lazy" src={`${SITE_ORIGIN}${photo.base}-480.webp`} width={300} />
+            <span>{photo.label}</span>
+          </label>
+        ))}
+      </div>
+      <FieldError error={error} field="heroPhoto" id={id} />
+    </fieldset>
+  );
+}
 
 function venueName(slug: string): string {
   return LOCATION_DETAIL_OPTIONS.find((option) => option.value === slug)?.label.replace('Time Mission ', '') || slug;
@@ -349,6 +379,8 @@ function GroupPageEditor({
             </div>
           ))}
         </fieldset>
+
+        {page.value === 'hub' ? null : <PhotoPicker error={error} id={id} selected={doc?.heroPhoto || ''} />}
 
         <label className={styles.inlineField}>
           <span>

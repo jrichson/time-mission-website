@@ -5,6 +5,8 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import { definePage } from '../lib/define-page';
 import {
     buildLocalGroupPage,
+    heroPhotoSrcset,
+    localGroupHeroPhoto,
     localGroupPageHead,
     localGroupPath,
     type LocalGroupPageEntry,
@@ -13,6 +15,7 @@ import {
 import { buildGroupEventGraph, serializeGraph } from '../lib/schema/graph';
 import { getSeoForRoute } from '../lib/seo/catalog';
 import { applyTmMediaBase } from '../lib/tm-media';
+import { visibleFaqEntries } from '../../scripts/lib/visible-faq.mjs';
 import groupsMain from '../partials/groups-main.frag.txt?raw';
 import birthdaysMain from '../partials/birthdays-main.frag.txt?raw';
 import corporateMain from '../partials/corporate-main.frag.txt?raw';
@@ -39,15 +42,16 @@ const typeConfig = entry.page === 'hub' ? undefined : TYPES[entry.page];
 const local = buildLocalGroupPage(entry, typeConfig ? typeConfig.body : groupsMain);
 const page = definePage({ canonicalPath: local.canonicalPath });
 const head = localGroupPageHead(local.location, entry.page);
-// Share images follow the shared page for the same group type.
+// Share images: the chosen hero photo, otherwise the shared page's image for the same group type.
+const photo = localGroupHeroPhoto(entry);
 const sharedSeo = getSeoForRoute(entry.page === 'hub' ? '/groups' : `/groups/${entry.page}`);
 const landingHead = {
     metaTitle: head.metaTitle,
     metaDescription: head.metaDescription,
     robots: '',
     canonicalOverride: null,
-    ogImage: sharedSeo.ogImage,
-    twitterImage: sharedSeo.twitterImage,
+    ogImage: photo ? `${photo.base}.jpg` : sharedSeo.ogImage,
+    twitterImage: photo ? `${photo.base}.jpg` : sharedSeo.twitterImage,
 };
 const hubPath = localGroupPath(entry.slug);
 const crumbs = [
@@ -64,12 +68,17 @@ const ld = serializeGraph(
         serviceType: typeConfig?.serviceType ?? 'EventVenue',
         serviceDescription: entry.intro.en,
         venueSlug: entry.slug,
+        // Every question the page shows (the shared accordion and the venue's own), as the schema check expects.
+        pageFaqs: visibleFaqEntries(local.mainHtml),
     }),
 );
 const mainHtml = applyTmMediaBase(local.mainHtml);
-const heroSrcset = typeConfig
-    ? `${typeConfig.hero}-480.webp 480w, ${typeConfig.hero}-800.webp 800w, ${typeConfig.hero}-1200.webp 1200w, ${typeConfig.heroLarge}`
-    : '';
+const heroPreload = photo ? `${photo.base}-480.webp` : typeConfig ? `${typeConfig.hero}-480.webp` : '';
+const heroSrcset = photo
+    ? heroPhotoSrcset(photo)
+    : typeConfig
+      ? `${typeConfig.hero}-480.webp 480w, ${typeConfig.hero}-800.webp 800w, ${typeConfig.hero}-1200.webp 1200w, ${typeConfig.heroLarge}`
+      : '';
 ---
 
 <SiteLayout
@@ -80,7 +89,7 @@ const heroSrcset = typeConfig
 >
     <Fragment slot="head-extra">
         {typeConfig ? (
-            <link rel="preload" as="image" href={`${typeConfig.hero}-480.webp`} imagesrcset={heroSrcset} imagesizes="100vw" type="image/webp" fetchpriority="high" />
+            <link rel="preload" as="image" href={heroPreload} imagesrcset={heroSrcset} imagesizes="100vw" type="image/webp" fetchpriority="high" />
         ) : (
             <Fragment>
                 <link rel="preload" as="image" href="/assets/video/groups-hero-poster-960.webp" type="image/webp" fetchpriority="high" media="(max-width: 768px)" />
