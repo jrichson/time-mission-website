@@ -11,7 +11,7 @@ import {
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
 import {
   FACT_LANGUAGES,
-  FACT_MAX_LENGTH,
+  factMaxLength,
   LANDMARK_MAX_LENGTH,
   LOCAL_FACTS_COLLECTION,
   MAX_NEARBY_TOWNS,
@@ -72,11 +72,14 @@ function guardVenueManagerFactsSave({ data, operation, originalDoc, req }) {
   return { ...data, needsReview: true };
 }
 
-function validateFact(value) {
-  if (value == null || value === '') return true;
-  if (typeof value !== 'string') return 'Use plain text.';
-  if (/[<>]/.test(value)) return 'Use plain text without < or >.';
-  return value.trim().length <= FACT_MAX_LENGTH || `Keep it under ${FACT_MAX_LENGTH} characters.`;
+function factValidator(maxLength) {
+  return (value) => {
+    if (value == null || value === '') return true;
+    if (typeof value !== 'string') return 'Use plain text.';
+    if (/[<>]/.test(value)) return 'Use plain text without < or >.';
+    const length = value.trim().length;
+    return length <= maxLength || `Keep it to ${maxLength} characters (it has ${length}).`;
+  };
 }
 
 function textFactField({ example, label, name }) {
@@ -85,22 +88,22 @@ function textFactField({ example, label, name }) {
     type: 'group',
     label,
     admin: {
-      description: `One or two short sentences. Example: ${example} Leave blank to leave it off the page.`,
+      description: `One or two short sentences, up to ${factMaxLength(name)} characters. Example: ${example} Leave blank to leave it off the page.`,
     },
     fields: [
       {
         name: 'text',
         type: 'text',
         label: 'English',
-        maxLength: FACT_MAX_LENGTH,
-        validate: validateFact,
+        maxLength: factMaxLength(name),
+        validate: factValidator(factMaxLength(name)),
       },
       ...FACT_LANGUAGES.map(({ code, label: language }) => ({
         name: code,
         type: 'text',
         label: language,
-        maxLength: FACT_MAX_LENGTH,
-        validate: validateFact,
+        maxLength: factMaxLength(name, code),
+        validate: factValidator(factMaxLength(name, code)),
         admin: {
           description: `Optional. Left blank, the ${language} page shows the English.`,
         },
@@ -161,7 +164,7 @@ export const LocalFacts = {
       type: 'text',
       label: 'Landmark',
       maxLength: LANDMARK_MAX_LENGTH,
-      validate: validateFact,
+      validate: factValidator(LANDMARK_MAX_LENGTH),
       admin: {
         description:
           'The named place people know the venue by, such as Manassas Mall or Center City. Used in search and AI answers.',
@@ -192,7 +195,7 @@ export const LocalFacts = {
           type: 'text',
           required: true,
           maxLength: LANDMARK_MAX_LENGTH,
-          validate: validateFact,
+          validate: factValidator(LANDMARK_MAX_LENGTH),
         },
       ],
     },

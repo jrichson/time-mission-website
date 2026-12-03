@@ -17,6 +17,7 @@ import {
   PAGE_LANGUAGES,
   pageKey,
   plainTextProblem,
+  translatedMaxLength,
 } from '../lib/local-group-pages.js';
 import {
   NEEDS_REVIEW_FIELD,
@@ -99,8 +100,8 @@ function textBox({ name, label, maxLength, description }) {
         name: code,
         type: 'text',
         label: language,
-        maxLength,
-        validate: validator(maxLength),
+        maxLength: translatedMaxLength(maxLength),
+        validate: validator(translatedMaxLength(maxLength)),
         admin: { description: `Optional. Left blank, the ${language} page shows the English.` },
       })),
     ],
@@ -171,7 +172,7 @@ export const LocalGroupPages = {
       label: 'Note',
       maxLength: NOTE_MAX_LENGTH,
       description:
-        'Optional. One or two sentences true of this event at this venue that the local facts and the national page do not already say.',
+        `Optional. One or two sentences, up to ${NOTE_MAX_LENGTH} characters, true of this event at this venue that the local facts and the national page do not already say.`,
     }),
     {
       name: 'heroPhoto',

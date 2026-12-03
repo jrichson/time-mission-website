@@ -2,7 +2,7 @@
 // Kept apart from the page so the rules can be tested.
 import {
   FACT_LANGUAGES,
-  FACT_MAX_LENGTH,
+  factMaxLength,
   LANDMARK_MAX_LENGTH,
   MAX_NEARBY_TOWNS,
   TEXT_FACTS,
@@ -20,7 +20,7 @@ function value(formData: FormData, id: string, field: string): string {
 
 function problem(text: string, maxLength: number): string | null {
   if (/[<>]/.test(text)) return 'Use plain text without < or >.';
-  if (text.length > maxLength) return `Keep it under ${maxLength} characters (it has ${text.length}).`;
+  if (text.length > maxLength) return `Keep it to ${maxLength} characters (it has ${text.length}).`;
   return null;
 }
 
@@ -65,13 +65,13 @@ export function factsDataFromForm(
   const languages = factLanguagesFor(slug);
   for (const fact of TEXT_FACTS) {
     const english = value(formData, id, `${fact.name}.text`);
-    const englishProblem = problem(english, FACT_MAX_LENGTH);
+    const englishProblem = problem(english, factMaxLength(fact.name));
     if (englishProblem) return { field: `${fact.name}.text`, message: `${fact.label}: ${englishProblem}`, ok: false };
     const group: Record<string, string> = { text: english };
     for (const { code, label } of FACT_LANGUAGES) {
       if (!languages.includes(code)) continue;
       const translated = value(formData, id, `${fact.name}.${code}`);
-      const translatedProblem = problem(translated, FACT_MAX_LENGTH);
+      const translatedProblem = problem(translated, factMaxLength(fact.name, code));
       if (translatedProblem) {
         return { field: `${fact.name}.${code}`, message: `${fact.label} (${label}): ${translatedProblem}`, ok: false };
       }

@@ -6,7 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { LocalFacts } from '../cms/collections/LocalFacts.js';
 import { REVIEW_BLOCKING_COLLECTIONS } from '../cms/lib/cms-deploy-gate.js';
 import { cmsPathFor, noticeTitle } from '../cms/lib/cms-notify.js';
-import { factLanguagesFor, missingFactTranslations, normalizeLocalFacts } from '../cms/lib/local-facts.js';
+import {
+  TEXT_FACTS,
+  factLanguagesFor,
+  factMaxLength,
+  missingFactTranslations,
+  normalizeLocalFacts,
+} from '../cms/lib/local-facts.js';
 import { factKey, factsChanged, factsDataFromForm, parseTowns } from '../cms/lib/local-facts-form';
 import { REVIEW_COLLECTIONS, diffDocs, docTitle, isVenueRecordCollection } from '../cms/lib/review-diff';
 import { venueManagerCan } from '../cms/lib/venue-scope.js';
@@ -145,7 +151,7 @@ describe('local facts form', () => {
       field: 'where.text',
       ok: false,
     });
-    expect(factsDataFromForm(form({ [factKey('1', 'transit.text')]: 'x'.repeat(301) }), '1', 'manassas', { canApprove: true })).toMatchObject({
+    expect(factsDataFromForm(form({ [factKey('1', 'transit.text')]: 'x'.repeat(201) }), '1', 'manassas', { canApprove: true })).toMatchObject({
       field: 'transit.text',
       ok: false,
     });
@@ -153,6 +159,51 @@ describe('local facts form', () => {
       field: 'goodFor.text',
       ok: false,
     });
+  });
+
+  it('gives each fact its own limit, with more room for translations', () => {
+    for (const fact of TEXT_FACTS) {
+      expect(fact.maxLength, fact.name).toBeGreaterThanOrEqual(140);
+      expect(fact.maxLength, fact.name).toBeLessThanOrEqual(200);
+    }
+    expect(factMaxLength('parking')).toBe(160);
+    expect(factMaxLength('parking', 'es')).toBe(230);
+    const check = (field: string, text: string) =>
+      factsDataFromForm(form({ [factKey('1', 'parking.text')]: 'Parking is free.', [factKey('1', field)]: text }), '1', 'manassas', {
+        canApprove: true,
+      });
+    expect(check('parking.text', 'x'.repeat(160)).ok).toBe(true);
+    expect(check('parking.text', 'x'.repeat(161))).toMatchObject({
+      field: 'parking.text',
+      message: 'Parking: Keep it to 160 characters (it has 161).',
+      ok: false,
+    });
+    expect(check('parking.es', 'x'.repeat(230)).ok).toBe(true);
+    expect(check('parking.es', 'x'.repeat(231))).toMatchObject({ field: 'parking.es', ok: false });
+  });
+
+  it('applies the same limits when a record is saved through the CMS API', () => {
+    const parking = LocalFacts.fields.find((field: { name?: string }) => field.name === 'parking') as {
+      fields: { name: string; maxLength: number; validate: (value: unknown) => true | string }[];
+    };
+    const english = parking.fields.find((field) => field.name === 'text')!;
+    const spanish = parking.fields.find((field) => field.name === 'es')!;
+    expect(english.maxLength).toBe(160);
+    expect(english.validate('x'.repeat(161))).toBe('Keep it to 160 characters (it has 161).');
+    expect(spanish.validate('x'.repeat(230))).toBe(true);
+  });
+
+  it('keeps every fact already in the CMS within its new limit', () => {
+    for (const venue of LOCAL_FACTS_SNAPSHOT) {
+      for (const [name, text] of Object.entries(venue.facts)) {
+        expect(text.length, `${venue.locationSlug} ${name}`).toBeLessThanOrEqual(factMaxLength(name));
+      }
+      for (const [code, facts] of Object.entries(venue.translations)) {
+        for (const [name, text] of Object.entries(facts as Record<string, string>)) {
+          expect(text.length, `${venue.locationSlug} ${name} ${code}`).toBeLessThanOrEqual(factMaxLength(name, code));
+        }
+      }
+    }
   });
 
   it('only saves venues whose facts changed', () => {

@@ -13,11 +13,13 @@
 // once it has an approved note and at least one fact that answers a line on it.
 // Otherwise its canonical is the national page.
 import { groupPagePhoto } from './group-page-photos.js';
-import { FACT_LANGUAGES, factLanguagesFor } from './local-facts.js';
+import { FACT_LANGUAGES, factLanguagesFor, translatedMaxLength } from './local-facts.js';
+
+export { translatedMaxLength };
 
 export const LOCAL_GROUP_PAGES_COLLECTION = 'local-group-pages';
 
-export const NOTE_MAX_LENGTH = 250;
+export const NOTE_MAX_LENGTH = 200;
 
 export { FACT_LANGUAGES as PAGE_LANGUAGES, factLanguagesFor as pageLanguagesFor };
 
@@ -85,7 +87,7 @@ export function plainTextProblem(value, maxLength) {
   const text = clean(value);
   if (/[<>]/.test(text)) return 'Use plain text without < or >.';
   if (/https?:\/\/|www\./i.test(text)) return 'Leave out web addresses. The page links to booking for you.';
-  if (text.length > maxLength) return `Keep it under ${maxLength} characters (it has ${text.length}).`;
+  if (text.length > maxLength) return `Keep it to ${maxLength} characters (it has ${text.length}).`;
   return null;
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FACT_MAX_LENGTH, LANDMARK_MAX_LENGTH, MAX_NEARBY_TOWNS, factLanguagesFor } from '../cms/lib/local-facts.js';
+import { LANDMARK_MAX_LENGTH, MAX_NEARBY_TOWNS, factLanguagesFor, factMaxLength } from '../cms/lib/local-facts.js';
 import { LOCAL_FACTS_FILL } from '../cms/migration-data/20261207_local_facts_fill';
 import { LOCAL_FACTS_SNAPSHOT } from '../cms/migration-data/20261205_local_facts_snapshot';
 
@@ -25,7 +25,7 @@ describe('local facts fill', () => {
         for (const lang of ['en', ...factLanguagesFor(venue.locationSlug)] as const) {
           const value = text[lang as keyof typeof text];
           expect(value, `${venue.locationSlug} ${fact} ${lang}`).toBeTruthy();
-          expect(value!.length, `${venue.locationSlug} ${fact} ${lang}`).toBeLessThanOrEqual(FACT_MAX_LENGTH);
+          expect(value!.length, `${venue.locationSlug} ${fact} ${lang}`).toBeLessThanOrEqual(factMaxLength(fact, lang));
           expect(value).not.toMatch(/[<>]/);
         }
       }

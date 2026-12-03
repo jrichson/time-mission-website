@@ -3,7 +3,16 @@ import { redirect } from 'next/navigation';
 
 import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
 import { requireCmsUser, requireVenueArea } from '../../../lib/cms-auth';
-import { FACT_LANGUAGES, LOCAL_FACTS_COLLECTION, TEXT_FACTS, factLanguagesFor } from '../../../lib/local-facts.js';
+import { CharCounters } from '../../../components/CharCounters';
+import {
+  FACT_LANGUAGES,
+  LANDMARK_MAX_LENGTH,
+  LOCAL_FACTS_COLLECTION,
+  MAX_NEARBY_TOWNS,
+  TEXT_FACTS,
+  factLanguagesFor,
+  factMaxLength,
+} from '../../../lib/local-facts.js';
 import { factKey, factsChanged, factsDataFromForm } from '../../../lib/local-facts-form';
 import { LOCATION_DETAIL_OPTIONS } from '../../../lib/location-details-options.js';
 import { fieldElementId, firstPayloadError, rowErrorFromParams, rowErrorQuery, type RowError } from '../../../lib/row-errors';
@@ -153,6 +162,9 @@ function statusMessage(status?: string, count?: string): { text: string; tone: '
   return null;
 }
 
+// The text facts plus the landmark and the nearby towns.
+const FILLABLE_COUNT = TEXT_FACTS.length + 2;
+
 function filledCount(doc: FactsDoc | null): number {
   if (!doc) return 0;
   const texts = TEXT_FACTS.filter((fact) => doc[fact.name]?.text?.trim()).length;
@@ -202,7 +214,7 @@ function VenueFacts({
           <strong>{venueName(slug)}</strong>
           <span>{doc?.where?.text || doc?.landmark || 'No facts yet'}</span>
         </span>
-        <span className={styles.summaryMeta}>{filled ? `${filled} of 7 filled in` : 'Empty'}</span>
+        <span className={styles.summaryMeta}>{filled ? `${filled} of ${FILLABLE_COUNT} filled in` : 'Empty'}</span>
         {doc?.needsReview ? (
           <span className={styles.badgeWaiting}>Waiting for review</span>
         ) : (
@@ -222,7 +234,7 @@ function VenueFacts({
             </span>
             <input
               defaultValue={doc?.landmark || ''}
-              maxLength={80}
+              maxLength={LANDMARK_MAX_LENGTH}
               name={factKey(id, 'landmark')}
               placeholder="e.g. Westfield Mall"
               {...invalidProps(error, id, 'landmark')}
@@ -253,7 +265,7 @@ function VenueFacts({
                 <span className={styles.visuallyHidden}>{fact.label} in English</span>
                 <textarea
                   defaultValue={group?.text || ''}
-                  maxLength={300}
+                  maxLength={factMaxLength(fact.name)}
                   name={factKey(id, `${fact.name}.text`)}
                   placeholder={`e.g. ${fact.example}`}
                   rows={2}
@@ -277,7 +289,7 @@ function VenueFacts({
                       <textarea
                         defaultValue={group?.[language.code as 'es'] || ''}
                         lang={language.code}
-                        maxLength={300}
+                        maxLength={factMaxLength(fact.name, language.code)}
                         name={factKey(id, `${fact.name}.${language.code}`)}
                         rows={2}
                         {...invalidProps(error, id, `${fact.name}.${language.code}`)}
@@ -294,9 +306,11 @@ function VenueFacts({
 
         <label className={styles.towns}>
           <span>
-            Nearby towns and areas <small>One per line. Used in search results, not shown as a list.</small>
+            Nearby towns and areas <small>One per line, up to {MAX_NEARBY_TOWNS}. Used in search results, not shown as a list.</small>
           </span>
           <textarea
+            data-line-limit={MAX_NEARBY_TOWNS}
+            data-line-unit="towns"
             defaultValue={towns}
             name={factKey(id, 'nearbyTowns')}
             placeholder={'e.g. Springfield\nCounty name'}
@@ -415,6 +429,7 @@ export default async function LocalFactsPage({ searchParams }: PageProps) {
           <p className={styles.note}>No venues are set up for local facts yet.</p>
         )}
       </section>
+      <CharCounters />
     </main>
   );
 }
