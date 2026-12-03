@@ -39,7 +39,7 @@
         </div>
     </section>
 
-{{VENUE_OPENINGS}}    <!-- How It Works Steps -->
+{{VENUE_ABOUT}}{{VENUE_OPENINGS}}    <!-- How It Works Steps -->
     <section class="steps">
         <div class="steps-header reveal">
             <div class="section-badge">GET STARTED</div>

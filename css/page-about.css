@@ -302,57 +302,92 @@
             font-size: 0.95rem;
         }
 
-        .openings-intro {
-            margin: 0.4rem 0 0;
-            font-size: 0.95rem;
-            line-height: 1.6;
+        /* The venue's own block, shown only on its About page (/dallas/about). */
+        .venue-about {
+            padding: 4rem 2rem 1rem;
+            background: var(--black);
+            text-align: center;
         }
 
-        /* Live Google rating and "from" ticket prices under each venue. */
-        .openings .location-rating {
-            margin: 0.35rem 0 0;
-            font-size: 0.95rem;
+        .venue-about[hidden] {
+            display: none;
         }
 
-        .openings .location-rating strong {
+        .venue-about-inner {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .venue-about-intro {
+            margin: 1.25rem 0 0;
+            color: var(--white);
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .venue-about .location-rating {
+            margin: 1.25rem 0 0;
+            color: var(--gray);
+        }
+
+        .venue-about .location-rating[hidden] {
+            display: none;
+        }
+
+        .venue-about .location-rating strong {
             color: var(--white);
         }
 
-        .openings .location-rating a {
+        .venue-about .location-rating a {
             color: var(--orange);
         }
 
-        .openings .location-prices {
-            margin-top: 0.5rem;
+        .venue-about .location-prices {
+            margin: 1.5rem auto 0;
+            max-width: 460px;
+            padding: 1.25rem 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.03);
         }
 
-        .openings .location-prices-title {
+        .venue-about .location-prices-title {
             font-family: var(--tech);
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             letter-spacing: 0.15em;
             text-transform: uppercase;
             color: var(--orange);
-            margin: 0 0 0.25rem;
+            margin: 0 0 0.75rem;
         }
 
-        .openings .location-prices-list {
+        .venue-about .location-prices-list {
             list-style: none;
             margin: 0;
             padding: 0;
+        }
+
+        .venue-about .location-prices-list li {
             display: flex;
-            flex-wrap: wrap;
-            gap: 0.25rem 1.25rem;
-            font-size: 0.95rem;
+            align-items: baseline;
+            gap: 0.5rem;
+            padding: 0.35rem 0;
+            color: var(--gray);
         }
 
-        .openings .location-prices-length,
-        .openings .location-prices-list strong {
+        .venue-about .location-prices-length {
             color: var(--white);
+            margin-right: auto;
         }
 
-        .openings .location-prices-note {
-            margin: 0.25rem 0 0;
-            font-size: 0.8rem;
+        .venue-about .location-prices-list strong {
+            color: var(--white);
+            font-size: 1.15rem;
+        }
+
+        .venue-about .location-prices-note {
+            margin: 0.75rem 0 0;
+            font-size: 0.85rem;
+            color: var(--gray);
         }
 
         @media (max-width: 600px) {

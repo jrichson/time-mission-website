@@ -4,11 +4,13 @@ import { definePage } from '../lib/define-page';
 import aboutMain from '../partials/about-main.frag.txt?raw';
 import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
 import { allLocations } from '../data/locations';
-import { venueOpeningsSectionHtml } from '../lib/venue-openings';
+import { venueAboutSectionsHtml, venueOpeningsSectionHtml } from '../lib/venue-openings';
 
 const ld = serializeGraph(buildSimpleGraph());
 const page = definePage({ canonicalPath: '/about' });
-const aboutHtml = aboutMain.replace('{{VENUE_OPENINGS}}', venueOpeningsSectionHtml(allLocations));
+const aboutHtml = aboutMain
+    .replace('{{VENUE_ABOUT}}', venueAboutSectionsHtml(allLocations))
+    .replace('{{VENUE_OPENINGS}}', venueOpeningsSectionHtml(allLocations));
 ---
 
 <SiteLayout
@@ -32,6 +34,6 @@ const aboutHtml = aboutMain.replace('{{VENUE_OPENINGS}}', venueOpeningsSectionHt
     <div set:html={aboutHtml} />
     <Fragment slot="after-site-scripts">
         <script is:inline defer src="/js/page-about-after.js?v=1"></script>
-        <script is:inline defer src="/js/venue-rating.js?v=3"></script>
+        <script is:inline defer src="/js/venue-about.js?v=1"></script>
     </Fragment>
 </SiteLayout>

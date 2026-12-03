@@ -13,7 +13,7 @@ import {
 } from '../scripts/lib/venue-prices.mjs';
 import { locationPricesHtml, locationRatingHtml } from '../src/lib/location-page-copy';
 import { localBusinessNode } from '../src/lib/schema/localBusiness';
-import { venueOpenings, venueOpeningsSectionHtml } from '../src/lib/venue-openings';
+import { venueAboutSectionsHtml, venueOpenings, venueOpeningsSectionHtml } from '../src/lib/venue-openings';
 import { ticketPriceMarkdown, venuePrices } from '../src/lib/venue-prices';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -171,16 +171,18 @@ describe('ticket prices', () => {
         }
     });
 
-    it('shows each open venue its paragraph, rating line and prices on the About page', () => {
-        const html = venueOpeningsSectionHtml(locations);
+    it('gives each open venue a hidden About page block with its paragraph, rating line and prices', () => {
+        const html = venueAboutSectionsHtml(locations);
         for (const location of venueOpenings(locations)) {
-            if (location.pageIntro) expect(html).toContain(location.pageIntro.replace(/&/g, "&amp;"));
-            if (location.googleMapsUrl) expect(html).toContain(`data-tm-venue-rating="${location.slug}"`);
-            if (venuePrices(location)) expect(html).toContain(`data-tm-location-prices="${location.slug}"`);
+            const start = html.indexOf(`data-tm-venue-about="${location.slug}" hidden`);
+            expect(start).toBeGreaterThan(-1);
+            const block = html.slice(start, html.indexOf('</section>', start));
+            if (location.pageIntro) expect(block).toContain(location.pageIntro.replace(/&/g, '&amp;'));
+            if (location.googleMapsUrl) expect(block).toContain(`data-tm-venue-rating="${location.slug}"`);
+            if (venuePrices(location)) expect(block).toContain(`data-tm-location-prices="${location.slug}"`);
         }
-        expect(html).toContain('data-tm-venue-rating="dallas"');
-        expect(html).toContain('data-tm-location-prices="dallas"');
         expect(html).toContain('Time Mission Dallas is at Mockingbird Station');
+        expect(venueOpeningsSectionHtml(locations)).not.toMatch(/data-tm-venue-rating|data-tm-location-prices|Mockingbird Station, 5321/);
     });
 });
 
