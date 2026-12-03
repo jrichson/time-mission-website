@@ -8,6 +8,7 @@ export const VENUE_AREAS = [
   { defaultOn: true, field: 'canEditBlog', label: 'Blog posts' },
   { defaultOn: false, field: 'canEditBookingLinks', label: 'Booking & waiver links' },
   { defaultOn: false, field: 'canEditLocalFacts', label: 'Local facts' },
+  { defaultOn: false, field: 'canEditGroupPages', label: 'Group pages' },
 ] as const;
 
 export type VenueArea = (typeof VENUE_AREAS)[number];

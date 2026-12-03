@@ -43,6 +43,7 @@ export const VENUE_MANAGER_AREAS = {
   blog: { field: 'canEditBlog', defaultOn: true },
   bookingLinks: { field: 'canEditBookingLinks', defaultOn: false },
   localFacts: { field: 'canEditLocalFacts', defaultOn: false },
+  groupPages: { field: 'canEditGroupPages', defaultOn: false },
 };
 
 /** Whether a venue manager may change one area. False for anyone else. */

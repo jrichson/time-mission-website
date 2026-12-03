@@ -27,6 +27,7 @@ import {
 } from './lib/page-i18n.mjs';
 import { localizeHoursCopy } from './lib/hours-copy.mjs';
 import { factTranslations, localizeFactCopy } from './lib/local-facts.mjs';
+import { groupPageTranslations, readLocalGroupPages } from './lib/local-group-pages.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
@@ -52,8 +53,19 @@ function mergedLocations() {
 }
 const factLocations = mergedLocations();
 const factMaps = new Map();
+// Local group pages: the CMS text and the labels around it, from the file written
+// at the start of the build. Merged into the same map as the local facts.
+const groupPageEntries = readLocalGroupPages();
 function factMapFor(locale) {
-  if (!factMaps.has(locale)) factMaps.set(locale, factTranslations(factLocations, locale).map);
+  if (!factMaps.has(locale)) {
+    factMaps.set(
+      locale,
+      new Map([
+        ...factTranslations(factLocations, locale).map,
+        ...groupPageTranslations(groupPageEntries, factLocations, locale).map,
+      ]),
+    );
+  }
   return factMaps.get(locale);
 }
 
@@ -284,7 +296,7 @@ function reportUntranslatedFactCopy() {
   for (const [locale, values] of untranslatedFactCopy) {
     if (!values.size) continue;
     console.warn(
-      `[local-facts] ${locale}: ${values.size} local fact(s) have no translation in the CMS and show in English: `
+      `[local-facts] ${locale}: ${values.size} local fact or group page text(s) have no translation in the CMS and show in English: `
       + [...values].map((value) => JSON.stringify(value)).join(', '),
     );
   }

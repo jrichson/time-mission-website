@@ -64,7 +64,7 @@ export async function clearCmsAuthToken(payload: Payload) {
   cookieStore.delete(`${payload.config.cookiePrefix}-token`);
 }
 
-type VenueArea = 'announcements' | 'blog' | 'bookingLinks' | 'hours' | 'localFacts';
+type VenueArea = 'announcements' | 'blog' | 'bookingLinks' | 'groupPages' | 'hours' | 'localFacts';
 
 /**
  * Venue managers reach a page only if the owner switched on one of its areas

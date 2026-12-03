@@ -13,6 +13,7 @@ import {
     landingCanonicalPath,
     landingShouldAppearInSitemap,
 } from '../lib/payload/load';
+import { localGroupPageEntries } from '../lib/local-venue-pages';
 import { compilePublicUrlSurface, type PublicUrlRegistry } from '../lib/public-url-surface';
 import robots from '../data/site/seo-robots.json';
 import { resolveRobotsForRoute, type RobotsRule } from '../lib/seo/route-patterns';
@@ -53,6 +54,12 @@ export const GET: APIRoute = async () => {
         if (resolveRobotsForRoute(canonicalPath, robots as { rules: RobotsRule[] }).startsWith('noindex')) continue;
 
         addLocalizedUrls(canonicalPath);
+    }
+
+    // Venue group pages approved in the CMS (the shared copies other venues serve are not listed).
+    for (const entry of localGroupPageEntries()) {
+        const location = allLocations.find(({ slug }) => slug === entry.slug);
+        if (location && isInternalLocation(location, activeSiteProfile)) addLocalizedUrls(entry.path);
     }
 
     try {

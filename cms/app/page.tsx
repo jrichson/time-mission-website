@@ -30,6 +30,12 @@ const primaryTasks: Task[] = [
     action: 'Edit',
   },
   {
+    href: '/locations/groups',
+    label: 'Group pages',
+    description: 'Local intros, reasons to visit and questions for each venue\'s birthday, corporate and other group pages.',
+    action: 'Edit',
+  },
+  {
     href: '/announcements',
     label: 'Website banners',
     description: 'The short message at the top of the public website.',
@@ -159,6 +165,16 @@ export default async function Home() {
               description: factsShown
                 ? 'Where your venue is, parking and getting there, shown on your venue page.'
                 : 'Where your venue is, parking and getting there. Not on the website yet.',
+              action: 'Edit',
+            },
+          ]
+        : []),
+      ...(venueManagerCan(user, 'groupPages')
+        ? [
+            {
+              href: '/locations/groups',
+              label: 'Update group pages',
+              description: 'The intro, why groups pick your venue and local questions on your birthday, corporate and other group pages.',
               action: 'Edit',
             },
           ]

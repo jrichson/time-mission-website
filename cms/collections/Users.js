@@ -178,6 +178,12 @@ const VENUE_MANAGER_SWITCHES = [
     label: 'Can edit local facts',
     description: 'Where the venue is, parking, getting there, nearby towns and local tips, shown on the venue page.',
   },
+  {
+    name: 'canEditGroupPages',
+    defaultValue: false,
+    label: 'Can edit group pages',
+    description: 'The intro, reasons to pick the venue and local questions on their group pages.',
+  },
 ];
 
 export const Users = {

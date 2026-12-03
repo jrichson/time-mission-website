@@ -24,6 +24,8 @@ export function proxy(request: NextRequest) {
           : '/blog';
     } else if (collection === 'local-facts') {
       destination = '/locations/facts';
+    } else if (collection === 'local-group-pages') {
+      destination = '/locations/groups';
     } else if (collection === 'location-details') {
       destination = '/locations/bulk';
     } else if (collection === 'announcement-banners') {

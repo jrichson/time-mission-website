@@ -190,7 +190,13 @@ export function markCmsDeployNeeded({ action, collection, doc, previousDoc, req 
 // waits for review. Their live version stays up, but a deploy would publish the
 // edit, so deploys wait until it is approved or reverted. Unapproved drafts
 // with changes do not block: a deploy leaves them off the website.
-export const REVIEW_BLOCKING_COLLECTIONS = ['location-details', 'local-facts', 'announcement-banners', 'blog-posts'];
+export const REVIEW_BLOCKING_COLLECTIONS = [
+  'location-details',
+  'local-facts',
+  'local-group-pages',
+  'announcement-banners',
+  'blog-posts',
+];
 
 export async function pendingReviewCount(req) {
   if (typeof req?.payload?.count !== 'function') return 0;

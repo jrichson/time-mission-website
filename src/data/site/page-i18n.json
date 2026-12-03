@@ -5485,43 +5485,813 @@
     "/manassas/groups": {
       "es": {
         "LEVELED UP": "SUBE DE NIVEL",
-        "YOUR NEXT EVENT,": "TU PRÓXIMO EVENTO"
+        "YOUR NEXT EVENT,": "TU PRÓXIMO EVENTO",
+        "Group Events in Manassas, VA | Time Mission": "Eventos para grupos en Manassas, VA | Time Mission",
+        "Group events at Time Mission Manassas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Manassas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
       }
     },
     "/manassas/groups/birthdays": {
       "es": {
         "BIRTHDAY": "FIESTAS DE",
-        "PARTIES": "CUMPLEAÑOS"
+        "PARTIES": "CUMPLEAÑOS",
+        "Birthday Parties in Manassas, VA | Time Mission": "Fiestas de cumpleaños en Manassas, VA | Time Mission",
+        "Birthday parties at Time Mission Manassas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Manassas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
       }
     },
     "/manassas/groups/corporate": {
       "es": {
         "CORPORATE": "EVENTOS",
-        "EVENTS": "CORPORATIVOS"
+        "EVENTS": "CORPORATIVOS",
+        "Corporate Events in Manassas, VA | Time Mission": "Eventos corporativos en Manassas, VA | Time Mission",
+        "Corporate events at Time Mission Manassas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Manassas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
       }
     },
     "/manassas/groups/holidays": {
       "es": {
         "HOLIDAY": "FIESTAS DE",
-        "PARTIES": "FIN DE AÑO"
+        "PARTIES": "FIN DE AÑO",
+        "Holiday Parties in Manassas, VA | Time Mission": "Fiestas de temporada en Manassas, VA | Time Mission",
+        "Holiday parties at Time Mission Manassas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Manassas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
       }
     },
     "/manassas/groups/field-trips": {
       "es": {
         "FIELD": "EXCURSIONES",
-        "TRIPS": "ESCOLARES"
+        "TRIPS": "ESCOLARES",
+        "Field Trips in Manassas, VA | Time Mission": "Excursiones escolares en Manassas, VA | Time Mission",
+        "Field trips at Time Mission Manassas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Manassas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
       }
     },
     "/manassas/groups/private-events": {
       "es": {
         "EVENTS": "PRIVADOS",
-        "PRIVATE": "EVENTOS"
+        "PRIVATE": "EVENTOS",
+        "Private Events in Manassas, VA | Time Mission": "Eventos privados en Manassas, VA | Time Mission",
+        "Private events at Time Mission Manassas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Manassas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
       }
     },
     "/manassas/groups/bachelor-ette": {
       "es": {
         "BACHELOR &": "DESPEDIDAS DE",
-        "BACHELORETTE": "SOLTERO/A"
+        "BACHELORETTE": "SOLTERO/A",
+        "Bachelor & Bachelorette Parties in Manassas, VA | Time Mission": "Despedidas de soltero y soltera en Manassas, VA | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Manassas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Manassas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/mount-prospect/groups": {
+      "es": {
+        "Group Events in Mount Prospect, IL | Time Mission": "Eventos para grupos en Mount Prospect, IL | Time Mission",
+        "Group events at Time Mission Mount Prospect: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Mount Prospect: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/mount-prospect/groups/birthdays": {
+      "es": {
+        "Birthday Parties in Mount Prospect, IL | Time Mission": "Fiestas de cumpleaños en Mount Prospect, IL | Time Mission",
+        "Birthday parties at Time Mission Mount Prospect: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Mount Prospect: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/mount-prospect/groups/corporate": {
+      "es": {
+        "Corporate Events in Mount Prospect, IL | Time Mission": "Eventos corporativos en Mount Prospect, IL | Time Mission",
+        "Corporate events at Time Mission Mount Prospect: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Mount Prospect: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/mount-prospect/groups/field-trips": {
+      "es": {
+        "Field Trips in Mount Prospect, IL | Time Mission": "Excursiones escolares en Mount Prospect, IL | Time Mission",
+        "Field trips at Time Mission Mount Prospect: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Mount Prospect: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/mount-prospect/groups/private-events": {
+      "es": {
+        "Private Events in Mount Prospect, IL | Time Mission": "Eventos privados en Mount Prospect, IL | Time Mission",
+        "Private events at Time Mission Mount Prospect: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Mount Prospect: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/mount-prospect/groups/holidays": {
+      "es": {
+        "Holiday Parties in Mount Prospect, IL | Time Mission": "Fiestas de temporada en Mount Prospect, IL | Time Mission",
+        "Holiday parties at Time Mission Mount Prospect: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Mount Prospect: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/mount-prospect/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in Mount Prospect, IL | Time Mission": "Despedidas de soltero y soltera en Mount Prospect, IL | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Mount Prospect: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Mount Prospect: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/philadelphia/groups": {
+      "es": {
+        "Group Events in Philadelphia, PA | Time Mission": "Eventos para grupos en Philadelphia, PA | Time Mission",
+        "Group events at Time Mission Philadelphia: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Philadelphia: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/philadelphia/groups/birthdays": {
+      "es": {
+        "Birthday Parties in Philadelphia, PA | Time Mission": "Fiestas de cumpleaños en Philadelphia, PA | Time Mission",
+        "Birthday parties at Time Mission Philadelphia: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Philadelphia: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/philadelphia/groups/corporate": {
+      "es": {
+        "Corporate Events in Philadelphia, PA | Time Mission": "Eventos corporativos en Philadelphia, PA | Time Mission",
+        "Corporate events at Time Mission Philadelphia: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Philadelphia: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/philadelphia/groups/field-trips": {
+      "es": {
+        "Field Trips in Philadelphia, PA | Time Mission": "Excursiones escolares en Philadelphia, PA | Time Mission",
+        "Field trips at Time Mission Philadelphia: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Philadelphia: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/philadelphia/groups/private-events": {
+      "es": {
+        "Private Events in Philadelphia, PA | Time Mission": "Eventos privados en Philadelphia, PA | Time Mission",
+        "Private events at Time Mission Philadelphia: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Philadelphia: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/philadelphia/groups/holidays": {
+      "es": {
+        "Holiday Parties in Philadelphia, PA | Time Mission": "Fiestas de temporada en Philadelphia, PA | Time Mission",
+        "Holiday parties at Time Mission Philadelphia: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Philadelphia: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/philadelphia/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in Philadelphia, PA | Time Mission": "Despedidas de soltero y soltera en Philadelphia, PA | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Philadelphia: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Philadelphia: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/west-nyack/groups": {
+      "es": {
+        "Group Events in West Nyack, NY | Time Mission": "Eventos para grupos en West Nyack, NY | Time Mission",
+        "Group events at Time Mission West Nyack: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission West Nyack: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/west-nyack/groups/birthdays": {
+      "es": {
+        "Birthday Parties in West Nyack, NY | Time Mission": "Fiestas de cumpleaños en West Nyack, NY | Time Mission",
+        "Birthday parties at Time Mission West Nyack: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission West Nyack: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/west-nyack/groups/corporate": {
+      "es": {
+        "Corporate Events in West Nyack, NY | Time Mission": "Eventos corporativos en West Nyack, NY | Time Mission",
+        "Corporate events at Time Mission West Nyack: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission West Nyack: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/west-nyack/groups/field-trips": {
+      "es": {
+        "Field Trips in West Nyack, NY | Time Mission": "Excursiones escolares en West Nyack, NY | Time Mission",
+        "Field trips at Time Mission West Nyack: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission West Nyack: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/west-nyack/groups/private-events": {
+      "es": {
+        "Private Events in West Nyack, NY | Time Mission": "Eventos privados en West Nyack, NY | Time Mission",
+        "Private events at Time Mission West Nyack: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission West Nyack: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/west-nyack/groups/holidays": {
+      "es": {
+        "Holiday Parties in West Nyack, NY | Time Mission": "Fiestas de temporada en West Nyack, NY | Time Mission",
+        "Holiday parties at Time Mission West Nyack: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission West Nyack: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/west-nyack/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in West Nyack, NY | Time Mission": "Despedidas de soltero y soltera en West Nyack, NY | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission West Nyack: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission West Nyack: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/lincoln/groups": {
+      "es": {
+        "Group Events in Lincoln, RI | Time Mission": "Eventos para grupos en Lincoln, RI | Time Mission",
+        "Group events at Time Mission Lincoln: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Lincoln: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/lincoln/groups/birthdays": {
+      "es": {
+        "Birthday Parties in Lincoln, RI | Time Mission": "Fiestas de cumpleaños en Lincoln, RI | Time Mission",
+        "Birthday parties at Time Mission Lincoln: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Lincoln: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/lincoln/groups/corporate": {
+      "es": {
+        "Corporate Events in Lincoln, RI | Time Mission": "Eventos corporativos en Lincoln, RI | Time Mission",
+        "Corporate events at Time Mission Lincoln: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Lincoln: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/lincoln/groups/field-trips": {
+      "es": {
+        "Field Trips in Lincoln, RI | Time Mission": "Excursiones escolares en Lincoln, RI | Time Mission",
+        "Field trips at Time Mission Lincoln: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Lincoln: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/lincoln/groups/private-events": {
+      "es": {
+        "Private Events in Lincoln, RI | Time Mission": "Eventos privados en Lincoln, RI | Time Mission",
+        "Private events at Time Mission Lincoln: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Lincoln: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/lincoln/groups/holidays": {
+      "es": {
+        "Holiday Parties in Lincoln, RI | Time Mission": "Fiestas de temporada en Lincoln, RI | Time Mission",
+        "Holiday parties at Time Mission Lincoln: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Lincoln: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/lincoln/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in Lincoln, RI | Time Mission": "Despedidas de soltero y soltera en Lincoln, RI | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Lincoln: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Lincoln: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/houston/groups": {
+      "es": {
+        "Group Events in Houston, TX | Time Mission": "Eventos para grupos en Houston, TX | Time Mission",
+        "Group events at Time Mission Houston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Houston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/houston/groups/birthdays": {
+      "es": {
+        "Birthday Parties in Houston, TX | Time Mission": "Fiestas de cumpleaños en Houston, TX | Time Mission",
+        "Birthday parties at Time Mission Houston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Houston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/houston/groups/corporate": {
+      "es": {
+        "Corporate Events in Houston, TX | Time Mission": "Eventos corporativos en Houston, TX | Time Mission",
+        "Corporate events at Time Mission Houston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Houston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/houston/groups/field-trips": {
+      "es": {
+        "Field Trips in Houston, TX | Time Mission": "Excursiones escolares en Houston, TX | Time Mission",
+        "Field trips at Time Mission Houston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Houston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/houston/groups/private-events": {
+      "es": {
+        "Private Events in Houston, TX | Time Mission": "Eventos privados en Houston, TX | Time Mission",
+        "Private events at Time Mission Houston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Houston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/houston/groups/holidays": {
+      "es": {
+        "Holiday Parties in Houston, TX | Time Mission": "Fiestas de temporada en Houston, TX | Time Mission",
+        "Holiday parties at Time Mission Houston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Houston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/houston/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in Houston, TX | Time Mission": "Despedidas de soltero y soltera en Houston, TX | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Houston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Houston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/antwerp/groups": {
+      "nl": {
+        "Group Events in Antwerp | Time Mission": "Groepsuitjes in Antwerpen | Time Mission",
+        "Group events at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Groepsuitjes bij Time Mission Antwerp: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Group Events in Antwerp | Time Mission": "Événements de groupe à Anvers | Time Mission",
+        "Group events at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Événements de groupe chez Time Mission Antwerp : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Group Events in Antwerp | Time Mission": "Eventos para grupos en Amberes | Time Mission",
+        "Group events at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Antwerp: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/antwerp/groups/birthdays": {
+      "nl": {
+        "Birthday Parties in Antwerp | Time Mission": "Verjaardagsfeestjes in Antwerpen | Time Mission",
+        "Birthday parties at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Verjaardagsfeestjes bij Time Mission Antwerp: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Birthday Parties in Antwerp | Time Mission": "Fêtes d'anniversaire à Anvers | Time Mission",
+        "Birthday parties at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fêtes d'anniversaire chez Time Mission Antwerp : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Birthday Parties in Antwerp | Time Mission": "Fiestas de cumpleaños en Amberes | Time Mission",
+        "Birthday parties at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Antwerp: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/antwerp/groups/corporate": {
+      "nl": {
+        "Corporate Events in Antwerp | Time Mission": "Bedrijfsuitjes in Antwerpen | Time Mission",
+        "Corporate events at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Bedrijfsuitjes bij Time Mission Antwerp: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Corporate Events in Antwerp | Time Mission": "Événements d'entreprise à Anvers | Time Mission",
+        "Corporate events at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Événements d'entreprise chez Time Mission Antwerp : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Corporate Events in Antwerp | Time Mission": "Eventos corporativos en Amberes | Time Mission",
+        "Corporate events at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Antwerp: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/antwerp/groups/field-trips": {
+      "nl": {
+        "Field Trips in Antwerp | Time Mission": "Schooluitstapjes in Antwerpen | Time Mission",
+        "Field trips at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Schooluitstapjes bij Time Mission Antwerp: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Field Trips in Antwerp | Time Mission": "Sorties scolaires à Anvers | Time Mission",
+        "Field trips at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Sorties scolaires chez Time Mission Antwerp : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Field Trips in Antwerp | Time Mission": "Excursiones escolares en Amberes | Time Mission",
+        "Field trips at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Antwerp: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/antwerp/groups/private-events": {
+      "nl": {
+        "Private Events in Antwerp | Time Mission": "Privé-evenementen in Antwerpen | Time Mission",
+        "Private events at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Privé-evenementen bij Time Mission Antwerp: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Private Events in Antwerp | Time Mission": "Événements privés à Anvers | Time Mission",
+        "Private events at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Événements privés chez Time Mission Antwerp : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Private Events in Antwerp | Time Mission": "Eventos privados en Amberes | Time Mission",
+        "Private events at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Antwerp: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/antwerp/groups/holidays": {
+      "nl": {
+        "Holiday Parties in Antwerp | Time Mission": "Eindejaarsfeesten in Antwerpen | Time Mission",
+        "Holiday parties at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eindejaarsfeesten bij Time Mission Antwerp: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Holiday Parties in Antwerp | Time Mission": "Fêtes de fin d'année à Anvers | Time Mission",
+        "Holiday parties at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fêtes de fin d'année chez Time Mission Antwerp : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Holiday Parties in Antwerp | Time Mission": "Fiestas de temporada en Amberes | Time Mission",
+        "Holiday parties at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Antwerp: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/antwerp/groups/bachelor-ette": {
+      "nl": {
+        "Bachelor & Bachelorette Parties in Antwerp | Time Mission": "Vrijgezellenfeesten in Antwerpen | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Vrijgezellenfeesten bij Time Mission Antwerp: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Bachelor & Bachelorette Parties in Antwerp | Time Mission": "Enterrements de vie de garçon et de jeune fille à Anvers | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Enterrements de vie de garçon et de jeune fille chez Time Mission Antwerp : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Bachelor & Bachelorette Parties in Antwerp | Time Mission": "Despedidas de soltero y soltera en Amberes | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Antwerp: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Antwerp: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/orland-park/groups": {
+      "es": {
+        "Group Events in Orland Park, IL | Time Mission": "Eventos para grupos en Orland Park, IL | Time Mission",
+        "Group events at Time Mission Orland Park: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Orland Park: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/orland-park/groups/birthdays": {
+      "es": {
+        "Birthday Parties in Orland Park, IL | Time Mission": "Fiestas de cumpleaños en Orland Park, IL | Time Mission",
+        "Birthday parties at Time Mission Orland Park: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Orland Park: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/orland-park/groups/corporate": {
+      "es": {
+        "Corporate Events in Orland Park, IL | Time Mission": "Eventos corporativos en Orland Park, IL | Time Mission",
+        "Corporate events at Time Mission Orland Park: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Orland Park: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/orland-park/groups/field-trips": {
+      "es": {
+        "Field Trips in Orland Park, IL | Time Mission": "Excursiones escolares en Orland Park, IL | Time Mission",
+        "Field trips at Time Mission Orland Park: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Orland Park: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/orland-park/groups/private-events": {
+      "es": {
+        "Private Events in Orland Park, IL | Time Mission": "Eventos privados en Orland Park, IL | Time Mission",
+        "Private events at Time Mission Orland Park: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Orland Park: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/orland-park/groups/holidays": {
+      "es": {
+        "Holiday Parties in Orland Park, IL | Time Mission": "Fiestas de temporada en Orland Park, IL | Time Mission",
+        "Holiday parties at Time Mission Orland Park: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Orland Park: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/orland-park/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in Orland Park, IL | Time Mission": "Despedidas de soltero y soltera en Orland Park, IL | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Orland Park: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Orland Park: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/brussels/groups": {
+      "nl": {
+        "Group Events in Brussels | Time Mission": "Groepsuitjes in Brussel | Time Mission",
+        "Group events at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Groepsuitjes bij Time Mission Brussels: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Group Events in Brussels | Time Mission": "Événements de groupe à Bruxelles | Time Mission",
+        "Group events at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Événements de groupe chez Time Mission Brussels : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Group Events in Brussels | Time Mission": "Eventos para grupos en Bruselas | Time Mission",
+        "Group events at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Brussels: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/brussels/groups/birthdays": {
+      "nl": {
+        "Birthday Parties in Brussels | Time Mission": "Verjaardagsfeestjes in Brussel | Time Mission",
+        "Birthday parties at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Verjaardagsfeestjes bij Time Mission Brussels: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Birthday Parties in Brussels | Time Mission": "Fêtes d'anniversaire à Bruxelles | Time Mission",
+        "Birthday parties at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fêtes d'anniversaire chez Time Mission Brussels : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Birthday Parties in Brussels | Time Mission": "Fiestas de cumpleaños en Bruselas | Time Mission",
+        "Birthday parties at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Brussels: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/brussels/groups/corporate": {
+      "nl": {
+        "Corporate Events in Brussels | Time Mission": "Bedrijfsuitjes in Brussel | Time Mission",
+        "Corporate events at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Bedrijfsuitjes bij Time Mission Brussels: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Corporate Events in Brussels | Time Mission": "Événements d'entreprise à Bruxelles | Time Mission",
+        "Corporate events at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Événements d'entreprise chez Time Mission Brussels : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Corporate Events in Brussels | Time Mission": "Eventos corporativos en Bruselas | Time Mission",
+        "Corporate events at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Brussels: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/brussels/groups/field-trips": {
+      "nl": {
+        "Field Trips in Brussels | Time Mission": "Schooluitstapjes in Brussel | Time Mission",
+        "Field trips at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Schooluitstapjes bij Time Mission Brussels: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Field Trips in Brussels | Time Mission": "Sorties scolaires à Bruxelles | Time Mission",
+        "Field trips at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Sorties scolaires chez Time Mission Brussels : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Field Trips in Brussels | Time Mission": "Excursiones escolares en Bruselas | Time Mission",
+        "Field trips at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Brussels: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/brussels/groups/private-events": {
+      "nl": {
+        "Private Events in Brussels | Time Mission": "Privé-evenementen in Brussel | Time Mission",
+        "Private events at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Privé-evenementen bij Time Mission Brussels: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Private Events in Brussels | Time Mission": "Événements privés à Bruxelles | Time Mission",
+        "Private events at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Événements privés chez Time Mission Brussels : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Private Events in Brussels | Time Mission": "Eventos privados en Bruselas | Time Mission",
+        "Private events at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Brussels: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/brussels/groups/holidays": {
+      "nl": {
+        "Holiday Parties in Brussels | Time Mission": "Eindejaarsfeesten in Brussel | Time Mission",
+        "Holiday parties at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eindejaarsfeesten bij Time Mission Brussels: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Holiday Parties in Brussels | Time Mission": "Fêtes de fin d'année à Bruxelles | Time Mission",
+        "Holiday parties at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fêtes de fin d'année chez Time Mission Brussels : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Holiday Parties in Brussels | Time Mission": "Fiestas de temporada en Bruselas | Time Mission",
+        "Holiday parties at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Brussels: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/brussels/groups/bachelor-ette": {
+      "nl": {
+        "Bachelor & Bachelorette Parties in Brussels | Time Mission": "Vrijgezellenfeesten in Brussel | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Vrijgezellenfeesten bij Time Mission Brussels: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Bachelor & Bachelorette Parties in Brussels | Time Mission": "Enterrements de vie de garçon et de jeune fille à Bruxelles | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Enterrements de vie de garçon et de jeune fille chez Time Mission Brussels : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Bachelor & Bachelorette Parties in Brussels | Time Mission": "Despedidas de soltero y soltera en Bruselas | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Brussels: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Brussels: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/eindhoven/groups": {
+      "nl": {
+        "Group Events in Eindhoven | Time Mission": "Groepsuitjes in Eindhoven | Time Mission",
+        "Group events at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Groepsuitjes bij Time Mission Eindhoven: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Group Events in Eindhoven | Time Mission": "Événements de groupe à Eindhoven | Time Mission",
+        "Group events at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Événements de groupe chez Time Mission Eindhoven : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Group Events in Eindhoven | Time Mission": "Eventos para grupos en Eindhoven | Time Mission",
+        "Group events at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Eindhoven: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/eindhoven/groups/birthdays": {
+      "nl": {
+        "Birthday Parties in Eindhoven | Time Mission": "Verjaardagsfeestjes in Eindhoven | Time Mission",
+        "Birthday parties at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Verjaardagsfeestjes bij Time Mission Eindhoven: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Birthday Parties in Eindhoven | Time Mission": "Fêtes d'anniversaire à Eindhoven | Time Mission",
+        "Birthday parties at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fêtes d'anniversaire chez Time Mission Eindhoven : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Birthday Parties in Eindhoven | Time Mission": "Fiestas de cumpleaños en Eindhoven | Time Mission",
+        "Birthday parties at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Eindhoven: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/eindhoven/groups/corporate": {
+      "nl": {
+        "Corporate Events in Eindhoven | Time Mission": "Bedrijfsuitjes in Eindhoven | Time Mission",
+        "Corporate events at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Bedrijfsuitjes bij Time Mission Eindhoven: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Corporate Events in Eindhoven | Time Mission": "Événements d'entreprise à Eindhoven | Time Mission",
+        "Corporate events at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Événements d'entreprise chez Time Mission Eindhoven : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Corporate Events in Eindhoven | Time Mission": "Eventos corporativos en Eindhoven | Time Mission",
+        "Corporate events at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Eindhoven: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/eindhoven/groups/field-trips": {
+      "nl": {
+        "Field Trips in Eindhoven | Time Mission": "Schooluitstapjes in Eindhoven | Time Mission",
+        "Field trips at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Schooluitstapjes bij Time Mission Eindhoven: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Field Trips in Eindhoven | Time Mission": "Sorties scolaires à Eindhoven | Time Mission",
+        "Field trips at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Sorties scolaires chez Time Mission Eindhoven : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Field Trips in Eindhoven | Time Mission": "Excursiones escolares en Eindhoven | Time Mission",
+        "Field trips at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Eindhoven: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/eindhoven/groups/private-events": {
+      "nl": {
+        "Private Events in Eindhoven | Time Mission": "Privé-evenementen in Eindhoven | Time Mission",
+        "Private events at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Privé-evenementen bij Time Mission Eindhoven: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Private Events in Eindhoven | Time Mission": "Événements privés à Eindhoven | Time Mission",
+        "Private events at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Événements privés chez Time Mission Eindhoven : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Private Events in Eindhoven | Time Mission": "Eventos privados en Eindhoven | Time Mission",
+        "Private events at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Eindhoven: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/eindhoven/groups/holidays": {
+      "nl": {
+        "Holiday Parties in Eindhoven | Time Mission": "Eindejaarsfeesten in Eindhoven | Time Mission",
+        "Holiday parties at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eindejaarsfeesten bij Time Mission Eindhoven: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Holiday Parties in Eindhoven | Time Mission": "Fêtes de fin d'année à Eindhoven | Time Mission",
+        "Holiday parties at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fêtes de fin d'année chez Time Mission Eindhoven : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Holiday Parties in Eindhoven | Time Mission": "Fiestas de temporada en Eindhoven | Time Mission",
+        "Holiday parties at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Eindhoven: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/eindhoven/groups/bachelor-ette": {
+      "nl": {
+        "Bachelor & Bachelorette Parties in Eindhoven | Time Mission": "Vrijgezellenfeesten in Eindhoven | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Vrijgezellenfeesten bij Time Mission Eindhoven: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou."
+      },
+      "fr": {
+        "Bachelor & Bachelorette Parties in Eindhoven | Time Mission": "Enterrements de vie de garçon et de jeune fille à Eindhoven | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Enterrements de vie de garçon et de jeune fille chez Time Mission Eindhoven : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous."
+      },
+      "es": {
+        "Bachelor & Bachelorette Parties in Eindhoven | Time Mission": "Despedidas de soltero y soltera en Eindhoven | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Eindhoven: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Eindhoven: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/dallas/groups": {
+      "es": {
+        "Group Events in Dallas, TX | Time Mission": "Eventos para grupos en Dallas, TX | Time Mission",
+        "Group events at Time Mission Dallas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Dallas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/dallas/groups/birthdays": {
+      "es": {
+        "Birthday Parties in Dallas, TX | Time Mission": "Fiestas de cumpleaños en Dallas, TX | Time Mission",
+        "Birthday parties at Time Mission Dallas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Dallas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/dallas/groups/corporate": {
+      "es": {
+        "Corporate Events in Dallas, TX | Time Mission": "Eventos corporativos en Dallas, TX | Time Mission",
+        "Corporate events at Time Mission Dallas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Dallas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/dallas/groups/field-trips": {
+      "es": {
+        "Field Trips in Dallas, TX | Time Mission": "Excursiones escolares en Dallas, TX | Time Mission",
+        "Field trips at Time Mission Dallas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Dallas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/dallas/groups/private-events": {
+      "es": {
+        "Private Events in Dallas, TX | Time Mission": "Eventos privados en Dallas, TX | Time Mission",
+        "Private events at Time Mission Dallas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Dallas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/dallas/groups/holidays": {
+      "es": {
+        "Holiday Parties in Dallas, TX | Time Mission": "Fiestas de temporada en Dallas, TX | Time Mission",
+        "Holiday parties at Time Mission Dallas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Dallas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/dallas/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in Dallas, TX | Time Mission": "Despedidas de soltero y soltera en Dallas, TX | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Dallas: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Dallas: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/nashville/groups": {
+      "es": {
+        "Group Events in Nashville, TN | Time Mission": "Eventos para grupos en Nashville, TN | Time Mission",
+        "Group events at Time Mission Nashville: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Nashville: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/nashville/groups/birthdays": {
+      "es": {
+        "Birthday Parties in Nashville, TN | Time Mission": "Fiestas de cumpleaños en Nashville, TN | Time Mission",
+        "Birthday parties at Time Mission Nashville: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Nashville: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/nashville/groups/corporate": {
+      "es": {
+        "Corporate Events in Nashville, TN | Time Mission": "Eventos corporativos en Nashville, TN | Time Mission",
+        "Corporate events at Time Mission Nashville: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Nashville: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/nashville/groups/field-trips": {
+      "es": {
+        "Field Trips in Nashville, TN | Time Mission": "Excursiones escolares en Nashville, TN | Time Mission",
+        "Field trips at Time Mission Nashville: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Nashville: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/nashville/groups/private-events": {
+      "es": {
+        "Private Events in Nashville, TN | Time Mission": "Eventos privados en Nashville, TN | Time Mission",
+        "Private events at Time Mission Nashville: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Nashville: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/nashville/groups/holidays": {
+      "es": {
+        "Holiday Parties in Nashville, TN | Time Mission": "Fiestas de temporada en Nashville, TN | Time Mission",
+        "Holiday parties at Time Mission Nashville: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Nashville: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/nashville/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in Nashville, TN | Time Mission": "Despedidas de soltero y soltera en Nashville, TN | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Nashville: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Nashville: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/boston/groups": {
+      "es": {
+        "Group Events in Boston, MA | Time Mission": "Eventos para grupos en Boston, MA | Time Mission",
+        "Group events at Time Mission Boston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Boston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/boston/groups/birthdays": {
+      "es": {
+        "Birthday Parties in Boston, MA | Time Mission": "Fiestas de cumpleaños en Boston, MA | Time Mission",
+        "Birthday parties at Time Mission Boston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Boston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/boston/groups/corporate": {
+      "es": {
+        "Corporate Events in Boston, MA | Time Mission": "Eventos corporativos en Boston, MA | Time Mission",
+        "Corporate events at Time Mission Boston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Boston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/boston/groups/field-trips": {
+      "es": {
+        "Field Trips in Boston, MA | Time Mission": "Excursiones escolares en Boston, MA | Time Mission",
+        "Field trips at Time Mission Boston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Boston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/boston/groups/private-events": {
+      "es": {
+        "Private Events in Boston, MA | Time Mission": "Eventos privados en Boston, MA | Time Mission",
+        "Private events at Time Mission Boston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Boston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/boston/groups/holidays": {
+      "es": {
+        "Holiday Parties in Boston, MA | Time Mission": "Fiestas de temporada en Boston, MA | Time Mission",
+        "Holiday parties at Time Mission Boston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Boston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/boston/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in Boston, MA | Time Mission": "Despedidas de soltero y soltera en Boston, MA | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Boston: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Boston: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/edison/groups": {
+      "es": {
+        "Group Events in Edison, NJ | Time Mission": "Eventos para grupos en Edison, NJ | Time Mission",
+        "Group events at Time Mission Edison: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Edison: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/edison/groups/birthdays": {
+      "es": {
+        "Birthday Parties in Edison, NJ | Time Mission": "Fiestas de cumpleaños en Edison, NJ | Time Mission",
+        "Birthday parties at Time Mission Edison: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Edison: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/edison/groups/corporate": {
+      "es": {
+        "Corporate Events in Edison, NJ | Time Mission": "Eventos corporativos en Edison, NJ | Time Mission",
+        "Corporate events at Time Mission Edison: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Edison: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/edison/groups/field-trips": {
+      "es": {
+        "Field Trips in Edison, NJ | Time Mission": "Excursiones escolares en Edison, NJ | Time Mission",
+        "Field trips at Time Mission Edison: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Edison: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/edison/groups/private-events": {
+      "es": {
+        "Private Events in Edison, NJ | Time Mission": "Eventos privados en Edison, NJ | Time Mission",
+        "Private events at Time Mission Edison: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Edison: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/edison/groups/holidays": {
+      "es": {
+        "Holiday Parties in Edison, NJ | Time Mission": "Fiestas de temporada en Edison, NJ | Time Mission",
+        "Holiday parties at Time Mission Edison: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Edison: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/edison/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in Edison, NJ | Time Mission": "Despedidas de soltero y soltera en Edison, NJ | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Edison: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Edison: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/scottsdale/groups": {
+      "es": {
+        "Group Events in Scottsdale, AZ | Time Mission": "Eventos para grupos en Scottsdale, AZ | Time Mission",
+        "Group events at Time Mission Scottsdale: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos para grupos en Time Mission Scottsdale: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/scottsdale/groups/birthdays": {
+      "es": {
+        "Birthday Parties in Scottsdale, AZ | Time Mission": "Fiestas de cumpleaños en Scottsdale, AZ | Time Mission",
+        "Birthday parties at Time Mission Scottsdale: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de cumpleaños en Time Mission Scottsdale: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/scottsdale/groups/corporate": {
+      "es": {
+        "Corporate Events in Scottsdale, AZ | Time Mission": "Eventos corporativos en Scottsdale, AZ | Time Mission",
+        "Corporate events at Time Mission Scottsdale: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos corporativos en Time Mission Scottsdale: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/scottsdale/groups/field-trips": {
+      "es": {
+        "Field Trips in Scottsdale, AZ | Time Mission": "Excursiones escolares en Scottsdale, AZ | Time Mission",
+        "Field trips at Time Mission Scottsdale: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Excursiones escolares en Time Mission Scottsdale: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/scottsdale/groups/private-events": {
+      "es": {
+        "Private Events in Scottsdale, AZ | Time Mission": "Eventos privados en Scottsdale, AZ | Time Mission",
+        "Private events at Time Mission Scottsdale: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Eventos privados en Time Mission Scottsdale: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/scottsdale/groups/holidays": {
+      "es": {
+        "Holiday Parties in Scottsdale, AZ | Time Mission": "Fiestas de temporada en Scottsdale, AZ | Time Mission",
+        "Holiday parties at Time Mission Scottsdale: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Fiestas de temporada en Time Mission Scottsdale: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
+      }
+    },
+    "/scottsdale/groups/bachelor-ette": {
+      "es": {
+        "Bachelor & Bachelorette Parties in Scottsdale, AZ | Time Mission": "Despedidas de soltero y soltera en Scottsdale, AZ | Time Mission",
+        "Bachelor and bachelorette parties at Time Mission Scottsdale: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.": "Despedidas de soltero y soltera en Time Mission Scottsdale: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo."
       }
     }
   }

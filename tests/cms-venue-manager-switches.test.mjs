@@ -143,7 +143,13 @@ describe('an approved item keeps its live version while a change waits', () => {
       findGlobal: async () => ({ showLocalFacts: true }),
     };
     await expect(pendingReviewCount({ payload })).resolves.toBe(3);
-    expect(seen.map((entry) => entry.collection).sort()).toEqual(['announcement-banners', 'blog-posts', 'local-facts', 'location-details']);
+    expect(seen.map((entry) => entry.collection).sort()).toEqual([
+      'announcement-banners',
+      'blog-posts',
+      'local-facts',
+      'local-group-pages',
+      'location-details',
+    ]);
     for (const { where } of seen) {
       expect(where).toEqual({ and: [{ needsReview: { equals: true } }, { published: { equals: true } }] });
     }

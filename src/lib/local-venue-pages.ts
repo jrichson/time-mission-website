@@ -1,17 +1,24 @@
 /**
- * Venue-specific group pages (/<venue>/groups and /<venue>/groups/<type>) and the
- * "Visiting <venue>" facts block.
+ * Venue-specific group pages (/<venue>/groups and /<venue>/groups/<type>).
  *
- * A venue gets real, self-canonical local pages only when it has both a localFacts record
- * in data/locations.json and copy in src/data/site/local-group-pages.json. Every other venue
- * keeps the build-time copy of the national group page, whose canonical is the national page.
- * Local pages reuse the national page body and add the venue's own answer, facts, hours,
- * contact details and questions, so they are not a city-name swap of the national page.
+ * The text comes from the CMS collection local-group-pages: an intro, up to three
+ * "why here" points and up to four questions, written by the venue and approved by
+ * Time Mission. A page goes local only when its record is approved and ready; the
+ * build writes those pages to public/data/local-group-pages.json
+ * (scripts/generate-public-locations.mjs). Every other venue page keeps the shared
+ * group page, whose canonical is the national page.
+ *
+ * A local page reuses the shared page body and adds the venue's intro, points,
+ * visitor facts and questions. Text from the CMS and the labels around it are marked
+ * data-i18n-fact, so the localization step swaps in translations or keeps the English.
  */
 import { allLocations, type LocationRecord } from '../data/locations';
-import localGroupPages from '../data/site/local-group-pages.json';
-import routes from '../data/routes.json';
-import { locationAddressLines, locationHoursRows, locationPhoneHref } from './location-view';
+import {
+    GROUP_PAGE_TYPES,
+    groupPageCopy,
+    readLocalGroupPages,
+} from '../../scripts/lib/local-group-pages.mjs';
+import { venueFactsSectionHtml } from './venue-facts';
 
 export const LOCAL_GROUP_TYPES = [
     'birthdays',
@@ -22,37 +29,32 @@ export const LOCAL_GROUP_TYPES = [
     'bachelor-ette',
 ] as const;
 export type LocalGroupType = (typeof LOCAL_GROUP_TYPES)[number];
+export type LocalGroupPageId = LocalGroupType | 'hub';
 
-interface LocalFaq {
-    q: string;
-    a: string;
+interface Box {
+    en: string;
+    translations: Record<string, string>;
 }
 
-interface LocalPageCopy {
-    serviceName: string;
-    breadcrumb: string;
-    answerTitle: string;
-    answer: string;
-    faqs: LocalFaq[];
+export interface LocalGroupPageEntry {
+    slug: string;
+    page: LocalGroupPageId;
+    path: string;
+    intro: Box;
+    points: Box[];
+    questions: Array<{ q: Box; a: Box }>;
+    maxGroupSize: number | null;
 }
 
-interface LocalHubCopy extends LocalPageCopy {
-    moreTitle: string;
-    more: Array<{ id: string; title: string; text: string; linkLabel: string; type?: LocalGroupType; href?: string }>;
-}
+let cachedEntries: LocalGroupPageEntry[] | null = null;
 
-interface LocalVenueCopy {
-    badge: string;
-    heroVenueLine: string;
-    sharedFaqs: Record<string, string>;
-    hub: LocalHubCopy;
-    types: Record<LocalGroupType, LocalPageCopy>;
+/** The local pages for this build (read once from the file written at build start). */
+export function localGroupPageEntries(): LocalGroupPageEntry[] {
+    cachedEntries ??= (readLocalGroupPages() as LocalGroupPageEntry[]).filter((entry) =>
+        GROUP_PAGE_TYPES.some((type: { value: string }) => type.value === entry.page),
+    );
+    return cachedEntries;
 }
-
-const venueCopy = localGroupPages as unknown as Record<string, LocalVenueCopy | string>;
-const registeredPaths = new Set(
-    (routes as { routes: Array<{ canonicalPath: string }> }).routes.map((route) => route.canonicalPath),
-);
 
 export function escapeHtml(value: string): string {
     return value
@@ -62,123 +64,69 @@ export function escapeHtml(value: string): string {
         .replace(/"/g, '&quot;');
 }
 
+export function localGroupPath(slug: string, type?: string): string {
+    return type && type !== 'hub' ? `/${slug}/groups/${type}` : `/${slug}/groups`;
+}
+
+/** True when this venue has a local page for the group type (or the groups page when type is omitted). */
+export function hasLocalGroupPage(slug: string, type?: string): boolean {
+    const path = localGroupPath(slug, type);
+    return localGroupPageEntries().some((entry) => entry.path === path);
+}
+
 function locationBySlug(slug: string): LocationRecord {
     const location = allLocations.find((entry) => entry.slug === slug);
     if (!location) throw new Error(`${slug} missing from src/data/locations`);
     return location;
 }
 
-function copyFor(slug: string): LocalVenueCopy {
-    const copy = venueCopy[slug];
-    if (!copy || typeof copy === 'string') throw new Error(`No local group page copy for ${slug}`);
-    return copy;
+function marked(tag: string, text: string, attributes = ''): string {
+    return `<${tag}${attributes} data-i18n-fact>${escapeHtml(text)}</${tag}>`;
 }
 
-/** True when this venue has a registered local page for the group type (or the hub when type is omitted). */
-export function hasLocalGroupPage(slug: string, type?: string): boolean {
-    return registeredPaths.has(localGroupPath(slug, type));
-}
-
-export function localGroupPath(slug: string, type?: string): string {
-    return type ? `/${slug}/groups/${type}` : `/${slug}/groups`;
-}
-
-function fillTokens(text: string, location: LocationRecord, copy: LocalVenueCopy): string {
-    return text
-        .replace(/\{(\w+)\}/g, (match, key: string) => {
-            if (key === 'phone') return location.contact.phone;
-            return copy.sharedFaqs[key] ?? match;
-        });
-}
-
-/** The venue's facts, hours and contact details, as one self-contained block. */
-export function localFactsHtml(location: LocationRecord, headingLevel: 2 | 3 = 2): string {
-    const facts = location.localFacts;
-    if (!facts) return '';
-    const h = `h${headingLevel}`;
-    const phoneHref = locationPhoneHref(location);
-    const hours = locationHoursRows(location);
-    const items = facts.items
-        .map((item) => `
-                <div class="local-facts-item">
-                    <dt>${escapeHtml(item.label)}</dt>
-                    <dd>${escapeHtml(item.text)}</dd>
-                </div>`)
-        .join('');
-    const hoursRows = hours
-        .map((row) => `
-                    <li><span class="local-hours-day"${row.special ? ' data-i18n-hours' : ''}>${escapeHtml(row.day)}</span> <span class="local-hours-time" data-i18n-hours>${escapeHtml(row.label)}</span></li>`)
-        .join('');
-    return `
-    <section class="local-venue" id="visiting" aria-labelledby="local-venue-title-${escapeHtml(location.slug)}">
-        <div class="local-venue-inner">
-            <div class="section-badge">${escapeHtml(facts.area)}</div>
-            <${h} class="local-venue-title" id="local-venue-title-${escapeHtml(location.slug)}">Visiting ${escapeHtml(location.name)}</${h}>
-            <p class="local-venue-summary">${escapeHtml(facts.summary)}</p>
-${facts.rating ? `            <p class="local-venue-rating">${escapeHtml(facts.rating)}</p>\n` : ''}            <dl class="local-facts">${items}
-            </dl>
-            <div class="local-venue-contact">
-                <div class="local-venue-contact-block">
-                    <p class="local-venue-label">Hours</p>
-                    <ul class="local-hours">${hoursRows}
-                    </ul>
-                </div>
-                <div class="local-venue-contact-block">
-                    <p class="local-venue-label">Address</p>
-                    <address class="local-venue-address" data-page-i18n="ignore">${escapeHtml(locationAddressLines(location).join(', '))}</address>
-                    <p class="local-venue-links">
-                        <a href="${escapeHtml(location.mapUrl)}" target="_blank" rel="noopener noreferrer">Get directions</a>${phoneHref ? `
-                        <a href="${escapeHtml(phoneHref)}" data-page-i18n="ignore">${escapeHtml(location.contact.phone)}</a>` : ''}
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>`;
-}
-
-function answerSectionHtml(location: LocationRecord, copy: LocalVenueCopy, page: LocalPageCopy): string {
+function answerSectionHtml(location: LocationRecord, entry: LocalGroupPageEntry): string {
+    const size = entry.maxGroupSize
+        ? `\n            ${marked('p', groupPageCopy('largestGroup', { location, page: entry.page, count: String(entry.maxGroupSize) }), ' class="local-answer-size"')}`
+        : '';
     return `
     <section class="local-answer" aria-labelledby="local-answer-title">
         <div class="local-answer-inner">
-            <div class="section-badge">${escapeHtml(copy.badge)}</div>
-            <h2 id="local-answer-title">${escapeHtml(page.answerTitle)}</h2>
-            <p class="local-answer-lead">${escapeHtml(fillTokens(page.answer, location, copy))}</p>
+            <div class="section-badge" data-page-i18n="ignore">${escapeHtml(location.shortName)}</div>
+            ${marked('h2', groupPageCopy('answerTitle', { location, page: entry.page }), ' id="local-answer-title"')}
+            ${marked('p', entry.intro.en, ' class="local-answer-lead"')}${size}
         </div>
     </section>`;
 }
 
-function localFaqHtml(location: LocationRecord, copy: LocalVenueCopy, page: LocalPageCopy): string {
-    const items = page.faqs
-        .map((faq) => `
+function pointsSectionHtml(location: LocationRecord, entry: LocalGroupPageEntry): string {
+    if (!entry.points.length) return '';
+    const items = entry.points
+        .map((point) => `
+                ${marked('li', point.en)}`)
+        .join('');
+    return `
+    <section class="local-points" aria-labelledby="local-points-title">
+        <div class="local-points-inner">
+            ${marked('h2', groupPageCopy('pointsTitle', { location, page: entry.page }), ' id="local-points-title"')}
+            <ul class="local-points-list">${items}
+            </ul>
+        </div>
+    </section>`;
+}
+
+function questionsSectionHtml(location: LocationRecord, entry: LocalGroupPageEntry): string {
+    const items = entry.questions
+        .map((row) => `
                 <div class="local-questions-item">
-                    <h3>${escapeHtml(fillTokens(faq.q, location, copy))}</h3>
-                    <p>${escapeHtml(fillTokens(faq.a, location, copy))}</p>
+                    ${marked('h3', row.q.en)}
+                    ${marked('p', row.a.en)}
                 </div>`)
         .join('');
     return `
     <section class="local-questions" aria-labelledby="local-questions-title">
         <div class="local-questions-inner">
-            <h2 id="local-questions-title">Questions about ${escapeHtml(location.shortName)}</h2>
+            ${marked('h2', groupPageCopy('questionsTitle', { location, page: entry.page }), ' id="local-questions-title"')}
             <div class="local-questions-list">${items}
-            </div>
-        </div>
-    </section>`;
-}
-
-function hubMoreHtml(location: LocationRecord, hub: LocalHubCopy): string {
-    const items = hub.more
-        .map((item) => `
-                <div class="local-more-item" id="${escapeHtml(item.id)}">
-                    <h3>${escapeHtml(item.title)}</h3>
-                    <p>${escapeHtml(item.text)}</p>
-                    <a href="${escapeHtml(item.href ?? localGroupPath(location.slug, item.type))}">${escapeHtml(item.linkLabel)}</a>
-                </div>`)
-        .join('');
-    return `
-    <section class="local-more" aria-labelledby="local-more-title">
-        <div class="local-more-inner">
-            <h2 id="local-more-title">${escapeHtml(hub.moreTitle)}</h2>
-            <div class="local-more-grid">${items}
             </div>
         </div>
     </section>`;
@@ -213,61 +161,43 @@ function insertBeforeMarker(html: string, marker: string, addition: string, labe
     return `${html.slice(0, insertAt)}${addition}${html.slice(insertAt)}`;
 }
 
-function withHeroVenueLine(html: string, copy: LocalVenueCopy): string {
-    // Some national headings are swapped at runtime by a shared i18n key. The venue heading has
-    // its own text, so it is translated as page copy instead and the key is dropped.
+function withHeroVenueLine(html: string, location: LocationRecord, entry: LocalGroupPageEntry): string {
+    // Some shared headings are swapped at runtime by a shared i18n key. The venue heading has
+    // its own text, so the key is dropped and the venue line is translated as a fact.
     const keyed = html.replace(/(<h1\b[^>]*?)\s+data-i18n-html="[^"]*"/, '$1');
-    return appendVenueLine(keyed, copy);
-}
-
-function appendVenueLine(html: string, copy: LocalVenueCopy): string {
-    const close = html.indexOf('</h1>');
+    const close = keyed.indexOf('</h1>');
     if (close === -1) throw new Error('Group page body has no h1');
-    return `${html.slice(0, close)}<span class="hero-title-venue">${escapeHtml(copy.heroVenueLine)}</span>\n            ${html.slice(close)}`;
+    const line = marked('span', groupPageCopy('heroLine', { location, page: entry.page }), ' class="hero-title-venue"');
+    return `${keyed.slice(0, close)}${line}\n            ${keyed.slice(close)}`;
 }
 
-export function buildLocalGroupTypePage(slug: string, type: LocalGroupType, nationalBody: string) {
-    const location = locationBySlug(slug);
-    const copy = copyFor(slug);
-    const page = copy.types[type];
-    if (!page) throw new Error(`No local copy for ${slug}/${type}`);
-    if (!location.localFacts) throw new Error(`${slug} has no localFacts record`);
-
-    let body = withHeroVenueLine(nationalBody, copy);
-    body = insertAfterFirstSection(body, answerSectionHtml(location, copy, page));
-    body = insertBeforeMarker(
-        body,
-        '<section class="event-page-cta">',
-        `${localFactsHtml(location)}${localFaqHtml(location, copy, page)}\n`,
-        `${slug}/${type}`,
-    );
+/** Title and description for the page head, translated through page-i18n.json. */
+export function localGroupPageHead(location: LocationRecord, page: LocalGroupPageId) {
     return {
-        canonicalPath: localGroupPath(slug, type),
-        copy: page,
-        location,
-        mainHtml: scopeGroupBodyToVenue(body, slug),
+        metaTitle: groupPageCopy('metaTitle', { location, page }),
+        metaDescription: groupPageCopy('metaDescription', { location, page }),
+        serviceName: `${groupPageCopy('answerTitle', { location, page })}`,
     };
 }
 
-export function buildLocalGroupsHubPage(slug: string, nationalBody: string) {
-    const location = locationBySlug(slug);
-    const copy = copyFor(slug);
-    if (!location.localFacts) throw new Error(`${slug} has no localFacts record`);
-
-    // The national hub opens with a national answer block; the venue page states its own.
-    let body = nationalBody.replace(/\s*<section class="geo-answer-section"[\s\S]*?<\/section>/, '');
-    body = withHeroVenueLine(body, copy);
-    body = insertAfterFirstSection(body, answerSectionHtml(location, copy, copy.hub));
+export function buildLocalGroupPage(entry: LocalGroupPageEntry, sharedBody: string) {
+    const location = locationBySlug(entry.slug);
+    const label = entry.path;
+    let body = entry.page === 'hub'
+        // The shared groups page opens with a national answer block; the venue page states its own.
+        ? sharedBody.replace(/\s*<section class="geo-answer-section"[\s\S]*?<\/section>/, '')
+        : sharedBody;
+    body = withHeroVenueLine(body, location, entry);
+    body = insertAfterFirstSection(body, `${answerSectionHtml(location, entry)}${pointsSectionHtml(location, entry)}`);
     body = insertBeforeMarker(
         body,
-        '<section class="faq">',
-        `${hubMoreHtml(location, copy.hub)}${localFactsHtml(location)}${localFaqHtml(location, copy, copy.hub)}\n`,
-        `${slug}/groups`,
+        entry.page === 'hub' ? '<section class="faq">' : '<section class="event-page-cta">',
+        `${venueFactsSectionHtml(location)}${questionsSectionHtml(location, entry)}\n`,
+        label,
     );
     return {
-        canonicalPath: localGroupPath(slug),
-        copy: copy.hub,
+        canonicalPath: entry.path,
         location,
-        mainHtml: scopeGroupBodyToVenue(body, slug),
+        mainHtml: scopeGroupBodyToVenue(body, entry.slug),
     };
 }

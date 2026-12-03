@@ -123,8 +123,10 @@ function short(sha) {
  */
 export function unreviewedVenues({ status, body }) {
   if (status === 400 && /needsReview|cannot be queried/i.test(JSON.stringify(body ?? ''))) return null;
+  // A CMS released before this collection existed has nothing to review.
+  if (status === 404) return null;
   if (status !== 200 || !Array.isArray(body?.docs)) {
     throw new Error(`CMS review check returned ${status}`);
   }
-  return body.docs.map((doc) => String(doc.locationSlug || doc.id));
+  return body.docs.map((doc) => String(doc.key || doc.locationSlug || doc.id));
 }
