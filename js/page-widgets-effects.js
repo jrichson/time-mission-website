@@ -42,7 +42,7 @@
         }
 
         function tickerLoop() {
-            if (!tickerPaused) {
+            if (!tickerPaused && !widgets.motionIsPaused()) {
                 tickerPos += tickerSpeed;
                 if (tickerPos >= halfWidth) {
                     tickerPos -= halfWidth;
@@ -98,27 +98,6 @@
         });
     }
 
-    // ==========================================
-    // SMOOTH SCROLL FOR ANCHOR LINKS (index variant — guards '#'/'#!')
-    // ==========================================
-    function initSmoothScroll() {
-        document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-            anchor.addEventListener('click', function (e) {
-                var href = this.getAttribute('href') || '';
-                if (href === '#' || href === '#!' || href.charAt(0) !== '#') return;
-                e.preventDefault();
-                var target = document.querySelector(href);
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
-    }
-
     widgets.initPressTicker = initPressTicker;
     widgets.initRevealOnScroll = initRevealOnScroll;
-    widgets.initSmoothScroll = initSmoothScroll;
 })();

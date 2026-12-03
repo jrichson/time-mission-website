@@ -14,32 +14,32 @@
         if (!wrap) return;
         const track = wrap.querySelector('.what-is-carousel');
         const dots = wrap.querySelectorAll('.carousel-dot');
+        const slides = track.querySelectorAll('picture');
         const total = dots.length;
         let current = 0;
-        let timer;
 
         function goTo(i) {
             current = (i + total) % total;
             track.style.transform = 'translateX(-' + (current * 100) + '%)';
-            dots.forEach((d, idx) => d.classList.toggle('active', idx === current));
+            dots.forEach((dot, index) => {
+                const selected = index === current;
+                dot.classList.toggle('active', selected);
+                dot.setAttribute('aria-current', String(selected));
+                slides[index].setAttribute('aria-hidden', String(!selected));
+            });
         }
 
-        function autoPlay() {
-            timer = setInterval(() => goTo(current + 1), 4000);
-        }
-
-        dots.forEach((dot, i) => {
-            dot.addEventListener('click', () => { clearInterval(timer); goTo(i); autoPlay(); });
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => goTo(index));
         });
 
         // Swipe support
         let startX = 0;
-        wrap.addEventListener('touchstart', e => { startX = e.touches[0].clientX; clearInterval(timer); }, { passive: true });
+        wrap.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
         wrap.addEventListener('touchend', e => {
             const diff = startX - e.changedTouches[0].clientX;
             if (Math.abs(diff) > 40) goTo(current + (diff > 0 ? 1 : -1));
-            autoPlay();
         }, { passive: true });
 
-        autoPlay();
+        goTo(0);
     })();

@@ -1,6 +1,6 @@
     <section class="hero">
         <div class="hero-bg">
-            <video autoplay muted loop playsinline poster="/assets/video/groups-hero-poster-960.webp" preload="none">
+            <video data-background-video aria-hidden="true" tabindex="-1" muted loop playsinline poster="/assets/video/groups-hero-poster-960.webp" preload="none">
                 <source src="{{TM_MEDIA_BASE}}/assets/video/groups-hero.mp4" media="(min-width: 769px)" type="video/mp4">
             </video>
         </div>

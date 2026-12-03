@@ -169,15 +169,6 @@
         return true;
     }
 
-    function openLocationOverlay() {
-        var overlay = document.getElementById('locationDropdown');
-        var navEl = document.getElementById('nav');
-        if (!overlay) return;
-        overlay.classList.add('open');
-        if (navEl) navEl.classList.add('location-open');
-        document.body.style.overflow = 'hidden';
-    }
-
     buttons.forEach(function (button) {
         button.addEventListener('click', function (event) {
             var href = button.getAttribute('href');
@@ -188,7 +179,7 @@
 
             if (!href || href === '#') {
                 event.preventDefault();
-                openLocationOverlay();
+                document.dispatchEvent(new CustomEvent('tm:location-picker:open', { detail: { trigger: button } }));
                 return;
             }
 

@@ -261,7 +261,7 @@
     align-items: center;
     gap: 0.5rem;
     background: var(--gradient-primary);
-    color: var(--white);
+    color: var(--black);
     padding: 0.75rem 1.5rem;
     min-height: var(--target-comfortable);
     text-decoration: none;
@@ -314,7 +314,7 @@
         overflow: hidden;
         color: var(--white-soft);
         font-family: var(--body);
-        font-size: 0.68rem;
+        font-size: 0.7rem;
         font-weight: 700;
         letter-spacing: 0;
         text-overflow: ellipsis;
@@ -492,7 +492,7 @@
         --button-current-padding-x: 0.65rem;
         padding-left: 0.65rem;
         padding-right: 0.65rem;
-        font-size: 0.68rem;
+        font-size: 0.7rem;
     }
 
     .nav.has-location .btn-tickets {
@@ -509,7 +509,7 @@
     }
 
     .location-btn.has-location #locationText {
-        font-size: 0.62rem;
+        font-size: 0.7rem;
     }
 
 }

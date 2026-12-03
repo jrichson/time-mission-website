@@ -137,7 +137,7 @@ describe('browser navigation contracts', () => {
       },
     });
     const faq = createAnchor('/nl/faq?ref=nav#questions');
-    const locationButton = { ...createEventTarget() };
+    const locationButton = { ...createEventTarget(), focus() {} };
     const overlayClasses = new Set();
     const locationOverlay = {
       ...createEventTarget(),
@@ -194,6 +194,7 @@ describe('browser navigation contracts', () => {
       return null;
     };
     document.querySelectorAll = (selector) => (selector === 'a[href]' ? [faq] : []);
+    window.TMA11y = { inertOutside() { return () => {}; } };
 
     runScript('js/nav.js', context);
     await Promise.resolve();
@@ -206,6 +207,7 @@ describe('browser navigation contracts', () => {
     expect(faq.getAttribute('href')).toBe('/nl/eindhoven/faq?ref=nav#questions');
 
     window.location.pathname = '/nl/faq';
+    locationOverlay.dispatchEvent({ type: 'click', target: locationOverlay });
     locationButton.dispatchEvent({ type: 'click', stopPropagation() {} });
     expect(brussels.getAttribute('href')).toBe('/nl/brussels?utm_source=test#faq');
   });

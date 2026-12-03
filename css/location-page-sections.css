@@ -183,10 +183,7 @@
 
 @media (max-width: 768px) {
             .experiences-nav {
-                display: none;
-            }
-            .experiences-nav-mobile {
-                display: flex;
+                flex-wrap: wrap;
             }
         }
 
@@ -419,7 +416,7 @@
             border-radius: 50%;
             font-family: var(--display);
             font-size: 2rem;
-            color: var(--white);
+            color: var(--black);
             position: relative;
             box-shadow: 0 4px 20px rgba(239, 75, 35, 0.4);
         }

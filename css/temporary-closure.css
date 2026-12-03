@@ -88,7 +88,7 @@
 .tm-closure-button--primary {
     border: 1px solid rgba(255, 107, 44, 0.52);
     background: var(--gradient-primary);
-    color: var(--white);
+    color: var(--black);
 }
 
 .tm-closure-button--secondary,
