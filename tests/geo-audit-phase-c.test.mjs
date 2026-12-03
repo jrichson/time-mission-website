@@ -2,14 +2,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { venueRating } from '../functions/_shared/venue-rating.mjs';
+import places from '../functions/_shared/venue-rating-places.json';
 import {
     clubSpeedSessionPrices,
     priceSourceFor,
     rollerSessionPrices,
 } from '../scripts/lib/venue-prices.mjs';
+import { locationPricesHtml, locationRatingHtml } from '../src/lib/location-page-copy';
 import { localBusinessNode } from '../src/lib/schema/localBusiness';
+import { venueOpenings, venueOpeningsSectionHtml } from '../src/lib/venue-openings';
 import { ticketPriceMarkdown, venuePrices } from '../src/lib/venue-prices';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -109,9 +113,34 @@ describe('stored prices', () => {
     });
 });
 
-describe('prices in markup and AI files', () => {
-    it('uses euros for a European venue', () => {
+describe('ticket prices', () => {
+    it('shows one row per stored session and the stored date', () => {
+        const location = bySlug('houston');
+        const prices = venuePrices(location);
+        const html = locationPricesHtml(location);
+        expect(html.match(/<li>/g)).toHaveLength(prices.sessions.length);
+        expect(html).toContain(`datetime="${prices.checkedOn}"`);
+        for (const session of prices.sessions) expect(html).toContain(`$${session.price.toFixed(2)}`);
+    });
+
+    it('keeps amounts and the date out of translated text', () => {
+        const html = locationPricesHtml(bySlug('houston'));
+        const translatable = html.replace(/<(strong|time)[^>]*data-page-i18n="ignore"[^>]*>[^<]*<\/\1>/g, '');
+        expect(translatable).not.toMatch(/\$|\d{4}-\d{2}-\d{2}/);
+    });
+
+    it('shows euros and says tax is included for a European venue', () => {
+        const html = locationPricesHtml(bySlug('brussels'));
+        expect(html).toContain('€24.99');
+        expect(html).toContain('Per person, tax included.');
+        expect(html).not.toContain('$');
         expect(localBusinessNode(bySlug('brussels'), '/brussels').makesOffer[0]).toMatchObject({ priceCurrency: 'EUR', price: '24.99' });
+    });
+
+    it('shows nothing for a venue with no price, a coming-soon venue or a venue that closes', () => {
+        expect(locationPricesHtml({ ...bySlug('houston'), slug: 'no-such-venue' })).toBe('');
+        expect(locationPricesHtml(bySlug('boston'))).toBe('');
+        expect(locationPricesHtml({ ...bySlug('houston'), status: 'temporarily-closed' })).toBe('');
     });
 
     it('adds an Offer per session to the business markup, and none without prices', () => {
@@ -140,5 +169,105 @@ describe('prices in markup and AI files', () => {
         for (const partial of ['antwerp', 'philadelphia', 'west-nyack', 'mount-prospect', 'lincoln', 'manassas', 'houston']) {
             expect(read(`src/partials/${partial}-main.frag.txt`)).not.toMatch(/\{\{LOCATION_(INTRO|RATING|PRICES)\}\}/);
         }
+    });
+
+    it('shows each open venue its paragraph, rating line and prices on the About page', () => {
+        const html = venueOpeningsSectionHtml(locations);
+        for (const location of venueOpenings(locations)) {
+            if (location.pageIntro) expect(html).toContain(location.pageIntro.replace(/&/g, "&amp;"));
+            if (location.googleMapsUrl) expect(html).toContain(`data-tm-venue-rating="${location.slug}"`);
+            if (venuePrices(location)) expect(html).toContain(`data-tm-location-prices="${location.slug}"`);
+        }
+        expect(html).toContain('data-tm-venue-rating="dallas"');
+        expect(html).toContain('data-tm-location-prices="dallas"');
+        expect(html).toContain('Time Mission Dallas is at Mockingbird Station');
+    });
+});
+
+describe('rating line on the About page', () => {
+    it('is hidden, empty and links to the Google profile until the endpoint answers', () => {
+        const html = locationRatingHtml(bySlug('houston'));
+        expect(html).toContain('data-tm-venue-rating="houston" hidden');
+        expect(html).toContain(bySlug('houston').googleMapsUrl.replace(/&/g, '&amp;'));
+        expect(html).toContain('>Google</a>');
+        expect(html).not.toMatch(/\d\.\d/);
+    });
+
+    it('is absent for Edison and for coming-soon venues', () => {
+        expect(locationRatingHtml(bySlug('edison'))).toBe('');
+        expect(locationRatingHtml(bySlug('boston'))).toBe('');
+    });
+
+    it('covers exactly the venues that link a Google profile', () => {
+        const profiled = Object.fromEntries(
+            locations.filter((location) => location.googleMapsUrl).map((location) => [
+                location.slug,
+                new URL(location.googleMapsUrl).searchParams.get('query_place_id'),
+            ]),
+        );
+        expect(places).toEqual(profiled);
+    });
+
+    it('puts no rating in the markup', () => {
+        expect(JSON.stringify(localBusinessNode(bySlug('houston'), '/houston'))).not.toContain('aggregateRating');
+    });
+});
+
+describe('/api/venue-rating', () => {
+    const request = (query, method = 'GET') => new Request(`https://www.timemission.com/api/venue-rating${query}`, { method });
+    const memoryCache = () => {
+        const store = new Map();
+        return {
+            match: async (key) => store.get(key.url)?.clone(),
+            put: async (key, response) => { store.set(key.url, response); },
+        };
+    };
+    const google = (body, ok = true, status = 200) => vi.fn(async () => ({ ok, status, json: async () => body }));
+    const env = { GOOGLE_PLACES_API_KEY: 'test-key' };
+
+    it('returns rating and count for a known venue, asking Google only for those fields', async () => {
+        const fetchImpl = google({ rating: 4.9, userRatingCount: 3214 });
+        const response = await venueRating({ env, request: request('?location=houston') }, { fetchImpl, cache: memoryCache() });
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({ location: 'houston', rating: 4.9, count: 3214, source: 'Google' });
+        const [url, options] = fetchImpl.mock.calls[0];
+        expect(url).toBe(`https://places.googleapis.com/v1/places/${places.houston}`);
+        expect(options.headers['X-Goog-FieldMask']).toBe('rating,userRatingCount');
+        expect(url).not.toContain('test-key');
+    });
+
+    it('does not call Google twice within the cache period', async () => {
+        const fetchImpl = google({ rating: 4.8, userRatingCount: 120 });
+        const cache = memoryCache();
+        await venueRating({ env, request: request('?location=dallas') }, { fetchImpl, cache });
+        const second = await venueRating({ env, request: request('?location=dallas') }, { fetchImpl, cache });
+        expect(fetchImpl).toHaveBeenCalledTimes(1);
+        expect((await second.json()).rating).toBe(4.8);
+    });
+
+    it.each(['?location=edison', '?location=not-a-venue', '?location=__proto__', ''])('answers 404 for %s without calling Google', async (query) => {
+        const fetchImpl = google({ rating: 5, userRatingCount: 1 });
+        const response = await venueRating({ env, request: request(query) }, { fetchImpl, cache: memoryCache() });
+        expect(response.status).toBe(404);
+        expect(fetchImpl).not.toHaveBeenCalled();
+    });
+
+    it('returns an error and caches nothing when the key is missing or Google fails', async () => {
+        const cache = memoryCache();
+        const noKey = await venueRating({ env: {}, request: request('?location=houston') }, { fetchImpl: google({}), cache });
+        expect(noKey.status).toBe(503);
+        const failing = await venueRating({ env, request: request('?location=houston') }, { fetchImpl: google({}, false, 403), cache });
+        expect(failing.status).toBe(502);
+        expect(await failing.json()).toEqual({ error: 'google_error', status: 403 });
+        const thrown = await venueRating({ env, request: request('?location=houston') }, { fetchImpl: vi.fn(async () => { throw new Error('down'); }), cache });
+        expect(thrown.status).toBe(502);
+        const empty = await venueRating({ env, request: request('?location=houston') }, { fetchImpl: google({}), cache });
+        expect(empty.status).toBe(502);
+        expect(await cache.match(new Request(`https://venue-rating.internal/${places.houston}`))).toBeUndefined();
+    });
+
+    it('accepts GET only', async () => {
+        const response = await venueRating({ env, request: request('?location=houston', 'POST') }, { fetchImpl: google({}), cache: memoryCache() });
+        expect(response.status).toBe(405);
     });
 });

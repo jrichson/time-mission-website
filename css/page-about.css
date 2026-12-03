@@ -308,6 +308,53 @@
             line-height: 1.6;
         }
 
+        /* Live Google rating and "from" ticket prices under each venue. */
+        .openings .location-rating {
+            margin: 0.35rem 0 0;
+            font-size: 0.95rem;
+        }
+
+        .openings .location-rating strong {
+            color: var(--white);
+        }
+
+        .openings .location-rating a {
+            color: var(--orange);
+        }
+
+        .openings .location-prices {
+            margin-top: 0.5rem;
+        }
+
+        .openings .location-prices-title {
+            font-family: var(--tech);
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--orange);
+            margin: 0 0 0.25rem;
+        }
+
+        .openings .location-prices-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem 1.25rem;
+            font-size: 0.95rem;
+        }
+
+        .openings .location-prices-length,
+        .openings .location-prices-list strong {
+            color: var(--white);
+        }
+
+        .openings .location-prices-note {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+        }
+
         @media (max-width: 600px) {
             .openings-item {
                 grid-template-columns: 1fr;
