@@ -1,0 +1,123 @@
+const { test, expect } = require('@playwright/test');
+const { AxeBuilder } = require('@axe-core/playwright');
+const { prepareSmokePage } = require('./network');
+
+test.use({ reducedMotion: 'reduce' });
+
+test.beforeEach(async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  await prepareSmokePage(page);
+});
+
+const isEu = process.env.TM_SITE_PROFILE === 'eu';
+const routes = isEu
+  ? ['/', '/nl/contact', '/fr/gift-cards', '/fr/brussels/late-night-special']
+  : ['/', '/contact', '/es/contact', '/gift-cards', '/houston/holiday-party'];
+
+for (const route of routes) {
+  test(`release accessibility on ${route}`, async ({ page }) => {
+    expect((await page.goto(route)).ok()).toBe(true);
+    await expect(page.getByRole('main')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  });
+}
+
+test('skip link moves focus to the main content', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('location picker contains and restores keyboard focus', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const menu = page.locator('.nav-menu-btn');
+  if (isMobile) {
+    await menu.press('Enter');
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  }
+  const trigger = page.locator('#locationBtn');
+  await trigger.press('Enter');
+  await expect(page.locator('.location-dropdown-close')).toBeFocused();
+  await expect(page.locator('main')).toHaveAttribute('inert', '');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(page.locator('main')).not.toHaveAttribute('inert', '');
+  if (isMobile) {
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  }
+});
+
+test('booking restores focus and fits at 200 percent text size', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const trigger = page.locator('.hero-cta [data-tm-booking-trigger]').first();
+  await trigger.press('Enter');
+  const close = page.locator('#ticketClose');
+  const panel = page.locator('#ticketPanel');
+  await expect(close).toBeFocused();
+  await expect(page.locator('main')).toHaveAttribute('inert', '');
+  await page.locator('html').evaluate((html) => { html.style.fontSize = '200%'; });
+  await expect.poll(() => panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#ticketLocation')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
+test('embedded checkout fallback keeps focus in the active dialog', async ({ page }) => {
+  test.skip(isEu, 'Uses a US venue with the Roller fallback');
+  await page.route('https://cdn.rollerdigital.com/scripts/widget/checkout_iframe.js', (route) => route.abort());
+  await page.route('https://book.manassas.timemission.com/**', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: '<title>Checkout</title><button>Checkout</button>',
+  }));
+  await page.goto('/');
+  const trigger = page.locator('.hero-cta [data-tm-booking-trigger]').first();
+  await trigger.press('Enter');
+  await page.locator('#ticketLocation').selectOption('manassas');
+  const continueBooking = page.locator('#ticketBookBtn');
+  await continueBooking.press('Enter');
+
+  const close = page.getByRole('button', { name: 'Close booking', exact: true });
+  await expect(close).toBeFocused();
+  await expect(page.locator('main')).toHaveAttribute('inert', '');
+  await expect(page.locator('#ticketPanel')).toHaveAttribute('inert', '');
+  await page.keyboard.press('Escape');
+  await expect(close).toBeHidden();
+  await expect(continueBooking).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
+test('mission filters announce results and descriptions open by keyboard', async ({ page }) => {
+  await page.goto('/missions');
+  const mental = page.locator('[data-filter="mental"]');
+  await mental.press('Enter');
+  await expect(mental).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#mission-filter-status')).toHaveText(/\d+ missions shown/);
+  const details = page.getByRole('button', { name: /read more: glitch matrix/i });
+  await details.press('Space');
+  await expect(page.getByRole('button', { name: /read less: glitch matrix/i })).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('hero animations can be paused and respect reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pause animations' }).press('Enter');
+  await expect(page.locator('html')).toHaveClass(/motion-paused/);
+  await page.getByRole('button', { name: 'Resume animations' }).press('Enter');
+  await expect(page.locator('html')).not.toHaveClass(/motion-paused/);
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  await expect(page.locator('.motion-toggle')).toBeHidden();
+  expect(await page.locator('#heroVideo').evaluate((video) => video.paused)).toBe(true);
+  expect(await page.locator('.hero-h1-seo').evaluate((heading) => heading.getBoundingClientRect().height)).toBeGreaterThan(1);
+});

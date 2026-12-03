@@ -119,7 +119,7 @@
 
         .hero-cta .btn-primary {
             background: var(--gradient-primary);
-            color: var(--white);
+            color: var(--black);
             box-shadow: 0 4px 15px rgba(239, 75, 35, 0.4);
         }
 
@@ -543,7 +543,7 @@
 
         .event-page-cta-buttons .btn-primary {
             background: var(--gradient-primary);
-            color: var(--white);
+            color: var(--black);
             box-shadow: 0 4px 15px rgba(239, 75, 35, 0.4);
         }
 

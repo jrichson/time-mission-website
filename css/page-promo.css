@@ -263,7 +263,7 @@
     border: 1px solid var(--orange);
     border-radius: var(--button-radius-pill);
     background: var(--orange);
-    color: var(--white);
+    color: var(--black);
     font-family: var(--tech);
     font-size: 0.72rem;
     font-weight: 700;
@@ -280,7 +280,7 @@
 .tm-promo-landing__cta:hover {
     border-color: var(--orange-light);
     background: var(--orange-light);
-    color: var(--white);
+    color: var(--black);
     transform: translateY(-2px);
 }
 
@@ -433,7 +433,7 @@
     justify-self: stretch;
     border: none;
     background: var(--gradient-primary);
-    color: var(--white);
+    color: var(--black);
     font-family: var(--tech);
     font-size: 0.85rem;
     letter-spacing: 0.08em;

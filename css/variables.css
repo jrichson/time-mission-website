@@ -31,7 +31,7 @@
     --gray-light: #a0a0a0;
 
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, #f9a41a 0%, #ef4b23 50%, #c7451e 100%);
+    --gradient-primary: linear-gradient(135deg, #f9a41a 0%, #ef4b23 50%, #dc5727 100%);
     --gradient-secondary: linear-gradient(135deg, #00E5FF 0%, #AAFF00 100%);
     --gradient-accent: linear-gradient(90deg, #f9a41a 0%, #ef4b23 50%, #c7451e 100%);
 

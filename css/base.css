@@ -56,7 +56,55 @@
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--tm-ticker-height) + 5rem + env(safe-area-inset-top, 0px));
     overflow-x: clip;
+}
+
+.motion-toggle {
+    min-height: var(--target-min);
+    padding: 0.35rem 0.85rem;
+    margin: 0.75rem 0 0;
+    border: 1px solid var(--gray-light);
+    border-radius: 999px;
+    background: var(--black);
+    color: var(--white);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.motion-toggle:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: -3px;
+}
+
+.motion-paused main *,
+.motion-paused main *::before,
+.motion-paused main *::after {
+    animation-play-state: paused !important;
+}
+
+.motion-paused :is(.hero-eyebrow, .hero-badge, .hero-title, .hero-subtitle, .hero-cta, .hero-scroll) {
+    animation: none !important;
+}
+
+@media (forced-colors: active) {
+    .hero-h1-seo.visually-hidden {
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        clip: auto !important;
+        clip-path: none !important;
+        white-space: normal !important;
+    }
+
+    .hero-title:has(.hero-h1-seo) :is(.line-1, .line-2) {
+        display: none !important;
+    }
+
+    :is(.highlight, .testimonial-rating, .gift-card-location-text) {
+        -webkit-text-fill-color: currentColor !important;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

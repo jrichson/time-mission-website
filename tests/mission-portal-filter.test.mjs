@@ -21,6 +21,7 @@ function tab(filter, active = false) {
     classList: classList(active ? ['active'] : []),
     dataset: { filter },
     onClick: null,
+    setAttribute() {},
     querySelector(selector) { return selector === '.filter-count' ? count : null; },
     addEventListener(type, handler) {
       if (type === 'click') this.onClick = handler;
@@ -30,10 +31,16 @@ function tab(filter, active = false) {
 }
 
 function card(missionId, category) {
+  const elements = {
+    '.portal-desc': {},
+    '.portal-title': { textContent: 'Mission' },
+    '.portal-cta': { before() {} },
+  };
   return {
     classList: classList(['reveal']),
     dataset: { category, missionId },
-    style: {},
+    hidden: false,
+    querySelector(selector) { return elements[selector]; },
     addEventListener() {},
   };
 }
@@ -48,6 +55,9 @@ function runMissionFilter(hiddenMissionIds) {
   const emptyState = { style: {} };
   let onChange = null;
   const document = {
+    getElementById() { return null; },
+    createElement() { return { setAttribute() {}, addEventListener() {} }; },
+    addEventListener() {},
     querySelector(selector) {
       if (selector === '.portals-empty') return emptyState;
       return null;
@@ -82,21 +92,21 @@ describe('missions portal location filter', () => {
   it('hides selected-location missions and recalculates filter counts', () => {
     const { cards, emptyState, tabs, window, onChange } = runMissionFilter(['1005']);
 
-    expect(cards[0].style.display).toBe('none');
-    expect(cards[1].style.display).toBe('');
-    expect(cards[2].style.display).toBe('');
+    expect(cards[0].hidden).toBe(true);
+    expect(cards[1].hidden).toBe(false);
+    expect(cards[2].hidden).toBe(false);
     expect(tabs[0].count.textContent).toBe('2');
     expect(tabs[1].count.textContent).toBe('1');
     expect(emptyState.style.display).toBe('none');
 
     tabs[1].onClick();
-    expect(cards[0].style.display).toBe('none');
-    expect(cards[1].style.display).toBe('');
-    expect(cards[2].style.display).toBe('none');
+    expect(cards[0].hidden).toBe(true);
+    expect(cards[1].hidden).toBe(false);
+    expect(cards[2].hidden).toBe(true);
 
     window.TM.current = { hiddenMissionIds: [] };
     onChange();
-    expect(cards[0].style.display).toBe('');
+    expect(cards[0].hidden).toBe(false);
     expect(tabs[0].count.textContent).toBe('3');
   });
 });

@@ -117,61 +117,61 @@
             </div>
             <div class="faq-section">
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>What's the minimum headcount for a buyout?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-1">
+                        <span>What's the minimum headcount for a buyout?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-1">
                         <div class="faq-answer-content">Varies by location, but most locations do not require a minimum headcount. Send us your size and we'll confirm what works at your chosen venue.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>How is buyout pricing structured?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-2">
+                        <span>How is buyout pricing structured?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-2">
                         <div class="faq-answer-content">Custom pricing based on venue, date, duration, and headcount. Request a quote and we'll send a detailed proposal.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Can we add custom branding or signage?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-3">
+                        <span>Can we add custom branding or signage?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-3">
                         <div class="faq-answer-content">Yes, most buyouts include options for branded signage, custom welcome experiences, and sometimes mission personalization. Let us know what you have in mind.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Is catering available?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-4">
+                        <span>Is catering available?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-4">
                         <div class="faq-answer-content">Catering and bar options vary by location. Some venues have full in-house packages, others work with outside caterers. We'll walk you through what's available when you book.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>What hours are buyouts available?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-5">
+                        <span>What hours are buyouts available?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-5">
                         <div class="faq-answer-content">Most locations can accommodate buyouts during standard operating hours plus extended or after-hours slots. Extended hours may carry additional cost.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Do you handle AV, entertainment, or activations?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-6">
+                        <span>Do you handle AV, entertainment, or activations?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-6">
                         <div class="faq-answer-content">We can coordinate AV basics in-house and work with outside vendors for larger activations, entertainment, and custom experiences. Let's talk through what the event needs.</div>
                     </div>
                 </div>

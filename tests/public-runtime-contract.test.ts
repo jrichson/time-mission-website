@@ -39,11 +39,11 @@ describe('Public runtime contract', () => {
       '/js/nav.js',
       '/js/booking-controller.js',
       '/js/ticket-panel.js',
+      '/js/a11y.js',
     ].forEach((src) => {
       expect(bySrc.get(src)).toEqual(expect.any(Number));
       expect(versionedRuntimeSrc({ src, version: bySrc.get(src) || null })).toMatch(/\?v=\d+$/);
     });
-    expect(versionedRuntimeSrc({ src: '/js/a11y.js', version: bySrc.get('/js/a11y.js') || null })).toBe('/js/a11y.js');
   });
 
   it('keeps delayed runtime scripts in the same contract surface', () => {

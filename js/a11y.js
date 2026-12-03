@@ -40,11 +40,29 @@
             'input:not([disabled])',
             'select:not([disabled])',
             'textarea:not([disabled])',
-            '[tabindex]:not([tabindex="-1"])'
+            '[tabindex]:not([tabindex="-1"])',
+            'iframe'
         ].join(','))).filter(function (element) {
-            return element.offsetParent !== null;
+            return element.tabIndex >= 0 && element.getClientRects().length > 0
+                && getComputedStyle(element).visibility === 'visible' && !element.closest('[inert]');
         });
     }
+
+    function inertOutside(dialog) {
+        var background = [];
+        for (var region = dialog; region !== document.body; region = region.parentElement) {
+            Array.from(region.parentElement.children).forEach(function (sibling) {
+                if (sibling === region || sibling.inert || sibling.id === 'ticketOverlay') return;
+                sibling.inert = true;
+                background.push(sibling);
+            });
+        }
+        return function () {
+            background.forEach(function (sibling) { sibling.inert = false; });
+        };
+    }
+
+    window.TMA11y = { inertOutside: inertOutside };
 
     function trapFocus(container, isOpen) {
         if (container.getAttribute('data-tm-focus-trap') === 'true') return;
@@ -103,6 +121,50 @@
         });
     }
 
+    function initMotionControl() {
+        var video = document.querySelector('#heroVideo, video[data-background-video]');
+        var ticker = document.querySelector('.ticker-bar');
+        var mediaControls = video?.closest('.hero')?.querySelector('.hero-content')
+            || document.querySelector('.gift-card-info');
+        var host = mediaControls || (ticker?.querySelector('.ticker-item + .ticker-item') && ticker);
+        if (!host) return;
+
+        var preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var paused = false;
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'motion-toggle';
+        host.appendChild(button);
+
+        function updateLabel() {
+            button.textContent = paused
+                ? translate('a11y.resumeMotion', 'Resume animations')
+                : translate('a11y.pauseMotion', 'Pause animations');
+        }
+
+        function syncMotion() {
+            button.hidden = preference.matches;
+            document.documentElement.classList.toggle('motion-paused', paused);
+            if (!video) return;
+            if (paused || preference.matches) {
+                video.autoplay = false;
+                video.pause();
+            } else if (video.currentSrc || video.hasAttribute('data-background-video')) {
+                video.play().catch(function () {});
+            }
+        }
+
+        button.addEventListener('click', function () {
+            paused = !paused;
+            updateLabel();
+            syncMotion();
+        });
+        preference.addEventListener('change', syncMotion);
+        document.addEventListener('tm:language-changed', updateLabel);
+        updateLabel();
+        syncMotion();
+    }
+
     function init() {
         ensureSkipLink();
         enhanceLocationDialog();
@@ -111,8 +173,10 @@
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', initMotionControl, { once: true });
     } else {
         init();
+        initMotionControl();
     }
     document.addEventListener('tm:language-changed', init);
     if (window.TMI18n && window.TMI18n.ready && typeof window.TMI18n.ready.then === 'function') {

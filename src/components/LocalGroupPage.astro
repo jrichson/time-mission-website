@@ -98,7 +98,7 @@ const heroSrcset = photo
         )}
         <link rel="stylesheet" href="/css/faq.css?v=5" />
         <link rel="stylesheet" href={typeConfig ? '/css/page-group-event.css?v=1' : '/css/page-groups.css?v=1'} />
-        <link rel="stylesheet" href="/css/local-venue.css?v=3" />
+        <link rel="stylesheet" href="/css/local-venue.css?v=4" />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={ld}></script>
@@ -106,7 +106,7 @@ const heroSrcset = photo
     <div set:html={mainHtml} />
     <Fragment slot="after-site-scripts">
         {typeConfig
-            ? <script is:inline defer src="/js/page-group-event-after.js?v=1"></script>
+            ? <script is:inline defer src="/js/page-faq-after.js?v=1"></script>
             : <script is:inline defer src="/js/page-groups-after.js?v=1"></script>}
     </Fragment>
 </SiteLayout>

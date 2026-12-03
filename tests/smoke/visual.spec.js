@@ -23,6 +23,7 @@ const REDUCE_MOTION_CSS = `
 
 test.beforeEach(async ({ page }) => {
   await prepareSmokePage(page);
+  await page.route('https://cdn.rollerdigital.com/scripts/guest-agent/**', (route) => route.abort());
   await page.addInitScript(() => {
     const realSetInterval = window.setInterval.bind(window);
 

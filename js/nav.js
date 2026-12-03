@@ -331,23 +331,31 @@
     const tickerBar = document.querySelector('.ticker-bar');
 
     if (menuBtn && mobileMenu && navEl) {
-        menuBtn.addEventListener('click', () => {
-            menuBtn.classList.toggle('active');
-            mobileMenu.classList.toggle('open');
-            navEl.classList.toggle('menu-open');
-            if (tickerBar) tickerBar.classList.toggle('menu-hidden');
-            document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
-        });
+        function setMenuOpen(open) {
+            menuBtn.classList.toggle('active', open);
+            menuBtn.setAttribute('aria-expanded', String(open));
+            mobileMenu.classList.toggle('open', open);
+            mobileMenu.inert = !open;
+            navEl.classList.toggle('menu-open', open);
+            if (tickerBar) tickerBar.classList.toggle('menu-hidden', open);
+        }
 
-        // Close menu when clicking a nav link
+        menuBtn.addEventListener('click', () => setMenuOpen(!mobileMenu.classList.contains('open')));
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || event.defaultPrevented || !mobileMenu.classList.contains('open')
+                || mobileMenu.closest('[inert]')) return;
+            setMenuOpen(false);
+            menuBtn.focus();
+        });
+        document.addEventListener('focusin', (event) => {
+            if (mobileMenu.classList.contains('open') && !mobileMenu.closest('[inert]')
+                && !mobileMenu.contains(event.target) && !navEl.contains(event.target)) setMenuOpen(false);
+        });
         mobileMenu.querySelectorAll('.mobile-menu-links a').forEach(link => {
-            link.addEventListener('click', () => {
-                menuBtn.classList.remove('active');
-                navEl.classList.remove('menu-open');
-                mobileMenu.classList.remove('open');
-                if (tickerBar) tickerBar.classList.remove('menu-hidden');
-                document.body.style.overflow = '';
-            });
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+        window.matchMedia('(max-width: 1024px)').addEventListener('change', (event) => {
+            if (!event.matches) setMenuOpen(false);
         });
     }
 
@@ -403,30 +411,46 @@
     }
 
     if (locationBtn && locationOverlay) {
-        function openLocationOverlay() {
+        const closeBtn = locationOverlay.querySelector('.location-dropdown-close');
+        let opener;
+        let restoreBackground;
+        let previousOverflow;
+
+        function openLocationOverlay(trigger) {
+            if (restoreBackground) return;
+            opener = trigger;
+            previousOverflow = document.body.style.overflow;
             locationOverlay.classList.add('open');
             if (navEl) navEl.classList.add('location-open');
             requestAnimationFrame(syncLocationSelectionLinks);
-            // Defer scroll lock so it doesn't interrupt the overlay's fade-in transition
-            requestAnimationFrame(function () {
-                requestAnimationFrame(function () {
-                    document.body.style.overflow = 'hidden';
-                });
-            });
+            restoreBackground = window.TMA11y.inertOutside(locationOverlay);
+            document.body.style.overflow = 'hidden';
+            closeBtn?.focus({ preventScroll: true });
         }
         function closeLocationOverlay() {
+            if (!restoreBackground) return;
             locationOverlay.classList.remove('open');
             if (navEl) navEl.classList.remove('location-open');
-            document.body.style.overflow = '';
+            restoreBackground();
+            restoreBackground = null;
+            document.body.style.overflow = previousOverflow;
+            opener?.focus({ preventScroll: true });
         }
 
         locationBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            openLocationOverlay();
+            openLocationOverlay(locationBtn);
+        });
+        document.addEventListener('tm:location-picker:open', (event) => {
+            openLocationOverlay(event.detail?.trigger || document.activeElement);
+        });
+        locationOverlay.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            event.preventDefault();
+            closeLocationOverlay();
         });
 
         // Close button
-        const closeBtn = locationOverlay.querySelector('.location-dropdown-close');
         if (closeBtn) {
             closeBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -442,12 +466,14 @@
         });
 
         // Handle hydrated location links through delegation; the link list can change after locations load.
-        locationOverlay.addEventListener('mouseover', (e) => {
+        function previewLocation(e) {
             if (narrowPickerQuery.matches) return;
             const link = getLocationLinkFromEvent(e.target);
             const slug = getLocationSlug(link);
             if (slug) showLocationInfo(slug);
-        });
+        }
+        locationOverlay.addEventListener('mouseover', previewLocation);
+        locationOverlay.addEventListener('focusin', previewLocation);
 
         locationOverlay.addEventListener('click', (e) => {
             const link = getLocationLinkFromEvent(e.target);

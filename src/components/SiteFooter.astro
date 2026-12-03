@@ -161,13 +161,13 @@ const hasPageLocation = Boolean(pageLocation);
             <div class="footer-locations-dropdown" hidden={hasPageLocation}>
                 {footerLocationGroups.map((group) => (
                     <div class="footer-location-group" data-location-region={group.region}>
-                        <button type="button" class="footer-location-toggle">
+                        <button type="button" class="footer-location-toggle" aria-expanded="false" aria-controls={`footer-locations-${group.region}`}>
                             <span data-i18n={group.i18n}>{group.label}</span>
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M6 9l6 6 6-6"></path>
                             </svg>
                         </button>
-                        <div class="footer-location-list">
+                        <div class="footer-location-list" id={`footer-locations-${group.region}`}>
                             {group.locations.map((loc) => {
                                 const statusLabel = locationStatusBadge(loc);
                                 return (

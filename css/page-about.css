@@ -160,6 +160,10 @@
             transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            .what-is-carousel { transition: none; }
+        }
+
         .what-is-carousel > picture {
             flex: 0 0 100%;
             width: 100%;
@@ -881,7 +885,7 @@
             align-items: center;
             gap: 0.75rem;
             background: var(--gradient-primary);
-            color: var(--white);
+            color: var(--black);
             padding: 1rem 2.5rem;
             text-decoration: none;
             font-family: var(--tech);

@@ -12,7 +12,7 @@
     top: 1rem;
     left: 1rem;
     z-index: 20000;
-    transform: translateY(-150%);
+    transform: translateY(calc(-100% - 1rem));
     padding: 0.75rem 1rem;
     border: 2px solid var(--orange);
     border-radius: 999px;
@@ -20,7 +20,6 @@
     color: var(--white);
     font-weight: 700;
     text-decoration: none;
-    transition: transform 0.2s ease;
 }
 
 .skip-link:focus {
@@ -88,24 +87,20 @@ body.has-noise::before {
     height: 14px;
 }
 
-/* Reveal animation (scroll-triggered) — opacity + transform only */
+/* Keep text legible throughout the scroll-triggered reveal. */
 .reveal {
-    opacity: 0;
     transform: translateY(1.25rem);
-    transition:
-        opacity var(--motion-slow) var(--ease-standard),
-        transform var(--motion-slow) var(--ease-standard);
+    transition: transform var(--motion-slow) var(--ease-standard);
 }
 
-.reveal.visible {
-    opacity: 1;
+.reveal.visible,
+.reveal:focus-within {
     transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
     .reveal,
     .reveal.visible {
-        opacity: 1;
         transform: none;
         transition: none;
     }
