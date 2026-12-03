@@ -7,13 +7,15 @@ import { LocalGroupPages } from '../cms/collections/LocalGroupPages.js';
 import { REVIEW_BLOCKING_COLLECTIONS } from '../cms/lib/cms-deploy-gate.js';
 import { cmsPathFor, noticeTitle } from '../cms/lib/cms-notify.js';
 import {
-  ANSWER_MAX_LENGTH,
-  INTRO_MAX_LENGTH,
-  QUESTION_MAX_LENGTH,
-  groupPageGaps,
+  NOTE_MAX_LENGTH,
+  answeringFacts,
+  groupPageIndexGaps,
+  groupPageIndexable,
   groupPagePath,
   missingGroupPageTranslations,
   normalizeLocalGroupPage,
+  noteRepeats,
+  noteSimilarity,
   plainTextProblem,
 } from '../cms/lib/local-group-pages.js';
 import {
@@ -25,14 +27,15 @@ import {
 import { REVIEW_COLLECTIONS, diffDocs, docTitle, isVenueRecordCollection } from '../cms/lib/review-diff';
 import { venueManagerCan } from '../cms/lib/venue-scope.js';
 import { GROUP_PAGE_PHOTOS, groupPagePhoto } from '../cms/lib/group-page-photos.js';
-import { MANASSAS_GROUP_PAGES_SEED } from '../cms/migration-data/20261208_manassas_group_pages_seed';
 import { withGroupPageHeads } from '../scripts/generate-group-page-i18n.mjs';
 import { unreviewedVenues } from '../scripts/lib/release-guard.mjs';
 import {
   groupPageCopy,
+  groupPagesForBuild,
   groupPageTranslations,
+  landmarkLine,
   placeName,
-  readyGroupPages,
+  pricesLine,
 } from '../scripts/lib/local-group-pages.mjs';
 import { localizeFactCopy } from '../scripts/lib/local-facts.mjs';
 
@@ -51,16 +54,16 @@ function readyDoc(overrides: Record<string, unknown> = {}) {
     locationSlug: 'manassas',
     page: 'corporate',
     published: true,
-    intro: { text: 'Teams compete across 25+ mission rooms inside Manassas Mall.', es: 'Los equipos compiten en Manassas Mall.' },
-    points: [{ point: { text: 'Free parking.' } }, { point: { text: '' } }],
-    questions: [
-      { question: { text: 'Is parking free?' }, answer: { text: 'Yes, in the mall lots.' } },
-      { question: { text: 'How do we book?' }, answer: { text: 'Online or by inquiry.' } },
-    ],
-    maxGroupSize: 120,
+    note: { text: 'Weekday mornings are set aside for company teams.', es: 'Las mañanas entre semana son para equipos de empresa.' },
     ...overrides,
   };
 }
+
+const facts = {
+  where: 'Inside Manassas Mall.',
+  largestGroup: 'Groups of up to 60 play at once.',
+  foodAndCake: 'Pizza and drinks can be added. Bring your own cake.',
+};
 
 function form(entries: Record<string, string>, id = '5') {
   const data = new FormData();
@@ -75,38 +78,64 @@ describe('local group page rules', () => {
     expect(groupPagePath('manassas', 'nope')).toBe('');
   });
 
-  it('keeps only filled boxes and translations of filled English', () => {
-    const entry = normalizeLocalGroupPage(readyDoc({ intro: { text: '', es: 'Solo español' } }));
-    expect(entry?.intro).toEqual({ en: '', translations: {} });
-    expect(entry?.points).toEqual([{ en: 'Free parking.', translations: {} }]);
-    expect(entry?.questions).toHaveLength(2);
-    expect(entry?.maxGroupSize).toBe(120);
+  it('keeps the note and only translations of a filled English note', () => {
+    expect(normalizeLocalGroupPage(readyDoc())?.note).toEqual({
+      en: 'Weekday mornings are set aside for company teams.',
+      translations: { es: 'Las mañanas entre semana son para equipos de empresa.' },
+    });
+    expect(normalizeLocalGroupPage(readyDoc({ note: { text: '', es: 'Solo español' } }))?.note).toEqual({ en: '', translations: {} });
   });
 
-  it('goes local only with an intro and at least two questions', () => {
-    expect(groupPageGaps(normalizeLocalGroupPage(readyDoc()))).toEqual([]);
-    expect(groupPageGaps(normalizeLocalGroupPage(readyDoc({ intro: { text: '' } })))).toEqual(['Add an intro']);
-    expect(groupPageGaps(normalizeLocalGroupPage(readyDoc({ questions: [] })))).toEqual([
-      'Add at least 2 questions with answers',
+  it('makes a group type page its own Google page only with a note and a fact it answers', () => {
+    expect(answeringFacts('corporate', facts)).toEqual(['largestGroup', 'foodAndCake']);
+    expect(answeringFacts('bachelor-ette', { largestGroup: 'x' })).toEqual([]);
+    expect(groupPageIndexable({ page: 'corporate', note: 'A note.', facts })).toBe(true);
+    expect(groupPageIndexable({ page: 'corporate', note: '', facts })).toBe(false);
+    expect(groupPageIndexable({ page: 'bachelor-ette', note: 'A note.', facts: { largestGroup: 'x' } })).toBe(false);
+    expect(groupPageIndexGaps({ page: 'corporate', note: '', facts: { where: 'x' } })).toEqual([
+      'Add a note and approve it',
+      'Fill in one of the local facts this page answers',
     ]);
-    expect(groupPageGaps(null)).toEqual(['Nothing filled in yet']);
+  });
+
+  it('makes the groups page its own Google page once the venue has facts', () => {
+    expect(groupPageIndexable({ page: 'hub', note: '', facts: { where: 'Inside the mall.' } })).toBe(true);
+    expect(groupPageIndexable({ page: 'hub', note: 'A note.', facts: {} })).toBe(false);
+    expect(groupPageIndexGaps({ page: 'hub', note: '', facts: {} })).toEqual(["Fill in the venue's local facts"]);
+  });
+
+  it('warns when a note repeats what the page already shows', () => {
+    expect(noteRepeats('Free parking at 8300 Sudley Rd for teams of 2 to 5 across 25+ rooms.', { landmark: 'Manassas Mall' })).toEqual([
+      'the address',
+      'parking',
+      'team size',
+      'the number of rooms',
+    ]);
+    expect(noteRepeats('Right by the Manassas Mall food court.', { landmark: 'Manassas Mall' })).toEqual(['"Manassas Mall"']);
+    expect(noteRepeats('Weekday mornings are quiet for younger kids.', { landmark: 'Manassas Mall' })).toEqual([]);
+  });
+
+  it('measures how alike two notes are', () => {
+    expect(noteSimilarity('Weekday mornings are quiet.', 'Weekday mornings are quiet.')).toBe(1);
+    expect(noteSimilarity('Weekday mornings are quiet.', 'Buses unload at the north door.')).toBeLessThan(0.2);
+    expect(noteSimilarity('', 'Anything')).toBe(0);
   });
 
   it('refuses markup, web addresses and text over the limit', () => {
     expect(plainTextProblem('<b>hi</b>', 50)).toMatch(/plain text/);
     expect(plainTextProblem('See https://example.com', 50)).toMatch(/web addresses/);
     expect(plainTextProblem('www.example.com', 50)).toMatch(/web addresses/);
-    expect(plainTextProblem('x'.repeat(INTRO_MAX_LENGTH + 1), INTRO_MAX_LENGTH)).toMatch(/Keep it under/);
+    expect(plainTextProblem('x'.repeat(NOTE_MAX_LENGTH + 1), NOTE_MAX_LENGTH)).toMatch(/Keep it under/);
     expect(plainTextProblem('Free parking at the mall.', 50)).toBeNull();
   });
 
-  it('lists the boxes a venue site will show in English', () => {
-    expect(missingGroupPageTranslations(readyDoc())).toEqual([
-      'Point 1 (Spanish)',
-      'Question 1 (Spanish)',
-      'Answer 1 (Spanish)',
-      'Question 2 (Spanish)',
-      'Answer 2 (Spanish)',
+  it('lists a note the venue site will show in English', () => {
+    expect(missingGroupPageTranslations(readyDoc())).toEqual([]);
+    expect(missingGroupPageTranslations(readyDoc({ note: { text: 'Hi.' } }))).toEqual(['Note (Spanish)']);
+    expect(missingGroupPageTranslations(readyDoc({ locationSlug: 'antwerp', note: { text: 'Hi.' } }))).toEqual([
+      'Note (Dutch)',
+      'Note (French)',
+      'Note (Spanish)',
     ]);
   });
 });
@@ -131,7 +160,7 @@ describe('the CMS collection', () => {
   it('sends manager saves to review and keeps them on their venues', () => {
     const guard = LocalGroupPages.hooks.beforeChange.at(-1)! as (args: Record<string, unknown>) => Record<string, unknown>;
     const stored = { locationSlug: 'manassas', page: 'corporate', published: true };
-    const saved = guard({ data: { intro: { text: 'New' } }, operation: 'update', originalDoc: stored, req: { user: manager } });
+    const saved = guard({ data: { note: { text: 'New' } }, operation: 'update', originalDoc: stored, req: { user: manager } });
     expect(saved).toMatchObject({ key: 'manassas/corporate', needsReview: true });
     expect(saved).not.toHaveProperty('published');
     const created = guard({ data: { locationSlug: 'manassas', page: 'hub' }, operation: 'create', req: { user: manager } });
@@ -155,23 +184,18 @@ describe('the CMS collection', () => {
       'Manassas corporate events page',
     );
     expect(docTitle('local-group-pages', { locationSlug: 'manassas', page: 'hub' })).toBe('Manassas all groups page');
-    const changes = diffDocs('local-group-pages', readyDoc(), readyDoc({ intro: { text: 'Changed.' } }));
-    expect(changes.map((change) => change.label)).toEqual(['Intro', 'Intro (Spanish)']);
+    const changes = diffDocs('local-group-pages', readyDoc(), readyDoc({ note: { text: 'Changed.' } }));
+    expect(changes.map((change) => change.label)).toEqual(['Note', 'Note (Spanish)']);
   });
 });
 
 describe('the CMS form', () => {
-  it('reads the boxes for the venue languages and drops empty rows', () => {
+  it('reads the note in the venue languages', () => {
     const result = groupPageDataFromForm(
       form({
-        'intro.text': 'Teams compete.',
-        'intro.es': 'Los equipos compiten.',
-        'intro.nl': 'Ignored for a US venue',
-        'points.0.text': '',
-        'points.1.text': 'Free parking.',
-        'questions.0.question.text': 'Is parking free?',
-        'questions.0.answer.text': 'Yes.',
-        maxGroupSize: '80',
+        'note.text': 'Weekday mornings are quiet.',
+        'note.es': 'Las mañanas son tranquilas.',
+        'note.nl': 'Ignored for a US venue',
         published: 'on',
       }),
       '5',
@@ -182,57 +206,35 @@ describe('the CMS form', () => {
       ok: true,
       data: {
         heroPhoto: null,
-        intro: { text: 'Teams compete.', es: 'Los equipos compiten.' },
-        maxGroupSize: 80,
-        points: [{ point: { text: 'Free parking.', es: '' } }],
+        note: { text: 'Weekday mornings are quiet.', es: 'Las mañanas son tranquilas.' },
         published: true,
-        questions: [{ question: { text: 'Is parking free?', es: '' }, answer: { text: 'Yes.', es: '' } }],
       },
     });
   });
 
   it('never sets Approved for a venue manager', () => {
-    const result = groupPageDataFromForm(form({ 'intro.text': 'Hi.', published: 'on' }), '5', 'manassas', { canApprove: false });
+    const result = groupPageDataFromForm(form({ 'note.text': 'Hi.', published: 'on' }), '5', 'manassas', { canApprove: false });
     expect(result.ok && 'published' in result.data).toBe(false);
   });
 
-  it('needs both halves of a question, English with a translation, and a sensible size', () => {
-    expect(groupPageDataFromForm(form({ 'questions.1.question.text': 'Q?' }), '5', 'manassas', { canApprove: true })).toMatchObject({
+  it('needs English with a translation and a note within the limit', () => {
+    expect(groupPageDataFromForm(form({ 'note.es': 'Hola' }), '5', 'manassas', { canApprove: true })).toMatchObject({
       ok: false,
-      field: 'questions.1.answer.text',
-    });
-    expect(groupPageDataFromForm(form({ 'questions.0.answer.text': 'A.' }), '5', 'manassas', { canApprove: true })).toMatchObject({
-      ok: false,
-      field: 'questions.0.question.text',
-    });
-    expect(groupPageDataFromForm(form({ 'intro.es': 'Hola' }), '5', 'manassas', { canApprove: true })).toMatchObject({
-      ok: false,
-      field: 'intro.text',
-    });
-    expect(groupPageDataFromForm(form({ maxGroupSize: '2.5' }), '5', 'manassas', { canApprove: true })).toMatchObject({
-      ok: false,
-      field: 'maxGroupSize',
+      field: 'note.text',
     });
     expect(
-      groupPageDataFromForm(form({ 'questions.0.question.text': 'x'.repeat(QUESTION_MAX_LENGTH + 1) }), '5', 'manassas', {
-        canApprove: true,
-      }),
-    ).toMatchObject({ ok: false, field: 'questions.0.question.text' });
+      groupPageDataFromForm(form({ 'note.text': 'x'.repeat(NOTE_MAX_LENGTH + 1) }), '5', 'manassas', { canApprove: true }),
+    ).toMatchObject({ ok: false, field: 'note.text' });
   });
 
   it('notices changes and leaves untouched pages alone', () => {
     const stored = readyDoc();
-    const same = {
-      intro: stored.intro,
-      maxGroupSize: 120,
-      points: [{ point: { text: 'Free parking.', es: '' } }],
-      published: true,
-      questions: stored.questions,
-    };
+    const same = { heroPhoto: null, note: stored.note, published: true };
     expect(groupPageChanged(stored, same, 'manassas')).toBe(false);
-    expect(groupPageChanged(stored, { ...same, maxGroupSize: 90 }, 'manassas')).toBe(true);
+    expect(groupPageChanged(stored, { ...same, note: { text: 'Other.' } }, 'manassas')).toBe(true);
     expect(groupPageChanged(stored, { ...same, published: false }, 'manassas')).toBe(true);
-    expect(groupPageHasContent({ intro: { text: '' }, points: [], questions: [], maxGroupSize: null })).toBe(false);
+    expect(groupPageHasContent({ note: { text: '' }, heroPhoto: null })).toBe(false);
+    expect(groupPageHasContent({ note: { text: 'Hi.' }, heroPhoto: null })).toBe(true);
   });
 });
 
@@ -272,33 +274,33 @@ describe('hero photos', () => {
   });
 });
 
-describe('the Manassas seed', () => {
-  it('starts every Manassas page as a ready draft within the limits', () => {
-    expect(MANASSAS_GROUP_PAGES_SEED.map((entry) => entry.page).sort()).toEqual(
-      ['bachelor-ette', 'birthdays', 'corporate', 'field-trips', 'holidays', 'hub', 'private-events'].sort(),
-    );
-    for (const entry of MANASSAS_GROUP_PAGES_SEED) {
-      expect(entry.intro.text.length).toBeLessThanOrEqual(INTRO_MAX_LENGTH);
-      expect(entry.intro.text).not.toMatch(/[{}<>]/);
-      for (const row of entry.questions) {
-        expect(row.question.text.length).toBeLessThanOrEqual(QUESTION_MAX_LENGTH);
-        expect(row.answer.text.length).toBeLessThanOrEqual(ANSWER_MAX_LENGTH);
-        expect(`${row.question.text}${row.answer.text}`).not.toMatch(/[{}<>]/);
-      }
-      const normalized = normalizeLocalGroupPage({ ...entry, locationSlug: 'manassas', published: false });
-      expect(groupPageGaps(normalized)).toEqual([]);
-    }
-  });
-});
-
 describe('building local group pages', () => {
-  it('uses only approved, ready pages', () => {
-    const pages = readyGroupPages([
-      readyDoc(),
-      readyDoc({ page: 'birthdays', published: false }),
-      readyDoc({ page: 'holidays', questions: [] }),
-    ]);
-    expect(pages.map((entry) => entry?.path)).toEqual(['/manassas/groups/corporate']);
+  it('builds all seven pages for each open venue with shown facts, notes only from approved records', () => {
+    const withFacts = { ...manassas, venueFacts: { facts, translations: {} } };
+    const pages = groupPagesForBuild(
+      [readyDoc(), readyDoc({ page: 'birthdays', published: false }), readyDoc({ page: 'bachelor-ette' })],
+      [withFacts, { ...antwerp }, { ...withFacts, slug: 'closed', status: 'coming-soon' }],
+    );
+    expect(pages).toHaveLength(7);
+    const byPage = Object.fromEntries(pages.map((entry: { page: string }) => [entry.page, entry]));
+    expect(byPage.hub.indexable).toBe(true);
+    expect(byPage.corporate).toMatchObject({ indexable: true, path: '/manassas/groups/corporate' });
+    expect(byPage.corporate.note.en).toBe('Weekday mornings are set aside for company teams.');
+    // Unapproved note: the page still exists, pointing Google at the national page.
+    expect(byPage.birthdays).toMatchObject({ indexable: false, note: { en: '' } });
+    // A note and the food fact, which the bachelor page answers.
+    expect(byPage['bachelor-ette'].indexable).toBe(true);
+    expect(groupPagesForBuild([readyDoc()], [{ ...withFacts, venueFacts: { facts: { where: 'x' }, translations: {} } }])
+      .find((entry: { page: string }) => entry.page === 'corporate').indexable).toBe(false);
+    expect(groupPagesForBuild([readyDoc()], [manassas])).toEqual([]);
+  });
+
+  it('writes the price and landmark lines from the venue data', () => {
+    expect(pricesLine(manassas)).toMatch(/^Tickets at Time Mission Manassas start at \$\d+\.\d{2} per guest\./);
+    expect(pricesLine({ ...manassas, status: 'coming-soon' })).toBe('');
+    expect(landmarkLine({ ...manassas, landmark: 'Manassas Mall', containedIn: 'Manassas Mall' })).toBe('Inside Manassas Mall');
+    expect(landmarkLine({ ...manassas, landmark: 'Center City', containedIn: undefined })).toBe('Center City');
+    expect(landmarkLine({ ...manassas, landmark: 'Manassas Mall', containedIn: 'Manassas Mall' }, 'es')).toBe('Dentro de Manassas Mall');
   });
 
   it('names places in each language', () => {
@@ -309,15 +311,18 @@ describe('building local group pages', () => {
     );
   });
 
-  it('translates the labels and the CMS text that has a translation', () => {
-    const entries = readyGroupPages([readyDoc()]);
-    const { map, missing } = groupPageTranslations(entries, repoLocations, 'es');
-    expect(map.get('Corporate events in Manassas, VA')).toBe('Eventos corporativos en Manassas, VA');
-    expect(map.get('Groups of up to 120 guests')).toBe('Grupos de hasta 120 personas');
-    expect(map.get('Teams compete across 25+ mission rooms inside Manassas Mall.')).toBe('Los equipos compiten en Manassas Mall.');
-    expect(missing.map((row: { english: string }) => row.english)).toContain('Free parking.');
-    const html = localizeFactCopy('<h2 data-i18n-fact>Why groups pick Time Mission Manassas</h2>', map);
-    expect(html).toBe('<h2 data-i18n-fact>Por qué los grupos eligen Time Mission Manassas</h2>');
+  it('translates the labels, lines and approved notes that have a translation', () => {
+    const withFacts = { ...manassas, landmark: 'Manassas Mall', containedIn: 'Manassas Mall', venueFacts: { facts, translations: {} } };
+    const entries = groupPagesForBuild([readyDoc(), readyDoc({ page: 'holidays', note: { text: 'December evenings book up early.' } })], [withFacts]);
+    const { map, missing } = groupPageTranslations(entries, [withFacts], 'es');
+    expect(map.get('in Manassas, VA')).toBe('en Manassas, VA');
+    expect(map.get('Getting to Time Mission Manassas')).toBe('Cómo llegar a Time Mission Manassas');
+    expect(map.get('Inside Manassas Mall')).toBe('Dentro de Manassas Mall');
+    expect(map.get(pricesLine(withFacts))).toBe(pricesLine(withFacts, 'es'));
+    expect(map.get('Weekday mornings are set aside for company teams.')).toBe('Las mañanas entre semana son para equipos de empresa.');
+    expect(missing.map((row: { english: string }) => row.english)).toEqual(['December evenings book up early.']);
+    const html = localizeFactCopy('<h2 data-i18n-fact>Getting to Time Mission Manassas</h2>', map);
+    expect(html).toBe('<h2 data-i18n-fact>Cómo llegar a Time Mission Manassas</h2>');
   });
 
   it('keeps page titles translated for every venue (npm run generate:group-page-i18n)', () => {

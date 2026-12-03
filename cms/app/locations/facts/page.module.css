@@ -602,6 +602,19 @@
   padding-top: 14px;
 }
 
+.groupFactsIntro {
+  margin: 10px 0 0;
+  border-top: 1px solid rgba(248, 244, 238, 0.18);
+  padding-top: 16px;
+  color: rgba(248, 244, 238, 0.75);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.groupFactsIntro strong {
+  color: rgba(248, 244, 238, 0.95);
+}
+
 .note {
   margin: 0;
   color: rgba(248, 244, 238, 0.72);

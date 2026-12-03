@@ -759,6 +759,60 @@ export interface LocalFact {
     fr?: string | null;
   };
   /**
+   * One or two short sentences. Example: Groups of up to 60 can play at once, and full-venue buyouts take up to 120. Leave blank to leave it off the page.
+   */
+  largestGroup?: {
+    text?: string | null;
+    /**
+     * Optional. Left blank, the Spanish page shows the English.
+     */
+    es?: string | null;
+    /**
+     * Optional. Left blank, the Dutch page shows the English.
+     */
+    nl?: string | null;
+    /**
+     * Optional. Left blank, the French page shows the English.
+     */
+    fr?: string | null;
+  };
+  /**
+   * One or two short sentences. Example: Pizza and drinks can be added to any party. You are welcome to bring a cake. Leave blank to leave it off the page.
+   */
+  foodAndCake?: {
+    text?: string | null;
+    /**
+     * Optional. Left blank, the Spanish page shows the English.
+     */
+    es?: string | null;
+    /**
+     * Optional. Left blank, the Dutch page shows the English.
+     */
+    nl?: string | null;
+    /**
+     * Optional. Left blank, the French page shows the English.
+     */
+    fr?: string | null;
+  };
+  /**
+   * One or two short sentences. Example: A private party room seats up to 30 for cake and food before or after you play. Leave blank to leave it off the page.
+   */
+  eventSpace?: {
+    text?: string | null;
+    /**
+     * Optional. Left blank, the Spanish page shows the English.
+     */
+    es?: string | null;
+    /**
+     * Optional. Left blank, the Dutch page shows the English.
+     */
+    nl?: string | null;
+    /**
+     * Optional. Left blank, the French page shows the English.
+     */
+    fr?: string | null;
+  };
+  /**
    * Places guests come from, such as Manassas Park or Prince William County. Used in search data.
    */
   nearbyTowns?:
@@ -771,7 +825,7 @@ export interface LocalFact {
   createdAt: string;
 }
 /**
- * Local text for each venue's group pages: an intro, why groups pick the venue, and local questions.
+ * A short note and hero photo for each venue's group pages. The rest of each page is the national page, with the venue's local facts answering its "varies by location" lines.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "local-group-pages".
@@ -797,7 +851,7 @@ export interface LocalGroupPage {
   page: 'hub' | 'birthdays' | 'corporate' | 'field-trips' | 'private-events' | 'holidays' | 'bachelor-ette';
   key?: string | null;
   /**
-   * Approved pages with an intro and at least two questions go live at the next deploy.
+   * An approved note goes live at the next deploy.
    */
   published?: boolean | null;
   /**
@@ -806,9 +860,9 @@ export interface LocalGroupPage {
   needsReview?: boolean | null;
   lastEditedBy?: (number | null) | User;
   /**
-   * Two or three sentences on what this kind of event is like at this venue.
+   * Optional. One or two sentences true of this event at this venue that the local facts and the national page do not already say.
    */
-  intro?: {
+  note?: {
     text?: string | null;
     /**
      * Optional. Left blank, the Spanish page shows the English.
@@ -823,69 +877,10 @@ export interface LocalGroupPage {
      */
     fr?: string | null;
   };
-  points?:
-    | {
-        point?: {
-          text?: string | null;
-          /**
-           * Optional. Left blank, the Spanish page shows the English.
-           */
-          es?: string | null;
-          /**
-           * Optional. Left blank, the Dutch page shows the English.
-           */
-          nl?: string | null;
-          /**
-           * Optional. Left blank, the French page shows the English.
-           */
-          fr?: string | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  questions?:
-    | {
-        question?: {
-          text?: string | null;
-          /**
-           * Optional. Left blank, the Spanish page shows the English.
-           */
-          es?: string | null;
-          /**
-           * Optional. Left blank, the Dutch page shows the English.
-           */
-          nl?: string | null;
-          /**
-           * Optional. Left blank, the French page shows the English.
-           */
-          fr?: string | null;
-        };
-        answer?: {
-          text?: string | null;
-          /**
-           * Optional. Left blank, the Spanish page shows the English.
-           */
-          es?: string | null;
-          /**
-           * Optional. Left blank, the Dutch page shows the English.
-           */
-          nl?: string | null;
-          /**
-           * Optional. Left blank, the French page shows the English.
-           */
-          fr?: string | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
   /**
    * Optional. The large photo at the top of the page, from the approved set. Left blank, the page keeps its usual photo. The All groups page keeps its video.
    */
   heroPhoto?: string | null;
-  /**
-   * Optional. The most guests this venue hosts for this kind of event.
-   */
-  maxGroupSize?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1668,6 +1663,30 @@ export interface LocalFactsSelect<T extends boolean = true> {
         nl?: T;
         fr?: T;
       };
+  largestGroup?:
+    | T
+    | {
+        text?: T;
+        es?: T;
+        nl?: T;
+        fr?: T;
+      };
+  foodAndCake?:
+    | T
+    | {
+        text?: T;
+        es?: T;
+        nl?: T;
+        fr?: T;
+      };
+  eventSpace?:
+    | T
+    | {
+        text?: T;
+        es?: T;
+        nl?: T;
+        fr?: T;
+      };
   nearbyTowns?:
     | T
     | {
@@ -1688,7 +1707,7 @@ export interface LocalGroupPagesSelect<T extends boolean = true> {
   published?: T;
   needsReview?: T;
   lastEditedBy?: T;
-  intro?:
+  note?:
     | T
     | {
         text?: T;
@@ -1696,42 +1715,7 @@ export interface LocalGroupPagesSelect<T extends boolean = true> {
         nl?: T;
         fr?: T;
       };
-  points?:
-    | T
-    | {
-        point?:
-          | T
-          | {
-              text?: T;
-              es?: T;
-              nl?: T;
-              fr?: T;
-            };
-        id?: T;
-      };
-  questions?:
-    | T
-    | {
-        question?:
-          | T
-          | {
-              text?: T;
-              es?: T;
-              nl?: T;
-              fr?: T;
-            };
-        answer?:
-          | T
-          | {
-              text?: T;
-              es?: T;
-              nl?: T;
-              fr?: T;
-            };
-        id?: T;
-      };
   heroPhoto?: T;
-  maxGroupSize?: T;
   updatedAt?: T;
   createdAt?: T;
 }

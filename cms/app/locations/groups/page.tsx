@@ -3,22 +3,21 @@ import { redirect } from 'next/navigation';
 import { CmsTopbar, PageIntro } from '../../../components/CmsChrome';
 import { requireCmsUser, requireVenueArea } from '../../../lib/cms-auth';
 import {
-  ANSWER_MAX_LENGTH,
   GROUP_PAGE_TYPES,
-  INTRO_MAX_LENGTH,
   LOCAL_GROUP_PAGES_COLLECTION,
-  MAX_GROUP_SIZE_LIMIT,
-  MAX_POINTS,
-  MAX_QUESTIONS,
-  MIN_QUESTIONS_TO_GO_LIVE,
+  NOTE_MAX_LENGTH,
+  NOTE_PROMPTS,
+  NOTE_SIMILARITY_LIMIT,
+  PAGE_FACTS,
   PAGE_LANGUAGES,
-  POINT_MAX_LENGTH,
-  QUESTION_MAX_LENGTH,
-  groupPageGaps,
+  groupPageIndexGaps,
   groupPagePath,
-  normalizeLocalGroupPage,
+  noteRepeats,
+  noteSimilarity,
   pageLanguagesFor,
 } from '../../../lib/local-group-pages.js';
+import { LOCAL_FACTS_COLLECTION, TEXT_FACTS, normalizeLocalFacts } from '../../../lib/local-facts.js';
+import { localFactsShown } from '../../../lib/site-settings.js';
 import {
   groupKey,
   groupPageChanged,
@@ -46,15 +45,17 @@ type Box = { es?: string | null; fr?: string | null; nl?: string | null; text?: 
 type GroupPageDoc = {
   heroPhoto?: string | null;
   id: number | string;
-  intro?: Box | null;
   locationSlug: string;
-  maxGroupSize?: number | null;
   needsReview?: boolean | null;
+  note?: Box | null;
   page: string;
-  points?: Array<{ point?: Box | null }> | null;
   published?: boolean | null;
-  questions?: Array<{ answer?: Box | null; question?: Box | null }> | null;
 };
+
+/** What the page needs to know about one venue's local facts. */
+type VenueFacts = { facts: Record<string, string>; landmark: string | null };
+
+const FACT_LABELS = new Map(TEXT_FACTS.map((fact) => [fact.name, fact.label]));
 
 const venueSlugs = new Set(LOCATION_DETAIL_OPTIONS.map((option) => option.value));
 const pageValues = new Set(GROUP_PAGE_TYPES.map((page) => page.value));
@@ -276,134 +277,121 @@ function TextBox({
   );
 }
 
-function statusBadge(doc: GroupPageDoc | null) {
-  if (!doc) return <span className={styles.badgeOff}>Not started</span>;
-  if (doc.needsReview) return <span className={styles.badgeWaiting}>Waiting for review</span>;
-  const gaps = groupPageGaps(normalizeLocalGroupPage(doc));
-  if (doc.published && !gaps.length) return <span className={styles.badgeOn}>Local page</span>;
-  if (doc.published) return <span className={styles.badgeOff}>Approved, not complete</span>;
-  return <span className={styles.badgeOff}>Draft</span>;
+function noteText(doc: GroupPageDoc | null): string {
+  return doc?.note?.text?.trim() || '';
+}
+
+/** The note that counts on the website: only an approved one. */
+function liveNote(doc: GroupPageDoc | null): string {
+  return doc?.published ? noteText(doc) : '';
+}
+
+function statusBadge(doc: GroupPageDoc | null, onGoogle: boolean, factsOn: boolean) {
+  if (doc?.needsReview) return <span className={styles.badgeWaiting}>Waiting for review</span>;
+  if (!factsOn) return <span className={styles.badgeOff}>National page</span>;
+  if (onGoogle) return <span className={styles.badgeOn}>Own page on Google</span>;
+  return <span className={styles.badgeOff}>Local answers</span>;
 }
 
 function GroupPageEditor({
   canApprove,
   doc,
   error,
+  factsOn,
   id,
   page,
+  siblings,
   slug,
+  venueFacts,
 }: {
   canApprove: boolean;
   doc: GroupPageDoc | null;
   error: RowError | null;
+  factsOn: boolean;
   id: string;
   page: (typeof GROUP_PAGE_TYPES)[number];
+  siblings: Array<{ label: string; note: string }>;
   slug: string;
+  venueFacts: VenueFacts | null;
 }) {
   const languages = PAGE_LANGUAGES.filter((language) => pageLanguagesFor(slug).includes(language.code));
   const invalid = error?.row === id;
-  const gaps = groupPageGaps(normalizeLocalGroupPage(doc));
   const path = groupPagePath(slug, page.value);
+  const facts = venueFacts?.facts ?? {};
+  const pageFacts = (PAGE_FACTS as Record<string, string[]>)[page.value] ?? [];
+  const gaps = (factsOn ? groupPageIndexGaps({ facts, note: liveNote(doc), page: page.value }) : []).map((gap: string) =>
+    // A written note that is not approved yet only needs approving.
+    gap === 'Add a note and approve it' && noteText(doc) ? 'Approve the note' : gap,
+  );
+  const onGoogle = factsOn && !gaps.length;
+  const note = noteText(doc);
+  const repeats = noteRepeats(note, { landmark: venueFacts?.landmark ?? '' });
+  const alike = siblings.filter((sibling) => noteSimilarity(note, sibling.note) >= NOTE_SIMILARITY_LIMIT);
 
   return (
     <details className={`${styles.row} ${invalid ? styles.rowInvalid : ''}`} open={invalid}>
       <summary className={styles.summary}>
         <span className={styles.summaryText}>
           <strong>{page.label}</strong>
-          <span>{doc?.intro?.text || path}</span>
+          <span>{note || path}</span>
         </span>
-        <span className={styles.summaryMeta}>{gaps.length ? gaps.join(' · ') : 'Ready'}</span>
-        {statusBadge(doc)}
+        <span className={styles.summaryMeta}>
+          {!factsOn ? 'Local facts are off' : onGoogle ? '' : gaps.join(' · ')}
+        </span>
+        {statusBadge(doc, onGoogle, factsOn)}
       </summary>
 
       <div className={styles.body}>
         <input name="groupPageId" type="hidden" value={id} />
         <p className={styles.note}>
-          Shown on {path}. Until this page has an intro and at least {MIN_QUESTIONS_TO_GO_LIVE} questions and is approved,
-          that address shows the shared group page.
+          {path} is the national page with your local facts answering its &ldquo;varies by location&rdquo; lines.{' '}
+          {page.value === 'hub'
+            ? 'It is its own page on Google once your local facts are filled in.'
+            : 'It is its own page on Google once it has an approved note and at least one of the facts below. Until then Google lists the national page instead, and visitors still see your answers.'}
         </p>
 
+        {pageFacts.length ? (
+          <ul className={photoStyles.factList} aria-label="Local facts this page answers">
+            {pageFacts.map((name) => (
+              <li className={facts[name] ? photoStyles.factOn : photoStyles.factOff} key={name}>
+                <strong>{FACT_LABELS.get(name) ?? name}</strong>
+                <span>{facts[name] ? facts[name] : 'Not filled in yet. Add it on the Local facts page.'}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
         <TextBox
-          box={doc?.intro}
+          box={doc?.note}
           error={error}
-          example="Birthday groups get the whole arena to themselves, and parents can watch the live scoreboard from the lounge."
-          field="intro"
+          example={(NOTE_PROMPTS as Record<string, string>)[page.value]?.replace(/^For example: /, '')}
+          field="note"
           id={id}
-          label="Intro: what this event is like at your venue"
+          label="Note for this page (optional)"
           languages={languages}
-          maxLength={INTRO_MAX_LENGTH}
+          maxLength={NOTE_MAX_LENGTH}
           multiline
         />
-
-        <fieldset className={styles.fact}>
-          <legend>Why groups pick your venue (up to {MAX_POINTS})</legend>
-          {Array.from({ length: MAX_POINTS }, (_, index) => (
-            <TextBox
-              box={doc?.points?.[index]?.point}
-              error={error}
-              example={index === 0 ? 'Free parking and bus drop-off at the mall entrance.' : undefined}
-              field={`points.${index}`}
-              id={id}
-              key={index}
-              label={`Point ${index + 1}`}
-              languages={languages}
-              maxLength={POINT_MAX_LENGTH}
-            />
-          ))}
-        </fieldset>
-
-        <fieldset className={styles.fact}>
-          <legend>Local questions (up to {MAX_QUESTIONS}, at least {MIN_QUESTIONS_TO_GO_LIVE} to go live)</legend>
-          {Array.from({ length: MAX_QUESTIONS }, (_, index) => (
-            <div key={index}>
-              <TextBox
-                box={doc?.questions?.[index]?.question}
-                error={error}
-                example={index === 0 ? 'Can a school bus park at the venue?' : undefined}
-                field={`questions.${index}.question`}
-                id={id}
-                label={`Question ${index + 1}`}
-                languages={languages}
-                maxLength={QUESTION_MAX_LENGTH}
-              />
-              <TextBox
-                box={doc?.questions?.[index]?.answer}
-                error={error}
-                field={`questions.${index}.answer`}
-                id={id}
-                label={`Answer ${index + 1}`}
-                languages={languages}
-                maxLength={ANSWER_MAX_LENGTH}
-                multiline
-              />
-            </div>
-          ))}
-        </fieldset>
+        {repeats.length ? (
+          <p className={photoStyles.warning}>
+            The page already shows {repeats.join(', ')}. Use the note for something only this page needs.
+          </p>
+        ) : null}
+        {alike.length ? (
+          <p className={photoStyles.warning}>
+            This note reads almost the same as the {alike.map((sibling) => sibling.label).join(' and ')} note. Make each page&rsquo;s note
+            about its own event.
+          </p>
+        ) : null}
 
         {page.value === 'hub' ? null : <PhotoPicker error={error} id={id} selected={doc?.heroPhoto || ''} />}
-
-        <label className={styles.inlineField}>
-          <span>
-            Largest group <small>Optional. The most guests you host for this kind of event.</small>
-          </span>
-          <input
-            defaultValue={doc?.maxGroupSize ?? ''}
-            inputMode="numeric"
-            max={MAX_GROUP_SIZE_LIMIT}
-            min={1}
-            name={groupKey(id, 'maxGroupSize')}
-            type="number"
-            {...invalidProps(error, id, 'maxGroupSize')}
-          />
-          <FieldError error={error} field="maxGroupSize" id={id} />
-        </label>
 
         {canApprove ? (
           <label className={styles.publish}>
             <input defaultChecked={doc?.published === true} name={groupKey(id, 'published')} type="checkbox" />
             <span>
               <strong>Approved</strong>
-              <small>Goes live at the next deploy once it has an intro and {MIN_QUESTIONS_TO_GO_LIVE} questions</small>
+              <small>The note and photo go live at the next deploy</small>
             </span>
           </label>
         ) : (
@@ -422,14 +410,31 @@ export default async function GroupPagesPage({ searchParams }: PageProps) {
   const venueOnly = isVenueManager(user);
   const canApprove = !venueOnly;
 
-  const result = await payload.find({
-    collection: LOCAL_GROUP_PAGES_COLLECTION as never,
-    depth: 0,
-    limit: 500,
-    overrideAccess: false,
-    user,
-  });
+  const [result, factsResult, factsOn] = await Promise.all([
+    payload.find({
+      collection: LOCAL_GROUP_PAGES_COLLECTION as never,
+      depth: 0,
+      limit: 500,
+      overrideAccess: false,
+      user,
+    }),
+    payload.find({
+      collection: LOCAL_FACTS_COLLECTION as never,
+      depth: 0,
+      limit: 100,
+      overrideAccess: false,
+      user,
+      where: { published: { equals: true } } as never,
+    }),
+    localFactsShown(payload),
+  ]);
   const docs = result.docs as unknown as GroupPageDoc[];
+  // Only approved facts reach the website, so only they count here.
+  const factsBySlug = new Map<string, VenueFacts>();
+  for (const factsDoc of factsResult.docs as unknown[]) {
+    const normalized = normalizeLocalFacts(factsDoc) as { facts: Record<string, string>; landmark: string | null; slug: string } | null;
+    if (normalized) factsBySlug.set(normalized.slug, { facts: normalized.facts, landmark: normalized.landmark });
+  }
   const byKey = new Map(docs.map((doc) => [`${doc.locationSlug}/${doc.page}`, doc]));
   const managed = new Set(managedVenues(user));
   const venues = LOCATION_DETAIL_OPTIONS.map((option) => option.value).filter((slug) => !venueOnly || managed.has(slug));
@@ -450,9 +455,16 @@ export default async function GroupPagesPage({ searchParams }: PageProps) {
 
       <PageIntro fact={{ label: 'Venues', value: venues.length }} title={venueOnly ? 'Your group pages' : 'Group pages'}>
         {venueOnly
-          ? 'Make your birthday, corporate and other group pages about your venue: a short intro, why groups pick you and local questions. Time Mission approves each change.'
-          : 'Local text for each venue\'s group pages. A page goes local once it is approved with an intro and at least two questions; until then the venue shows the shared group page.'}
+          ? 'Your group pages are the national pages with your local facts answering every "varies by location" line. Add a short note where a page needs one. Time Mission approves each change.'
+          : 'Each venue\'s group pages are the national pages with the venue\'s local facts answering every "varies by location" line. A note is optional, and is what makes a group type page its own page on Google.'}
       </PageIntro>
+
+      {factsOn ? null : (
+        <p className={`${styles.note} ${photoStyles.banner}`}>
+          Local facts are off, so every venue shows the national group pages. Notes and photos saved here wait until
+          Show local facts on the website is on.
+        </p>
+      )}
 
       <section className={styles.workspace}>
         {error ? (
@@ -470,16 +482,36 @@ export default async function GroupPagesPage({ searchParams }: PageProps) {
         {venues.length ? (
           <form action={saveGroupPages} className={styles.form} noValidate>
             {venues.map((slug) => {
-              const live = GROUP_PAGE_TYPES.filter((page) => {
-                const doc = byKey.get(`${slug}/${page.value}`);
-                return doc?.published && !groupPageGaps(normalizeLocalGroupPage(doc)).length;
-              }).length;
+              const venueFacts = factsBySlug.get(slug) ?? null;
+              const onGoogle = factsOn
+                ? GROUP_PAGE_TYPES.filter(
+                    (page) =>
+                      !groupPageIndexGaps({
+                        facts: venueFacts?.facts ?? {},
+                        note: liveNote(byKey.get(`${slug}/${page.value}`) ?? null),
+                        page: page.value,
+                      }).length,
+                  ).length
+                : 0;
+              const notes = GROUP_PAGE_TYPES.map((page) => ({
+                label: page.label,
+                note: noteText(byKey.get(`${slug}/${page.value}`) ?? null),
+                value: page.value,
+              }));
               return (
                 <details className={styles.row} key={slug} open={venues.length === 1 || errorVenue === slug}>
                   <summary className={styles.summary}>
                     <span className={styles.summaryText}>
                       <strong>{venueName(slug)}</strong>
-                      <span>{live ? `${live} of ${GROUP_PAGE_TYPES.length} pages local` : 'All pages shared'}</span>
+                      <span>
+                        {!factsOn
+                          ? 'National pages (local facts are off)'
+                          : onGoogle
+                            ? `${onGoogle} of ${GROUP_PAGE_TYPES.length} pages are their own page on Google`
+                            : venueFacts
+                              ? 'Local answers; no page of its own on Google yet'
+                              : 'No local facts yet'}
+                      </span>
                     </span>
                   </summary>
                   <div className={styles.body}>
@@ -491,10 +523,13 @@ export default async function GroupPagesPage({ searchParams }: PageProps) {
                           canApprove={canApprove}
                           doc={doc}
                           error={error}
+                          factsOn={factsOn}
                           id={id}
                           key={page.value}
                           page={page}
+                          siblings={notes.filter((entry) => entry.value !== page.value && entry.note)}
                           slug={slug}
+                          venueFacts={venueFacts}
                         />
                       );
                     })}
@@ -506,7 +541,7 @@ export default async function GroupPagesPage({ searchParams }: PageProps) {
               <span>
                 {venueOnly
                   ? 'Time Mission approves changes before they go live.'
-                  : 'Approved, complete pages go live at the next deploy.'}
+                  : 'Approved notes and photos go live at the next deploy.'}
               </span>
               <button type="submit">Save changes</button>
             </footer>

@@ -137,11 +137,13 @@ const schemaRoutes = routesData.routes.filter((route) => {
   return !location || isInternalLocation(location, profile);
 });
 
-// Local group pages are built from the CMS (public/data/local-group-pages.json), not routes.json.
+// Venue group pages are built from public/data/local-group-pages.json, not routes.json.
 const { readLocalGroupPages } = require('./lib/local-group-pages.mjs');
 for (const entry of readLocalGroupPages()) {
   const outputFile = `${String(entry.path).replace(/^\//, '')}.html`;
-  if (fs.existsSync(path.join(distDir, outputFile))) schemaRoutes.push({ canonicalPath: entry.path, outputFile });
+  if (fs.existsSync(path.join(distDir, outputFile))) {
+    schemaRoutes.push({ canonicalPath: entry.path, outputFile, localGroupPage: true });
+  }
 }
 
 for (const route of schemaRoutes) {
@@ -203,10 +205,10 @@ for (const route of schemaRoutes) {
 
   // FAQPage belongs on /faq and on venue pages whose FAQ block is rendered from data.
   const pageLocation = (locationsDoc.locations || []).find((l) => cp === `/${l.slug}`);
-  // Local group pages (/<venue>/groups...) list their venue questions as FAQPage too.
-  const localGroupPage = html.includes('class="local-questions-item"') && /^\/[a-z-]+\/groups(?:\/[a-z-]+)?$/.test(cp);
+  // Venue group pages (/<venue>/groups...) list the questions they show, with local answers, as FAQPage too.
+  const localGroupPage = route.localGroupPage === true;
   const faqRequired =
-    cp === '/faq' || localGroupPage || (pageLocation?.region === 'us' && html.includes('class="mini-faq-q"'));
+    cp === '/faq' || (localGroupPage && html.includes('class="faq-answer-content"')) || (pageLocation?.region === 'us' && html.includes('class="mini-faq-q"'));
   if (has('FAQPage') && cp !== '/faq' && !pageLocation && !localGroupPage) {
     errors.push(`${outFile}: FAQPage is only expected on /faq, venue pages and local group pages`);
   } else if (has('FAQPage') || faqRequired) {

@@ -1,22 +1,25 @@
-// Local group pages at build time. The CMS collection local-group-pages holds each
-// venue's intro, points and questions; the build turns a page local only when its
-// record is approved and ready (cms/lib/local-group-pages.js). Everything else keeps
-// the shared group page that every venue serves behind its prefix.
+// Local group pages at build time. Every venue whose local facts are shown gets its
+// own copy of each group page, with its facts answering the "varies by location"
+// lines and, where approved, the page's note and hero photo from the CMS collection
+// local-group-pages. Whether a copy is its own page for Google, or points Google at
+// the national page, follows cms/lib/local-group-pages.js (groupPageIndexable).
+// Venues without shown facts keep the shared group page behind their prefix.
 //
-// generate-public-locations writes the approved, ready pages to
-// public/data/local-group-pages.json at the start of the build; the Astro pages,
-// the sitemap and the localization step all read that one file.
+// generate-public-locations writes the pages to public/data/local-group-pages.json
+// at the start of the build; the Astro pages, the sitemap and the localization step
+// all read that one file.
 import fs from 'node:fs';
 import path from 'node:path';
 
 import {
   GROUP_PAGE_TYPES,
+  groupPageIndexable,
   groupPagePath,
-  groupPageReady,
   normalizeLocalGroupPage,
   pageLanguagesFor,
 } from '../../cms/lib/local-group-pages.js';
 import copy from '../../src/data/site/local-group-pages-copy.json' with { type: 'json' };
+import priceFile from '../../src/data/site/venue-prices.json' with { type: 'json' };
 
 // Resolved from the working directory: every build step runs from the repository
 // root, and the Astro build bundles this module elsewhere, so import.meta.url would
@@ -29,12 +32,39 @@ function clean(value) {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
 }
 
-/** Approved CMS records reduced to the pages that go local. */
-export function readyGroupPages(docs) {
-  return (Array.isArray(docs) ? docs : [])
-    .filter((doc) => doc?.published === true)
-    .map(normalizeLocalGroupPage)
-    .filter((entry) => entry && groupPageReady(entry));
+/**
+ * The venue group pages this build makes: all seven pages for each venue whose local
+ * facts are shown (`locations` as written by applyLocalFacts, so a venue has
+ * venueFacts only when the switch is on and its facts are approved). An approved CMS
+ * record adds the page's note and hero photo. `indexable` says whether the page is its
+ * own page for Google.
+ */
+export function groupPagesForBuild(docs, locations) {
+  const approved = new Map(
+    (Array.isArray(docs) ? docs : [])
+      .filter((doc) => doc?.published === true)
+      .map(normalizeLocalGroupPage)
+      .filter(Boolean)
+      .map((entry) => [`${entry.slug}/${entry.page}`, entry]),
+  );
+  const pages = [];
+  for (const location of locations || []) {
+    const facts = location?.venueFacts?.facts;
+    if (!facts || !Object.keys(facts).length || location.status !== 'open') continue;
+    for (const { value: page } of GROUP_PAGE_TYPES) {
+      const record = approved.get(`${location.slug}/${page}`);
+      const note = record?.note ?? { en: '', translations: {} };
+      pages.push({
+        slug: location.slug,
+        page,
+        path: groupPagePath(location.slug, page),
+        note,
+        heroPhoto: record?.heroPhoto ?? null,
+        indexable: groupPageIndexable({ page, note: note.en, facts }),
+      });
+    }
+  }
+  return pages;
 }
 
 export function writeLocalGroupPages(entries, file = LOCAL_GROUP_PAGES_FILE) {
@@ -53,7 +83,7 @@ export function readLocalGroupPages(file = LOCAL_GROUP_PAGES_FILE) {
 }
 
 function fill(template, values) {
-  return String(template).replace(/\{(\w+)\}/g, (match, key) => (key in values ? String(values[key]) : match));
+  return String(template ?? '').replace(/\{(\w+)\}/g, (match, key) => (key in values ? String(values[key]) : match));
 }
 
 /** "Manassas, VA" in English; translated town names for the EU venues. */
@@ -64,11 +94,10 @@ export function placeName(location, locale = 'en') {
 }
 
 /** One piece of wording for a venue page in a locale (English when there is no translation). */
-export function groupPageCopy(key, { location, locale = 'en', page = 'hub', count = '' }) {
+export function groupPageCopy(key, { location, locale = 'en', page = 'hub' }) {
   const strings = copy[locale] || copy.en;
   const template = strings[key] ?? copy.en[key];
   return fill(template, {
-    count,
     name: location.name,
     page: strings.pages?.[page] ?? copy.en.pages[page],
     pageTitle: strings.pageTitles?.[page] ?? copy.en.pageTitles[page],
@@ -76,12 +105,41 @@ export function groupPageCopy(key, { location, locale = 'en', page = 'hub', coun
   });
 }
 
-const LABEL_KEYS = ['answerTitle', 'heroLine', 'pointsTitle', 'questionsTitle'];
+const SYMBOLS = { USD: '$', EUR: '€' };
+
+/** The venue's lowest ticket price, formatted ("$32.95"), or '' when it has none. */
+export function lowestTicketPrice(location) {
+  const entry = priceFile.venues?.[location?.slug];
+  if (!entry || location.status !== 'open' || !entry.sessions?.length) return '';
+  const lowest = Math.min(...entry.sessions.map((session) => Number(session.price)));
+  if (!Number.isFinite(lowest)) return '';
+  return `${SYMBOLS[entry.currency] ?? `${entry.currency} `}${lowest.toFixed(2)}`;
+}
+
+/** "Tickets at Time Mission Manassas start at $32.95 per guest. …", or '' without a price. */
+export function pricesLine(location, locale = 'en') {
+  const price = lowestTicketPrice(location);
+  if (!price) return '';
+  const strings = copy[locale] || copy.en;
+  return fill(strings.pricesLine ?? copy.en.pricesLine, { name: location.name, price });
+}
+
+/** Wording with the venue's landmark ("Inside Manassas Mall"), or '' without one. */
+export function landmarkLine(location, locale = 'en') {
+  const landmark = clean(location?.landmark);
+  if (!landmark) return '';
+  const strings = copy[locale] || copy.en;
+  const key = location.containedIn ? 'insideLandmark' : 'nearLandmark';
+  return fill(strings[key] ?? copy.en[key], { landmark });
+}
+
+const LABEL_KEYS = ['heroLine', 'noteLabel', 'gettingHereTitle'];
 
 /**
- * English → locale for everything marked data-i18n-fact on the local group pages:
- * the labels around the CMS text, and the CMS text that has a translation.
- * `missing` lists CMS text that will show in English.
+ * English → locale for everything marked data-i18n-fact on the venue group pages that
+ * is not a local fact (those are translated with the facts): the labels, the price and
+ * landmark lines, and each approved note that has a translation. `missing` lists notes
+ * that will show in English.
  */
 export function groupPageTranslations(entries, locations, locale) {
   const map = new Map();
@@ -94,20 +152,15 @@ export function groupPageTranslations(entries, locations, locale) {
     for (const key of LABEL_KEYS) {
       map.set(groupPageCopy(key, { location, page: entry.page }), groupPageCopy(key, { location, locale, page: entry.page }));
     }
-    if (entry.maxGroupSize) {
-      map.set(
-        groupPageCopy('largestGroup', { location, page: entry.page, count: entry.maxGroupSize }),
-        groupPageCopy('largestGroup', { location, locale, page: entry.page, count: entry.maxGroupSize }),
-      );
+    for (const line of [pricesLine, landmarkLine]) {
+      const english = line(location);
+      if (english) map.set(english, line(location, locale));
     }
-    const boxes = [entry.intro, ...entry.points, ...entry.questions.flatMap((row) => [row.q, row.a])];
-    for (const box of boxes) {
-      const english = clean(box?.en);
-      if (!english) continue;
-      const translated = clean(box.translations?.[locale]);
-      if (translated) map.set(english, translated);
-      else missing.push({ slug: entry.slug, page: entry.page, english });
-    }
+    const english = clean(entry.note?.en);
+    if (!english) continue;
+    const translated = clean(entry.note.translations?.[locale]);
+    if (translated) map.set(english, translated);
+    else missing.push({ slug: entry.slug, page: entry.page, english });
   }
   return { map, missing };
 }

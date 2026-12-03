@@ -11,16 +11,10 @@ import {
 import { GROUP_PAGE_PHOTO_OPTIONS } from '../lib/group-page-photos.js';
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
 import {
-  ANSWER_MAX_LENGTH,
   GROUP_PAGE_TYPES,
-  INTRO_MAX_LENGTH,
   LOCAL_GROUP_PAGES_COLLECTION,
-  MAX_GROUP_SIZE_LIMIT,
-  MAX_POINTS,
-  MAX_QUESTIONS,
+  NOTE_MAX_LENGTH,
   PAGE_LANGUAGES,
-  POINT_MAX_LENGTH,
-  QUESTION_MAX_LENGTH,
   pageKey,
   plainTextProblem,
 } from '../lib/local-group-pages.js';
@@ -124,7 +118,7 @@ export const LocalGroupPages = {
     useAsTitle: 'key',
     defaultColumns: ['locationSlug', 'page', 'published', 'updatedAt'],
     description:
-      'Local text for each venue\'s group pages: an intro, why groups pick the venue, and local questions.',
+      'A short note and hero photo for each venue\'s group pages. The rest of each page is the national page, with the venue\'s local facts answering its "varies by location" lines.',
   },
   versions: VERSION_HISTORY,
   access: {
@@ -167,36 +161,18 @@ export const LocalGroupPages = {
       access: { create: notVenueManager, update: notVenueManager },
       admin: {
         position: 'sidebar',
-        description: 'Approved pages with an intro and at least two questions go live at the next deploy.',
+        description: 'An approved note goes live at the next deploy.',
       },
     },
     NEEDS_REVIEW_FIELD,
     EDITED_BY_FIELD,
     textBox({
-      name: 'intro',
-      label: 'Intro',
-      maxLength: INTRO_MAX_LENGTH,
-      description: 'Two or three sentences on what this kind of event is like at this venue.',
+      name: 'note',
+      label: 'Note',
+      maxLength: NOTE_MAX_LENGTH,
+      description:
+        'Optional. One or two sentences true of this event at this venue that the local facts and the national page do not already say.',
     }),
-    {
-      name: 'points',
-      type: 'array',
-      label: 'Why groups pick this venue',
-      maxRows: MAX_POINTS,
-      labels: { singular: 'Point', plural: 'Points' },
-      fields: [textBox({ name: 'point', label: 'Point', maxLength: POINT_MAX_LENGTH })],
-    },
-    {
-      name: 'questions',
-      type: 'array',
-      label: 'Local questions',
-      maxRows: MAX_QUESTIONS,
-      labels: { singular: 'Question', plural: 'Questions' },
-      fields: [
-        textBox({ name: 'question', label: 'Question', maxLength: QUESTION_MAX_LENGTH }),
-        textBox({ name: 'answer', label: 'Answer', maxLength: ANSWER_MAX_LENGTH }),
-      ],
-    },
     {
       name: 'heroPhoto',
       type: 'text',
@@ -210,14 +186,6 @@ export const LocalGroupPages = {
       admin: {
         description: 'Optional. The large photo at the top of the page, from the approved set. Left blank, the page keeps its usual photo. The All groups page keeps its video.',
       },
-    },
-    {
-      name: 'maxGroupSize',
-      type: 'number',
-      label: 'Largest group',
-      min: 1,
-      max: MAX_GROUP_SIZE_LIMIT,
-      admin: { description: 'Optional. The most guests this venue hosts for this kind of event.' },
     },
   ],
   hooks: {

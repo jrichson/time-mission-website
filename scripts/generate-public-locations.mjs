@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { PAYLOAD_FETCH_TIMEOUT_MS, validatedCmsOriginBase } from './lib/payload-origin.mjs';
 import { isInternalLocation, publicLocationsForProfile, resolveSiteProfile } from '../config/site-profiles.mjs';
 import { applyLocalFacts, normalizeLocalFacts } from './lib/local-facts.mjs';
-import { readyGroupPages, writeLocalGroupPages } from './lib/local-group-pages.mjs';
+import { groupPagesForBuild, writeLocalGroupPages } from './lib/local-group-pages.mjs';
 import pageI18n from '../src/data/site/page-i18n.json' with { type: 'json' };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -95,17 +95,19 @@ function localGroupPagesUrl(origin) {
 }
 
 /**
- * Approved local group pages for this site's venues, written for the Astro pages,
- * the sitemap and the localization step. With no CMS (or a CMS released before
- * group pages existed) the file lists none and every venue keeps the shared pages.
+ * The venue group pages for this site's venues, written for the Astro pages, the
+ * sitemap and the localization step. Only venues whose local facts are shown get
+ * them (`locations` carry venueFacts then); with local facts off the file lists none
+ * and every venue keeps the shared pages. Approved CMS records add notes and photos.
  */
 export async function generateLocalGroupPages({ origin = cmsOriginFromEnv(), locations } = {}) {
   const docs = await fetchCmsDocs(origin, localGroupPagesUrl, 'group pages', { missingIsNull: true, notFoundIsMissing: true });
   const profile = resolveSiteProfile(process.env);
   const internal = new Set((locations || []).filter((location) => isInternalLocation(location, profile)).map((location) => location.slug));
-  const pages = readyGroupPages(docs ?? []).filter((entry) => internal.has(entry.slug));
+  const pages = groupPagesForBuild(docs ?? [], (locations || []).filter((location) => internal.has(location.slug)));
   writeLocalGroupPages(pages);
-  console.log(`[group-pages] ${pages.length} local group page(s) for this site.`);
+  const own = pages.filter((entry) => entry.indexable).length;
+  console.log(`[group-pages] ${pages.length} venue group page(s) for this site, ${own} of them their own page for Google.`);
   return pages;
 }
 

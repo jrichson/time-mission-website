@@ -51,7 +51,9 @@ export interface LocationRecord {
      * CMS can't be read): English text per fact, plus optional translations by locale.
      */
     venueFacts?: {
-        facts: Partial<Record<'where' | 'parking' | 'transit' | 'goodFor' | 'localTip', string>>;
+        facts: Partial<
+            Record<'where' | 'parking' | 'transit' | 'goodFor' | 'localTip' | 'largestGroup' | 'foodAndCake' | 'eventSpace', string>
+        >;
         translations?: Partial<Record<string, Partial<Record<string, string>>>>;
     };
     /** The mall, centre or neighbourhood people know the venue by. Used in the AI files. */
