@@ -78,7 +78,10 @@
         }
 
         whenHeroVideoMayStart(function () {
-            if (widgets.motionIsPaused()) heroVideoEl.autoplay = false;
+            if (shouldLimitAutoplayMedia()) {
+                heroVideoEl.autoplay = false;
+                return;
+            }
             heroVideoEl.querySelectorAll('source[data-src]').forEach(function (source) {
                 if (source.hasAttribute('data-media') && !source.hasAttribute('media')) {
                     source.setAttribute('media', source.getAttribute('data-media'));
@@ -101,7 +104,7 @@
             heroVideoEl.addEventListener('playing', revealHeroVideo, { once: true });
             heroVideoEl.preload = 'auto';
             heroVideoEl.load();
-            if (!widgets.motionIsPaused()) kickHeroPlayback();
+            kickHeroPlayback();
         });
     }
 

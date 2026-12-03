@@ -109,15 +109,29 @@ test('mission filters announce results and descriptions open by keyboard', async
   await expect(page.getByRole('button', { name: /read less: glitch matrix/i })).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('hero animations can be paused and respect reduced motion', async ({ page }) => {
+test('automatic motion stops without adding a pause button', async ({ page }) => {
+  await page.clock.install();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Pause animations' }).press('Enter');
-  await expect(page.locator('html')).toHaveClass(/motion-paused/);
-  await page.getByRole('button', { name: 'Resume animations' }).press('Enter');
+  await expect(page.locator('.motion-toggle')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveClass(/motion-paused/);
+  await page.clock.fastForward(4000);
+  await expect(page.locator('html')).toHaveClass(/motion-paused/);
+
+  // The fixture blocks video downloads. Signal playback after the page motion has stopped.
+  const video = page.locator('#heroVideo');
+  await video.evaluate((element) => {
+    element.autoplay = true;
+    element.dispatchEvent(new Event('playing'));
+  });
+  await page.clock.fastForward(4000);
+  await expect(video).not.toHaveAttribute('autoplay');
+});
+
+test('hero respects reduced motion and forced colors', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
-  await expect(page.locator('.motion-toggle')).toBeHidden();
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/motion-paused/);
   expect(await page.locator('#heroVideo').evaluate((video) => video.paused)).toBe(true);
   expect(await page.locator('.hero-h1-seo').evaluate((heading) => heading.getBoundingClientRect().height)).toBeGreaterThan(1);
 });

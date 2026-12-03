@@ -60,28 +60,11 @@ html {
     overflow-x: clip;
 }
 
-.motion-toggle {
-    min-height: var(--target-min);
-    padding: 0.35rem 0.85rem;
-    margin: 0.75rem 0 0;
-    border: 1px solid var(--gray-light);
-    border-radius: 999px;
-    background: var(--black);
-    color: var(--white);
-    font: inherit;
-    font-size: 0.875rem;
-    cursor: pointer;
-}
-
-.motion-toggle:focus-visible {
-    outline: 2px solid var(--white);
-    outline-offset: -3px;
-}
-
 .motion-paused main *,
 .motion-paused main *::before,
 .motion-paused main *::after {
-    animation-play-state: paused !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
 }
 
 .motion-paused :is(.hero-eyebrow, .hero-badge, .hero-title, .hero-subtitle, .hero-cta, .hero-scroll) {
