@@ -57,7 +57,7 @@ export function applyStaticSecurity(distDir, policy) {
   // /.well-known/search is the one public read endpoint (agent site search).
   fs.writeFileSync(path.join(distDir, '_routes.json'), JSON.stringify({
     version: 1,
-    include: ['/api/contact', '/api/newsletter', '/api/klaviyo-signup', '/api/monitor-status', '/api/venue-rating', '/.well-known/search'],
+    include: ['/api/contact', '/api/newsletter', '/api/klaviyo-signup', '/api/monitor-status', '/.well-known/search'],
     exclude: [],
   }, null, 2) + '\n');
 }

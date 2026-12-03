@@ -302,6 +302,12 @@
             font-size: 0.95rem;
         }
 
+        .openings-intro {
+            margin: 0.4rem 0 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
         @media (max-width: 600px) {
             .openings-item {
                 grid-template-columns: 1fr;

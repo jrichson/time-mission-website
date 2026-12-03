@@ -23,9 +23,10 @@ export function venueOpenings(locations: LocationRecord[]): LocationRecord[] {
 }
 
 /**
- * The About page's dated list of openings. Empty on a site whose venues have no dates
- * (the EU site today), so the section is simply absent there. Place names are not
- * translated; dates and the fixed wording are.
+ * The About page's dated list of openings, each with the venue's own paragraph (address,
+ * landmark, team size, session lengths) where it has one. Empty on a site whose venues
+ * have no dates (the EU site today), so the section is simply absent there. Place names
+ * are not translated; dates, the fixed wording and the paragraphs are.
  */
 export function venueOpeningsSectionHtml(locations: LocationRecord[]): string {
     const venues = venueOpenings(locations);
@@ -38,9 +39,11 @@ export function venueOpeningsSectionHtml(locations: LocationRecord[]): string {
             const formerName = location.openedAsName
                 ? `<span class="openings-note"><span>Opened as</span> <span data-page-i18n="ignore">${escapeHtml(location.openedAsName)}</span></span>`
                 : '';
+            const intro = location.pageIntro?.trim();
+            const paragraph = intro ? `<p class="openings-intro">${escapeHtml(intro)}</p>` : '';
             return `                <li class="openings-item">
                     <time class="openings-date" datetime="${escapeHtml(String(location.openedOn))}">${openingDateLabel(String(location.openedOn))}</time>
-                    <div class="openings-detail"><a class="openings-place" href="/${escapeHtml(location.slug)}" data-page-i18n="ignore">${escapeHtml(place)}</a>${landmark}${formerName}</div>
+                    <div class="openings-detail"><a class="openings-place" href="/${escapeHtml(location.slug)}" data-page-i18n="ignore">${escapeHtml(place)}</a>${landmark}${formerName}${paragraph}</div>
                 </li>`;
         })
         .join('\n');
