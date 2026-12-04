@@ -10,7 +10,7 @@ interface Props {
     location?: {
         name: string;
         slug: string;
-        // The location's value in the form's "Closest Time Mission location" dropdown.
+        // The location's value in the form's "Preferred Time Mission location" dropdown.
         formValue: string;
     };
 }
@@ -21,9 +21,8 @@ const page = definePage({ canonicalPath: location ? `/${location.slug}/creators`
 const ld = serializeGraph(buildSimpleGraph([
     { label: 'Home', href: '/' },
     ...(location ? [{ label: location.name, href: `/${location.slug}` }] : []),
-    { label: 'Creator Program', href: page.canonicalPath },
+    { label: 'Creator Collaborations', href: page.canonicalPath },
 ]));
-const venue = location ? `Time Mission ${location.name}` : 'Time Mission';
 ---
 
 <SiteLayout
@@ -40,7 +39,7 @@ const venue = location ? `Time Mission ${location.name}` : 'Time Mission';
 
     <PromoSplit
         backLink={location ? { href: `/${location.slug}`, label: location.name } : { href: '/', label: 'Home' }}
-        eyebrow={location ? `${location.name} · Creator Program` : 'Creator Program'}
+        eyebrow={location ? `${location.name} · Creator Collaborations` : 'Creator Collaborations'}
         imageAlt="A creator films two guests with microphones in the mission hallway at Time Mission"
         imagePosition="center"
         imageSrc="/assets/photos/promos/creators-filming-1200.webp"
@@ -48,14 +47,14 @@ const venue = location ? `Time Mission ${location.name}` : 'Time Mission';
     >
         <h1 id="promo-title" class="tm-promo-landing__title tm-promo-landing__title--creators">
             <span>Time Mission</span>{' '}
-            <span>Creator Program</span>
+            <span>Collab With Us</span>
         </h1>
 
         <div class="tm-promo-landing__copy">
-            <p>From brain-bending puzzles to full-body challenges, every mission at {venue} brings a different kind of rush. No headsets, no controllers, and something worth filming in every room.</p>
+            <p>Love creating content and discovering new experiences? We'd love to host you and up to four guests for a complimentary visit to Time Mission in exchange for sharing your experience with your audience. Fill out the form below, and our team will review your submission and be in touch about scheduling your visit.</p>
         </div>
 
-        <section class="tm-promo-form tm-promo-form--live" aria-label="Creator Program application">
+        <section class="tm-promo-form tm-promo-form--live" aria-label="Creator Collaborations application">
             <KlaviyoEmbedForm
                 formId={formId}
                 formName="creator_program"

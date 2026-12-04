@@ -132,11 +132,11 @@ export const KLAVIYO_FORMS = Object.freeze({
   WKi36B: {
     site: 'us',
     listId: 'VQWtvH',
-    title: 'Creator Program application',
+    title: 'Creator Collaborations application',
     intro: 'Join the Time Mission Creator Program. Tell us a little about you and your audience, and our team will review and reach out about collab opportunities.',
     fields: [
-      { name: 'given_name', label: 'First name', type: 'text', autocomplete: 'given-name', klaviyo: 'first_name' },
-      { name: 'email', label: 'Email', type: 'email', autocomplete: 'email', required: true, klaviyo: 'email' },
+      { name: 'given_name', label: 'Full name', type: 'text', autocomplete: 'name', klaviyo: 'first_name' },
+      { name: 'email', label: 'Email address', type: 'email', autocomplete: 'email', required: true, klaviyo: 'email' },
       { name: 'social_handle', label: 'Instagram or TikTok handle (@yourname)', type: 'text', required: true, property: 'Social Handle' },
       {
         name: 'creator_platform',
@@ -156,7 +156,7 @@ export const KLAVIYO_FORMS = Object.freeze({
       },
       {
         name: 'creator_location',
-        label: 'Closest Time Mission location',
+        label: 'Preferred Time Mission location',
         type: 'select',
         required: true,
         property: 'Creator Location',
@@ -176,7 +176,7 @@ export const KLAVIYO_FORMS = Object.freeze({
         ],
       },
     ],
-    submitLabel: 'Submit Application',
+    submitLabel: 'Apply to Collaborate',
     // The Klaviyo form shows no consent line; the backup still says what the visitor signs up for.
     consent: 'By submitting this form, you agree to receive emails from Time Mission about the Creator Program. You can unsubscribe at any time using the link in any email.',
     smsConsent: false,
