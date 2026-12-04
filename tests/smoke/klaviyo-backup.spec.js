@@ -119,22 +119,22 @@ test('Creator pages share one form and the backup preselects the page location',
 
   await page.goto('/creators');
   await expect(page).toHaveTitle('Time Mission Creator Program');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Time Mission\s+Creator Program/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Time Mission\s+Collab With Us/);
   await expect(page.locator('[name="creator_location"]')).toHaveValue('');
 
   await page.goto('/orland-park/creators');
   await expect(page).toHaveTitle('Creator Program | Time Mission Orland Park');
-  await expect(page.locator('.tm-promo-landing__eyebrow')).toHaveText('Orland Park · Creator Program');
+  await expect(page.locator('.tm-promo-landing__eyebrow')).toHaveText('Orland Park · Creator Collaborations');
   await expect(page.locator('[data-klaviyo-form-embed]')).toHaveClass('klaviyo-form-WKi36B');
   const backup = page.locator('[data-tm-klaviyo-backup="WKi36B"]');
   await expect(backup).toBeVisible({ timeout: 2500 });
   await expect(backup.locator('[name="creator_location"]')).toHaveValue('Orland Park');
 
-  await backup.getByLabel('Email *', { exact: true }).fill('creator@example.com');
+  await backup.getByLabel('Email address *', { exact: true }).fill('creator@example.com');
   await backup.getByLabel('Instagram or TikTok handle (@yourname) *').fill('@creator');
   await backup.getByLabel('Primary platform *').selectOption('TikTok');
   await backup.getByLabel('Audience size (followers) *').selectOption('5K to 25K');
-  await backup.getByRole('button', { name: 'Submit Application' }).click();
+  await backup.getByRole('button', { name: 'Apply to Collaborate' }).click();
 
   await expect(page.locator('[data-tm-klaviyo-backup-success]')).toBeVisible();
   await expect(page.locator('[data-tm-klaviyo-backup-success]')).toContainText('Application received!');
