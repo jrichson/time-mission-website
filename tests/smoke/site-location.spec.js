@@ -168,7 +168,7 @@ test('Edison has a local location page whose action links lead to Supercharged N
 
   await edison.click();
   await expect(page).toHaveURL(/\/edison\?utm_source=paid&utm_campaign=edison$/);
-  await expect(page).toHaveTitle('Time Mission Edison, NJ at Supercharged Entertainment – 25+ Mission Rooms');
+  await expect(page).toHaveTitle('Time Mission Edison, NJ at Supercharged – 25+ Mission Rooms');
   await expect(page.locator('.ticker-bar')).toHaveCount(0);
   await expect(page.locator('.hero .btn-location-book')).toHaveAttribute(
     'href',

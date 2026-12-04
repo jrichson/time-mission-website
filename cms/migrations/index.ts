@@ -8,6 +8,7 @@ import * as migration_20261207_090000_local_facts_fill from './20261207_090000_l
 import * as migration_20261208_090000_local_group_pages from './20261208_090000_local_group_pages';
 import * as migration_20261209_090000_group_page_photos from './20261209_090000_group_page_photos';
 import * as migration_20261210_090000_group_page_facts from './20261210_090000_group_page_facts';
+import * as migration_20261211_090000_shorter_venue_titles from './20261211_090000_shorter_venue_titles';
 import * as migration_20261125_090000_staff_signup_pages from './20261125_090000_staff_signup_pages';
 import * as migration_20261126_090000_holiday_hours_va_il from './20261126_090000_holiday_hours_va_il';
 import * as migration_20261201_090000_location_landmark_titles from './20261201_090000_location_landmark_titles';
@@ -596,5 +597,10 @@ export const migrations = [
     up: migration_20261210_090000_group_page_facts.up,
     down: migration_20261210_090000_group_page_facts.down,
     name: '20261210_090000_group_page_facts'
+  },
+  {
+    up: migration_20261211_090000_shorter_venue_titles.up,
+    down: migration_20261211_090000_shorter_venue_titles.down,
+    name: '20261211_090000_shorter_venue_titles'
   },
 ];

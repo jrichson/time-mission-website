@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { LOCATION_LANDMARK_TITLES_SNAPSHOT } from '../cms/migration-data/20261201_location_landmark_titles_snapshot';
+import { SHORTER_VENUE_TITLES_SNAPSHOT } from '../cms/migration-data/20261211_shorter_venue_titles_snapshot';
 import { visibleFaqSections } from '../src/lib/faq';
 import {
     applyLocationPageCopy,
@@ -33,14 +34,19 @@ describe('venue titles', () => {
         const location = bySlug(slug);
         const { title } = seoRoutes[`/${slug}`];
         expect(title).toMatch(new RegExp(`^Time Mission ${location.shortName}, ${location.address.state} (at|in) `));
-        expect(title).toContain(location.landmark);
+        // Titles over 70 characters use the landmark's first word (Randhurst, Supercharged).
+        const landmark = title.includes(location.landmark) ? location.landmark : location.landmark.split(' ')[0];
+        expect(title).toContain(landmark);
+        expect([...title].length).toBeLessThanOrEqual(70);
         expect(title.endsWith('– 25+ Mission Rooms')).toBe(true);
-        expect(spanish[title]).toContain(location.landmark);
+        expect(spanish[title]).toContain(landmark);
         expect(spanish[title]).not.toBe(title);
     });
 
     it('are the titles the CMS migration writes', () => {
-        const migrated = Object.fromEntries(LOCATION_LANDMARK_TITLES_SNAPSHOT.map((page) => [page.path, page.title]));
+        const migrated = Object.fromEntries(
+            [...LOCATION_LANDMARK_TITLES_SNAPSHOT, ...SHORTER_VENUE_TITLES_SNAPSHOT].map((page) => [page.path, page.title]),
+        );
         expect(Object.keys(migrated).sort()).toEqual(LANDMARK_VENUES.map((slug) => `/${slug}`).sort());
         for (const slug of LANDMARK_VENUES) expect(migrated[`/${slug}`]).toBe(seoRoutes[`/${slug}`].title);
     });
