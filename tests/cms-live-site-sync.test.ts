@@ -24,6 +24,7 @@ import { SCOTTSDALE_LOCATION_SNAPSHOT, SCOTTSDALE_PAGE_SNAPSHOT } from '../cms/m
 import { EINDHOVEN_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20260925_eindhoven_checkout_snapshot';
 import { EDISON_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20260918_edison_now_open_snapshot';
 import { EDISON_BOOKING_SNAPSHOT } from '../cms/migration-data/20260918_edison_booking_snapshot';
+import { NASHVILLE_WAIVER_SNAPSHOT } from '../cms/migration-data/20261212_nashville_waiver_snapshot';
 import { NASHVILLE_EDUCATORS_DEADLINE_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_deadline_snapshot';
 import { DALLAS_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_dallas_educators_opening_snapshot';
 import { NASHVILLE_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_opening_snapshot';
@@ -206,6 +207,12 @@ describe('live-site-to-CMS sync snapshot', () => {
                         bookingUrl: EINDHOVEN_DIRECT_CHECKOUT_SNAPSHOT.bookingUrl,
                         rollerCheckoutUrl: null,
                     },
+                };
+            }
+            if (location.slug === NASHVILLE_WAIVER_SNAPSHOT.slug) {
+                return {
+                    ...groupFormLocation,
+                    externalLinks: { ...groupFormLocation.externalLinks, waiverUrl: NASHVILLE_WAIVER_SNAPSHOT.waiverUrl },
                 };
             }
             if (location.slug === EDISON_BOOKING_SNAPSHOT.slug) {
