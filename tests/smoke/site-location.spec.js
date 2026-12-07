@@ -105,6 +105,24 @@ test('Dallas offers booking without the retired free-ticket signup', async ({ pa
   await expect(cta).toContainText('Book Now');
 });
 
+test('Dallas header opens the Roller overlay with the cross-domain decorated URL', async ({ page }) => {
+  await page.route('https://cdn.rollerdigital.com/scripts/widget/checkout_iframe.js', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: 'window.RollerCheckout = { show: function () { window.__rollerShown = true; } };',
+  }));
+  await page.goto('/dallas');
+  await page.evaluate(async () => { await window.TM.ready; });
+
+  const cta = page.locator('.nav .btn-tickets').first();
+  const checkoutUrl = await cta.getAttribute('data-tm-roller-checkout');
+  // What the GA linker does to the link when it is clicked.
+  await cta.evaluate((el, url) => el.setAttribute('href', `${url}?_gl=1*abc*_ga*MTIz`), checkoutUrl);
+  await cta.click();
+
+  await expect.poll(() => page.evaluate(() => window.__rollerShown === true)).toBe(true);
+  await expect(page.locator('script#roller-checkout')).toHaveAttribute('data-checkout', `${checkoutUrl}?_gl=1*abc*_ga*MTIz`);
+});
+
 test('Nashville header books on Roller while the page keeps the free-ticket sign-up', async ({ page }) => {
   await page.goto('/nashville');
   await page.evaluate(async () => { await window.TM.ready; });
