@@ -507,15 +507,6 @@
         };
     }
 
-    // Cross-domain tracking (the GA linker) adds _gl to the link's href when it is clicked,
-    // but data-tm-roller-checkout keeps the plain URL. The overlay needs the decorated URL so
-    // Roller continues the visitor's session; use the href while it is the same checkout.
-    function decoratedRollerCheckoutUrl(btn, checkoutUrl) {
-        var current = String(btn.getAttribute('href') || '').trim();
-        var checkoutPath = function (url) { return url.split(/[?#]/)[0].toLowerCase(); };
-        return current && checkoutPath(current) === checkoutPath(checkoutUrl) ? current : checkoutUrl;
-    }
-
     // A CTA pinned to one Roller checkout, independent of the visitor's selected location.
     function openFixedRollerCheckout(event) {
         var btn = event.currentTarget;
@@ -534,11 +525,8 @@
             location_slug: locationSlug,
             cta_id: ctaId,
         });
-        executeNavigationAction(
-            { provider: 'roller', href: decoratedRollerCheckoutUrl(btn, href) },
-            getLocation(locationSlug),
-            {}
-        );
+        // The navigation adapter adds the cross-domain linker's _gl before opening the overlay.
+        executeNavigationAction({ provider: 'roller', href: href }, getLocation(locationSlug), {});
     }
 
     function open(opts) {

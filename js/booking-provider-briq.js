@@ -441,7 +441,7 @@
         if (container) setBriqErrorState(container);
         var fallback = loc && loc.bookingUrl && String(loc.bookingUrl).trim();
         if (!fallback) return false;
-        window.location.assign(BookingJourney.appendTrackingParams(fallback));
+        window.location.assign(BookingJourney.decorateOutboundUrl(BookingJourney.appendTrackingParams(fallback)));
         return true;
     }
 
