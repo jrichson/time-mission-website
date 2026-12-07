@@ -550,9 +550,23 @@ export interface LocationDetail {
          * Optional 24-hour time, such as 22:00.
          */
         close?: string | null;
+        /**
+         * cms: typed in the CMS. yext: copied from Yext; the next sync updates or removes it.
+         */
+        source?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Only administrators can change this. When on, the weekly hours and the holiday dates set in Yext are copied here every few hours, and the site redeploys when they change.
+   */
+  yext?: {
+    syncHours?: boolean | null;
+    /**
+     * The entity ID in Yext, such as Orland Park TM.
+     */
+    entityId?: string | null;
+  };
   /**
    * Only administrators, and venue managers the owner allows, can change these destinations. A venue manager change waits for review.
    */
@@ -1585,7 +1599,14 @@ export interface LocationDetailsSelect<T extends boolean = true> {
         label?: T;
         open?: T;
         close?: T;
+        source?: T;
         id?: T;
+      };
+  yext?:
+    | T
+    | {
+        syncHours?: T;
+        entityId?: T;
       };
   externalLinks?:
     | T
@@ -1982,6 +2003,14 @@ export interface SiteSetting {
    * Off: venue pages ignore local facts and look as they did before local facts existed. On: venue pages show the "Visiting" section, the parking and getting-here questions, and use nearby towns and landmarks in search data.
    */
   showLocalFacts?: boolean | null;
+  /**
+   * Written by the Yext hours sync.
+   */
+  yextHoursCheckedAt?: string | null;
+  /**
+   * Written by the Yext hours sync.
+   */
+  yextHoursResult?: string | null;
   lastChangedBy?: (number | null) | User;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1992,6 +2021,8 @@ export interface SiteSetting {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   showLocalFacts?: T;
+  yextHoursCheckedAt?: T;
+  yextHoursResult?: T;
   lastChangedBy?: T;
   updatedAt?: T;
   createdAt?: T;

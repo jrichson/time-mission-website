@@ -102,6 +102,18 @@ function validateCalendarDate(value) {
     : 'Use a real calendar date in YYYY-MM-DD format.';
 }
 
+function validateSpecialSource(value) {
+  if (value == null || value === '') return true;
+  return value === 'cms' || value === 'yext' || 'Use cms or yext.';
+}
+
+function validateYextEntityId(value, { siblingData } = {}) {
+  const cleaned = typeof value === 'string' ? value.trim() : '';
+  if (siblingData?.syncHours && !cleaned) return 'Add the Yext location ID, or turn off Take hours from Yext.';
+  if (/[\u0000-\u001f]/.test(cleaned)) return 'Use the ID exactly as Yext shows it.';
+  return true;
+}
+
 function validateOptionalHttpsUrl(value) {
   if (value == null || value === '') return true;
   if (typeof value !== 'string') return 'Use a credential-free https:// URL.';
@@ -412,6 +424,52 @@ export const LocationDetails = {
                       label: 'Closing time',
                       admin: { description: 'Optional 24-hour time, such as 22:00.' },
                       validate: validateOptionalTime,
+                    },
+                  ],
+                },
+                {
+                  name: 'source',
+                  type: 'text',
+                  defaultValue: 'cms',
+                  maxLength: 8,
+                  label: 'Added by',
+                  admin: {
+                    description: 'cms: typed in the CMS. yext: copied from Yext; the next sync updates or removes it.',
+                    readOnly: true,
+                  },
+                  validate: validateSpecialSource,
+                },
+              ],
+            },
+            {
+              name: 'yext',
+              type: 'group',
+              label: 'Hours from Yext',
+              access: {
+                read: ({ req: { user } }) => user?.collection === 'users',
+                update: ({ req: { user } }) => isCmsAdmin(user),
+              },
+              admin: {
+                description:
+                  'Only administrators can change this. When on, the weekly hours and the holiday dates set in Yext are copied here every few hours, and the site redeploys when they change.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'syncHours',
+                      type: 'checkbox',
+                      defaultValue: false,
+                      label: 'Take hours from Yext',
+                    },
+                    {
+                      name: 'entityId',
+                      type: 'text',
+                      maxLength: 120,
+                      label: 'Yext location ID',
+                      admin: { description: 'The entity ID in Yext, such as Orland Park TM.' },
+                      validate: validateYextEntityId,
                     },
                   ],
                 },
