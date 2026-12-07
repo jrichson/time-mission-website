@@ -25,6 +25,7 @@ import { EINDHOVEN_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20260925_eind
 import { EDISON_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20260918_edison_now_open_snapshot';
 import { EDISON_BOOKING_SNAPSHOT } from '../cms/migration-data/20260918_edison_booking_snapshot';
 import { NASHVILLE_WAIVER_SNAPSHOT } from '../cms/migration-data/20261212_nashville_waiver_snapshot';
+import { DALLAS_BOOKING_DOMAIN_SNAPSHOT } from '../cms/migration-data/20261213_dallas_booking_domain_snapshot';
 import { NASHVILLE_EDUCATORS_DEADLINE_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_deadline_snapshot';
 import { DALLAS_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_dallas_educators_opening_snapshot';
 import { NASHVILLE_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_opening_snapshot';
@@ -195,7 +196,11 @@ describe('live-site-to-CMS sync snapshot', () => {
                         line1: DALLAS_NOW_OPEN_SNAPSHOT.addressLine1,
                         line2: DALLAS_SUITE_210_SNAPSHOT.addressLine2,
                     },
-                    externalLinks: { ...groupFormLocation.externalLinks, bookingUrl: DALLAS_SIGNUP_RETIREMENT_SNAPSHOT.bookingUrl },
+                    externalLinks: {
+                        ...groupFormLocation.externalLinks,
+                        bookingUrl: DALLAS_BOOKING_DOMAIN_SNAPSHOT.bookingUrl,
+                        rollerCheckoutUrl: DALLAS_BOOKING_DOMAIN_SNAPSHOT.rollerCheckoutUrl,
+                    },
                 };
             }
             if (location.slug === EINDHOVEN_CHECKOUT_SNAPSHOT.slug) {
