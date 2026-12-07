@@ -210,3 +210,50 @@
         height: 400px;
     }
 }
+
+/* Homepage ticker (data-marquee="continuous"): keep every card and the glide on
+   narrow phones too; the shared small-viewport rules otherwise show one static card. */
+@media (max-width: 400px) {
+    .experiences-scroll[data-marquee="continuous"] {
+        width: max-content !important;
+        max-width: none !important;
+        overflow-x: visible !important;
+        scroll-snap-type: none;
+    }
+
+    .experiences-scroll[data-marquee="continuous"] .experience-card,
+    .experiences-scroll[data-marquee="continuous"] .experience-card[aria-hidden='true'] {
+        display: block !important;
+    }
+}
+
+/* Mission cards on phones and small tablets: perfect squares (1:1), photo cropped to fill */
+@media (max-width: 767px) {
+    .experiences-scroll[data-marquee="continuous"] .experience-card {
+        flex: 0 0 clamp(260px, 78vw, 340px) !important;
+        width: clamp(260px, 78vw, 340px) !important;
+        min-width: clamp(260px, 78vw, 340px) !important;
+        max-width: clamp(260px, 78vw, 340px) !important;
+        height: auto !important;
+        aspect-ratio: 1 / 1;
+    }
+
+    .experiences-scroll[data-marquee="continuous"] .experience-card picture,
+    .experiences-scroll[data-marquee="continuous"] .experience-card img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .experiences-scroll[data-marquee="continuous"] .experience-overlay {
+        padding: 1.25rem;
+    }
+}
+
+/* Reduced motion: no glide; the row stays swipeable by hand */
+@media (prefers-reduced-motion: reduce) {
+    .experiences-scroll[data-marquee="continuous"] {
+        transition: none !important;
+    }
+}

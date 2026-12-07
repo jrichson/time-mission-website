@@ -1,11 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createBrowserContext, createEventTarget, runScript } from './browser-contract-helpers.mjs';
 
-function carousel(mobile) {
+function carousel(mobile, attrs = {}) {
   const frames = [];
   const measure = vi.fn(() => 300);
   const card = { get offsetWidth() { return measure(); } };
-  const track = { ...createEventTarget(), style: {}, querySelectorAll: () => [card, card] };
+  const style = { setProperty(name, value) { this[name] = value; } };
+  const track = {
+    ...createEventTarget(),
+    style,
+    querySelectorAll: () => [card, card],
+    getAttribute: (name) => (name in attrs ? attrs[name] : null),
+  };
   let enter, exit;
   const browser = createBrowserContext({
     matchMedia: () => ({ matches: mobile }),
@@ -46,5 +52,18 @@ describe('experience carousel performance', () => {
     expect(view.measure).toHaveBeenCalledTimes(initialReads);
     view.window.dispatchEvent({ type: 'resize' });
     expect(view.measure.mock.calls.length).toBeGreaterThan(initialReads);
+  });
+
+  it('glides continuously on phones, left to right, when the ticker asks for it', () => {
+    const view = carousel(true, { 'data-marquee': 'continuous', 'data-marquee-direction': 'right' });
+    view.enter();
+    expect(view.window.setInterval).not.toHaveBeenCalled();
+    const positions = [];
+    for (let frame = 0; frame < 3; frame++) {
+      view.frames.shift()();
+      positions.push(Number(/translateX\((-?[\d.]+)px\)/.exec(view.track.style.transform)[1]));
+    }
+    expect(positions[1]).toBeGreaterThan(positions[0]);
+    expect(positions[2]).toBeGreaterThan(positions[1]);
   });
 });
