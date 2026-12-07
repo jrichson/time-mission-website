@@ -326,18 +326,26 @@ export async function triggerCmsDeploy({ reason = 'manual-cms-deploy', req, now 
     }
   }
 
+  return logAndDispatchDeploy({
+    entryData: {
+      email: cleanString(req.user.email) || `user ${req.user.id}`,
+      liveCommits: provider === 'github_actions' ? await liveCommitsSummary() : 'branch build (Cloudflare hook)',
+      requestedBy: req.user.id,
+      role: deployRole(req.user, owner),
+    },
+    provider,
+    reason,
+    req,
+  });
+}
+
+// Records the deploy in the log, starts it, and records whether it started.
+async function logAndDispatchDeploy({ entryData, provider, reason, req }) {
   let entry;
   try {
     entry = await req.payload.create({
       collection: CMS_DEPLOY_COLLECTION,
-      data: {
-        email: cleanString(req.user.email) || `user ${req.user.id}`,
-        liveCommits: provider === 'github_actions' ? await liveCommitsSummary() : 'branch build (Cloudflare hook)',
-        requestedBy: req.user.id,
-        role: deployRole(req.user, owner),
-        status: 'requested',
-        target: DEPLOY_TARGET,
-      },
+      data: { ...entryData, status: 'requested', target: DEPLOY_TARGET },
       depth: 0,
       overrideAccess: true,
     });
@@ -364,6 +372,38 @@ export async function triggerCmsDeploy({ reason = 'manual-cms-deploy', req, now 
   }
 
   return { ...result, deployId: entry.id };
+}
+
+// A deploy the CMS starts on its own, such as after the Yext hours sync. It
+// follows the same rules as a person's deploy: nothing waits for review, and
+// only the GitHub Actions runner, which rebuilds the released commit, is used.
+export async function triggerSystemDeploy({ actor, reason, req }) {
+  let pending;
+  try {
+    pending = await pendingReviewCount(req);
+  } catch (err) {
+    logger(req).error?.(`[cms-deploy] review check failed: ${err instanceof Error ? err.message : String(err)}`);
+    return { ok: false, status: 'review-check-failed', message: 'Could not check for unreviewed changes.' };
+  }
+  if (pending > 0) {
+    return {
+      ok: false,
+      status: 'pending-review',
+      message: `${pending} approved ${pending === 1 ? 'item has' : 'items have'} unreviewed changes, so the site was not deployed.`,
+    };
+  }
+
+  const provider = deployProvider();
+  if (provider !== 'github_actions') {
+    return { ok: false, status: 'not_configured', message: 'Automatic deploys need the GitHub Actions deploy runner.' };
+  }
+
+  return logAndDispatchDeploy({
+    entryData: { email: actor, liveCommits: await liveCommitsSummary(), role: 'system' },
+    provider,
+    reason,
+    req,
+  });
 }
 
 // Outcome of each logged deploy's GitHub Actions run, keyed by deploy log id.

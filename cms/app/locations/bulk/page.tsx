@@ -11,6 +11,8 @@ import { dayNameFromDate, isAutomaticLabel, labelFromTimes, resolveHoursLabel } 
 import { fieldElementId, firstPayloadError, rowErrorFromParams, rowErrorQuery, type RowError } from '../../../lib/row-errors';
 import { BulkFormGuard } from '../../../components/BulkFormGuard';
 import { isVenueManager, venueManagerCan } from '../../../lib/venue-scope.js';
+import { SITE_SETTINGS_SLUG } from '../../../lib/site-settings.js';
+import { runYextHoursSync } from '../../../lib/yext-sync';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -48,8 +50,13 @@ type LocationDocument = {
     label?: string | null;
     name?: string | null;
     open?: string | null;
+    source?: string | null;
   }> | null;
   locationSlug: string;
+  yext?: {
+    entityId?: string | null;
+    syncHours?: boolean | null;
+  } | null;
   published?: boolean | null;
   title: string;
 };
@@ -61,6 +68,7 @@ type PageProps = {
     message?: string;
     row?: string;
     status?: string;
+    yext?: string;
   }>;
 };
 
@@ -105,7 +113,7 @@ function normalizedHours(doc: LocationDocument) {
 const SPECIAL_HOUR_BLANK_ROWS = 3;
 const specialHourFields = ['date', 'name', 'label', 'open', 'close'] as const;
 
-type SpecialHourRow = Record<(typeof specialHourFields)[number], string | null>;
+type SpecialHourRow = Record<(typeof specialHourFields)[number], string | null> & { source: 'cms' | 'yext' };
 
 function specialHourRow(values: Record<string, unknown>): SpecialHourRow {
   return {
@@ -114,7 +122,18 @@ function specialHourRow(values: Record<string, unknown>): SpecialHourRow {
     label: cleanText(values.label),
     open: cleanText(values.open) || null,
     close: cleanText(values.close) || null,
+    source: values.source === 'yext' ? 'yext' : 'cms',
   };
+}
+
+// A linked venue's weekly hours and Yext holiday rows come from Yext; the
+// next sync would overwrite any edit, so the page shows them read-only.
+function takesHoursFromYext(doc: LocationDocument): boolean {
+  return doc.yext?.syncHours === true && Boolean(cleanText(doc.yext?.entityId));
+}
+
+function normalizedYext(doc: LocationDocument) {
+  return { entityId: cleanText(doc.yext?.entityId), syncHours: doc.yext?.syncHours === true };
 }
 
 function normalizedSpecialHours(doc: LocationDocument): SpecialHourRow[] {
@@ -128,16 +147,22 @@ function submittedSpecialHours(formData: FormData, doc: LocationDocument, errors
   const count = Number.parseInt(formText(formData, doc.id, 'special.count'), 10) || 0;
   const saved = normalizedSpecialHours(doc);
   const rows: SubmittedSpecialRow[] = [];
+  const linked = takesHoursFromYext(doc);
   for (let index = 0; index < Math.min(count, 64); index += 1) {
+    const previous = saved[index];
+    if (linked && previous?.source === 'yext') {
+      rows.push({ formIndex: index, row: previous });
+      continue;
+    }
     if (formData.has(inputName(doc.id, `special.${index}.remove`))) continue;
-    const row = specialHourRow(
-      Object.fromEntries(
+    const row = specialHourRow({
+      ...Object.fromEntries(
         specialHourFields.map((field) => [field, formText(formData, doc.id, `special.${index}.${field}`)]),
       ),
-    );
+      source: previous?.source,
+    });
     if (!specialHourFields.some((field) => row[field])) continue;
 
-    const previous = saved[index];
     const resolved = resolveHoursLabel(
       { close: row.close || '', label: row.label || '', open: row.open || '' },
       previous ? { close: previous.close || '', label: previous.label || '', open: previous.open || '' } : null,
@@ -184,11 +209,19 @@ function submittedLinks(formData: FormData, doc: LocationDocument) {
   return Object.fromEntries(linkFields.map((field) => [field, formText(formData, doc.id, `externalLinks.${field}`)]));
 }
 
+function submittedYext(formData: FormData, doc: LocationDocument) {
+  return {
+    entityId: formText(formData, doc.id, 'yext.entityId'),
+    syncHours: formData.has(inputName(doc.id, 'yext.syncHours')),
+  };
+}
+
 function buildSubmittedData(
   formData: FormData,
   doc: LocationDocument,
   canEditProtectedLinks: boolean,
   venueManager: VenueManagerScope,
+  isAdmin: boolean,
 ) {
   const errors: RowError[] = [];
   // Venue managers send only the areas the owner switched on for them.
@@ -200,7 +233,7 @@ function buildSubmittedData(
     textFields.map((field) => [field, formText(formData, doc.id, `address.${field}`)]),
   );
   const savedHours = normalizedHours(doc) as Record<string, { close: string; label: string; open: string }>;
-  const hours = Object.fromEntries(
+  const hours = takesHoursFromYext(doc) ? savedHours : Object.fromEntries(
     LOCATION_HOUR_DAYS.map((day) => {
       const submitted = {
         label: formText(formData, doc.id, `hours.${day.name}.label`),
@@ -247,6 +280,14 @@ function buildSubmittedData(
     data.externalLinks = submittedLinks(formData, doc);
   }
 
+  if (isAdmin) {
+    const yext = submittedYext(formData, doc);
+    data.yext = yext;
+    if (yext.syncHours && !yext.entityId) {
+      errors.push({ field: 'yext.entityId', message: 'Add the Yext location ID, or turn off Take hours from Yext.', row: String(doc.id) });
+    }
+  }
+
   return { data, errors, specialFormIndex };
 }
 
@@ -258,6 +299,7 @@ function locationChanged(doc: LocationDocument, data: Record<string, unknown>): 
     hours: normalizedHours(doc),
     published: doc.published === true,
     specialHours: normalizedSpecialHours(doc),
+    yext: normalizedYext(doc),
   };
   // Compare only the fields this user submitted (venue managers send hours only).
   const compared = Object.fromEntries(Object.keys(data).map((key) => [key, current[key]]));
@@ -305,7 +347,11 @@ async function saveBulkLocations(formData: FormData) {
 
   const venueManager = venueManagerScope(user);
   const canEditProtectedLinks = user.role === 'admin' || Boolean(venueManager?.links);
-  const built = docs.map((doc) => ({ doc, ...buildSubmittedData(formData, doc, canEditProtectedLinks, venueManager) }));
+  const isAdmin = !venueManager && user.role === 'admin';
+  const built = docs.map((doc) => ({
+    doc,
+    ...buildSubmittedData(formData, doc, canEditProtectedLinks, venueManager, isAdmin),
+  }));
   const updates = built.filter(({ data, doc }) => Object.keys(data).length > 0 && locationChanged(doc, data));
   const firstError = updates.flatMap(({ errors }) => errors)[0];
 
@@ -347,7 +393,8 @@ async function saveBulkLocations(formData: FormData) {
       // specialHours.<saved position>.<field> -> special.<form position>.<field>
       const field = reported?.path
         .replace(/^specialHours\.(\d+)\./, (_, index) => `special.${specialFormIndex[Number(index)] ?? index}.`)
-        .replace(/^externalLinks\./, 'externalLinks.');
+        .replace(/^externalLinks\./, 'externalLinks.')
+        .replace(/^yext\./, 'yext.');
       failure = {
         field: field || '',
         message: reported?.message || 'This venue could not be saved. Check its fields and try again.',
@@ -371,6 +418,31 @@ async function saveBulkLocations(formData: FormData) {
   }
 
   redirect(`/locations/bulk?status=saved&count=${updates.length}`);
+}
+
+async function checkYextNow() {
+  'use server';
+
+  const { payload, user } = await requireCmsUser('/locations/bulk');
+  if (isVenueManager(user) || user.role !== 'admin') redirect('/locations/bulk');
+  let outcome = 'failed';
+  try {
+    const result = await runYextHoursSync({ payload });
+    outcome = result.ok ? 'checked' : 'failed';
+  } catch (error) {
+    console.error('[locations] Yext check failed', error);
+  }
+  redirect(`/locations/bulk?yext=${outcome}`);
+}
+
+function yextMessage(outcome: string | undefined, result: string) {
+  if (outcome === 'checked') {
+    return { body: `${result} Changes go live at the next deploy.`, tone: 'success', title: 'Yext checked' };
+  }
+  if (outcome === 'failed') {
+    return { body: result || 'The check did not finish. Try again in a few minutes.', tone: 'error', title: 'Yext check failed' };
+  }
+  return null;
 }
 
 function statusMessage(status: string | undefined, count: string | undefined) {
@@ -443,8 +515,15 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
       : canEditProtectedLinks
         ? 'Your venue hours and links'
         : 'Your venue hours';
+  const isAdmin = !venueManager && user.role === 'admin';
+  const settings = (await payload
+    .findGlobal({ depth: 0, overrideAccess: true, slug: SITE_SETTINGS_SLUG as never })
+    .catch(() => null)) as { yextHoursCheckedAt?: string | null; yextHoursResult?: string | null } | null;
+  const yextCheckedAt = cleanText(settings?.yextHoursCheckedAt);
+  const yextResult = cleanText(settings?.yextHoursResult);
+  const linkedCount = locations.filter(takesHoursFromYext).length;
   const error = rowErrorFromParams(params);
-  const message = error ? null : statusMessage(params.status, params.count);
+  const message = error ? null : yextMessage(params.yext, yextResult) || statusMessage(params.status, params.count);
   const errorLocation = error ? locations.find((location) => String(location.id) === error.row) : undefined;
   const errorFieldName = error && errorLocation ? inputName(errorLocation.id, error.field) : '';
   const errorTargetId = error && errorLocation ? fieldElementId('location', error.row, error.field) : '';
@@ -465,6 +544,36 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
           ? 'Make your changes, then save. Time Mission checks every change before it goes live, and the website keeps the current version until then.'
           : 'Open a section to edit it, then save once at the bottom.'}
       </PageIntro>
+
+      {linkedCount && showHours ? (
+        <section className={styles.yextStrip} aria-label="Hours from Yext">
+          <div>
+            <strong>
+              {linkedCount === 1 ? '1 venue takes' : `${linkedCount} venues take`} hours from Yext
+            </strong>
+            <p>
+              Weekly hours and Yext holiday dates are copied in every few hours. Change them in Yext. Dates you add
+              here are kept, unless Yext sets the same date.
+              {yextCheckedAt ? (
+                <>
+                  {' '}Last checked{' '}
+                  {new Date(yextCheckedAt).toLocaleString('en-US', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                    timeZone: 'America/New_York',
+                  })}{' '}
+                  ET{yextResult && !params.yext ? `: ${yextResult}` : '.'}
+                </>
+              ) : null}
+            </p>
+          </div>
+          {isAdmin ? (
+            <form action={checkYextNow}>
+              <button type="submit">Check Yext now</button>
+            </form>
+          ) : null}
+        </section>
+      ) : null}
 
       {message ? (
         <section
@@ -498,6 +607,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
         <div className={styles.locationList}>
           {locations.map((location) => {
             const hiddenMissionIds = new Set(normalizedMissionIds(location));
+            const fromYext = takesHoursFromYext(location);
 
             return (
               <section
@@ -509,6 +619,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                 <div className={styles.locationIdentity}>
                   <h2>{location.title}</h2>
                   <p>{addressSummary(location)}</p>
+                  {fromYext && showHours ? <span className={styles.yextBadge}>Hours from Yext</span> : null}
                 </div>
 
                 {hoursOnly ? null : (
@@ -583,6 +694,31 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                         type="text"
                       />
                     </label>
+                    {isAdmin ? (
+                      <>
+                        <label className={styles.publishField}>
+                          <input
+                            defaultChecked={location.yext?.syncHours === true}
+                            name={inputName(location.id, 'yext.syncHours')}
+                            type="checkbox"
+                          />
+                          <span>
+                            <strong>Hours from Yext</strong>
+                            <small>Copy weekly and holiday hours from Yext</small>
+                          </span>
+                        </label>
+                        <label>
+                          <span>Yext location ID</span>
+                          <input
+                            defaultValue={cleanText(location.yext?.entityId)}
+                            maxLength={120}
+                            name={inputName(location.id, 'yext.entityId')}
+                            placeholder="Orland Park TM"
+                            type="text"
+                          />
+                        </label>
+                      </>
+                    ) : null}
                   </div>
                 )}
 
@@ -592,8 +728,11 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                   <details open={hoursOnly || errorIn(location, 'hours.')}>
                     <summary>
                       <span>Hours</span>
-                      <small>Weekly schedule</small>
+                      <small>{fromYext ? 'Weekly schedule, from Yext' : 'Weekly schedule'}</small>
                     </summary>
+                    {fromYext ? (
+                      <p className={styles.specialHelp}>These come from Yext. To change them, change them in Yext.</p>
+                    ) : null}
                     <div className={styles.hoursTable}>
                       <div className={styles.hoursHead} aria-hidden="true">
                         <span>Day</span>
@@ -615,6 +754,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                                 inputMode="numeric"
                                 maxLength={5}
                                 name={inputName(location.id, `hours.${day.name}.open`)}
+                                readOnly={fromYext}
                                 pattern="(?:[01]\d|2[0-3]):[0-5]\d"
                                 placeholder="12:00"
                                 type="text"
@@ -627,6 +767,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                                 inputMode="numeric"
                                 maxLength={5}
                                 name={inputName(location.id, `hours.${day.name}.close`)}
+                                readOnly={fromYext}
                                 pattern="(?:[01]\d|2[0-3]):[0-5]\d"
                                 placeholder="21:00"
                                 type="text"
@@ -639,6 +780,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                                 defaultValue={automatic ? '' : cleanText(hours?.label)}
                                 maxLength={80}
                                 name={inputName(location.id, `hours.${day.name}.label`)}
+                                readOnly={fromYext}
                                 placeholder={generated || 'Closed'}
                                 type="text"
                               />
@@ -706,13 +848,15 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                       const renderRow = ({ row, rowIndex }: { row: SpecialHourRow | null; rowIndex: number }) => {
                         const generated = labelFromTimes(row?.open, row?.close);
                         const automatic = isAutomaticLabel(row?.label, row?.open, row?.close);
+                        const locked = fromYext && row?.source === 'yext';
                         return (
-                          <div className={styles.specialRow} key={rowIndex}>
+                          <div className={`${styles.specialRow} ${locked ? styles.specialRowYext : ''}`} key={rowIndex}>
                             <label>
                               <span>Date</span>
                               <input
                                 defaultValue={row?.date || ''}
                                 name={inputName(location.id, `special.${rowIndex}.date`)}
+                                readOnly={locked}
                                 type="date"
                               />
                             </label>
@@ -722,6 +866,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                                 defaultValue={row?.name || ''}
                                 maxLength={80}
                                 name={inputName(location.id, `special.${rowIndex}.name`)}
+                                readOnly={locked}
                                 placeholder={row ? 'Christmas Eve, Dec 24' : 'Christmas Eve, or leave blank'}
                                 type="text"
                               />
@@ -733,6 +878,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                                 inputMode="numeric"
                                 maxLength={5}
                                 name={inputName(location.id, `special.${rowIndex}.open`)}
+                                readOnly={locked}
                                 pattern="(?:[01]\d|2[0-3]):[0-5]\d"
                                 placeholder="11:00"
                                 type="text"
@@ -745,6 +891,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                                 inputMode="numeric"
                                 maxLength={5}
                                 name={inputName(location.id, `special.${rowIndex}.close`)}
+                                readOnly={locked}
                                 pattern="(?:[01]\d|2[0-3]):[0-5]\d"
                                 placeholder="20:00"
                                 type="text"
@@ -757,11 +904,14 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                                 defaultValue={automatic ? '' : row?.label || ''}
                                 maxLength={80}
                                 name={inputName(location.id, `special.${rowIndex}.label`)}
+                                readOnly={locked}
                                 placeholder={generated || 'Closed'}
                                 type="text"
                               />
                             </label>
-                            {row ? (
+                            {locked ? (
+                              <span className={styles.specialRemove}>From Yext</span>
+                            ) : row ? (
                               <label className={styles.specialRemove}>
                                 <input name={inputName(location.id, `special.${rowIndex}.remove`)} type="checkbox" />
                                 <span>Delete</span>

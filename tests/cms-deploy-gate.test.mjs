@@ -8,6 +8,7 @@ import {
   markCmsDeployNeeded,
   runOutcomesById,
   triggerCmsDeploy,
+  triggerSystemDeploy,
 } from '../cms/lib/cms-deploy-gate.js';
 import { CmsDeploys } from '../cms/collections/CmsDeploys.js';
 
@@ -320,6 +321,38 @@ describe('CMS deploy gate', () => {
     await expect(triggerCmsDeploy({ req: reqFor({ role: 'admin', canDeploy: true }) }))
       .resolves.toMatchObject({ ok: false, status: 'not_configured' });
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('deploys the CMS starts itself', () => {
+  it('logs the deploy under the sync and rebuilds the released commits', async () => {
+    useGithubActions();
+    const fetchSpy = githubFetch();
+    vi.stubGlobal('fetch', fetchSpy);
+    const { payload, log } = reqFor({ role: 'admin' });
+
+    await expect(triggerSystemDeploy({ actor: 'Yext hours sync', reason: 'yext-hours-sync', req: { payload } }))
+      .resolves.toMatchObject({ ok: true, status: 'triggered' });
+    expect(JSON.parse(dispatchCalls(fetchSpy)[0][1].body).inputs).toEqual({ reason: 'yext-hours-sync #1', target: 'both' });
+    expect(log[0]).toMatchObject({ email: 'Yext hours sync', liveCommits: 'us 1d55514 · eu 1d55514', role: 'system', status: 'triggered' });
+    expect(log[0].requestedBy).toBeUndefined();
+  });
+
+  it('waits for review and never uses the Cloudflare hook', async () => {
+    useGithubActions();
+    const fetchSpy = githubFetch();
+    vi.stubGlobal('fetch', fetchSpy);
+    const pending = reqFor({ role: 'admin' }, { pendingReview: 1 });
+    await expect(triggerSystemDeploy({ actor: 'Yext hours sync', req: { payload: pending.payload } }))
+      .resolves.toMatchObject({ ok: false, status: 'pending-review' });
+
+    process.env.CMS_DEPLOY_PROVIDER = 'cloudflare_hook';
+    process.env.CLOUDFLARE_PAGES_DEPLOY_HOOK_URL = 'https://api.cloudflare.com/hook';
+    const hook = reqFor({ role: 'admin' });
+    await expect(triggerSystemDeploy({ actor: 'Yext hours sync', req: { payload: hook.payload } }))
+      .resolves.toMatchObject({ ok: false, status: 'not_configured' });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(hook.log).toEqual([]);
   });
 });
 

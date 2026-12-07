@@ -46,6 +46,21 @@ export const SiteSettings = {
       },
     },
     {
+      name: 'yextHoursCheckedAt',
+      type: 'text',
+      label: 'Yext hours last checked',
+      access: { read: ({ req }) => req?.user?.collection === USER_COLLECTION, update: () => false },
+      admin: { readOnly: true, description: 'Written by the Yext hours sync.' },
+    },
+    {
+      name: 'yextHoursResult',
+      type: 'textarea',
+      maxLength: 1000,
+      label: 'Yext hours last result',
+      access: { read: ({ req }) => req?.user?.collection === USER_COLLECTION, update: () => false },
+      admin: { readOnly: true, description: 'Written by the Yext hours sync.' },
+    },
+    {
       name: 'lastChangedBy',
       type: 'relationship',
       relationTo: USER_COLLECTION,
