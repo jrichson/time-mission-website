@@ -1515,7 +1515,9 @@
           "label": "10am - 10pm"
         }
       },
-      "bookingUrl": "https://ecom.roller.app/TimeMissiondallas/onlinecheckout/en-US/products",
+      "bookingUrl": "https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products",
+      "rollerCheckoutUrl": "https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products",
+      "bookingProvider": "roller",
       "groupFormUrls": {
         "default": "/groups/inquire/dallas/default",
         "birthdays": "/groups/inquire/dallas/birthdays",

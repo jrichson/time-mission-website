@@ -99,10 +99,24 @@ test('Dallas offers booking without the retired free-ticket signup', async ({ pa
   await page.evaluate(async () => { await window.TM.ready; });
 
   const cta = page.locator('.nav .btn-tickets').first();
-  await expect(cta).toHaveAttribute('data-tm-roller-checkout', /TimeMissiondallas/);
+  await expect(cta).toHaveAttribute('data-tm-roller-checkout', /^https:\/\/book\.dallas\.timemission\.com\/TimeMissiondallas\//);
   await expect(page.locator('a[href*="/dallas/signup"]')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('Ticket Sign-Up');
   await expect(cta).toContainText('Book Now');
+});
+
+test('Dallas ?book=1 opens the book.dallas checkout on the page', async ({ page }) => {
+  await page.route('https://cdn.rollerdigital.com/scripts/widget/checkout_iframe.js', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: 'window.RollerCheckout = { show: function () { window.__rollerShown = true; } };',
+  }));
+  await page.goto('/dallas?book=1');
+  await page.waitForFunction(() => window.__rollerShown === true);
+  await expect(page).toHaveURL(/\/dallas$/);
+  await expect(page.locator('script#roller-checkout')).toHaveAttribute(
+    'data-checkout',
+    'https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products',
+  );
 });
 
 test('Nashville header books on Roller while the page keeps the free-ticket sign-up', async ({ page }) => {

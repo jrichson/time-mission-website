@@ -210,7 +210,7 @@
     },
     "dallas": {
       "checkedOn": "2026-11-30",
-      "checkoutUrl": "https://ecom.roller.app/TimeMissiondallas/onlinecheckout/en-US/products",
+      "checkoutUrl": "https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products",
       "provider": "roller",
       "currency": "USD",
       "taxIncluded": false,

@@ -10,6 +10,7 @@ import * as migration_20261209_090000_group_page_photos from './20261209_090000_
 import * as migration_20261210_090000_group_page_facts from './20261210_090000_group_page_facts';
 import * as migration_20261211_090000_shorter_venue_titles from './20261211_090000_shorter_venue_titles';
 import * as migration_20261212_090000_nashville_waiver from './20261212_090000_nashville_waiver';
+import * as migration_20261213_090000_dallas_booking_domain from './20261213_090000_dallas_booking_domain';
 import * as migration_20261125_090000_staff_signup_pages from './20261125_090000_staff_signup_pages';
 import * as migration_20261126_090000_holiday_hours_va_il from './20261126_090000_holiday_hours_va_il';
 import * as migration_20261201_090000_location_landmark_titles from './20261201_090000_location_landmark_titles';
@@ -608,5 +609,10 @@ export const migrations = [
     up: migration_20261212_090000_nashville_waiver.up,
     down: migration_20261212_090000_nashville_waiver.down,
     name: '20261212_090000_nashville_waiver'
+  },
+  {
+    up: migration_20261213_090000_dallas_booking_domain.up,
+    down: migration_20261213_090000_dallas_booking_domain.down,
+    name: '20261213_090000_dallas_booking_domain'
   },
 ];

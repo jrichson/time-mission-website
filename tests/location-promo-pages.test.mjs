@@ -61,7 +61,9 @@ describe('location campaign pages', () => {
     // /dallas/signup is now the unlisted staff QR page, not the free-ticket form.
     expect(read('src/pages/dallas/signup.astro')).not.toContain('QYqsMS');
     expect(dallas.signupUrl).toBeUndefined();
-    expect(dallas.bookingUrl).toBe('https://ecom.roller.app/TimeMissiondallas/onlinecheckout/en-US/products');
+    expect(dallas.bookingUrl).toBe('https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products');
+    expect(dallas.rollerCheckoutUrl).toBe('https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products');
+    expect(dallas.bookingProvider).toBe('roller');
     expect(dallas.status).toBe('open');
     expect(dallas.openingLabel).toBeUndefined();
     expect(routes.aliases.some((alias) => alias.source.startsWith('/dallas/signup'))).toBe(false);
