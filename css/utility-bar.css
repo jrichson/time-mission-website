@@ -84,6 +84,10 @@ body:has(.nav.scrolled) .utility-bar {
     white-space: nowrap;
 }
 
+.utility-location-name[hidden] {
+    display: none;
+}
+
 .utility-location-name:hover,
 .utility-location-name:focus-visible {
     background: var(--gradient-tm26);
@@ -435,10 +439,6 @@ body:has(.nav.scrolled) .utility-bar {
         align-items: center;
         gap: 0.3rem;
         min-width: 0;
-    }
-
-    .utility-location-name[hidden] {
-        display: none !important;
     }
 
     .utility-location-name::after {
