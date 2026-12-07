@@ -85,7 +85,7 @@
 .inviteRow,
 .userRow {
   display: grid;
-  grid-template-columns: minmax(190px, 1fr) auto minmax(260px, 1.3fr);
+  grid-template-columns: minmax(190px, 1fr) auto minmax(260px, 1.3fr) auto;
   gap: 14px;
   align-items: center;
   min-height: 64px;
@@ -124,6 +124,41 @@
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.75rem;
   padding: 0 10px;
+}
+
+.status[data-state='attention'] {
+  border-color: rgba(255, 196, 120, 0.35);
+  background: rgba(255, 196, 120, 0.08);
+  color: #ffd29a;
+}
+
+.resend {
+  min-height: 44px;
+  border: 1px solid rgba(248, 244, 238, 0.24);
+  border-radius: 9px;
+  background: transparent;
+  color: #f8f4ee;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 720;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.resend:hover {
+  border-color: rgba(248, 244, 238, 0.5);
+}
+
+.resend[data-primary='true'] {
+  border-color: #ff7a32;
+  background: #ff7a32;
+  color: #180904;
+}
+
+.resend:focus-visible {
+  outline: 2px solid #ff7a32;
+  outline-offset: 2px;
 }
 
 .userRow {
