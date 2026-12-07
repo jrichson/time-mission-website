@@ -375,7 +375,9 @@
       "leaderboard.next": "Next page",
       "leaderboard.page": "Page",
       "leaderboard.global": "Global · US venues",
-      "leaderboard.location": "Venue"
+      "leaderboard.location": "Venue",
+      "home.social.followers": "followers",
+      "home.social.follow": "Follow"
     },
     "es": {
       "language.label": "Idioma",
@@ -720,7 +722,9 @@
       "leaderboard.next": "Página siguiente",
       "leaderboard.page": "Página",
       "leaderboard.global": "Global · Sedes de Estados Unidos",
-      "leaderboard.location": "Sede"
+      "leaderboard.location": "Sede",
+      "home.social.followers": "seguidores",
+      "home.social.follow": "Seguir"
     },
     "nl": {
       "language.label": "Taal",
@@ -1065,7 +1069,9 @@
       "leaderboard.next": "Volgende pagina",
       "leaderboard.page": "Pagina",
       "leaderboard.global": "Globaal · Amerikaanse locaties",
-      "leaderboard.location": "Locatie"
+      "leaderboard.location": "Locatie",
+      "home.social.followers": "volgers",
+      "home.social.follow": "Volg"
     },
     "fr": {
       "language.label": "Langue",
@@ -1410,7 +1416,9 @@
       "leaderboard.next": "Page suivante",
       "leaderboard.page": "Page",
       "leaderboard.global": "Global · Sites aux États-Unis",
-      "leaderboard.location": "Lieu"
+      "leaderboard.location": "Lieu",
+      "home.social.followers": "abonnés",
+      "home.social.follow": "Suivre"
     }
   }
 }

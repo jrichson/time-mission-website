@@ -110,7 +110,9 @@
         "HELP",
         "AZ",
         "AZ – Scottsdale",
-        "Scottsdale"
+        "Scottsdale",
+        "70K",
+        "@timemission"
       ],
       "nl": [
         "\"Fantastisch concept! De hele familie was meteen verslaafd aan de uitdagingen. Er is echt niets vergelijkbaars in Antwerpen. Absolute aanrader!\"",
@@ -1499,7 +1501,11 @@
       "Kids climbing across giant exercise balls at Time Mission": "Kinderen klauteren over reusachtige fitnessballen bij Time Mission",
       "Coworkers getting ready to throw balls in the Big Bang room at Time Mission": "Collega’s maken zich klaar om ballen te gooien in de Big Bang-kamer bij Time Mission",
       "About": "Over",
-      "Ages to Play": "Leeftijd om te spelen"
+      "Ages to Play": "Leeftijd om te spelen",
+      "Friends playing the Orbital Relay mission": "Vrienden spelen de missie Orbital Relay",
+      "6 to 106": "6 tot 106",
+      "70K": "70K",
+      "@timemission": "@timemission"
     },
     "fr": {
       "Players inside a Time Mission mission room.": "Des joueurs dans une salle de mission Time Mission.",
@@ -2787,7 +2793,11 @@
       "Kids climbing across giant exercise balls at Time Mission": "Des enfants grimpent sur des ballons géants chez Time Mission",
       "Coworkers getting ready to throw balls in the Big Bang room at Time Mission": "Des collègues s’apprêtent à lancer des balles dans la salle Big Bang chez Time Mission",
       "About": "À propos de",
-      "Ages to Play": "Âge pour jouer"
+      "Ages to Play": "Âge pour jouer",
+      "Friends playing the Orbital Relay mission": "Des amis jouent la mission Orbital Relay",
+      "6 to 106": "De 6 à 106",
+      "70K": "70K",
+      "@timemission": "@timemission"
     },
     "es": {
       "April 13, 2026": "13 de abril de 2026",
@@ -4075,7 +4085,11 @@
       "Kids climbing across giant exercise balls at Time Mission": "Niños trepando por pelotas gigantes de ejercicio en Time Mission",
       "Coworkers getting ready to throw balls in the Big Bang room at Time Mission": "Compañeros de trabajo listos para lanzar pelotas en la sala Big Bang de Time Mission",
       "About": "Acerca de",
-      "Ages to Play": "Edad para jugar"
+      "Ages to Play": "Edad para jugar",
+      "Friends playing the Orbital Relay mission": "Amigos jugando la misión Orbital Relay",
+      "6 to 106": "De 6 a 106",
+      "70K": "70K",
+      "@timemission": "@timemission"
     }
   },
   "_profiles": {

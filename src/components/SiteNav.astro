@@ -129,7 +129,8 @@ function externalLinkAttrs(href: string | null | undefined) {
         ? { target: '_blank', rel: 'noopener' }
         : {};
 }
-import { megaMenus } from '../lib/mega-menus';
+import { megaMenus, faqMenu } from '../lib/mega-menus';
+import { faqAnchorId } from '../lib/faq-anchor';
 ---
 
 <!-- Announcement Ticker -->
@@ -187,7 +188,7 @@ import { megaMenus } from '../lib/mega-menus';
         <div class="utility-right">
             <LanguageSwitcher currentLang={currentLang} placement="desktop" />
             <a class="utility-link" href="/gift-cards"><span class="bold-hover" data-i18n="utility.giftCards" data-label="Gift Cards">Gift Cards</span></a>
-            <div class="utility-account" hidden>
+            <div class="utility-account">
                 <button type="button" class="utility-account-btn" id="utilityAccountBtn" aria-haspopup="true" aria-expanded="false" aria-controls="utilityAccountMenu" aria-label="Open Mission Rewards menu" data-i18n-aria-label="utility.accountMenu">
                     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="8" r="4"></circle>
@@ -237,6 +238,26 @@ import { megaMenus } from '../lib/mega-menus';
                 { href: '/faq', i18n: 'nav.faq', label: 'FAQ' },
             ].map((item) => {
                 const mega = megaMenus[item.href];
+                if (item.href === '/faq') {
+                    return (
+                        <li class="has-mega has-mega--faq">
+                            <a href={item.href} data-i18n={item.i18n} data-label={item.label} aria-expanded="false" aria-controls="mega-faq">{item.label}</a>
+                            <div class="mega-panel mega-panel--faq" id="mega-faq">
+                                <ul class="mega-faq-list">
+                                    {faqMenu.questions.map((entry) => (
+                                        <li>
+                                            <a class="mega-faq-item" href={`/faq#${faqAnchorId(entry.section, entry.source)}`}>
+                                                <span class="mega-faq-q">{entry.q}</span>
+                                                <span class="mega-faq-preview">{entry.preview}</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <a class="mega-faq-all" href={faqMenu.seeAll.href}>{faqMenu.seeAll.label} <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                            </div>
+                        </li>
+                    );
+                }
                 return (
                     <li class={mega ? 'has-mega' : undefined}>
                         <a href={item.href} data-i18n={item.i18n} data-label={item.label} aria-expanded={mega ? 'false' : undefined} aria-controls={mega ? `mega-${item.href.slice(1)}` : undefined}>{item.label}</a>

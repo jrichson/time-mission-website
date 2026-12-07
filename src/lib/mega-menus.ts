@@ -45,8 +45,8 @@ export const megaMenus: Record<string, {
     '/about': {
         cards: [
             { title: 'How to Play', text: 'Team up, pick your missions, beat the clock.', href: '/about', img: '/assets/photos/venue/_Time-Mission_0024-480.webp' },
-            { title: 'Locations', text: 'Find a Time Mission near you.', href: '/locations', img: '/assets/photos/nav/mega-locations-map-480.webp', i18n: 'nav.locations' },
-            { title: 'Gift Cards', text: 'Give the gift of adventure.', href: '/gift-cards', img: '/assets/photos/nav/mega-gift-card-480.webp', i18n: 'nav.giftCards' },
+            { title: 'Locations', text: 'Find a Time Mission near you.', href: '/locations', img: '/assets/photos/promos/brussels-late-night-480.webp', i18n: 'nav.locations' },
+            { title: 'Gift Cards', text: 'Give the gift of adventure.', href: '/gift-cards', img: '/assets/photos/groups/holiday-parties-480.webp', i18n: 'nav.giftCards' },
             { title: 'Blog', text: 'News, tips and new missions.', href: '/blog', img: '/assets/photos/venue/_Time-Mission_0078-480.webp' },
         ],
         links: [
@@ -56,4 +56,20 @@ export const megaMenus: Record<string, {
             { label: 'Waiver', href: '/waiver' },
         ],
     },
+};
+
+// Desktop FAQ hover panel: popular questions linking straight to their answers on /faq.
+// Anchors come from faqAnchorId(section id, question) in faq-anchor.ts.
+export const faqMenu: {
+    questions: { q: string; preview: string; section: string; source: string }[];
+    seeAll: { label: string; href: string };
+} = {
+    questions: [
+        { q: 'How long is a session?', preview: 'Pick 60, 90 or 120 minutes of play.', section: 'general', source: 'How long is a session?' },
+        { q: 'What ages can play?', preview: 'Ages 6 to 106. Kids 6 to 13 play with an adult.', section: 'general', source: 'What ages can play?' },
+        { q: 'Do I need to book in advance?', preview: 'Recommended, especially on weekends.', section: 'general', source: 'Do I need to book in advance?' },
+        { q: 'How many players per team?', preview: 'Teams are 2 to 5 players.', section: 'general', source: 'How many people can play together?' },
+        { q: 'Can I book a party or group event?', preview: 'Yes: birthdays, team outings and private events.', section: 'general', source: 'Can we host a birthday party or private event?' },
+    ],
+    seeAll: { label: 'See All FAQs', href: '/faq' },
 };

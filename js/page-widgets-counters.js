@@ -117,6 +117,45 @@
         runWhenVisible(pointsEl, startCounter, null, '120px 0px');
     }
 
+    // ==========================================
+    // STAT COUNT-UP, numbers climb once when the stats scroll into view
+    // ==========================================
+    function initStatCountUps() {
+        var els = document.querySelectorAll('[data-count-to]');
+        if (!els.length) return;
+        if (prefersReducedMotion()) return; // markup already shows final values
+
+        Array.prototype.forEach.call(els, function (el) {
+            var from = parseInt(el.getAttribute('data-count-from') || '0', 10);
+            var to = parseInt(el.getAttribute('data-count-to'), 10);
+            if (isNaN(from) || isNaN(to)) return;
+            var started = false;
+            el.textContent = String(from);
+
+            function start() {
+                if (started) return;
+                started = true;
+                var duration = Math.min(2200, 900 + Math.abs(to - from) * 12);
+                var startTime = null;
+                function tick(now) {
+                    if (widgets.motionIsPaused()) {
+                        el.textContent = String(to);
+                        return;
+                    }
+                    if (startTime === null) startTime = now;
+                    var progress = Math.min((now - startTime) / duration, 1);
+                    var eased = 1 - Math.pow(1 - progress, 3);
+                    el.textContent = String(Math.round(from + (to - from) * eased));
+                    if (progress < 1) requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+            }
+
+            runWhenVisible(el, start, null, '0px 0px -10% 0px');
+        });
+    }
+
     widgets.initMinutesCycler = initMinutesCycler;
     widgets.initPointsCounter = initPointsCounter;
+    widgets.initStatCountUps = initStatCountUps;
 })();

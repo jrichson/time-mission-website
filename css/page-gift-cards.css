@@ -276,3 +276,13 @@
                 grid-template-columns: 1fr;
             }
         }
+
+/* Full-width photo backdrop behind the gift card hero */
+.gift-card-hero.has-hero-photo {
+    max-width: none;
+}
+
+.gift-card-hero.has-hero-photo .gift-card-showcase {
+    max-width: 1200px;
+    margin: 0 auto;
+}

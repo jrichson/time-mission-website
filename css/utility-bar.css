@@ -18,8 +18,8 @@
     background: transparent;
     max-width: 100vw;
     font-family: var(--body);
-    font-size: 0.8rem;
-    color: var(--white-soft);
+    font-size: 0.875rem;
+    color: var(--white);
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
     transition: background var(--motion-standard) ease, backdrop-filter var(--motion-standard) ease;
 }
@@ -59,8 +59,8 @@ body:has(.nav.scrolled) .utility-bar {
 }
 
 .utility-pin {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
     color: var(--white);
 }
@@ -137,7 +137,7 @@ body:has(.nav.scrolled) .utility-bar {
 .utility-link {
     display: inline-flex;
     align-items: center;
-    color: var(--white-soft);
+    color: var(--white);
     text-decoration: none;
     font-weight: 500;
     white-space: nowrap;
@@ -174,8 +174,8 @@ body:has(.nav.scrolled) .utility-bar {
 }
 
 .utility-account-btn svg {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
 }
 
 .utility-account-btn .utility-caret {
@@ -193,7 +193,7 @@ body:has(.nav.scrolled) .utility-bar {
     position: relative;
     min-height: 28px;
     gap: 0.4rem;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
 }
 
 .utility-right .language-switcher-icon {
@@ -208,7 +208,7 @@ body:has(.nav.scrolled) .utility-bar {
     padding: 0;
     border: 0;
     background: none;
-    color: var(--white-soft);
+    color: var(--white);
     font: inherit;
     font-weight: 500;
     cursor: pointer;
@@ -350,7 +350,8 @@ body:has(.nav.scrolled) .utility-bar {
 }
 
 @media (max-width: 1024px) {
-    .utility-link {
+    .utility-link,
+    .utility-account {
         display: none;
     }
 

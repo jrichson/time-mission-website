@@ -1317,3 +1317,16 @@
 @media (prefers-reduced-motion: reduce) {
     .checklist-item:hover .checklist-icon { transform: none; }
 }
+
+/* Brighter hero photo (Dec 2026 refresh) */
+.about-hero-bg img {
+    opacity: 0.92;
+}
+
+.about-hero::before {
+    background: linear-gradient(180deg, rgba(13, 13, 13, 0.55) 0%, rgba(13, 13, 13, 0.25) 45%, var(--dark) 100%);
+}
+
+.about-hero-content :is(h1, p) {
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}

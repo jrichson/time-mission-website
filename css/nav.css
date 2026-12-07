@@ -133,9 +133,9 @@
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    color: var(--white-soft, #E5E5E5);
+    color: var(--white, #FFFFFF);
     text-decoration: none;
-    font-size: 1.02rem;
+    font-size: 1.08rem;
     font-weight: 500;
     transition: color var(--motion-standard) ease;
 }

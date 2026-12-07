@@ -99,6 +99,10 @@ async function stabilizeForScreenshot(page) {
     const minutes = document.getElementById('minutesCounter');
     if (minutes) minutes.textContent = '60';
 
+    document.querySelectorAll('[data-count-to]').forEach((el) => {
+      el.textContent = el.getAttribute('data-count-to');
+    });
+
     const points = document.getElementById('pointsCounter');
     if (points) points.textContent = '0';
   });

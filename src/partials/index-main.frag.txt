@@ -249,7 +249,7 @@
                         <path d="M3 9h18M9 21V9"/>
                     </svg>
                 </div>
-                <div class="stat-number">25+</div>
+                <div class="stat-number"><span data-count-from="0" data-count-to="25">25</span>+</div>
                 <div class="stat-label" data-i18n="home.stats.missionRooms">Mission Rooms</div>
             </div>
             <div class="stat-card reveal">
@@ -260,7 +260,7 @@
                     </svg>
                 </div>
                 <div class="stat-number stat-minutes">
-                    <span class="minutes-counter" id="minutesCounter">60</span>
+                    <span class="minutes-counter" data-count-from="0" data-count-to="60">60</span>
                 </div>
                 <div class="stat-label" data-i18n="home.stats.minutes">Minutes of Play</div>
             </div>
@@ -273,7 +273,7 @@
                         <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                     </svg>
                 </div>
-                <div class="stat-number">2<span class="stat-range-separator">-</span>5</div>
+                <div class="stat-number">2<span class="stat-range-separator">-</span><span data-count-from="2" data-count-to="5">5</span></div>
                 <div class="stat-label" data-i18n="home.stats.players">Players Per Team</div>
             </div>
             <div class="stat-card reveal">
@@ -283,7 +283,7 @@
                         <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>
                     </svg>
                 </div>
-                <div class="stat-number">6+</div>
+                <div class="stat-number" aria-label="6 to 106">6<span class="stat-range-separator">-</span><span data-count-from="6" data-count-to="106">106</span></div>
                 <div class="stat-label" data-i18n="home.stats.ages">Ages to Play</div>
             </div>
         </div>
@@ -416,6 +416,10 @@
                 <a href="https://www.facebook.com/TimeMissionHQ/" target="_blank" rel="noopener" aria-label="Facebook">
                     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M24 12c0-6.627-5.373-12-12-12S0 5.373 0 12c0 5.99 4.388 10.954 10.125 11.854V15.47H7.078V12h3.047V9.356c0-3.007 1.792-4.668 4.533-4.668 1.312 0 2.686.235 2.686.235v2.953h-1.513c-1.49 0-1.956.927-1.956 1.874V12h3.328l-.532 3.47h-2.796v8.384C19.612 22.954 24 17.99 24 12z"/></svg>
                 </a>
+            </div>
+            <div class="ugc-follow">
+                <span class="ugc-followers"><strong data-ugc-followers>70K</strong> <span data-i18n="home.social.followers">followers</span></span>
+                <a class="ugc-follow-btn" href="https://www.instagram.com/timemission/" target="_blank" rel="noopener"><span data-i18n="home.social.follow">Follow</span> @timemission</a>
             </div>
         </div>
         <div class="ugc-photos" data-social-feed>

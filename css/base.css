@@ -347,3 +347,48 @@ body {
 #cc-main .pm {
     width: min(43rem, calc(100vw - 1rem)) !important;
 }
+
+/* Background-motion pause/play: small, low-key button in the hero's bottom-right corner */
+.motion-toggle {
+    position: absolute;
+    right: max(1rem, env(safe-area-inset-right, 0px));
+    bottom: 1rem;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--target-min, 44px);
+    height: var(--target-min, 44px);
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    background: rgba(13, 13, 13, 0.35);
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.motion-toggle svg {
+    width: 14px;
+    height: 14px;
+}
+
+.motion-toggle:hover,
+.motion-toggle:focus-visible {
+    opacity: 1;
+    color: #FFFFFF;
+    background: rgba(13, 13, 13, 0.6);
+}
+
+.motion-toggle:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    /* Keep clear of the fixed bottom Book Now bar */
+    .motion-toggle {
+        bottom: 5.5rem;
+    }
+}

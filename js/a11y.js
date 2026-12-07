@@ -121,45 +121,97 @@
         });
     }
 
+    // Background motion (hero video, tickers, counters) keeps playing. A small
+    // pause/play button in the hero's corner stops it all (WCAG 2.2.2), and the
+    // choice is remembered. Reduced-motion visitors start paused.
     function limitAutomaticMotion() {
-        var motionDuration = 4000;
         var preference = window.matchMedia('(prefers-reduced-motion: reduce)');
         var video = document.querySelector('#heroVideo, video[data-background-video]');
+        var root = document.documentElement;
+        var storageKey = 'tm_motion_paused';
+        var userPaused = false;
+        try { userPaused = window.localStorage.getItem(storageKey) === '1'; } catch (e) { /* storage off */ }
 
-        function stopPageMotion() {
-            document.documentElement.classList.add('motion-paused');
+        function isPaused() {
+            return preference.matches || userPaused;
         }
 
-        function stopVideo() {
-            if (!video) return;
-            video.autoplay = false;
-            video.pause();
+        function heroInView() {
+            if (!video) return false;
+            var rect = video.getBoundingClientRect();
+            return rect.bottom > 0 && rect.top < window.innerHeight;
         }
 
-        preference.addEventListener('change', function () {
-            if (preference.matches) {
-                stopPageMotion();
-                stopVideo();
+        function resumeVideo() {
+            if (!video || isPaused() || document.hidden || !video.currentSrc || !heroInView()) return;
+            if (video.paused) {
+                var attempt = video.play();
+                if (attempt && typeof attempt.catch === 'function') attempt.catch(function () {});
             }
-        });
-
-        if (preference.matches) {
-            stopPageMotion();
-            stopVideo();
-            return;
         }
 
-        window.setTimeout(stopPageMotion, motionDuration);
-        if (!video) return;
-        // Mobile video can start after the first gesture, so time it from playback.
-        if (video.paused) {
-            video.addEventListener('playing', function () {
-                window.setTimeout(stopVideo, motionDuration);
-            }, { once: true });
-        } else {
-            window.setTimeout(stopVideo, motionDuration);
+        var button = null;
+        function syncButton() {
+            if (!button) return;
+            var paused = isPaused();
+            var spanish = (root.lang || '').toLowerCase().indexOf('es') === 0;
+            var label = paused
+                ? (spanish ? 'Reproducir movimiento de fondo' : 'Play background motion')
+                : (spanish ? 'Pausar movimiento de fondo' : 'Pause background motion');
+            button.setAttribute('aria-label', label);
+            button.setAttribute('aria-pressed', paused ? 'true' : 'false');
+            button.innerHTML = paused
+                ? '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+                : '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
         }
-        if (video.hasAttribute('data-background-video')) video.play().catch(function () {});
+
+        function apply() {
+            if (isPaused()) {
+                root.classList.add('motion-paused');
+                if (video) {
+                    video.autoplay = false;
+                    video.pause();
+                }
+            } else {
+                root.classList.remove('motion-paused');
+                if (video) video.autoplay = true;
+                resumeVideo();
+            }
+            syncButton();
+        }
+
+        var hero = video && video.closest ? video.closest('section, .hero') : null;
+        if (hero) {
+            button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'motion-toggle';
+            button.addEventListener('click', function () {
+                userPaused = !isPaused();
+                try { window.localStorage.setItem(storageKey, userPaused ? '1' : '0'); } catch (e) { /* storage off */ }
+                apply();
+            });
+            hero.appendChild(button);
+        }
+
+        preference.addEventListener('change', apply);
+
+        if (video) {
+            // Browsers can pause off-screen or background-tab video; pick it back up when it returns.
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(function (entries) {
+                    if (entries[0] && entries[0].isIntersecting) resumeVideo();
+                }).observe(video);
+            }
+            document.addEventListener('visibilitychange', resumeVideo);
+            window.addEventListener('pageshow', resumeVideo);
+            video.addEventListener('pause', function () {
+                // An unexpected pause while visible (not from the button): try again shortly.
+                window.setTimeout(resumeVideo, 1000);
+            });
+            if (video.hasAttribute('data-background-video') && !isPaused()) video.play().catch(function () {});
+        }
+
+        apply();
     }
 
     function init() {
