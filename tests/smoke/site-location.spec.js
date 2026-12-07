@@ -435,6 +435,23 @@ test('location pages render footer contact details with accordion hours', async 
   }
 });
 
+// Holiday dates come from the CMS, and for some venues from Yext, so their
+// number changes. Check that the dated rows come first, Labor Day leads at
+// this fixed clock, and the seven weekdays follow.
+async function expectFooterHoursRows(hours) {
+  const rows = hours.locator('.footer-hours-row');
+  const special = hours.locator('.footer-hours-row--special');
+  const specialCount = await special.count();
+  expect(specialCount).toBeGreaterThanOrEqual(1);
+  await expect(rows).toHaveCount(specialCount + 7);
+  await expect(special.first()).toContainText('Labor Day');
+  await expect(special.first()).toContainText('10am - 10pm');
+  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  for (const [index, day] of weekdays.entries()) {
+    await expect(rows.nth(specialCount + index)).toContainText(day);
+  }
+}
+
 test('Houston location page renders launch footer contact hours from location data', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-08-21T12:00:00.000Z'));
   await page.goto('/houston');
@@ -449,10 +466,7 @@ test('Houston location page renders launch footer contact hours from location da
   await expect(hours).not.toHaveAttribute('open', '');
   await hours.locator('.footer-loc-hours-summary').click();
   await expect(hours).toHaveAttribute('open', '');
-  await expect(hours.locator('.footer-hours-row')).toHaveCount(8);
-  await expect(hours.locator('.footer-hours-row').first()).toContainText('Labor Day');
-  await expect(hours.locator('.footer-hours-row').first()).toContainText('10am - 10pm');
-  await expect(hours.locator('.footer-hours-row').nth(1)).toContainText('Monday');
+  await expectFooterHoursRows(hours);
 });
 
 test('selected location updates shared footer contact panel', async ({ page }) => {
@@ -475,10 +489,7 @@ test('selected location updates shared footer contact panel', async ({ page }) =
   const hours = footer.locator('.footer-loc-hours-details');
   await expect(hours).not.toHaveAttribute('open', '');
   await hours.locator('.footer-loc-hours-summary').click();
-  await expect(hours.locator('.footer-hours-row')).toHaveCount(8);
-  await expect(hours.locator('.footer-hours-row').first()).toContainText('Labor Day');
-  await expect(hours.locator('.footer-hours-row').first()).toContainText('10am - 10pm');
-  await expect(hours.locator('.footer-hours-row').nth(1)).toContainText('Monday');
+  await expectFooterHoursRows(hours);
 
   await page.evaluate(() => window.TM.select('mount-prospect'));
   await expect(footer.locator('.footer-locations-title')).toHaveText('Mount Prospect');
