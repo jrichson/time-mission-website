@@ -30,6 +30,35 @@
         return /^https?:\/\//i.test(String(href || '').trim());
     }
 
+    // Cross-domain tracking: the GA / Google Ads linker in GTM adds _gl (client ID, session,
+    // gclid) to links to its configured domains when they are pressed. It only sees real <a>
+    // presses, so any URL the site opens from script (the Roller overlay, booking iframes,
+    // window.open, location.assign) leaves without it. Hand the URL to the linker through a
+    // temporary link at the moment of navigation; GTM's own domain list and consent rules decide
+    // whether anything is added. If the linker is absent or declines, the URL is unchanged.
+    function decorateOutboundUrl(href) {
+        var value = String(href || '').trim();
+        if (!isExternalHttpUrl(value) || typeof document === 'undefined' || !document.body) return value;
+        var link;
+        try {
+            if (window.location && new URL(value).hostname === window.location.hostname) return value;
+            link = document.createElement('a');
+            link.href = value;
+            link.hidden = true;
+            link.setAttribute('aria-hidden', 'true');
+            link.setAttribute('tabindex', '-1');
+            link.setAttribute('data-tm-linker-probe', '');
+            document.body.appendChild(link);
+            link.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
+            var decorated = link.href;
+            return /[?&]_gl=/.test(decorated) ? decorated : value;
+        } catch (error) {
+            return value;
+        } finally {
+            if (link && link.parentNode) link.parentNode.removeChild(link);
+        }
+    }
+
     function externalLinkAttributes(href) {
         return isExternalHttpUrl(href)
             ? { target: '_blank', rel: 'noopener' }
@@ -616,6 +645,7 @@
         isExternalHttpUrl: isExternalHttpUrl,
         getBookingHref: getBookingHref,
         appendTrackingParams: appendTrackingParams,
+        decorateOutboundUrl: decorateOutboundUrl,
         appendPromoParams: appendPromoParams,
         localizeRollerCheckout: localizeRollerCheckout,
         resolveOpenCheckoutUrl: resolveOpenCheckoutUrl,
