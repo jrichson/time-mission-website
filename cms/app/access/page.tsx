@@ -4,6 +4,7 @@ import { CmsTopbar, PageIntro } from '../../components/CmsChrome';
 import { isOwner, normalizeEmail } from '../../collections/Users.js';
 import type { User } from '../../payload-types';
 import { requireCmsUser } from '../../lib/cms-auth';
+import { inviteState, resendInvite } from '../../lib/invite-resend.js';
 import { LOCATION_DETAIL_OPTIONS } from '../../lib/location-details-options.js';
 import { VENUE_AREAS, areaIsOn, venueAreaValues } from '../../lib/venue-areas';
 import { VENUE_MANAGER_ROLE } from '../../lib/venue-scope.js';
@@ -19,6 +20,7 @@ type InviteDoc = {
   errorMessage?: string | null;
   id: number | string;
   inviteLink?: string | null;
+  linkCreatedAt?: string | null;
   role?: string | null;
   sentAt?: string | null;
   status?: string | null;
@@ -92,6 +94,23 @@ async function createInvite(formData: FormData) {
   redirect('/access?status=invite-created');
 }
 
+async function resendInviteAction(formData: FormData) {
+  'use server';
+
+  const { payload, user } = await requireCmsUser('/access');
+  const owner = await isOwner({ req: { payload, user } });
+  if (!owner) redirect('/access?status=forbidden');
+
+  const inviteId = formString(formData, 'inviteId', 40);
+  if (!inviteId) redirect('/access?status=invite-missing');
+  try {
+    await resendInvite({ inviteId, payload, user });
+  } catch {
+    redirect('/access?status=invite-missing');
+  }
+  redirect('/access?status=invite-resent');
+}
+
 function roleLabel(role: string | null | undefined): string {
   if (role === 'admin') return 'Admin';
   if (role === VENUE_MANAGER_ROLE) return 'Venue manager';
@@ -135,6 +154,8 @@ function notice(status: string | undefined): { error?: boolean; text: string } |
     forbidden: { error: true, text: 'Only the CMS owner can change access.' },
     'invalid-email': { error: true, text: 'Enter a valid email address.' },
     'invite-created': { text: 'Invite created. Its setup link or email status is listed below.' },
+    'invite-missing': { error: true, text: 'That invite no longer exists. Refresh the page and try again.' },
+    'invite-resent': { text: 'Invite resent. The new setup link or email status is at the top of the list.' },
     'users-saved': { text: 'Changes saved.' },
     'venues-required': { error: true, text: 'Choose at least one venue for a venue manager.' },
   };
@@ -232,25 +253,50 @@ export default async function AccessPage({ searchParams }: PageProps) {
               <div>
                 <h2>Recent invitations</h2>
               </div>
-              <p>Setup links expire after 24 hours. Create a new invite if an old link expires.</p>
+              <p>Setup links and emails expire after 24 hours. Use Resend to send a fresh one with the person&apos;s current access.</p>
             </div>
             <div className={styles.inviteList}>
-              {invites.map((invite) => (
-                <div className={styles.inviteRow} key={invite.id}>
-                  <div>
-                    <strong>{invite.email}</strong>
-                    <span>
-                      {roleLabel(invite.role)} · {invite.deliveryMethod === 'link' ? 'Setup link' : 'Email'}
+              {invites.map((invite) => {
+                const state = inviteState(invite);
+                const expired = state.key === 'link_expired' || state.key === 'email_expired';
+                return (
+                  <div className={styles.inviteRow} key={invite.id}>
+                    <div>
+                      <strong>{invite.email}</strong>
+                      <span>
+                        {roleLabel(invite.role)} · {invite.deliveryMethod === 'link' ? 'Setup link' : 'Email'}
+                      </span>
+                    </div>
+                    <span className={styles.status} data-state={expired || state.key === 'failed' ? 'attention' : undefined}>
+                      {state.label}
                     </span>
+                    {state.key === 'link_ready' && invite.inviteLink ? (
+                      <input aria-label={`Setup link for ${invite.email}`} readOnly value={invite.inviteLink} />
+                    ) : (
+                      <small>
+                        {state.key === 'failed'
+                          ? invite.errorMessage || 'The invite could not be sent.'
+                          : expired
+                            ? 'This link no longer works. Resend to make a new one.'
+                            : state.key === 'email_sent'
+                              ? 'Email sent'
+                              : 'No setup link yet'}
+                      </small>
+                    )}
+                    <form action={resendInviteAction}>
+                      <input name="inviteId" type="hidden" value={String(invite.id)} />
+                      <button
+                        aria-label={`Resend invite to ${invite.email}`}
+                        className={styles.resend}
+                        data-primary={expired || state.key === 'failed' ? 'true' : undefined}
+                        type="submit"
+                      >
+                        {invite.deliveryMethod === 'link' ? 'New link' : 'Resend email'}
+                      </button>
+                    </form>
                   </div>
-                  <span className={styles.status}>{invite.status || 'pending'}</span>
-                  {invite.inviteLink ? (
-                    <input aria-label={`Setup link for ${invite.email}`} readOnly value={invite.inviteLink} />
-                  ) : (
-                    <small>{invite.errorMessage || (invite.sentAt ? 'Email sent' : 'No setup link')}</small>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         ) : null}
