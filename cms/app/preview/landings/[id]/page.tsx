@@ -132,16 +132,16 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
   const publicUrl = publicPathURL(publicPath);
   const ctaModel = landingCtaForDoc(doc);
   const reviewWarnings = landingReviewWarningsForDoc(doc);
-  if (!doc.slug) reviewWarnings.unshift('Add a page URL before publishing.');
+  if (!doc.slug) reviewWarnings.unshift('Add a page address before approving.');
   if (publicAssetWasRepaired(doc.seo?.ogImage)) {
-    reviewWarnings.push('Use a root-relative /assets/... hero image path.');
+    reviewWarnings.push('Use an image path that starts with /assets/.');
   }
-  const reviewStatus = reviewWarnings.length ? 'Needs review' : 'Ready to publish';
+  const reviewStatus = reviewWarnings.length ? 'Needs fixes' : 'Ready to approve';
   const saveMessage = query.status === 'draft-created'
     ? {
         body: reviewWarnings.length
-          ? 'Your draft was saved. Review the warnings below before publishing it for the next site deploy.'
-          : 'Your draft was saved. No blocking warnings were detected in the preview checks.',
+          ? 'Your draft was saved. Fix the warnings below before you approve it.'
+          : 'Your draft was saved and passed the preview checks.',
         title: 'Draft saved',
       }
     : null;
@@ -156,19 +156,19 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
   const headline = doc.content?.headline || doc.title;
   const subheadline = doc.content?.subheadline || doc.seo?.metaDescription;
   const sourcePromise = brief.sourcePromise || paidSocial.sourcePromise || subheadline;
-  const paidFriction = paidSocial.frictionReducer || brief.visitorIntent || 'Check that the first click has a clear next step.';
+  const paidFriction = paidSocial.frictionReducer || 'Check that the first click has a clear next step.';
   const locationName = strategy.locationOrCity || brief.sourceName || doc.title;
   const cityProof = localVenue.cityProof || strategy.proofAngle || proofItems[0] || 'Add city-specific proof before launch.';
   const venueConfidence = localVenue.venueConfidence || proofItems[1] || 'Add a concrete venue-confidence point.';
   const openingNote = localVenue.openingNote || 'Use updates/contact language until booking is available.';
   const eventType = strategy.eventType || strategy.offerType || 'Group event';
   const groupSize = groupEvent.groupSize || strategy.audience || 'Add group-size framing.';
-  const plannerReassurance = groupEvent.plannerReassurance || brief.visitorIntent || 'Add the planner reassurance.';
+  const plannerReassurance = groupEvent.plannerReassurance || 'Add the planner reassurance.';
   const logisticsNote = groupEvent.logisticsNote || 'Add logistics details the planner should trust.';
   const showGroupBookingSecondary = template === 'group_event' && !ctaModel.bookTrigger && launchState !== 'coming_soon';
   const statusCopy = doc.published
-    ? 'Published in the CMS. It appears publicly after the next approved site deploy.'
-    : 'Draft in the CMS. Publish it when the page is ready for the next site deploy.';
+    ? 'Approved. This page goes live at the next deploy.'
+    : 'Draft. When it is ready, tick Approved on the edit page. It goes live at the next deploy.';
 
   return (
     <main className={`${styles.previewPage} ${templateClasses[template]}`}>
@@ -179,21 +179,21 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
         </div>
         <div className={styles.previewActions}>
           <Link className={styles.previewAdminLink} href="/">
-            Back to Mission Control
+            CMS home
           </Link>
           <a className={`${styles.previewAdminLink} ${styles.previewPublicLink}`} href={publicUrl}>
-            Open public URL
+            {doc.published ? 'Open live page' : 'Live address (after deploy)'}
           </a>
           <Link className={styles.previewAdminLink} href={`/landings/${doc.id}`}>
-            Edit draft
+            Edit page
           </Link>
         </div>
       </div>
 
       <nav className={styles.previewBreadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
+        <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <Link href="/landings">Landing Pages</Link>
+        <Link href="/landings">Landing pages</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">Preview</span>
       </nav>
@@ -214,26 +214,26 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
           <strong>{reviewStatus}</strong>
         </div>
         <div>
-          <span>Archetype</span>
+          <span>Layout</span>
           <strong>{templateLabel}</strong>
         </div>
         <div>
-          <span>Public path</span>
+          <span>Address</span>
           <strong>{publicPath}</strong>
         </div>
         <div>
-          <span>Sitemap</span>
-          <strong>{landingShouldAppearInSitemap(doc) ? 'Eligible' : 'Excluded'}</strong>
+          <span>Search engines</span>
+          <strong>{landingShouldAppearInSitemap(doc) ? 'Can find it' : 'Hidden'}</strong>
         </div>
         <div>
-          <span>Launch state</span>
+          <span>Venue status</span>
           <strong>{launchState === 'coming_soon' ? 'Coming soon' : 'Open for booking'}</strong>
         </div>
       </section>
 
       <section className={styles.briefPanel} aria-labelledby="campaign-brief-title">
         <div>
-          <span className={styles.previewEyebrow}>Campaign brief</span>
+          <span className={styles.previewEyebrow}>Campaign notes (the promise also appears on the page)</span>
           <h2 id="campaign-brief-title">{brief.sourceName || sourceLabel}</h2>
           <p>
             {brief.sourcePromise ||
@@ -246,11 +246,11 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
             <dd>{sourceLabel}</dd>
           </div>
           <div>
-            <dt>Visitor intent</dt>
+            <dt>What visitors want</dt>
             <dd>{brief.visitorIntent || 'Not defined yet'}</dd>
           </div>
           <div>
-            <dt>Success metric</dt>
+            <dt>Measured by</dt>
             <dd>{brief.successMetric || 'Not defined yet'}</dd>
           </div>
         </dl>
@@ -258,8 +258,8 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
 
       {reviewWarnings.length ? (
         <section className={styles.warningPanel} aria-labelledby="review-warnings-title">
-          <span className={styles.previewEyebrow}>Review warnings</span>
-          <h2 id="review-warnings-title">Tighten this before launch</h2>
+          <span className={styles.previewEyebrow}>Preview checks</span>
+          <h2 id="review-warnings-title">Fix these before you approve the page</h2>
           <ul>
             {reviewWarnings.map((warning) => (
               <li key={warning}>{warning}</li>
@@ -271,7 +271,9 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
       <section className={styles.hero} data-preview-section={`${template}-hero`}>
         <div aria-hidden="true" className={styles.heroImage} style={{ backgroundImage: `url("${heroImage}")` }} />
         <div className={styles.heroContent}>
-          <span className={styles.templateBadge}>{template === 'local_venue_city' ? locationName : templateLabel}</span>
+          <span className={styles.templateBadge}>
+            {template === 'local_venue_city' ? locationName : template === 'group_event' ? 'Groups & Events' : 'Time Mission'}
+          </span>
           <h1>{headline}</h1>
           {subheadline ? <p>{subheadline}</p> : null}
           <div className={styles.actions}>
@@ -294,21 +296,18 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
       {template === 'paid_social_campaign' ? (
         <section className={styles.previewTemplateBlock} data-preview-section="paid-social-proof">
           <div className={styles.sectionHeader}>
-            <span className={styles.templateBadge}>Campaign match</span>
             <h2>{meta.headline}</h2>
             <p>{sourcePromise || 'Add the source promise so the preview can verify message match.'}</p>
           </div>
           <div className={styles.proofGrid}>
             {proofItems.map((bullet, index) => (
               <article className={styles.proofCard} key={`${bullet}-${index}`}>
-                <span>Proof {String(index + 1).padStart(2, '0')}</span>
                 <h3>{bullet}</h3>
               </article>
             ))}
           </div>
           <div className={styles.previewSplit}>
             <div className={styles.previewCopyPanel}>
-              <span className={styles.templateBadge}>Friction reducer</span>
               <h2>{meta.journeyHeading}</h2>
               <p>{paidFriction}</p>
             </div>
@@ -319,17 +318,14 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
         <section className={styles.previewTemplateBlock} data-preview-section="local-venue-signal">
           <div className={styles.locationGrid}>
             <article className={`${styles.proofCard} ${styles.leadCard}`}>
-              <span>Local signal</span>
               <h2>{locationName}</h2>
               <p>{cityProof}</p>
             </article>
             <article className={styles.proofCard}>
-              <span>Venue confidence</span>
               <h3>Feels real before booking</h3>
               <p>{venueConfidence}</p>
             </article>
             <article className={styles.proofCard}>
-              <span>{launchState === 'coming_soon' ? 'Opening state' : 'Next step'}</span>
               <h3>{launchState === 'coming_soon' ? 'Get updates first' : 'Book this location'}</h3>
               <p>{launchState === 'coming_soon' ? openingNote : sourcePromise}</p>
             </article>
@@ -337,7 +333,6 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
           <div className={styles.previewSplit}>
             <div aria-hidden="true" className={styles.splitImage} style={{ backgroundImage: `url("${heroImage}")` }} />
             <div className={styles.previewCopyPanel}>
-              <span className={styles.templateBadge}>Customer journey</span>
               <h2>{launchState === 'coming_soon' ? 'Give visitors a reason to come back' : meta.journeyHeading}</h2>
               <ul>
                 {bullets.map((bullet, index) => (
@@ -351,30 +346,25 @@ export default async function LandingPreviewPage({ params, searchParams }: PageP
         <section className={styles.previewTemplateBlock} data-preview-section="group-planner-reassurance">
           <div className={styles.locationGrid}>
             <article className={`${styles.proofCard} ${styles.leadCard}`}>
-              <span>Planner promise</span>
               <h2>{eventType}</h2>
               <p>{plannerReassurance}</p>
             </article>
             <article className={styles.proofCard}>
-              <span>Group size</span>
               <h3>Built for the crew</h3>
               <p>{groupSize}</p>
             </article>
             <article className={styles.proofCard}>
-              <span>Logistics</span>
               <h3>Make planning feel handled</h3>
               <p>{logisticsNote}</p>
             </article>
           </div>
           <div className={styles.sectionHeader}>
-            <span className={styles.templateBadge}>Group confidence</span>
             <h2>{meta.headline}</h2>
             <p>{strategy.proofAngle || plannerReassurance}</p>
           </div>
           <div className={styles.proofGrid}>
             {proofItems.map((bullet, index) => (
               <article className={styles.proofCard} key={`${bullet}-${index}`}>
-                <span>Reason {String(index + 1).padStart(2, '0')}</span>
                 <h3>{bullet}</h3>
               </article>
             ))}

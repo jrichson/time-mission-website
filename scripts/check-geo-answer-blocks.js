@@ -56,6 +56,23 @@ const activeBlocks = {
   ...(geo.blocks || {}),
   ...(geo.profiles?.[profile.id] || {}),
 };
+
+// The US Locations block is generated from location status (src/lib/locations-answer.mjs), so the
+// expected text is rebuilt here from the same data instead of read from the catalog.
+const generatedKeys = new Set();
+if (activeBlocks.locations && activeBlocks.locations.generated === true) {
+  const { buildLocationsAnswer, locationsAnswerLists } = require('../src/lib/locations-answer.mjs');
+  const locationsDoc = loadJson('data/locations.json');
+  const locations = Array.isArray(locationsDoc) ? locationsDoc : locationsDoc.locations || [];
+  const lists = locationsAnswerLists(locations);
+  const answer = buildLocationsAnswer(locations);
+  activeBlocks.locations = { ...activeBlocks.locations, ...answer };
+  generatedKeys.add('locations');
+  if (lists.openUs.length === 0) errors.push('locations: generated answer lists no open US venues');
+  for (const name of [...lists.openUs, ...lists.comingSoon]) {
+    if (!answer.text.includes(name)) errors.push(`locations: generated answer is missing ${name}`);
+  }
+}
 const allBlocks = Object.entries(activeBlocks);
 
 for (const key of requiredKeys) {
@@ -76,8 +93,10 @@ for (const [key, block] of allBlocks) {
     continue;
   }
   const words = wordCount(block.text);
-  if (words < 134 || words > 167) {
-    errors.push(`${key}: expected 134-167 words, found ${words}`);
+  // A generated block grows and shrinks with the venue list, so it gets a wider band.
+  const [minWords, maxWords] = generatedKeys.has(key) ? [110, 200] : [134, 167];
+  if (words < minWords || words > maxWords) {
+    errors.push(`${key}: expected ${minWords}-${maxWords} words, found ${words}`);
   }
 }
 

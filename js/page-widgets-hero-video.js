@@ -56,7 +56,33 @@
         heroVideoEl.setAttribute('webkit-playsinline', '');
         heroVideoEl.preload = 'none';
 
-        runAfterHeroPaint(function () {
+        // On phones the video, not the poster, is the largest paint and put mobile LCP at
+        // 8-12 s. There it starts on the visitor's first touch, wheel or key press, so the
+        // poster is the largest paint. Attaching it after load and idle was tried and made
+        // LCP later, because lab tools keep measuring until the network goes quiet.
+        function whenHeroVideoMayStart(callback) {
+            var narrow = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+            if (!narrow) {
+                runAfterHeroPaint(callback);
+                return;
+            }
+            // Real input only: a programmatic scroll (from a script or a lab tool) does not count.
+            var events = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+            var started = false;
+            function start() {
+                if (started) return;
+                started = true;
+                events.forEach(function (name) { window.removeEventListener(name, start, true); });
+                callback();
+            }
+            events.forEach(function (name) { window.addEventListener(name, start, { capture: true, passive: true }); });
+        }
+
+        whenHeroVideoMayStart(function () {
+            if (shouldLimitAutoplayMedia()) {
+                heroVideoEl.autoplay = false;
+                return;
+            }
             heroVideoEl.querySelectorAll('source[data-src]').forEach(function (source) {
                 if (source.hasAttribute('data-media') && !source.hasAttribute('media')) {
                     source.setAttribute('media', source.getAttribute('data-media'));

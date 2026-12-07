@@ -32,6 +32,8 @@ describe('Cloudflare Pages Functions bundle', () => {
         'functions/api/klaviyo-signup.js',
         'functions/api/social-feed.js',
         'functions/api/leaderboard.js',
+        'functions/api/venue-rating.js',
+        'functions/.well-known/search.js',
       ],
       format: 'esm',
       metafile: true,
@@ -48,6 +50,9 @@ describe('Cloudflare Pages Functions bundle', () => {
         'functions/_shared/klaviyo-forms.mjs',
         'functions/_shared/leaderboard.mjs',
         'functions/_shared/leaderboard-locations.json',
+        'functions/_shared/venue-rating.mjs',
+        'functions/_shared/agent-search.mjs',
+        'functions/_shared/agent-search-semantic.mjs',
       ]),
     );
     expect(Object.keys(result.metafile.inputs).every((input) => input.startsWith('functions/')))

@@ -59,8 +59,9 @@
             <div class="event-page-split">
                 <div class="event-page-split-image reveal">
                     <picture>
-                        <source srcset="/assets/photos/venue/_Time-Mission_0024.jpg" type="image/jpeg">
-                        <img fetchpriority="low" src="/assets/photos/venue/_Time-Mission_0024.jpg" alt="Time Mission venue set up for a private event" width="1400" height="1120" loading="lazy" decoding="async">
+                        <source srcset="/assets/photos/groups/private-event-egyptian-tomb-480.webp 480w, /assets/photos/groups/private-event-egyptian-tomb-800.webp 800w, /assets/photos/groups/private-event-egyptian-tomb-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">
+                        <source srcset="/assets/photos/groups/private-event-egyptian-tomb.jpg" type="image/jpeg">
+                        <img fetchpriority="low" src="/assets/photos/groups/private-event-egyptian-tomb.jpg" alt="Friends searching for hieroglyph clues in the Egyptian Tomb room at Time Mission" width="1600" height="1280" loading="lazy" decoding="async">
                     </picture>
                 </div>
                 <div class="event-page-split-copy reveal">
@@ -116,61 +117,61 @@
             </div>
             <div class="faq-section">
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>What's the minimum headcount for a buyout?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-1">
+                        <span>What's the minimum headcount for a buyout?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-1">
                         <div class="faq-answer-content">Varies by location, but most locations do not require a minimum headcount. Send us your size and we'll confirm what works at your chosen venue.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>How is buyout pricing structured?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-2">
+                        <span>How is buyout pricing structured?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-2">
                         <div class="faq-answer-content">Custom pricing based on venue, date, duration, and headcount. Request a quote and we'll send a detailed proposal.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Can we add custom branding or signage?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-3">
+                        <span>Can we add custom branding or signage?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-3">
                         <div class="faq-answer-content">Yes, most buyouts include options for branded signage, custom welcome experiences, and sometimes mission personalization. Let us know what you have in mind.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Is catering available?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-4">
+                        <span>Is catering available?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-4">
                         <div class="faq-answer-content">Catering and bar options vary by location. Some venues have full in-house packages, others work with outside caterers. We'll walk you through what's available when you book.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>What hours are buyouts available?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-5">
+                        <span>What hours are buyouts available?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-5">
                         <div class="faq-answer-content">Most locations can accommodate buyouts during standard operating hours plus extended or after-hours slots. Extended hours may carry additional cost.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Do you handle AV, entertainment, or activations?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-6">
+                        <span>Do you handle AV, entertainment, or activations?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-6">
                         <div class="faq-answer-content">We can coordinate AV basics in-house and work with outside vendors for larger activations, entertainment, and custom experiences. Let's talk through what the event needs.</div>
                     </div>
                 </div>
@@ -228,8 +229,8 @@
             <p data-i18n="home.newsletter.text">Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
             <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                 <input type="hidden" name="form-name" value="newsletter">
-                <p class="visually-hidden">
-                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field"></label>
+                <p class="visually-hidden" aria-hidden="true">
+                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off"></label>
                 </p>
                 <div class="newsletter-form">
                     <label class="visually-hidden" for="newsletter-given-name" data-i18n="home.newsletter.firstName">First name</label>

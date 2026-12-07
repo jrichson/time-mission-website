@@ -86,26 +86,45 @@ test('US location selector distinguishes upcoming venues and newly opened Eindho
     .evaluateAll((links) => links.map((link) => link.getAttribute('data-tm-location-slug')));
 
   expect([...badgeSlugs].sort()).toEqual(['boston', 'dallas', 'eindhoven', 'nashville', 'scottsdale']);
-  for (const slug of ['boston', 'nashville', 'scottsdale']) {
-    await expect(page.locator(`#locationDropdown a[data-tm-location-slug="${slug}"] .coming-soon-tag`)).toHaveText('Coming Soon');
-  }
-  await expect(page.locator('#locationDropdown a[data-tm-location-slug="dallas"] .coming-soon-tag')).toHaveText('Opening Soon');
+  await expect(page.locator('#locationDropdown a[data-tm-location-slug="dallas"] .coming-soon-tag')).toHaveText('NOW OPEN');
+  await expect(page.locator('#locationDropdown a[data-tm-location-slug="dallas"]')).toHaveClass(/location-open-now/);
   await expect(page.locator('#locationDropdown a[data-tm-location-slug="eindhoven"] .coming-soon-tag')).toHaveText('NOW OPEN');
   await expect(page.locator('#locationDropdown a[data-tm-location-slug="eindhoven"]')).toHaveClass(/location-open-now/);
 });
 
-test('Dallas signup page header uses Ticket Sign-Up when booking is unavailable', async ({ page }) => {
-  await page.addInitScript(catalog => {
-    const dallas = catalog.locations.find(location => location.id === 'dallas');
-    Object.assign(dallas, { status: 'coming-soon', bookingUrl: '', rollerCheckoutUrl: '' });
-    window.TM_DATA = catalog;
-  }, require('../../dist/data/locations.json'));
-  await page.goto('/dallas/signup');
+test('Dallas offers booking without the retired free-ticket signup', async ({ page }) => {
+  await page.goto('/dallas');
   await page.evaluate(async () => { await window.TM.ready; });
 
   const cta = page.locator('.nav .btn-tickets').first();
-  await expect(cta).toHaveAttribute('href', '/dallas/signup');
-  await expect(cta).toContainText('Ticket Sign-Up');
+  await expect(cta).toHaveAttribute('data-tm-roller-checkout', /^https:\/\/book\.dallas\.timemission\.com\/TimeMissiondallas\//);
+  await expect(page.locator('a[href*="/dallas/signup"]')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText('Ticket Sign-Up');
+  await expect(cta).toContainText('Book Now');
+});
+
+test('Dallas ?book=1 opens the book.dallas checkout on the page', async ({ page }) => {
+  await page.route('https://cdn.rollerdigital.com/scripts/widget/checkout_iframe.js', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: 'window.RollerCheckout = { show: function () { window.__rollerShown = true; } };',
+  }));
+  await page.goto('/dallas?book=1');
+  await page.waitForFunction(() => window.__rollerShown === true);
+  await expect(page).toHaveURL(/\/dallas$/);
+  await expect(page.locator('script#roller-checkout')).toHaveAttribute(
+    'data-checkout',
+    'https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products',
+  );
+});
+
+test('Nashville header books on Roller while the page keeps the free-ticket sign-up', async ({ page }) => {
+  await page.goto('/nashville');
+  await page.evaluate(async () => { await window.TM.ready; });
+
+  const cta = page.locator('.nav .btn-tickets').first();
+  await expect(cta).toHaveAttribute('data-tm-roller-checkout', /book\.nashville\.timemission\.com\/timemissionnashville\//);
+  await expect(cta).toContainText('Book Now');
+  await expect(page.locator('main a[href*="/nashville/signup"]').first()).toBeVisible();
 });
 
 test('Scottsdale is coming soon and location lists mark upcoming venues', async ({ page }) => {
@@ -165,11 +184,11 @@ test('Edison has a local location page whose action links lead to Supercharged N
 
   await edison.click();
   await expect(page).toHaveURL(/\/edison\?utm_source=paid&utm_campaign=edison$/);
-  await expect(page).toHaveTitle('Time Mission Edison, NJ – 25+ Interactive Mission Rooms');
+  await expect(page).toHaveTitle('Time Mission Edison, NJ at Supercharged – 25+ Mission Rooms');
   await expect(page.locator('.ticker-bar')).toHaveCount(0);
   await expect(page.locator('.hero .btn-location-book')).toHaveAttribute(
     'href',
-    'https://www.superchargednj.com/book-time-mission/',
+    'https://www.superchargednj.com/book-time-mission/?utm_source=paid&utm_campaign=edison',
   );
   await expect(page.locator('.final-cta .btn-location-book')).toHaveAttribute(
     'href',
@@ -198,6 +217,20 @@ test('US locations omit tickers after runtime initialization and schedule refres
     await expect(page.locator('.ticker-bar')).toHaveCount(0);
     await expect(page.locator('#nav')).toHaveClass(/nav--no-ticker/);
   }
+});
+
+test('Dallas pages show the now-open ticker on the US site', async ({ page }) => {
+  for (const path of ['/dallas', '/dallas/creators', '/dallas/educators']) {
+    await page.goto(path);
+    await page.evaluate(async () => {
+      await window.TM.ready;
+      window.TMTickerSchedule?.refresh(new Date('2026-11-05T00:00:00Z'));
+    });
+    await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('DALLAS NOW OPEN');
+    await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
+  }
+  await page.goto('/es/dallas');
+  await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('DALLAS YA ESTÁ ABIERTO');
 });
 
 test('desktop location selector hands Brussels off to the EU site', async ({ page, isMobile }) => {
@@ -339,7 +372,7 @@ test('Philadelphia is now open across its banner, selector, and booking experien
   const checkoutUrl = 'https://book.philadelphia.timemission.com/timemissionphiladelphiapa/onlinecheckout/en-us/home';
   const philadelphiaMenuLink = page.locator('#locationDropdown a[data-tm-location-slug="philadelphia"]').first();
 
-  await expect(page).toHaveTitle('Time Mission Philadelphia, PA – 25+ Interactive Mission Rooms');
+  await expect(page).toHaveTitle('Time Mission Philadelphia, PA in Center City – 25+ Mission Rooms');
   await expect(page.locator('.tm-closure-strip')).toHaveCount(0);
   await expect(page.locator('#temporaryClosureModal')).toHaveCount(0);
   await expect(page.locator('.ticker-bar')).toHaveCount(0);
@@ -395,8 +428,14 @@ test('location pages render footer contact details with accordion hours', async 
   await expect(hours).not.toHaveAttribute('open', '');
   await hours.locator('.footer-loc-hours-summary').click();
   await expect(hours).toHaveAttribute('open', '');
-  await expect(hours.locator('.footer-hours-row')).toHaveCount(7);
-  await expect(hours.locator('.footer-hours-row').first()).toContainText('Monday');
+  // Upcoming holiday rows (if any) sit above the seven weekday rows.
+  const rows = hours.locator('.footer-hours-row');
+  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const count = await rows.count();
+  expect(count).toBeGreaterThanOrEqual(7);
+  for (const [index, day] of weekdays.entries()) {
+    await expect(rows.nth(count - 7 + index)).toContainText(day);
+  }
 });
 
 test('Houston location page renders launch footer contact hours from location data', async ({ page }) => {

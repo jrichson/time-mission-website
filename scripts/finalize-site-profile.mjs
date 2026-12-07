@@ -18,7 +18,16 @@ import {
   locationForCanonicalPath,
 } from './lib/regional-html-routes.mjs';
 import pageI18n from '../src/data/site/page-i18n.json' with { type: 'json' };
-import { localizePageCopy } from './lib/page-i18n.mjs';
+import {
+  effectivePageTranslation,
+  localizePageCopy,
+  normalizePageCopy,
+  pageTranslationsFor,
+  preservedSourceTermsFor,
+} from './lib/page-i18n.mjs';
+import { localizeHoursCopy } from './lib/hours-copy.mjs';
+import { factTranslations, localizeFactCopy } from './lib/local-facts.mjs';
+import { groupPageTranslations, readLocalGroupPages } from './lib/local-group-pages.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
@@ -27,6 +36,59 @@ const routesDocument = JSON.parse(fs.readFileSync(path.join(root, 'src/data/rout
 const locationsDocument = JSON.parse(fs.readFileSync(path.join(root, 'data/locations.json'), 'utf8'));
 const i18n = JSON.parse(fs.readFileSync(path.join(root, 'src/data/site/i18n.json'), 'utf8'));
 const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
+// Hours copy (from the CMS) with no translation, by locale; reported after the build.
+const untranslatedHoursCopy = new Map();
+const untranslatedFactCopy = new Map();
+
+// Local facts come from the CMS through public/data/locations.json, written at the
+// start of the build. Labels, questions and translated facts for each locale.
+function mergedLocations() {
+  const merged = path.join(root, 'public', 'data', 'locations.json');
+  try {
+    const document = JSON.parse(fs.readFileSync(merged, 'utf8'));
+    return Array.isArray(document.locations) ? document.locations : locations;
+  } catch {
+    return locations;
+  }
+}
+const factLocations = mergedLocations();
+const factMaps = new Map();
+// Local group pages: the CMS text and the labels around it, from the file written
+// at the start of the build. Merged into the same map as the local facts.
+const groupPageEntries = readLocalGroupPages();
+function factMapFor(locale) {
+  if (!factMaps.has(locale)) {
+    factMaps.set(
+      locale,
+      new Map([
+        ...factTranslations(factLocations, locale).map,
+        ...groupPageTranslations(groupPageEntries, factLocations, locale).map,
+      ]),
+    );
+  }
+  return factMaps.get(locale);
+}
+
+/**
+ * Facts and local group page text: the CMS translation, otherwise the page
+ * translation catalog for this route. The structured data uses the same order
+ * (localizeStructuredData), so the FAQ markup always says what the page shows.
+ */
+function factLookupFor(locale, canonicalPath) {
+  const facts = factMapFor(locale);
+  const context = { canonicalPath, profileId: profile.id };
+  const translations = pageTranslationsFor(pageI18n, locale, context);
+  const preservedSourceTerms = preservedSourceTermsFor(pageI18n, locale, context);
+  return {
+    size: facts.size + 1,
+    get(source) {
+      const fromFacts = facts.get(source);
+      if (fromFacts) return fromFacts;
+      const translated = effectivePageTranslation(translations, preservedSourceTerms, source);
+      return typeof translated === 'string' && translated.trim() ? translated : undefined;
+    },
+  };
+}
 
 function htmlEscape(value) {
   return String(value)
@@ -118,9 +180,35 @@ function prefixInternalLinks(html, locale) {
   });
 }
 
-function localizeStructuredData(html, locale) {
+// FAQ markup has to say what the localized page shows, so questions and answers go
+// through the same page translations as the visible FAQ block.
+const TRANSLATED_FAQ_FIELDS = { Question: 'name', Answer: 'text' };
+
+function localizeStructuredData(html, locale, canonicalPath) {
   if (locale === profile.defaultLocale) return html;
   const excluded = /^(?:assets|css|data|fonts|js)(?:\/|$)/;
+  const context = { canonicalPath, profileId: profile.id };
+  const translations = pageTranslationsFor(pageI18n, locale, context);
+  const preservedSourceTerms = preservedSourceTermsFor(pageI18n, locale, context);
+  const facts = factMapFor(locale);
+  // A venue group page can answer one question with two facts side by side; the page
+  // translates each, so the markup does too.
+  const factsLongestFirst = [...facts.entries()].sort(([a], [b]) => b.length - a.length);
+  const fromFactParts = (text) => {
+    let out = text;
+    for (const [english, translated] of factsLongestFirst) {
+      if (english.length > 20 && out.includes(english)) out = out.split(english).join(translated);
+    }
+    return out !== text ? out : null;
+  };
+  const translate = (value) => {
+    const normalized = normalizePageCopy(value);
+    const fromFacts = facts.get(normalized);
+    if (fromFacts) return fromFacts;
+    const translated = effectivePageTranslation(translations, preservedSourceTerms, normalized);
+    if (typeof translated === 'string' && translated.trim()) return translated;
+    return fromFactParts(normalized) ?? value;
+  };
 
   function localizeValue(value) {
     if (Array.isArray(value)) return value.map(localizeValue);
@@ -129,6 +217,8 @@ function localizeStructuredData(html, locale) {
         Object.entries(value).map(([key, child]) => [key, localizeValue(child)]),
       );
       if (localized['@type'] === 'WebSite') localized.inLanguage = locale;
+      const faqField = TRANSLATED_FAQ_FIELDS[localized['@type']];
+      if (faqField && typeof localized[faqField] === 'string') localized[faqField] = translate(localized[faqField]);
       return localized;
     }
     if (typeof value !== 'string' || !value.startsWith(profile.origin)) return value;
@@ -184,11 +274,22 @@ function localizeHtml(source, route, locale) {
     .replace(/(<meta property="og:url" content=")[^"]*(">)/i, `$1${canonicalUrl}$2`);
 
   html = replaceTranslatedElements(html, translations);
+  if (!untranslatedHoursCopy.has(locale)) untranslatedHoursCopy.set(locale, new Set());
+  html = localizeHoursCopy(
+    html,
+    locale,
+    pageTranslationsFor(pageI18n, locale, { canonicalPath: route.canonicalPath, profileId: profile.id }),
+    untranslatedHoursCopy.get(locale),
+  );
+  if (locale !== profile.defaultLocale) {
+    if (!untranslatedFactCopy.has(locale)) untranslatedFactCopy.set(locale, new Set());
+    html = localizeFactCopy(html, factLookupFor(locale, route.canonicalPath), untranslatedFactCopy.get(locale));
+  }
   html = localizePageCopy(html, locale, pageI18n, {
     canonicalPath: route.canonicalPath,
     profileId: profile.id,
   });
-  html = localizeStructuredData(html, locale);
+  html = localizeStructuredData(html, locale, route.canonicalPath);
   html = prefixInternalLinks(html, locale);
   return html;
 }
@@ -219,6 +320,28 @@ function writeLocalizedRoutes() {
       fs.mkdirSync(path.dirname(destination), { recursive: true });
       fs.writeFileSync(destination, localizeHtml(source, route, locale), 'utf8');
     }
+  }
+  reportUntranslatedHoursCopy();
+  reportUntranslatedFactCopy();
+}
+
+function reportUntranslatedFactCopy() {
+  for (const [locale, values] of untranslatedFactCopy) {
+    if (!values.size) continue;
+    console.warn(
+      `[local-facts] ${locale}: ${values.size} local fact or group page text(s) have no translation in the CMS and show in English: `
+      + [...values].map((value) => JSON.stringify(value)).join(', '),
+    );
+  }
+}
+
+function reportUntranslatedHoursCopy() {
+  for (const [locale, values] of untranslatedHoursCopy) {
+    if (!values.size) continue;
+    console.warn(
+      `[hours-copy] ${locale}: ${values.size} venue hours string(s) have no translation and show in English: `
+      + [...values].map((value) => JSON.stringify(value)).join(', '),
+    );
   }
 }
 
@@ -296,18 +419,23 @@ function writeProfileRedirects() {
   const counterpartProfile = resolveSiteProfile({ TM_SITE_PROFILE: profile.id === 'eu' ? 'us' : 'eu' });
   for (const [canonicalPath, counterpartUrl] of externalRoutes) {
     const target = counterpartUrl || `${profile.counterpartOrigin}${canonicalPath}`;
-    regionalRedirects.push(
-      `${canonicalPath} ${target} 301`,
-    );
-    for (const locale of profile.locales) {
+    // Pages matches redirect sources exactly, so `/antwerp/` would otherwise 404
+    // on the US site instead of following `/antwerp` to the EU site.
+    const pushRegional = (source, destination) => {
+      regionalRedirects.push(`${source} ${destination} 301`);
+      if (source !== '/') regionalRedirects.push(`${source}/ ${destination} 301`);
+    };
+    pushRegional(canonicalPath, target);
+    // Include counterpart-only locales too (e.g. /nl/eindhoven arriving on the
+    // US site), so those land on the localized counterpart page instead of a 404.
+    const redirectLocales = new Set([...profile.locales, ...counterpartProfile.locales]);
+    for (const locale of redirectLocales) {
       if (locale === profile.defaultLocale) continue;
       const localizedTarget = new URL(target);
       if (localizedTarget.origin === profile.counterpartOrigin && counterpartProfile.locales.includes(locale)) {
         localizedTarget.pathname = localizedPath(localizedTarget.pathname, locale, counterpartProfile);
       }
-      regionalRedirects.push(
-        `/${locale}${canonicalPath} ${localizedTarget.toString()} 301`,
-      );
+      pushRegional(`/${locale}${canonicalPath}`, localizedTarget.toString());
     }
   }
   const aliases = [
@@ -355,6 +483,9 @@ function writeProfileMarker() {
       : null,
     // Set by scripts/release.mjs so post-deploy checks can confirm what is live.
     commit: String(process.env.TM_RELEASE_COMMIT || '').trim() || null,
+    // Set by scripts/build-site-output.mjs when the build reads CMS content. The
+    // CMS treats changes saved after this time as not live yet.
+    contentAsOf: String(process.env.TM_CONTENT_AS_OF || '').trim() || null,
   }, null, 2)}\n`);
 }
 

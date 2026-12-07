@@ -2,29 +2,30 @@
         <div class="filter-section">
             <h1 class="missions-title">The Missions <span class="missions-count">30</span></h1>
             <div class="filter-tabs">
-                <button class="filter-tab active" data-filter="all">
+                <button type="button" class="filter-tab active" aria-pressed="true" data-filter="all">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
                     All Missions <span class="filter-count">30</span>
                 </button>
-                <button class="filter-tab" data-filter="physical">
+                <button type="button" aria-pressed="false" class="filter-tab" data-filter="physical">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6.5 6v12M17.5 6v12M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
                     Physical <span class="filter-count">9</span>
                 </button>
-                <button class="filter-tab" data-filter="mental">
+                <button type="button" aria-pressed="false" class="filter-tab" data-filter="mental">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M12 5v13"/></svg>
                     Mental <span class="filter-count">12</span>
                 </button>
-                <button class="filter-tab" data-filter="skill">
+                <button type="button" aria-pressed="false" class="filter-tab" data-filter="skill">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
                     Skill <span class="filter-count">13</span>
                 </button>
-                <button class="filter-tab" data-filter="speed">
+                <button type="button" class="filter-tab" aria-pressed="false" data-filter="speed">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                     Speed <span class="filter-count">4</span>
                 </button>
             </div>
         </div>
         <p class="mission-availability-note">Mission availability varies by location. Check your chosen location for its current lineup.</p>
+        <p class="visually-hidden" role="status" id="mission-filter-status"></p>
         <div class="portals-grid">
             <article class="portal-card portal-card--feature reveal" data-mission-id="1013" data-category="mental speed">
                 <picture><source srcset="/assets/photos/experiences/Time-Mission_Glitch-Matrix-480.webp 480w, /assets/photos/experiences/Time-Mission_Glitch-Matrix-800.webp 800w, /assets/photos/experiences/Time-Mission_Glitch-Matrix-1200.webp 1200w, /assets/photos/experiences/Time-Mission_Glitch-Matrix.webp 1920w" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" type="image/webp"><img src="/assets/photos/experiences/Time-Mission_Glitch-Matrix.jpg" alt="Glitch Matrix" width="1920" height="1280" loading="eager" fetchpriority="high" decoding="async"></picture>
@@ -583,8 +584,8 @@
             <p>Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
             <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                 <input type="hidden" name="form-name" value="newsletter">
-                <p class="visually-hidden">
-                    <label>Do not fill this out if you are human: <input name="bot-field"></label>
+                <p class="visually-hidden" aria-hidden="true">
+                    <label>Do not fill this out if you are human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
                 </p>
                 <div class="newsletter-form">
                     <label class="visually-hidden" for="missions-newsletter-given-name">First name</label>

@@ -9,6 +9,7 @@ const {
 } = require('./lib/rendered-page-contract');
 const {
   isInternalLocation,
+  localizedOutputFile,
   routeServesProfile,
   resolveSiteProfile,
 } = require('../config/site-profiles.mjs');
@@ -80,6 +81,51 @@ function assertGeoMatches(outFile, label, emitted, sourceGeo) {
   }
 }
 
+const { decodeFaqText: decodeText, visibleFaqEntries } = require('./lib/visible-faq.mjs');
+
+/**
+ * FAQPage is for AI engines (Google shows no FAQ rich result for this kind of site), so the
+ * one rule that matters is that it says exactly what the page shows, in every language.
+ */
+function assertFaqMatchesPage(outFile, html, graph) {
+  const faqPages = findNodesByType(graph, 'FAQPage');
+  if (faqPages.length !== 1) {
+    errors.push(`${outFile}: expected one FAQPage, found ${faqPages.length}`);
+    return;
+  }
+  const visible = visibleFaqEntries(html);
+  const marked = (faqPages[0].mainEntity || []).map((question) => ({
+    q: decodeText(question.name),
+    a: decodeText(question.acceptedAnswer?.text),
+  }));
+  if (visible.length === 0) errors.push(`${outFile}: FAQPage on a page with no visible questions`);
+  if (marked.length !== visible.length) {
+    errors.push(`${outFile}: FAQPage has ${marked.length} questions, the page shows ${visible.length}`);
+    return;
+  }
+  marked.forEach((entry, index) => {
+    if (entry.q !== visible[index].q) errors.push(`${outFile}: FAQPage question ${index + 1} differs from the page: ${JSON.stringify(entry.q)}`);
+    if (entry.a !== visible[index].a) errors.push(`${outFile}: FAQPage answer ${index + 1} differs from the page`);
+  });
+}
+
+function localizedGraphs(route) {
+  if (!profile.localizedRoutes) return [];
+  return profile.locales
+    .filter((locale) => locale !== profile.defaultLocale)
+    .map((locale) => {
+      const file = localizedOutputFile(route, locale, profile);
+      const filePath = path.join(distDir, ...file.split('/'));
+      if (!fs.existsSync(filePath)) return null;
+      const html = fs.readFileSync(filePath, 'utf8');
+      const block = extractLdScripts(html).find((b) => b.includes('"@graph"'));
+      return block ? { file, html, graph: JSON.parse(block) } : null;
+    })
+    .filter(Boolean);
+}
+
+let checkedFaqPages = 0;
+
 const schemaRoutes = routesData.routes.filter((route) => {
   if (!SCHEMA_CHECK_OUTPUT_FILES.has(route.outputFile.replace(/^\//, ''))) return false;
   const location = (locationsDoc.locations || []).find(({ slug, id }) => {
@@ -90,6 +136,15 @@ const schemaRoutes = routesData.routes.filter((route) => {
   if (!routeServesProfile(route, profile)) return false;
   return !location || isInternalLocation(location, profile);
 });
+
+// Venue group pages are built from public/data/local-group-pages.json, not routes.json.
+const { readLocalGroupPages } = require('./lib/local-group-pages.mjs');
+for (const entry of readLocalGroupPages()) {
+  const outputFile = `${String(entry.path).replace(/^\//, '')}.html`;
+  if (fs.existsSync(path.join(distDir, outputFile))) {
+    schemaRoutes.push({ canonicalPath: entry.path, outputFile, localGroupPage: true });
+  }
+}
 
 for (const route of schemaRoutes) {
   const cp = route.canonicalPath;
@@ -148,8 +203,18 @@ for (const route of schemaRoutes) {
     assertProfileUrl(outFile, 'VideoObject @id', video['@id']);
   }
 
-  if (has('FAQPage')) {
-    errors.push(`${outFile}: FAQPage schema is intentionally disabled for current Google rich-result eligibility`);
+  // FAQPage belongs on /faq and on venue pages whose FAQ block is rendered from data.
+  const pageLocation = (locationsDoc.locations || []).find((l) => cp === `/${l.slug}`);
+  // Venue group pages (/<venue>/groups...) list the questions they show, with local answers, as FAQPage too.
+  const localGroupPage = route.localGroupPage === true;
+  const faqRequired =
+    cp === '/faq' || (localGroupPage && html.includes('class="faq-answer-content"')) || (pageLocation?.region === 'us' && html.includes('class="mini-faq-q"'));
+  if (has('FAQPage') && cp !== '/faq' && !pageLocation && !localGroupPage) {
+    errors.push(`${outFile}: FAQPage is only expected on /faq, venue pages and local group pages`);
+  } else if (has('FAQPage') || faqRequired) {
+    assertFaqMatchesPage(outFile, html, graph);
+    for (const localized of localizedGraphs(route)) assertFaqMatchesPage(localized.file, localized.html, localized.graph);
+    checkedFaqPages += 1;
   }
 
   if (cp === '/' || cp === '/about') {
@@ -192,8 +257,8 @@ for (const route of schemaRoutes) {
 
   /**
    * Group event landing pages (/groups/<type>) carry Service schema on top
-   * of Organization + BreadcrumbList. Visible FAQs stay on-page, but FAQPage
-   * JSON-LD is intentionally omitted because Google restricts FAQ rich results.
+   * of Organization + BreadcrumbList. Their visible FAQs carry no FAQPage
+   * markup; only /faq and venue pages do.
    */
   const GROUP_EVENT_PATHS = new Set([
     '/groups/birthdays',
@@ -280,6 +345,14 @@ for (const route of schemaRoutes) {
         errors.push(`${outFile}: hasMap should match mapUrl for ${slugFromCp}`);
       }
       assertGeoMatches(outFile, slugFromCp, b.geo, sourceLoc?.geo);
+      const expectedSameAs = sourceLoc?.googleMapsUrl ? [sourceLoc.googleMapsUrl] : undefined;
+      if (JSON.stringify(b.sameAs) !== JSON.stringify(expectedSameAs)) {
+        errors.push(`${outFile}: sameAs should be the venue's Google profile link and nothing else for ${slugFromCp}`);
+      }
+      const expectedContainer = sourceLoc?.containedIn ?? sourceLoc?.localFacts?.containedIn;
+      if (b.containedInPlace?.name !== expectedContainer) {
+        errors.push(`${outFile}: containedInPlace should name ${expectedContainer ?? 'nothing'} for ${slugFromCp}`);
+      }
       if (b.parentOrganization?.['@id'] !== orgSeed['@id']) {
         errors.push(`${outFile}: parentOrganization should point to Organization for ${slugFromCp}`);
       }
@@ -355,5 +428,5 @@ if (errors.length) {
 }
 
 console.log(
-  `Schema output check passed for ${schemaRoutes.length} Astro-rendered routes and ${checkedArticleRoutes} article routes.`,
+  `Schema output check passed for ${schemaRoutes.length} Astro-rendered routes, ${checkedArticleRoutes} article routes and ${checkedFaqPages} FAQ pages.`,
 );

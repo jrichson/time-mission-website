@@ -98,6 +98,29 @@ function isDynamicLandingSitemapLoc(loc, contract) {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
 }
 
+// Venue group pages come from the CMS at build time (public/data/local-group-pages.json);
+// only those that are their own page for Google are in the sitemap.
+function isLocalGroupSitemapLoc(loc, contract) {
+  const pathname = localizedSitemapPathname(loc, contract);
+  if (!pathname) return false;
+  return localGroupPagePaths().has(pathname);
+}
+
+let cachedLocalGroupPaths = null;
+function localGroupPagePaths() {
+  if (cachedLocalGroupPaths) return cachedLocalGroupPaths;
+  try {
+    const file = path.join(__dirname, '..', '..', 'public', 'data', 'local-group-pages.json');
+    const pages = JSON.parse(fs.readFileSync(file, 'utf8')).pages || [];
+    cachedLocalGroupPaths = new Set(
+      pages.filter((entry) => entry.indexable === true).map((entry) => String(entry.path || '')).filter(Boolean),
+    );
+  } catch {
+    cachedLocalGroupPaths = new Set();
+  }
+  return cachedLocalGroupPaths;
+}
+
 function isDynamicBlogSitemapLoc(loc, contract) {
   const pathname = localizedSitemapPathname(loc, contract);
   if (!pathname) return false;
@@ -164,6 +187,7 @@ function verifySitemapLocs(locs, contract, options = {}) {
       !contract.sitemapUrlSet.has(loc)
       && !isDynamicLandingSitemapLoc(loc, contract)
       && !isDynamicBlogSitemapLoc(loc, contract)
+      && !isLocalGroupSitemapLoc(loc, contract)
     ) {
       errors.push(`Unexpected sitemap URL: ${loc}`);
     }

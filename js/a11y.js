@@ -40,11 +40,29 @@
             'input:not([disabled])',
             'select:not([disabled])',
             'textarea:not([disabled])',
-            '[tabindex]:not([tabindex="-1"])'
+            '[tabindex]:not([tabindex="-1"])',
+            'iframe'
         ].join(','))).filter(function (element) {
-            return element.offsetParent !== null;
+            return element.tabIndex >= 0 && element.getClientRects().length > 0
+                && getComputedStyle(element).visibility === 'visible' && !element.closest('[inert]');
         });
     }
+
+    function inertOutside(dialog) {
+        var background = [];
+        for (var region = dialog; region !== document.body; region = region.parentElement) {
+            Array.from(region.parentElement.children).forEach(function (sibling) {
+                if (sibling === region || sibling.inert || sibling.id === 'ticketOverlay') return;
+                sibling.inert = true;
+                background.push(sibling);
+            });
+        }
+        return function () {
+            background.forEach(function (sibling) { sibling.inert = false; });
+        };
+    }
+
+    window.TMA11y = { inertOutside: inertOutside };
 
     function trapFocus(container, isOpen) {
         if (container.getAttribute('data-tm-focus-trap') === 'true') return;
@@ -103,6 +121,47 @@
         });
     }
 
+    function limitAutomaticMotion() {
+        var motionDuration = 4000;
+        var preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var video = document.querySelector('#heroVideo, video[data-background-video]');
+
+        function stopPageMotion() {
+            document.documentElement.classList.add('motion-paused');
+        }
+
+        function stopVideo() {
+            if (!video) return;
+            video.autoplay = false;
+            video.pause();
+        }
+
+        preference.addEventListener('change', function () {
+            if (preference.matches) {
+                stopPageMotion();
+                stopVideo();
+            }
+        });
+
+        if (preference.matches) {
+            stopPageMotion();
+            stopVideo();
+            return;
+        }
+
+        window.setTimeout(stopPageMotion, motionDuration);
+        if (!video) return;
+        // Mobile video can start after the first gesture, so time it from playback.
+        if (video.paused) {
+            video.addEventListener('playing', function () {
+                window.setTimeout(stopVideo, motionDuration);
+            }, { once: true });
+        } else {
+            window.setTimeout(stopVideo, motionDuration);
+        }
+        if (video.hasAttribute('data-background-video')) video.play().catch(function () {});
+    }
+
     function init() {
         ensureSkipLink();
         enhanceLocationDialog();
@@ -111,8 +170,10 @@
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', limitAutomaticMotion, { once: true });
     } else {
         init();
+        limitAutomaticMotion();
     }
     document.addEventListener('tm:language-changed', init);
     if (window.TMI18n && window.TMI18n.ready && typeof window.TMI18n.ready.then === 'function') {

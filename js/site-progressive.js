@@ -21,6 +21,6 @@
 
 document.querySelectorAll('.footer-location-toggle').forEach(function (btn) {
     btn.addEventListener('click', function () {
-        btn.parentElement.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(btn.parentElement.classList.toggle('open')));
     });
 });

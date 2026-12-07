@@ -10,6 +10,7 @@ function element(document, attrs = {}) {
     return enabled;
   };
   node.focus = () => { document.activeElement = node; };
+  node.closest = () => null;
   node.querySelector = () => null;
   node.querySelectorAll = () => [];
   node.contains = (target) => target === node || node.children.includes(target);
@@ -42,7 +43,8 @@ function shell({ selected = null, geolocation = true, savedPosition = true, toda
   ];
   const { context, window, document } = createBrowserContext({
     isSecureContext: true,
-    matchMedia: () => ({ matches: true }),
+    matchMedia: () => ({ matches: true, addEventListener() {} }),
+    TMA11y: { inertOutside: () => () => {} },
     navigator: { geolocation: geolocation ? { getCurrentPosition(success, failure, options) { request = { success, failure, options }; } } : undefined },
     TM: { current: selected, locations: venues, get: (slug) => venues.find((venue) => venue.slug === slug), select: (...args) => selections.push(args), getTodayHours: () => todayHours },
   });

@@ -23,6 +23,25 @@
     max-width: 40rem;
 }
 
+.tm-signup-embed__header {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.tm-signup-embed__title {
+    margin: 0 0 0.5rem;
+    font-family: var(--display);
+    font-size: clamp(1.75rem, 6vw, 2.75rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: var(--white);
+}
+
+.tm-signup-embed__intro {
+    margin: 0;
+    color: var(--gray);
+}
+
 .tm-promo-landing {
     padding-top: var(--promo-page-offset);
     background:
@@ -246,7 +265,7 @@
     border: 1px solid var(--orange);
     border-radius: var(--button-radius-pill);
     background: var(--orange);
-    color: var(--white);
+    color: var(--black);
     font-family: var(--tech);
     font-size: 0.72rem;
     font-weight: 800;
@@ -263,7 +282,7 @@
 .tm-promo-landing__cta:hover {
     border-color: var(--orange-light);
     background: var(--orange-light);
-    color: var(--white);
+    color: var(--black);
     transform: translateY(-2px);
 }
 
@@ -417,7 +436,7 @@
     border: none;
     background: var(--gradient-primary);
     background-origin: border-box;
-    color: var(--white);
+    color: var(--black);
     font-family: var(--tech); font-weight: 600;
     font-size: 0.85rem;
     letter-spacing: 0.08em;

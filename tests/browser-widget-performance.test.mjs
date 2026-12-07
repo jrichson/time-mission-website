@@ -12,6 +12,7 @@ function carousel(mobile) {
     setInterval: vi.fn(() => 1),
     clearInterval: vi.fn(),
     TMPageWidgets: {
+      motionIsPaused: () => false,
       prefersReducedMotion: () => false,
       runWhenVisible(_element, onEnter, onExit) { enter = onEnter; exit = onExit; },
     },

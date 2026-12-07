@@ -6,7 +6,25 @@ import {
 } from '@payloadcms/richtext-lexical';
 import { markCmsDeployNeeded } from '../lib/cms-deploy-gate.js';
 import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
+import {
+  NEEDS_REVIEW_FIELD,
+  findDocWithoutAccess,
+  isVenueManager,
+  managesAllVenues,
+  notVenueManager,
+  venueManagerCan,
+  venueScopeError,
+  venueWhere,
+} from '../lib/venue-scope.js';
+import {
+  EDITED_BY_FIELD,
+  VERSION_HISTORY,
+  canReadHistory,
+  ensureBaselineVersion,
+  stampEditor,
+} from '../lib/change-tracking.js';
 import { DEFAULT_LANDING_HERO_IMAGE, validateOptionalPublicAssetPath } from '../lib/media-library.js';
+import { notifyReviewNeeded } from '../lib/cms-notify.js';
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const reservedBlogSlugs = new Set(LOCATION_DETAIL_OPTIONS.map((option) => option.value));
@@ -17,6 +35,78 @@ function canManageBlogPosts({ req: { user } }) {
   if (!user || user.collection !== 'users') return false;
 
   return isAdminOrEditor(user);
+}
+
+function canOpenBlogPosts({ req }) {
+  return canManageBlogPosts({ req }) || isVenueManager(req.user);
+}
+
+// Venue managers see and edit only posts filed under their venues.
+function readBlogPosts({ req }) {
+  if (canManageBlogPosts({ req })) return true;
+  if (isVenueManager(req.user)) return venueWhere(req.user, 'locationSlug');
+
+  return { published: { equals: true } };
+}
+
+function createBlogPosts({ req }) {
+  return canManageBlogPosts({ req }) || venueManagerCan(req.user, 'blog');
+}
+
+function updateBlogPosts({ req }) {
+  if (canManageBlogPosts({ req })) return true;
+  if (venueManagerCan(req.user, 'blog')) return venueWhere(req.user, 'locationSlug');
+
+  return false;
+}
+
+// Venue managers may delete only their own drafts, never a published post.
+async function deleteBlogPosts({ id, req }) {
+  if (canManageBlogPosts({ req })) return true;
+  if (!venueManagerCan(req.user, 'blog')) return false;
+
+  const venues = venueWhere(req.user, 'locationSlug');
+  if (!venues) return false;
+  if (id == null) return { and: [venues, { published: { not_equals: true } }] };
+
+  const stored = await findDocWithoutAccess(req, 'blog-posts', id);
+  return managesAllVenues(req.user, [stored?.locationSlug]) && stored.published !== true;
+}
+
+// Backstop for every venue manager save: the post must stay on one of their
+// venues, and it is flagged for review so the owner approves it before the
+// change can go live.
+function guardVenueManagerBlogSave({ data, operation, originalDoc, req }) {
+  if (!isVenueManager(req.user)) return data;
+
+  const stored = operation === 'update' ? originalDoc : null;
+  if (stored && !managesAllVenues(req.user, [stored.locationSlug])) {
+    throw venueScopeError('You can only change blog posts for the venues assigned to you.');
+  }
+
+  const locationSlug = data?.locationSlug ?? stored?.locationSlug;
+  if (!managesAllVenues(req.user, [locationSlug])) {
+    throw venueScopeError('Choose one of the venues assigned to you for this post.');
+  }
+
+  // An approved post stays approved, so its live version stays up and deploys
+  // wait for the owner's review (see pendingReviewCount). A new post starts as
+  // an unapproved draft, outside the Press Room.
+  return {
+    ...data,
+    needsReview: true,
+    published: stored ? stored.published === true : false,
+    showInPressRoom: stored ? stored.showInPressRoom === true : false,
+  };
+}
+
+async function guardVenueManagerBlogDelete({ id, req }) {
+  if (!isVenueManager(req.user)) return;
+
+  const stored = await findDocWithoutAccess(req, 'blog-posts', id);
+  if (!managesAllVenues(req.user, [stored?.locationSlug]) || stored.published === true) {
+    throw venueScopeError('You can only delete unpublished drafts for your venues.');
+  }
 }
 
 function validateBlogSlug(val) {
@@ -131,25 +221,28 @@ export const BlogPosts = {
     description:
       'Original Time Mission articles and Press Room shared links that go live after deploy.',
   },
+  versions: VERSION_HISTORY,
   access: {
-    admin: canManageBlogPosts,
-    read: ({ req }) => (canManageBlogPosts({ req }) ? true : { published: { equals: true } }),
-    create: canManageBlogPosts,
-    update: canManageBlogPosts,
-    delete: canManageBlogPosts,
+    readVersions: canReadHistory,
+    admin: canOpenBlogPosts,
+    read: readBlogPosts,
+    create: createBlogPosts,
+    update: updateBlogPosts,
+    delete: deleteBlogPosts,
   },
   fields: [
     {
       name: 'published',
       type: 'checkbox',
       defaultValue: false,
-      label: 'Published in CMS',
+      label: 'Approved',
+      access: { create: notVenueManager, update: notVenueManager },
       admin: {
         position: 'sidebar',
         components: {
           Cell: '/components/AdminListCells.tsx#PublishedStatusCell',
         },
-        description: 'Published in CMS means approved. It is Live after deploy when the static public site rebuilds.',
+        description: 'Approved changes go live at the next deploy, when the public site rebuilds.',
       },
     },
     {
@@ -166,12 +259,15 @@ export const BlogPosts = {
       type: 'checkbox',
       defaultValue: false,
       label: 'Show in Press Room',
+      access: { create: notVenueManager, update: notVenueManager },
       admin: {
         position: 'sidebar',
         description:
           'If on, original articles appear under Press Releases and shared links appear under In the News after deploy.',
       },
     },
+    NEEDS_REVIEW_FIELD,
+    EDITED_BY_FIELD,
     {
       type: 'tabs',
       tabs: [
@@ -346,6 +442,7 @@ export const BlogPosts = {
                   name: 'robots',
                   type: 'select',
                   defaultValue: 'index,follow',
+                  access: { create: notVenueManager, update: notVenueManager },
                   label: 'Search visibility',
                   options: [
                     { label: 'Show in search results', value: 'index,follow' },
@@ -374,9 +471,12 @@ export const BlogPosts = {
     },
   ],
   hooks: {
+    beforeChange: [ensureBaselineVersion('blog-posts'), stampEditor, guardVenueManagerBlogSave],
+    beforeDelete: [guardVenueManagerBlogDelete],
     afterChange: [
       ({ doc, previousDoc, req }) =>
         markCmsDeployNeeded({ action: 'change', collection: 'blog-posts', doc, previousDoc, req }),
+      notifyReviewNeeded('blog-posts'),
     ],
     afterDelete: [
       ({ doc, req }) => markCmsDeployNeeded({ action: 'delete', collection: 'blog-posts', doc, req }),

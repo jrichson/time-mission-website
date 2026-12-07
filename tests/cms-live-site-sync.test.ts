@@ -1,21 +1,33 @@
 import { LEADERBOARD_DESCRIPTION_SNAPSHOT } from '../cms/migration-data/20261106_leaderboard_description_snapshot';
 import { LEADERBOARD_PAGE_SNAPSHOT } from '../cms/migration-data/20261025_leaderboard_page_snapshot';
+import { DALLAS_GROUP_FORM_SNAPSHOT } from '../cms/migration-data/20261104_dallas_group_form_snapshot';
+import { DALLAS_SIGNUP_RETIREMENT_SNAPSHOT } from '../cms/migration-data/20261104_dallas_signup_retirement_snapshot';
 import { EINDHOVEN_DIRECT_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20261010_eindhoven_direct_checkout_snapshot';
 import { EINDHOVEN_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261016_eindhoven_now_open_snapshot';
 import { EDISON_HOURS_SNAPSHOT } from '../cms/migration-data/20261019_edison_hours_snapshot';
-import { BRUSSELS_HOURS_SNAPSHOT } from '../cms/migration-data/20261020_brussels_hours_snapshot';
+import { BRUSSELS_HOURS_SNAPSHOT } from '../cms/migration-data/20261123_brussels_hours_snapshot';
+import { HOLIDAY_HOURS_VA_IL_SNAPSHOT } from '../cms/migration-data/20261126_holiday_hours_va_il_snapshot';
 import { DALLAS_SIGNUP_PAGE_SNAPSHOT } from '../cms/migration-data/20261016_dallas_signup_page_snapshot';
+import { NASHVILLE_SIGNUP_PAGE_SNAPSHOT } from '../cms/migration-data/20261110_nashville_signup_page_snapshot';
+import { MANASSAS_GROUP_PAGES_SNAPSHOT } from '../cms/migration-data/20261113_manassas_group_pages_snapshot';
 import { CREATOR_PAGES_SNAPSHOT } from '../cms/migration-data/20261021_creator_pages_snapshot';
+import { STAFF_SIGNUP_PAGES_SNAPSHOT } from '../cms/migration-data/20261125_staff_signup_pages_snapshot';
 import { HOLIDAY_PARTY_PAGES_SNAPSHOT } from '../cms/migration-data/20261022_holiday_party_pages_snapshot';
 import {
     BRUSSELS_LATE_NIGHT_SPECIAL_PAGE_SNAPSHOT,
     BRUSSELS_LATE_NIGHT_TICKER_SNAPSHOT,
 } from '../cms/migration-data/20261022_brussels_late_night_special_snapshot';
 import { ANTWERP_TICKER_SNAPSHOT } from '../cms/migration-data/20261007_antwerp_ticker_snapshot';
+import { DALLAS_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261113_dallas_now_open_snapshot';
+import { DALLAS_SUITE_210_SNAPSHOT } from '../cms/migration-data/20261130_dallas_suite_210_snapshot';
+import { LOCATION_LANDMARK_TITLES_SNAPSHOT } from '../cms/migration-data/20261201_location_landmark_titles_snapshot';
+import { SHORTER_VENUE_TITLES_SNAPSHOT } from '../cms/migration-data/20261211_shorter_venue_titles_snapshot';
 import { SCOTTSDALE_LOCATION_SNAPSHOT, SCOTTSDALE_PAGE_SNAPSHOT } from '../cms/migration-data/20261001_scottsdale_snapshot';
 import { EINDHOVEN_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20260925_eindhoven_checkout_snapshot';
 import { EDISON_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20260918_edison_now_open_snapshot';
 import { EDISON_BOOKING_SNAPSHOT } from '../cms/migration-data/20260918_edison_booking_snapshot';
+import { NASHVILLE_WAIVER_SNAPSHOT } from '../cms/migration-data/20261212_nashville_waiver_snapshot';
+import { DALLAS_BOOKING_DOMAIN_SNAPSHOT } from '../cms/migration-data/20261213_dallas_booking_domain_snapshot';
 import { NASHVILLE_EDUCATORS_DEADLINE_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_deadline_snapshot';
 import { DALLAS_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_dallas_educators_opening_snapshot';
 import { NASHVILLE_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_opening_snapshot';
@@ -55,6 +67,15 @@ function readJson(relativePath: string): unknown {
     return JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 }
 
+// CMS rows store a closed day's open/close as null; data/locations.json omits them.
+function withoutNullFields(row: Record<string, unknown>) {
+    return Object.fromEntries(Object.entries(row).filter(([, value]) => value != null));
+}
+
+function withoutNullHourFields(hours: Record<string, Record<string, unknown>>) {
+    return Object.fromEntries(Object.entries(hours).map(([day, row]) => [day, withoutNullFields(row)]));
+}
+
 describe('live-site-to-CMS sync snapshot', () => {
     it('captures every CMS-backed location value from the authoritative public source', () => {
         const locationDocument = readJson('data/locations.json') as {
@@ -89,7 +110,7 @@ describe('live-site-to-CMS sync snapshot', () => {
             EU_LOCATION_OPERATIONAL_SNAPSHOT.map((location) => [location.slug, location]),
         );
         const groupFormPatches = new Map(
-            HOUSTON_PHILADELPHIA_JOTFORM_ROUTES_SNAPSHOT.map((location) => [location.slug, {
+            [...HOUSTON_PHILADELPHIA_JOTFORM_ROUTES_SNAPSHOT, DALLAS_GROUP_FORM_SNAPSHOT].map((location) => [location.slug, {
                 groupFormUrls: location.groupFormUrls,
             }]),
         );
@@ -123,6 +144,8 @@ describe('live-site-to-CMS sync snapshot', () => {
                 ? { ...operationalLocation, ticker: ANTWERP_TICKER_SNAPSHOT.ticker }
                 : location.slug === BRUSSELS_LATE_NIGHT_TICKER_SNAPSHOT.slug
                 ? { ...operationalLocation, ticker: BRUSSELS_LATE_NIGHT_TICKER_SNAPSHOT.ticker }
+                : location.slug === DALLAS_NOW_OPEN_SNAPSHOT.slug
+                ? { ...operationalLocation, ticker: DALLAS_NOW_OPEN_SNAPSHOT.ticker }
                 : REMOVED_TICKER_LOCATIONS.some((slug) => slug === location.slug)
                 ? { ...operationalLocation, ticker: '' }
                 : operationalLocation;
@@ -141,15 +164,21 @@ describe('live-site-to-CMS sync snapshot', () => {
                     hours: { ...currentHoursLocation.hours, ...noonHoursPatch },
                 }
                 : currentHoursLocation;
-            const addressCorrectedLocation = location.slug === EINDHOVEN_ADDRESS_CORRECTION_SNAPSHOT.location.slug
+            const holidayHoursLocation = HOLIDAY_HOURS_VA_IL_SNAPSHOT.locations.some((slug) => slug === location.slug)
                 ? {
                     ...currentNoonHoursLocation,
+                    specialHours: HOLIDAY_HOURS_VA_IL_SNAPSHOT.specialHours.map(withoutNullFields),
+                }
+                : currentNoonHoursLocation;
+            const addressCorrectedLocation = location.slug === EINDHOVEN_ADDRESS_CORRECTION_SNAPSHOT.location.slug
+                ? {
+                    ...holidayHoursLocation,
                     address: {
-                        ...currentNoonHoursLocation.address,
+                        ...holidayHoursLocation.address,
                         zip: EINDHOVEN_ADDRESS_CORRECTION_SNAPSHOT.location.zip,
                     },
                 }
-                : currentNoonHoursLocation;
+                : holidayHoursLocation;
             const groupFormPatch = location.slug === EINDHOVEN_GROUP_FORM_SNAPSHOT.slug
                 ? EINDHOVEN_GROUP_FORM_SNAPSHOT
                 : groupFormPatches.get(location.slug);
@@ -160,6 +189,22 @@ describe('live-site-to-CMS sync snapshot', () => {
             if (location.slug === 'philadelphia') {
                 return { ...groupFormLocation, externalLinks: { ...groupFormLocation.externalLinks, giftCardUrl: 'https://book.philadelphia.timemission.com/giftcards/en-us/products' } };
             }
+            if (location.slug === DALLAS_SIGNUP_RETIREMENT_SNAPSHOT.slug) {
+                return {
+                    ...groupFormLocation,
+                    hours: DALLAS_NOW_OPEN_SNAPSHOT.hours,
+                    address: {
+                        ...groupFormLocation.address,
+                        line1: DALLAS_NOW_OPEN_SNAPSHOT.addressLine1,
+                        line2: DALLAS_SUITE_210_SNAPSHOT.addressLine2,
+                    },
+                    externalLinks: {
+                        ...groupFormLocation.externalLinks,
+                        bookingUrl: DALLAS_BOOKING_DOMAIN_SNAPSHOT.bookingUrl,
+                        rollerCheckoutUrl: DALLAS_BOOKING_DOMAIN_SNAPSHOT.rollerCheckoutUrl,
+                    },
+                };
+            }
             if (location.slug === EINDHOVEN_CHECKOUT_SNAPSHOT.slug) {
                 return {
                     ...groupFormLocation,
@@ -169,6 +214,12 @@ describe('live-site-to-CMS sync snapshot', () => {
                         bookingUrl: EINDHOVEN_DIRECT_CHECKOUT_SNAPSHOT.bookingUrl,
                         rollerCheckoutUrl: null,
                     },
+                };
+            }
+            if (location.slug === NASHVILLE_WAIVER_SNAPSHOT.slug) {
+                return {
+                    ...groupFormLocation,
+                    externalLinks: { ...groupFormLocation.externalLinks, waiverUrl: NASHVILLE_WAIVER_SNAPSHOT.waiverUrl },
                 };
             }
             if (location.slug === EDISON_BOOKING_SNAPSHOT.slug) {
@@ -186,7 +237,7 @@ describe('live-site-to-CMS sync snapshot', () => {
             return location.slug === BRUSSELS_OPERATIONAL_DETAILS_SNAPSHOT.slug
                 ? {
                     ...groupFormLocation,
-                    hours: BRUSSELS_HOURS_SNAPSHOT.hours,
+                    hours: withoutNullHourFields(BRUSSELS_HOURS_SNAPSHOT.hours),
                     groupFormUrls: BRUSSELS_OPERATIONAL_DETAILS_SNAPSHOT.groupFormUrls,
                 }
                 : groupFormLocation;
@@ -213,6 +264,7 @@ describe('live-site-to-CMS sync snapshot', () => {
             metaDescription: seo.description,
             robots:
                 routePath === '/404' || routePath === '/contact-thank-you'
+                    || STAFF_SIGNUP_PAGES_SNAPSHOT.some((page) => page.path === routePath)
                     ? 'noindex,follow'
                     : 'index,follow',
             ogImage: seo.ogImage,
@@ -232,8 +284,11 @@ describe('live-site-to-CMS sync snapshot', () => {
                 NASHVILLE_EDUCATORS_DEADLINE_PAGE_SNAPSHOT,
                 DALLAS_EDUCATORS_OPENING_PAGE_SNAPSHOT,
                 DALLAS_SIGNUP_PAGE_SNAPSHOT,
+                NASHVILLE_SIGNUP_PAGE_SNAPSHOT,
                 ...CREATOR_PAGES_SNAPSHOT,
+                ...STAFF_SIGNUP_PAGES_SNAPSHOT,
                 ...HOLIDAY_PARTY_PAGES_SNAPSHOT,
+                ...MANASSAS_GROUP_PAGES_SNAPSHOT,
                 ...BRUSSELS_LATE_NIGHT_SPECIAL_PAGE_SNAPSHOT,
                 ...BRUSSELS_BACK_TO_SCHOOL_PAGE_SNAPSHOT,
                 ...US_SCHOOL_NIGHT_PAGE_SNAPSHOT,
@@ -242,13 +297,22 @@ describe('live-site-to-CMS sync snapshot', () => {
                 ...LOCATION_SEARCH_TITLES_PAGE_SNAPSHOT,
                 LEADERBOARD_PAGE_SNAPSHOT,
                 LEADERBOARD_DESCRIPTION_SNAPSHOT,
+                DALLAS_NOW_OPEN_SNAPSHOT.page,
+                DALLAS_NOW_OPEN_SNAPSHOT.educatorsPage,
             ]
                 .map((page) => [page.path, page]),
         );
         const pressSeoByPath = new Map(PRESS_SEO_SNAPSHOT.map((page) => [page.path, page]));
         const educatorExtensionByPath = new Map(EDUCATORS_DECEMBER_EXTENSION_PAGE_SNAPSHOT.map((page) => [page.path, page]));
+        const landmarkTitleByPath = new Map<string, string>(
+            [...LOCATION_LANDMARK_TITLES_SNAPSHOT, ...SHORTER_VENUE_TITLES_SNAPSHOT].map((page) => [page.path, page.title]),
+        );
         const effectiveSnapshot = expected.map(({ path: routePath }) => {
-            const snapshotPage = pageSnapshotByPath.get(routePath);
+            const basePage = pageSnapshotByPath.get(routePath);
+            const landmarkTitle = landmarkTitleByPath.get(routePath);
+            const snapshotPage = basePage && landmarkTitle
+                ? { ...basePage, title: landmarkTitle, metaTitle: landmarkTitle }
+                : basePage;
             const educatorExtension = educatorExtensionByPath.get(routePath);
             const page = snapshotPage && educatorExtension ? { ...snapshotPage, ...educatorExtension } : snapshotPage;
             const pressSeo = pressSeoByPath.get(routePath);
@@ -323,6 +387,7 @@ describe('live-site-to-CMS sync snapshot', () => {
         expect(migrationIndex).toContain('20260810_090000_houston_philadelphia_jotform_routes');
         expect(migrationIndex).toContain('20260810_170000_houston_philadelphia_roller_routes');
         expect(migrationIndex).toContain('20260901_090000_houston_philadelphia_jotform_reactivation');
+        expect(migrationIndex).toContain('20261104_090000_dallas_group_form');
         expect(migrationIndex).toContain('20260811_210000_houston_back_to_school_pages');
         expect(temporaryRollerMigration).toContain('location.previousGroupFormUrl');
         expect(temporaryRollerMigration).toContain('await writeGroupFormUrls(db, false)');

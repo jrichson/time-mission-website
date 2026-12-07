@@ -71,7 +71,7 @@
 
             // Auto-scroll loop
             function autoScroll() {
-                if (!stepMode && !isHovering && !isDragging && !isTouching) {
+                if (!stepMode && !widgets.motionIsPaused() && !isHovering && !isDragging && !isTouching) {
                     scrollPos += autoScrollSpeed;
                     scrollPos = wrapPos(scrollPos);
                     applyPos();

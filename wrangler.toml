@@ -32,6 +32,10 @@ KLAVIYO_LIST_ID = "VKVyVZ"
 #   2. Add the returned database_id below and uncomment the d1_databases block.
 #   3. npx wrangler d1 migrations apply time-mission-forms --remote
 #
+# Workers AI, used by /.well-known/search to embed agent queries.
+[ai]
+binding = "AI"
+
 [[d1_databases]]
 binding = "FORM_SUBMISSIONS_DB"
 database_name = "time-mission-forms"

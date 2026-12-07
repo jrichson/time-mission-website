@@ -91,8 +91,8 @@ describe('CMS announcement banners', () => {
       { label: 'Keep centered', value: 'static' },
       { label: 'Scroll across the screen', value: 'animated' },
     ]);
-    expect(publishedField?.label).toBe('Published in CMS');
-    expect(publishedField?.admin?.description).toContain('Live after deploy');
+    expect(publishedField?.label).toBe('Approved');
+    expect(publishedField?.admin?.description).toContain('next deploy');
     expect(locationField?.type).toBe('select');
     expect(locationField?.options).toContainEqual({ label: 'Time Mission Philadelphia', value: 'philadelphia' });
     expect(migration).toContain('CREATE TABLE "announcement_banners"');

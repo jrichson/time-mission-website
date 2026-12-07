@@ -70,16 +70,16 @@ describe('CMS landing templates', () => {
     expect(previewRoute).toContain('searchParams: Promise<{ status?: string }>');
     expect(previewRoute).toContain('Draft saved');
     expect(previewRoute).toContain('reviewStatus');
-    expect(previewRoute).toContain('Public path');
-    expect(previewRoute).toContain('Open public URL');
-    expect(previewRoute).toContain('Campaign brief');
-    expect(previewRoute).toContain('Sitemap');
-    expect(previewRoute).toContain('Review warnings');
+    expect(previewRoute).toContain('<span>Address</span>');
+    expect(previewRoute).toContain('Open live page');
+    expect(previewRoute).toContain('Campaign notes');
+    expect(previewRoute).toContain('Search engines');
+    expect(previewRoute).toContain('Preview checks');
     expect(previewRoute).toContain('landingReviewWarningsForDoc');
     expect(previewRoute).toContain('mediaPublicAssetURL');
     expect(previewRoute).toContain('landingCtaForDoc');
     expect(previewRoute).toContain('missing-page-url');
-    expect(previewRoute).toContain('Use a root-relative /assets/... hero image path.');
+    expect(previewRoute).toContain('Use an image path that starts with /assets/.');
     expect(previewRoute).toContain('data-preview-section="paid-social-proof"');
     expect(previewRoute).toContain('data-preview-section="local-venue-signal"');
     expect(previewRoute).toContain('data-preview-section="group-planner-reassurance"');
@@ -99,9 +99,9 @@ describe('CMS landing templates', () => {
       expect(home).toContain(`/landings/new?preset=${preset}`);
     }
 
-    expect(wizard).toContain('Landing launch wizard');
-    expect(wizard).toContain('Mission Control');
-    expect(wizard).toContain('Landing Pages');
+    expect(wizard).toContain('title="New landing page"');
+    expect(wizard).toContain('<CmsTopbar');
+    expect(wizard).toContain("label: 'Landing pages'");
     expect(wizard).toContain("export const dynamic = 'force-dynamic'");
     expect(wizard).toContain('createLandingDraft');
     expect(wizard).toContain("collection: 'landings'");
@@ -117,14 +117,14 @@ describe('CMS landing templates', () => {
     expect(wizard).toContain('proofPointsFromForm');
     expect(wizard).toContain('LANDING_CAMPAIGN_PRESETS');
     expect(wizard).toContain("name=\"preset\"");
-    expect(wizard).toContain('Fast starters');
-    expect(wizard).toContain('Only four fields are required');
-    expect(wizard).toContain('Optional details');
+    expect(wizard).toContain('Pick a starting template');
+    expect(wizard).toContain('Four fields are required');
+    expect(wizard).toContain('More details (optional)');
     expect(wizard).toContain('redirect(`/preview/landings/${created.id}?status=draft-created`)');
     expect(wizard).not.toContain("'missing-proof-points'");
     expect(payloadConfig).toContain("beforeDashboard: ['/components/LandingWizardDashboard.tsx']");
     expect(collection).toContain("beforeList: ['/components/LandingWizardDashboard.tsx']");
-    expect(dashboardCard).toContain('Back to Mission Control');
+    expect(dashboardCard).toContain('Back to CMS home');
     expect(dashboardCard).toContain('Create landing draft');
     expect(dashboardCard).toContain('Review landing drafts');
     expect(dashboardCard).toContain('Use this bridge only for landing-page work.');

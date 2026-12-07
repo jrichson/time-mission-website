@@ -10,6 +10,7 @@ import {
   headerCspProblems,
   newestRailwayDeployment,
   pageTrackingProblems,
+  unreviewedVenues,
 } from '../scripts/lib/release-guard.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -81,6 +82,34 @@ describe('release guard', () => {
     expect(read('package.json')).toContain('"release": "node scripts/release.mjs"');
     expect(read('scripts/inject-csp-hashes.mjs')).toContain("if (siteProfile.id === 'us') fs.copyFileSync(distHeadersPath, rootHeadersPath);");
     const workflow = read('.github/workflows/cms-wrangler-deploy.yml');
-    expect(workflow.match(/TM_RELEASE_COMMIT: \$\{\{ github\.sha \}\}/g)).toHaveLength(3);
+    // Production CMS deploys stamp the released commit they rebuild; the EU preview stamps its branch commit.
+    expect(workflow.match(/echo "TM_RELEASE_COMMIT=\$commit" >> "\$GITHUB_ENV"/g)).toHaveLength(2);
+    expect(workflow.match(/TM_RELEASE_COMMIT: \$\{\{ github\.sha \}\}/g)).toHaveLength(1);
+  });
+
+  it('tests each release build on its own server and deploys only after every site passes', () => {
+    const noReuse = 'reuseExistingServer: !process.env.CI && !process.env.TM_RELEASE_COMMIT';
+    expect(read('playwright.config.js')).toContain(noReuse);
+    expect(read('playwright.providers.config.cjs')).toContain(noReuse);
+    expect(read('scripts/check-img-alt-axe.js')).toContain('if (alreadyUp && mustOwnServer)');
+
+    const release = read('scripts/release.mjs');
+    expect(release).toContain("TM_SMOKE_PORT: String(await freePort())");
+    expect(release).toContain("TM_PROVIDER_PORT: String(await freePort())");
+    expect(release).toContain("['scripts/deploy-pages-profile.mjs', profile, '--build', '--no-deploy']");
+    expect(release.indexOf("'--build', '--no-deploy'")).toBeLessThan(release.indexOf("step(`Deploying ${profile.toUpperCase()}`)"));
+  });
+
+  it('stops a release while venue manager changes wait for review', () => {
+    expect(unreviewedVenues({ status: 200, body: { docs: [{ locationSlug: 'manassas' }] } })).toEqual(['manassas']);
+    expect(unreviewedVenues({ status: 200, body: { docs: [] } })).toEqual([]);
+    // A CMS without the review flag yet has nothing pending.
+    expect(
+      unreviewedVenues({ status: 400, body: { errors: [{ message: 'The following path cannot be queried: needsReview' }] } }),
+    ).toBeNull();
+    expect(() => unreviewedVenues({ status: 500, body: null })).toThrow(/500/);
+
+    const release = read('scripts/release.mjs');
+    expect(release.indexOf('await checkUnreviewedVenueChanges()')).toBeLessThan(release.indexOf("step('Deploying the CMS')"));
   });
 });

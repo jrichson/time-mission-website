@@ -166,7 +166,7 @@
             padding: 1rem 2.5rem;
             background: var(--gradient-primary);
             background-origin: border-box;
-            color: var(--white);
+            color: var(--black);
             text-decoration: none;
             font-family: var(--tech);
             font-weight: 600;

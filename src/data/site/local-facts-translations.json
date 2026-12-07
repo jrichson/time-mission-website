@@ -1,0 +1,6 @@
+{
+  "_note": "Translations of local facts typed in the CMS, keyed by the exact English text. The release stops when an approved fact has no translation here or in the CMS; Claude fills this file in before the release. A translation typed in the CMS wins over this file. If the English changes, its old entry no longer matches and the fact is translated again.",
+  "es": {},
+  "nl": {},
+  "fr": {}
+}

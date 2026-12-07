@@ -209,3 +209,17 @@
 .ticker-track.ticker-track--static .ticker-item::before {
     display: none;
 }
+
+.ticker-bar:focus-within .ticker-track,
+.motion-paused .ticker-track {
+    animation: none;
+    justify-content: safe center;
+    min-width: 0;
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ticker-bar:focus-within .ticker-item:not(:first-child),
+.motion-paused .ticker-item:not(:first-child) {
+    display: none;
+}

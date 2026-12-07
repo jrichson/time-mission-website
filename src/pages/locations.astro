@@ -18,7 +18,7 @@ import {
     locationHeadlineStatus,
 } from '../lib/location-view';
 import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
-import geoAnswerBlocks from '../data/site/geo-answer-blocks.json';
+import { locationsAnswerBlock } from '../lib/geo-answer-blocks';
 import { activeSiteProfile } from '../lib/site-profile';
 
 const regionMetadata = {
@@ -30,9 +30,7 @@ const locationGroups = orderedLocationRegions(activeSiteProfile.internalRegion).
     locations: locationsForRegion(allLocations, region),
     region,
 }));
-const locationsAnswer = activeSiteProfile.id === 'eu'
-    ? geoAnswerBlocks.profiles.eu.locations
-    : geoAnswerBlocks.blocks.locations;
+const locationsAnswer = locationsAnswerBlock();
 
 const ld = serializeGraph(
     buildSimpleGraph([
@@ -148,9 +146,9 @@ const page = definePage({ canonicalPath: '/locations' });
                 </p>
                 <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                     <input type="hidden" name="form-name" value="newsletter" />
-                    <p class="visually-hidden">
+                    <p class="visually-hidden" aria-hidden="true">
                         <label>
-                            <span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" />
+                            <span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off" />
                         </label>
                     </p>
                     <div class="newsletter-form">

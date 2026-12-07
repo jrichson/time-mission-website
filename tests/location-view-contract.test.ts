@@ -185,6 +185,7 @@ describe('Location View contract', () => {
         expect(locationHoursRows(philadelphia, beforeLaborDay)).toContainEqual({
             day: 'Labor Day',
             label: '10am - 10pm',
+            special: true,
         });
         expect(locationHoursRows(philadelphia, beforeLaborDay)).toHaveLength(8);
         expect(locationHoursRows(philadelphia, lateLaborDayInPhiladelphia)).toHaveLength(8);

@@ -9,7 +9,7 @@ function decodeBasicEntities(s) {
     .replace(/&amp;/gi, '&')
     .replace(/&#38;/g, '&')
     .replace(/&quot;/g, '"')
-    .replace(/&#x27;/g, "'")
+    .replace(/&#x27;|&#39;/g, "'")
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>');
 }

@@ -41,6 +41,9 @@ type Props = {
   locations: LocationOption[];
   media: BlogMediaOption[];
   status?: string;
+  // Venue managers file posts under their own venues only and cannot publish;
+  // Time Mission reviews and publishes their drafts.
+  venueManager?: boolean;
 };
 
 const errorMessages: Record<string, string> = {
@@ -48,6 +51,7 @@ const errorMessages: Record<string, string> = {
   'external-url': 'Use a complete, credential-free https:// source URL.',
   'external-url-required': 'Add the source URL before publishing this shared link.',
   'required-fields': 'Complete the title, URL, location, date, and short summary.',
+  'save-failed': 'The CMS could not save this post. Check the venue and post URL, then try again.',
   'slug-exists': 'That post URL is already in use. Choose a different one.',
 };
 
@@ -70,6 +74,7 @@ export default function BlogAuthoringForm({
   locations,
   media,
   status,
+  venueManager = false,
 }: Props) {
   const [postType, setPostType] = useState(
     document?.postType === 'external' ? 'external' : 'article',
@@ -105,9 +110,9 @@ export default function BlogAuthoringForm({
         <div className={styles.sectionHeader}>
           <div>
             <span>01</span>
-            <h2 id="post-type-title">Choose the story format</h2>
+            <h2 id="post-type-title">Type of post</h2>
           </div>
-          <p>Write the full story here or share coverage hosted by another publisher.</p>
+          <p>Write a full article, or link to a story another site published.</p>
         </div>
 
         <div className={styles.typeSwitch}>
@@ -131,7 +136,7 @@ export default function BlogAuthoringForm({
               value="external"
             />
             <span>Shared link</span>
-            <small>Press releases, news coverage, and partner stories.</small>
+            <small>News coverage, press releases and partner stories hosted elsewhere.</small>
           </label>
         </div>
       </section>
@@ -142,7 +147,7 @@ export default function BlogAuthoringForm({
             <span>02</span>
             <h2 id="post-details-title">Post details</h2>
           </div>
-          <p>These details control the blog card, location feed, and public URL.</p>
+          <p>These show on the blog card and set the page address.</p>
         </div>
 
         <div className={styles.fieldGrid}>
@@ -183,7 +188,7 @@ export default function BlogAuthoringForm({
               defaultValue={document ? document.locationSlug || '' : locations[0]?.value}
               name="locationSlug"
             >
-              <option value="">Company-wide / Press Room only</option>
+              {venueManager ? null : <option value="">Company-wide / Press Room only</option>}
               {locations.map((location) => (
                 <option key={location.value} value={location.value}>
                   {location.label}
@@ -221,7 +226,7 @@ export default function BlogAuthoringForm({
               <span>03</span>
               <h2 id="source-title">Shared source</h2>
             </div>
-            <p>The public post uses the Time Mission design and clearly links to the original source.</p>
+            <p>The post shows a summary in the Time Mission design and links to the original story.</p>
           </div>
           <div className={styles.fieldGrid}>
             <label className={styles.fullField}>
@@ -254,7 +259,7 @@ export default function BlogAuthoringForm({
               <span>03</span>
               <h2 id="article-title">Write the article</h2>
             </div>
-            <p>What you format here is translated into the public Time Mission blog design.</p>
+            <p>The website shows this in its own blog design.</p>
           </div>
           <BlogRichTextEditor
             initialState={document?.body}
@@ -279,19 +284,32 @@ export default function BlogAuthoringForm({
         <div className={styles.sectionHeader}>
           <div>
             <span>05</span>
-            <h2 id="release-title">Search and release</h2>
+            <h2 id="release-title">Publishing</h2>
           </div>
-          <p>Save as a draft until it is reviewed. Publishing still requires a site deploy.</p>
+          <p>Approved posts go live at the next deploy.</p>
         </div>
 
         <div className={styles.releaseGrid}>
-          <label className={styles.checkField}>
-            <input defaultChecked={document?.published === true} name="published" type="checkbox" />
-            <span>
-              <strong>Published in CMS</strong>
-              <small>Approved for the next website deploy.</small>
-            </span>
-          </label>
+          {venueManager ? (
+            <p className={styles.checkField}>
+              <span>
+                <strong>{document?.published ? 'On the website' : 'Draft waiting for Time Mission review'}</strong>
+                <small>
+                  {document?.published
+                    ? "Your changes wait for Time Mission's approval. The current version stays on the website until then."
+                    : 'Time Mission reviews it before it appears on the website.'}
+                </small>
+              </span>
+            </p>
+          ) : (
+            <label className={styles.checkField}>
+              <input defaultChecked={document?.published === true} name="published" type="checkbox" />
+              <span>
+                <strong>Approved</strong>
+                <small>Goes live at the next deploy.</small>
+              </span>
+            </label>
+          )}
           <label className={styles.checkField}>
             <input
               defaultChecked={document?.includeInSitemap !== false}
@@ -300,24 +318,26 @@ export default function BlogAuthoringForm({
             />
             <span>
               <strong>Include in sitemap</strong>
-              <small>Applies outside In the News; press coverage links are always omitted.</small>
+              <small>Lets search engines find the post. Shared news links are never included.</small>
             </span>
           </label>
-          <label className={styles.checkField}>
-            <input
-              defaultChecked={document?.showInPressRoom === true}
-              name="showInPressRoom"
-              type="checkbox"
-            />
-            <span>
-              <strong>Show in Press Room</strong>
-              <small>Original articles go to Press Releases; shared links go to In the News.</small>
-            </span>
-          </label>
+          {venueManager ? null : (
+            <label className={styles.checkField}>
+              <input
+                defaultChecked={document?.showInPressRoom === true}
+                name="showInPressRoom"
+                type="checkbox"
+              />
+              <span>
+                <strong>Show in Press Room</strong>
+                <small>Original articles go to Press Releases; shared links go to In the News.</small>
+              </span>
+            </label>
+          )}
         </div>
 
         <details className={styles.searchDetails}>
-          <summary>Custom search preview settings</summary>
+          <summary>Search engine title and description (optional)</summary>
           <div className={styles.fieldGrid}>
             <label>
               <span>Search title <small>Optional</small></span>
@@ -329,7 +349,7 @@ export default function BlogAuthoringForm({
                 type="text"
               />
             </label>
-            <label>
+            <label hidden={venueManager}>
               <span>Search visibility</span>
               <select
                 defaultValue={
@@ -359,12 +379,12 @@ export default function BlogAuthoringForm({
 
       <footer className={styles.actionBar}>
         <div>
-          <strong>{document?.id ? 'Editing saved post' : 'New post'}</strong>
+          <strong>{document?.id ? 'Editing post' : 'New post'}</strong>
           <span>Save before leaving this page.</span>
         </div>
         <div>
           <button className={styles.secondaryAction} name="intent" type="submit" value="save">
-            Save draft
+            Save
           </button>
           <button className={styles.primaryAction} name="intent" type="submit" value="preview">
             Save and preview

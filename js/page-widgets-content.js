@@ -67,7 +67,9 @@
 
         function startAuto() {
             if (timer) clearInterval(timer);
-            timer = setInterval(function () { goTo(current + 1); }, 4000);
+            timer = setInterval(function () {
+                if (!widgets.motionIsPaused() && !scroll.matches(':focus-within, :hover')) goTo(current + 1);
+            }, 4000);
         }
 
         function stopAuto() {
@@ -168,7 +170,9 @@
         function startAuto() {
             if (reduceMotion) return;
             stopAuto();
-            autoTimer = setInterval(advance, 5000);
+            autoTimer = setInterval(function () {
+                if (!widgets.motionIsPaused() && !container.matches(':focus-within, :hover')) advance();
+            }, 5000);
         }
         function stopAuto() {
             if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
@@ -246,6 +250,11 @@
 
         // Pause on wheel
         container.addEventListener('wheel', pauseAndResume, { passive: true });
+        container.addEventListener('keydown', function (event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            jumpTo(normalizeIndex(current + (event.key === 'ArrowLeft' ? -1 : 1)));
+        });
 
         function syncLayout() { jumpTo(current); }
 

@@ -2,12 +2,12 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { definePage } from '../lib/define-page';
 import Faq from '../components/Faq.astro';
-import faqs from '../data/site/faqs.json';
+import { visibleFaqSections } from '../lib/faq';
 import geoAnswerBlocks from '../data/site/geo-answer-blocks.json';
 import { buildFaqGraph, serializeGraph } from '../lib/schema/graph';
-import { activeSiteProfile } from '../lib/site-profile';
 
-const ld = serializeGraph(buildFaqGraph());
+const faqSections = visibleFaqSections();
+const ld = serializeGraph(buildFaqGraph(faqSections.flatMap((section) => section.items)));
 const page = definePage({ canonicalPath: '/faq' });
 const faqAnswer = geoAnswerBlocks.blocks.faq;
 ---
@@ -46,11 +46,9 @@ const faqAnswer = geoAnswerBlocks.blocks.faq;
             </div>
         </section>
         {
-            faqs.sections.map((section) => (
+            faqSections.map((section) => (
                 <section class="faq-section" id={section.id}>
-                    <Faq heading={section.heading} items={section.items.filter((item) =>
-                        activeSiteProfile.id !== 'eu' || item.q !== 'Do you offer a military discount?'
-                    )} />
+                    <Faq heading={section.heading} items={section.items} />
                 </section>
             ))
         }
@@ -74,9 +72,9 @@ const faqAnswer = geoAnswerBlocks.blocks.faq;
                 <p data-i18n="home.newsletter.text">Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
                 <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                     <input type="hidden" name="form-name" value="newsletter" />
-                    <p class="visually-hidden">
+                    <p class="visually-hidden" aria-hidden="true">
                         <label>
-                            <span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" />
+                            <span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off" />
                         </label>
                     </p>
                     <div class="newsletter-form">

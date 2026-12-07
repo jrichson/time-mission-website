@@ -3,6 +3,11 @@ import registry from './provider-monitor.json' with { type: 'json' };
 const directives = new Set(['script-src', 'script-src-elem', 'script-src-attr', 'style-src', 'style-src-elem', 'style-src-attr', 'connect-src', 'frame-src', 'font-src', 'img-src', 'worker-src', 'default-src', 'form-action']);
 const venues = new Set(registry.educators.concat(['west-nyack', 'lincoln', 'edison', 'boston']));
 
+// The daily monitor posts one entry per check and device (54 in Dec 2026).
+// Leave room to add checks without the report being refused.
+const MONITOR_MAX_CHECKS = 150;
+const MONITOR_BODY_LIMIT = 49152;
+
 export async function readBoundedJson(request, limit = 16384) {
   if (!request.body) throw new Error('empty');
   const reader = request.body.getReader();
@@ -98,8 +103,8 @@ export async function monitorStatus({ request, env }) {
   const supplied = request.headers.get('authorization') || '';
   if (!env.TM_MONITOR_TOKEN || supplied !== 'Bearer ' + env.TM_MONITOR_TOKEN) return new Response(null, { status: 401 });
   let payload;
-  try { payload = await readBoundedJson(request); } catch { return new Response(null, { status: 400 }); }
-  if (!Array.isArray(payload.checks) || !payload.checks.length || payload.checks.length > 50 || payload.checks.some(check => typeof check.id !== 'string' || check.id.length > 150 || !['passed', 'failed'].includes(check.status))) return new Response(null, { status: 400 });
+  try { payload = await readBoundedJson(request, MONITOR_BODY_LIMIT); } catch { return new Response(null, { status: 400 }); }
+  if (!Array.isArray(payload.checks) || !payload.checks.length || payload.checks.length > MONITOR_MAX_CHECKS || payload.checks.some(check => typeof check.id !== 'string' || check.id.length > 150 || !['passed', 'failed'].includes(check.status))) return new Response(null, { status: 400 });
   if (!/^https:\/\/github\.com\/jrichson\/time-mission-website\/actions\/runs\/\d+$/.test(payload.runUrl || '')) return new Response(null, { status: 400 });
   const db = env.FORM_SUBMISSIONS_DB;
   if (!db || !env.FORM_EMAIL_API_KEY || !env.FORM_FROM_EMAIL) return new Response(null, { status: 503 });

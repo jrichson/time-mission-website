@@ -299,7 +299,7 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   ],
   [
     "/team-building",
-    "/groups/private-events"
+    "/groups/corporate"
   ],
   [
     "/school-field-trips",
@@ -311,23 +311,23 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   ],
   [
     "/youth-group-camp",
-    "/groups/private-events"
+    "/groups"
   ],
   [
     "/youth-group",
-    "/groups/private-events"
+    "/groups"
   ],
   [
     "/family-gathering",
-    "/groups/holidays"
+    "/groups"
   ],
   [
     "/bus-tour",
-    "/groups/private-events"
+    "/groups"
   ],
   [
     "/bus-tours",
-    "/groups/private-events"
+    "/groups"
   ],
   [
     "/house-rules",
@@ -365,4 +365,37 @@ export const PREFIXABLE_ROUTE_ALIASES = [
     "/locations/",
     "/locations"
   ]
+];
+export const LOCATION_OWNED_PATHS = [
+  "/philadelphia/educators",
+  "/houston/educators",
+  "/houston/spinandscore/rules",
+  "/mount-prospect/educators",
+  "/manassas/educators",
+  "/orland-park/educators",
+  "/brussels/back-to-school-sale",
+  "/brussels/late-night-special",
+  "/nashville/educators",
+  "/dallas/educators",
+  "/philadelphia/creators",
+  "/houston/creators",
+  "/dallas/creators",
+  "/orland-park/creators",
+  "/mount-prospect/creators",
+  "/manassas/creators",
+  "/nashville/creators",
+  "/nashville/signup",
+  "/west-nyack/creators",
+  "/lincoln/creators",
+  "/philadelphia/holiday-party",
+  "/houston/holiday-party",
+  "/orland-park/holiday-party",
+  "/mount-prospect/holiday-party",
+  "/manassas/holiday-party",
+  "/philadelphia/signup",
+  "/houston/signup",
+  "/manassas/signup",
+  "/mount-prospect/signup",
+  "/orland-park/signup",
+  "/dallas/signup"
 ];

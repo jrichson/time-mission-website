@@ -170,6 +170,10 @@
             transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            .what-is-carousel { transition: none; }
+        }
+
         .what-is-carousel > picture {
             flex: 0 0 100%;
             width: 100%;
@@ -253,6 +257,160 @@
         }
 
         /* Steps Section, Horizontal Timeline */
+        /* Venue openings, oldest first */
+        .openings {
+            padding: 4.5rem 2rem 3.5rem;
+            background: var(--black);
+            text-align: center;
+        }
+
+        .openings-inner {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .openings-list {
+            list-style: none;
+            margin: 2rem 0 0;
+            padding: 0;
+            text-align: left;
+        }
+
+        .openings-item {
+            display: grid;
+            grid-template-columns: 11rem 1fr;
+            gap: 0.25rem 1.25rem;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+        }
+
+        .openings-date {
+            color: var(--orange);
+            font-family: var(--tech);
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding-top: 0.15rem;
+        }
+
+        .openings-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .openings-place {
+            color: var(--white);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .openings-place:hover,
+        .openings-place:focus-visible {
+            text-decoration: underline;
+        }
+
+        .openings-landmark,
+        .openings-note {
+            font-size: 0.95rem;
+        }
+
+        /* The venue's own block, shown only on its About page (/dallas/about). */
+        .venue-about {
+            padding: 4rem 2rem 1rem;
+            background: var(--black);
+            text-align: center;
+        }
+
+        .venue-about[hidden] {
+            display: none;
+        }
+
+        .venue-about-inner {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .venue-about-intro {
+            margin: 1.25rem 0 0;
+            color: var(--white);
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .venue-about .location-rating {
+            margin: 1.25rem 0 0;
+            color: var(--gray);
+        }
+
+        .venue-about .location-rating[hidden] {
+            display: none;
+        }
+
+        .venue-about .location-rating strong {
+            color: var(--white);
+        }
+
+        .venue-about .location-rating a {
+            color: var(--orange);
+        }
+
+        .venue-about .location-prices {
+            margin: 1.5rem auto 0;
+            max-width: 460px;
+            padding: 1.25rem 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .venue-about .location-prices-title {
+            font-family: var(--tech);
+            font-size: 0.8rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--orange);
+            margin: 0 0 0.75rem;
+        }
+
+        .venue-about .location-prices-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .venue-about .location-prices-list li {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            padding: 0.35rem 0;
+            color: var(--gray);
+        }
+
+        .venue-about .location-prices-length {
+            color: var(--white);
+            margin-right: auto;
+        }
+
+        .venue-about .location-prices-list strong {
+            color: var(--white);
+            font-size: 1.15rem;
+        }
+
+        .venue-about .location-prices-note {
+            margin: 0.75rem 0 0;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        @media (max-width: 600px) {
+            .openings-item {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
         .steps {
             padding: 5rem 2rem 4rem;
             background: var(--dark);
@@ -845,7 +1003,7 @@
             gap: 0.75rem;
             background: var(--gradient-primary);
             background-origin: border-box;
-            color: var(--white);
+            color: var(--black);
             padding: 1rem 2.5rem;
             text-decoration: none;
             font-family: var(--tech);

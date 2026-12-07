@@ -13,6 +13,8 @@ export function proxy(request: NextRequest) {
     destination = '/setup';
   } else if (segments[1] === 'reset' && segments[2]) {
     destination = `/reset/${encodeURIComponent(segments[2])}`;
+  } else if (segments[1] === 'globals' && segments[2] === 'site-settings') {
+    destination = '/locations/facts';
   } else if (segments[1] === 'collections') {
     if (collection === 'blog-posts') {
       destination = record === 'create'
@@ -20,6 +22,10 @@ export function proxy(request: NextRequest) {
         : record
           ? `/blog/${encodeURIComponent(record)}`
           : '/blog';
+    } else if (collection === 'local-facts') {
+      destination = '/locations/facts';
+    } else if (collection === 'local-group-pages') {
+      destination = '/locations/groups';
     } else if (collection === 'location-details') {
       destination = '/locations/bulk';
     } else if (collection === 'announcement-banners') {
@@ -34,6 +40,10 @@ export function proxy(request: NextRequest) {
       destination = '/search';
     } else if (collection === 'user-invites' || collection === 'users') {
       destination = '/access';
+    } else if (collection === 'cms-deploys') {
+      destination = '/deploy';
+    } else if (collection === 'media') {
+      destination = '/blog';
     }
   }
 

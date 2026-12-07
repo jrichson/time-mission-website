@@ -3,7 +3,8 @@ import { allLocations, type LocationRecord } from '../data/locations';
 import faqsData from '../data/site/faqs.json';
 import geoAnswerBlocksData from '../data/site/geo-answer-blocks.json';
 import { sortLocationsForList } from '../lib/location-list';
-import { activeSiteProfile } from '../lib/site-profile';
+import { ticketPriceMarkdown } from '../lib/venue-prices';
+import { activeSiteProfile, isInternalLocation } from '../lib/site-profile';
 
 export const prerender = true;
 
@@ -28,6 +29,7 @@ function escapeCell(value: string): string {
 }
 
 function locationPublicUrl(location: LocationRecord): string {
+    if (location.pagePath) return canonicalUrl(location.pagePath);
     return location.externalUrl || canonicalUrl(`/${location.slug}`);
 }
 
@@ -87,6 +89,11 @@ export const GET: APIRoute = () => {
         `- Arrival timing: ${faqAnswer('general', "What if we're late?")}`,
         ...regionalAdmissionFacts,
         '',
+        // Only venues this site hosts: the EU site must not quote US dollar prices.
+        ...ticketPriceMarkdown(
+            sortLocationsForList(allLocations, activeSiteProfile.internalRegion)
+                .filter((location) => isInternalLocation(location, activeSiteProfile)),
+        ),
         '## Group And Event Pricing',
         '',
         `- Group booking: ${faqAnswer('groups', 'How do I book for a group?')}`,

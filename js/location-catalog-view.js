@@ -26,6 +26,18 @@
         return fallback;
     }
 
+    // Holiday names and hours text come from the CMS; js/hours-copy-i18n.js translates the
+    // recognized formats and leaves anything else in English.
+    function hoursCopy(value) {
+        var HoursCopy = window.TMHoursCopy;
+        var language = window.TMI18n && typeof window.TMI18n.getLanguage === 'function'
+            ? window.TMI18n.getLanguage()
+            : '';
+        return HoursCopy && typeof HoursCopy.display === 'function'
+            ? HoursCopy.display(value, language)
+            : value;
+    }
+
     function signupFormIdForLocation(loc) {
         if (!loc || BookingJourney.getExternalLocationUrl(loc)) return '';
         var formId = String(loc.signupFormId || '').trim();
@@ -66,7 +78,9 @@
 
     function comingSoonLabelForLocation(loc) {
         var openingLabel = openingLabelForLocation(loc);
-        if (openingLabel && openingLabel.toLowerCase() !== 'coming soon') return openingLabel;
+        if (openingLabel && openingLabel.toLowerCase() !== 'coming soon') {
+            return translate('location.opening.' + normalizeLocation(loc.slug || loc.id), openingLabel);
+        }
         return translate('location.comingSoon', openingLabel || 'Coming Soon');
     }
 
@@ -165,12 +179,12 @@
             thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday'
         };
         upcomingSpecialHours(specialHours, timeZone, now).forEach(function (special) {
-            appendHoursRow(container, special.name, special.label, 'footer-hours-row footer-hours-row--special');
+            appendHoursRow(container, hoursCopy(special.name), hoursCopy(special.label), 'footer-hours-row footer-hours-row--special');
             rendered = true;
         });
         dayOrder.forEach(function (day) {
             if (!hours[day] || !hours[day].label) return;
-            appendHoursRow(container, translate('footer.day.' + day, dayLabels[day]), hours[day].label);
+            appendHoursRow(container, translate('footer.day.' + day, dayLabels[day]), hoursCopy(hours[day].label));
             rendered = true;
         });
         if (!rendered && fallback) {

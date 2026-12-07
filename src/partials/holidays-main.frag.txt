@@ -59,9 +59,9 @@
             <div class="event-page-split">
                 <div class="event-page-split-image reveal">
                     <picture>
-                        <source srcset="/assets/photos/groups/holiday-parties-480.webp 480w, /assets/photos/groups/holiday-parties-800.webp 800w, /assets/photos/groups/holiday-parties-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">
-                        <source srcset="/assets/photos/groups/holiday-parties.jpg" type="image/jpeg">
-                        <img fetchpriority="low" src="/assets/photos/groups/holiday-parties.jpg" alt="Holiday party at Time Mission" width="1920" height="1281" loading="lazy" decoding="async">
+                        <source srcset="/assets/photos/groups/holiday-party-magma-mayhem-480.webp 480w, /assets/photos/groups/holiday-party-magma-mayhem-800.webp 800w, /assets/photos/groups/holiday-party-magma-mayhem-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">
+                        <source srcset="/assets/photos/groups/holiday-party-magma-mayhem.jpg" type="image/jpeg">
+                        <img fetchpriority="low" src="/assets/photos/groups/holiday-party-magma-mayhem.jpg" alt="Friends jumping across the light-up floor in the Magma Mayhem room at Time Mission" width="1600" height="1280" loading="lazy" decoding="async">
                     </picture>
                 </div>
                 <div class="event-page-split-copy reveal">
@@ -117,61 +117,61 @@
             </div>
             <div class="faq-section">
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>How far in advance should we book peak-season dates?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-1">
+                        <span>How far in advance should we book peak-season dates?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-1">
                         <div class="faq-answer-content">For December 1 through December 23, we recommend booking six to eight weeks out. Weekday slots are typically more available than weekends.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>How big a group can you host?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-2">
+                        <span>How big a group can you host?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-2">
                         <div class="faq-answer-content">From 10-person small teams up to 125 full-venue buyouts, depending on the location. Let us know your count and we'll confirm what's possible.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Is catering available?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-3">
+                        <span>Is catering available?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-3">
                         <div class="faq-answer-content">Varies by location. Many venues have holiday-ready food and drink packages; others work with outside caterers. We'll share what's available at your selected location.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Can we organize a gift exchange or festive extras?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-4">
+                        <span>Can we organize a gift exchange or festive extras?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-4">
                         <div class="faq-answer-content">Most locations can accommodate gift exchange space and festive add-ons, depending on venue setup. Let us know what you're planning.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Is a full-venue buyout available?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-5">
+                        <span>Is a full-venue buyout available?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-5">
                         <div class="faq-answer-content">Yes, most locations offer buyouts for larger holiday parties. Pricing and availability depend on the location and date.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>What ages can play?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-6">
+                        <span>What ages can play?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-6">
                         <div class="faq-answer-content">Time Mission is perfect for ages 6 to 106. Kids 6–13 need an adult in the group. Great for mixed-age family holiday parties.</div>
                     </div>
                 </div>
@@ -229,8 +229,8 @@
             <p data-i18n="home.newsletter.text">Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
             <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                 <input type="hidden" name="form-name" value="newsletter">
-                <p class="visually-hidden">
-                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field"></label>
+                <p class="visually-hidden" aria-hidden="true">
+                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off"></label>
                 </p>
                 <div class="newsletter-form">
                     <label class="visually-hidden" for="newsletter-given-name" data-i18n="home.newsletter.firstName">First name</label>

@@ -552,19 +552,7 @@
         document.querySelectorAll('.footer-loc-change').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.preventDefault();
-                const locationButton = document.getElementById('locationBtn');
-                if (locationButton) {
-                    locationButton.click();
-                    return;
-                }
-                const overlay = document.getElementById('locationDropdown');
-                const navEl = document.getElementById('nav');
-                if (!overlay) return;
-                overlay.classList.add('open');
-                if (navEl) navEl.classList.add('location-open');
-                requestAnimationFrame(() => requestAnimationFrame(() => {
-                    document.body.style.overflow = 'hidden';
-                }));
+                document.dispatchEvent(new CustomEvent('tm:location-picker:open', { detail: { trigger: el } }));
             });
         });
 

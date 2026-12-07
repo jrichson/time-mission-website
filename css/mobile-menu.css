@@ -8,6 +8,10 @@
     display: none;
 }
 
+body:has(.mobile-menu.open) {
+    overflow: hidden;
+}
+
 @media (max-width: 1024px) {
     .mobile-menu {
         display: flex;
@@ -114,7 +118,7 @@
         padding: 1rem;
         background: var(--gradient-primary);
         background-origin: border-box;
-        color: var(--white);
+        color: var(--black);
         text-align: center;
         text-decoration: none;
         font-family: var(--tech);

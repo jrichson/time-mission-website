@@ -62,13 +62,13 @@ export default async function BlogPreviewPage({ params }: PageProps) {
 
       <nav className={styles.previewBar} aria-label="Preview controls">
         <div>
-          <span>Saved CMS preview</span>
-          <strong>{post.published ? 'Published in CMS' : 'Draft'}</strong>
+          <span>Preview</span>
+          <strong>{post.published ? 'Approved' : 'Draft'}</strong>
         </div>
-        <p>This uses the public blog layout. Save the post again to refresh this preview.</p>
+        <p>This is how the post will look on the website. Save the post to update this preview.</p>
         <div className={styles.previewActions}>
           <Link href={`/blog/${post.id}`}>Edit post</Link>
-          <Link href="/deploy">Make changes live</Link>
+          <Link href="/blog">All posts</Link>
         </div>
       </nav>
 

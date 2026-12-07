@@ -4,8 +4,11 @@ import routes from '../data/routes.json';
 import faqsData from '../data/site/faqs.json';
 import groupsData from '../data/site/groups.json';
 import seoRoutes from '../data/site/seo-routes.json';
-import geoAnswerBlocksData from '../data/site/geo-answer-blocks.json';
+import robots from '../data/site/seo-robots.json';
+import { resolveRobotsForRoute, type RobotsRule } from '../lib/seo/route-patterns';
+import { activeGeoAnswerBlocks } from '../lib/geo-answer-blocks';
 import { sortLocationsForList } from '../lib/location-list';
+import { ticketPriceMarkdown } from '../lib/venue-prices';
 import { activeSiteProfile, isInternalLocation } from '../lib/site-profile';
 
 export const prerender = true;
@@ -13,16 +16,11 @@ export const prerender = true;
 type FaqItem = { q: string; a: string };
 type FaqSection = { id: string; heading: string; items: FaqItem[] };
 type GroupItem = { id: string; title: string; blurb: string; canonicalPath: string; badge?: string };
-type GeoAnswerBlock = { heading: string; text: string; publicPath: string };
 type SeoEntry = { title: string; description: string };
 type RouteEntry = { canonicalPath: string; sitemap: boolean };
 
 const baseUrl = activeSiteProfile.origin;
-const profileAnswerBlocks = activeSiteProfile.id === 'eu' ? geoAnswerBlocksData.profiles.eu : {};
-const citationBlocks = Object.values({
-    ...geoAnswerBlocksData.blocks,
-    ...profileAnswerBlocks,
-}) as GeoAnswerBlock[];
+const citationBlocks = activeGeoAnswerBlocks();
 const orderedLocations = sortLocationsForList(allLocations, activeSiteProfile.internalRegion);
 
 function canonicalUrl(path: string): string {
@@ -55,6 +53,7 @@ function contactFor(location: LocationRecord): string {
 }
 
 function locationPublicUrl(location: LocationRecord): string {
+    if (location.pagePath) return canonicalUrl(location.pagePath);
     return location.externalUrl || canonicalUrl(`/${location.slug}`);
 }
 
@@ -123,6 +122,7 @@ function seoRows(): string {
             const location = allLocations.find(({ slug }) =>
                 route.canonicalPath === `/${slug}` || route.canonicalPath.startsWith(`/${slug}/`),
             );
+            if (resolveRobotsForRoute(route.canonicalPath, robots as { rules: RobotsRule[] }).startsWith('noindex')) return false;
             return location ? isInternalLocation(location, activeSiteProfile) : route.sitemap === true;
         })
         .map((route) => route.canonicalPath)
@@ -167,6 +167,11 @@ export const GET: APIRoute = () => {
         '- Group events and venue buyouts are quote-based when the location requires event-specific planning.',
         '- Gift card availability depends on the selected location and should be verified through the listed gift card or booking flow.',
         '',
+        // Only venues this site hosts: the EU site must not quote US dollar prices.
+        ...ticketPriceMarkdown(
+            sortLocationsForList(allLocations, activeSiteProfile.internalRegion)
+                .filter((location) => isInternalLocation(location, activeSiteProfile)),
+        ),
         '## Primary Source Index',
         '',
         seoRows(),

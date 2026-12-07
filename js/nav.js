@@ -336,7 +336,7 @@
             return Array.from(mobileMenu.querySelectorAll('a[href], button:not([disabled]), summary, select, [tabindex="0"]'))
                 .filter(function (element) { return element.offsetParent !== null; });
         }
-        function setMobileMenu(open, returnFocus) {
+        function setMenuOpen(open, returnFocus) {
             menuBtn.classList.toggle('active', open);
             menuBtn.setAttribute('aria-expanded', String(open));
             mobileMenu.classList.toggle('open', open);
@@ -350,15 +350,23 @@
                 if (first) first.focus();
             } else if (returnFocus) menuBtn.focus();
         }
-        menuBtn.addEventListener('click', () => {
-            setMobileMenu(!mobileMenu.classList.contains('open'), true);
-        });
 
-        // Close menu when clicking a nav link
+        menuBtn.addEventListener('click', () => setMenuOpen(!mobileMenu.classList.contains('open')));
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || event.defaultPrevented || !mobileMenu.classList.contains('open')
+                || mobileMenu.closest('[inert]')) return;
+            setMenuOpen(false);
+            menuBtn.focus();
+        });
+        document.addEventListener('focusin', (event) => {
+            if (mobileMenu.classList.contains('open') && !mobileMenu.closest('[inert]')
+                && !mobileMenu.contains(event.target) && !navEl.contains(event.target)) setMenuOpen(false);
+        });
         mobileMenu.querySelectorAll('.mobile-menu-links a').forEach(link => {
-            link.addEventListener('click', () => {
-                setMobileMenu(false, false);
-            });
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+        window.matchMedia('(max-width: 1024px)').addEventListener('change', (event) => {
+            if (!event.matches) setMenuOpen(false);
         });
         mobileMenu.addEventListener('keydown', function (event) {
             if (event.key !== 'Tab' || !mobileMenu.classList.contains('open')) return;
@@ -369,12 +377,6 @@
                 event.preventDefault();
                 (event.shiftKey ? last : first).focus();
             }
-        });
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && mobileMenu.classList.contains('open')) setMobileMenu(false, true);
-        });
-        window.matchMedia('(min-width: 1025px)').addEventListener?.('change', function (event) {
-            if (event.matches && mobileMenu.classList.contains('open')) setMobileMenu(false, false);
         });
     }
 
@@ -463,35 +465,46 @@
     }
 
     if (locationBtn && locationOverlay) {
-        let locationOpener = null;
-        function openLocationOverlay() {
-            locationOpener = document.activeElement;
+        const closeBtn = locationOverlay.querySelector('.location-dropdown-close');
+        let opener;
+        let restoreBackground;
+        let previousOverflow;
+
+        function openLocationOverlay(trigger) {
+            if (restoreBackground) return;
+            opener = trigger;
+            previousOverflow = document.body.style.overflow;
             locationOverlay.classList.add('open');
             if (navEl) navEl.classList.add('location-open');
             requestAnimationFrame(syncLocationSelectionLinks);
-            const close = locationOverlay.querySelector('.location-dropdown-close');
-            if (close && typeof close.focus === 'function') close.focus();
-            // Defer scroll lock so it doesn't interrupt the overlay's fade-in transition
-            requestAnimationFrame(function () {
-                requestAnimationFrame(function () {
-                    document.body.style.overflow = 'hidden';
-                });
-            });
+            restoreBackground = window.TMA11y.inertOutside(locationOverlay);
+            document.body.style.overflow = 'hidden';
+            closeBtn?.focus({ preventScroll: true });
         }
         function closeLocationOverlay() {
+            if (!restoreBackground) return;
             locationOverlay.classList.remove('open');
             if (navEl) navEl.classList.remove('location-open');
-            document.body.style.overflow = '';
-            if (locationOpener && typeof locationOpener.focus === 'function') locationOpener.focus();
+            restoreBackground();
+            restoreBackground = null;
+            document.body.style.overflow = previousOverflow;
+            opener?.focus({ preventScroll: true });
         }
 
         locationBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            openLocationOverlay();
+            openLocationOverlay(locationBtn);
+        });
+        document.addEventListener('tm:location-picker:open', (event) => {
+            openLocationOverlay(event.detail?.trigger || document.activeElement);
+        });
+        locationOverlay.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            event.preventDefault();
+            closeLocationOverlay();
         });
 
         // Close button
-        const closeBtn = locationOverlay.querySelector('.location-dropdown-close');
         if (closeBtn) {
             closeBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -510,12 +523,14 @@
         });
 
         // Handle hydrated location links through delegation; the link list can change after locations load.
-        locationOverlay.addEventListener('mouseover', (e) => {
+        function previewLocation(e) {
             if (narrowPickerQuery.matches) return;
             const link = getLocationLinkFromEvent(e.target);
             const slug = getLocationSlug(link);
             if (slug) showLocationInfo(slug);
-        });
+        }
+        locationOverlay.addEventListener('mouseover', previewLocation);
+        locationOverlay.addEventListener('focusin', previewLocation);
 
         locationOverlay.addEventListener('click', (e) => {
             const link = getLocationLinkFromEvent(e.target);

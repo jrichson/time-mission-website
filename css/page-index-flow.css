@@ -62,7 +62,7 @@
     text-transform: var(--display-case, none);
     line-height: var(--display-leading, normal);
     font-size: 2rem;
-    color: var(--white);
+    color: var(--black);
     position: relative;
     box-shadow: 0 4px 20px rgba(239, 75, 35, 0.4);
 }
