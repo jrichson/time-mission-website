@@ -143,42 +143,6 @@ test('Creator pages share one form and the backup preselects the page location',
   expect(submitted).toContain('creator_platform=TikTok');
 });
 
-test('Nashville ticket sign-up shows the free ticket backup when Klaviyo is blocked', async ({ page }) => {
-  await page.route(KLAVIYO_SCRIPTS, (route) => route.abort('blockedbyclient'));
-  let submitted = null;
-  await page.route('**/api/klaviyo-signup', async (route) => {
-    submitted = route.request().postData();
-    await route.fulfill({ json: { ok: true } });
-  });
-
-  await page.goto('/nashville/signup');
-  await expect(page.locator('.klaviyo-form-XHnsxT')).toBeAttached();
-  const backup = page.locator('[data-tm-klaviyo-backup="XHnsxT"]');
-  await expect(backup).toBeVisible({ timeout: 2500 });
-  await expect(backup).toContainText('Msg & data rates may apply');
-  await expect(backup.getByRole('img', { name: 'Time Mission Nashville. Coming soon! Sign up for free tickets' }))
-    .toHaveAttribute('src', '/assets/photos/promos/nashville-free-ticket-signup-1000.webp');
-
-  await backup.getByLabel('First name').fill('Ana');
-  await backup.getByLabel('Email *', { exact: true }).fill('ana@example.com');
-  await backup.getByLabel('Phone number').fill('615-555-0100');
-  await backup.getByRole('button', { name: 'Unlock Free Tickets!' }).click();
-
-  await expect(page.locator('[data-tm-klaviyo-backup-success]')).toBeVisible();
-  await expect(page.locator('[data-tm-klaviyo-backup-success]')).toContainText('You’re in!');
-  expect(submitted).toContain('klaviyo_form_id=XHnsxT');
-  expect(submitted).toContain('backup_reason=blocked');
-
-  const registration = await page.evaluate(() => window.dataLayer.find((entry) => (
-    entry?.event_name === 'COMPLETE_REGISTRATION' && entry?.form_id === 'XHnsxT'
-  )));
-  expect(registration).toMatchObject({
-    conversion_source: 'klaviyo_form',
-    form_name: 'nashville_ticket_signup',
-    parameters: { FORM_ID: 'XHnsxT', LOCATION_SLUG: 'nashville', PROVIDER: 'klaviyo_backup' },
-  });
-});
-
 test('Staff QR sign-up page is noindex and shows the backup when Klaviyo is blocked', async ({ page }) => {
   await page.route(KLAVIYO_SCRIPTS, (route) => route.abort('blockedbyclient'));
   let submitted = null;
@@ -212,4 +176,16 @@ test('Staff QR sign-up page is noindex and shows the backup when Klaviyo is bloc
     form_name: 'philadelphia_staff_signup',
     parameters: { FORM_ID: 'TdKs4g', LOCATION_SLUG: 'philadelphia', PROVIDER: 'klaviyo_backup' },
   });
+});
+
+test('Nashville sign-up is the staff QR page, not the free-ticket form', async ({ page }) => {
+  await page.route(KLAVIYO_SCRIPTS, (route) => route.abort('blockedbyclient'));
+  await page.goto('/nashville/signup');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Join the Time Mission Nashville list');
+  await expect(page.locator('.klaviyo-form-VyQRqf')).toBeAttached();
+  await expect(page.locator('.klaviyo-form-XHnsxT')).toHaveCount(0);
+  const backup = page.locator('[data-tm-klaviyo-backup="VyQRqf"]');
+  await expect(backup).toBeVisible({ timeout: 2500 });
+  await expect(backup).toContainText('Reply STOP to unsubscribe');
 });

@@ -198,6 +198,8 @@ export const KLAVIYO_FORMS = Object.freeze({
   RrFyyG: staffSignupForm('mount-prospect', 'Mount Prospect'),
   VzwmTf: staffSignupForm('orland-park', 'Orland Park'),
   VA7BVB: staffSignupForm('dallas', 'Dallas'),
+  // Nashville's staff form replaced the free-ticket sign-up once tickets went on sale.
+  VyQRqf: staffSignupForm('nashville', 'Nashville'),
 });
 
 /** Returns the form's backup config, or null if it is unknown or belongs to the other site. */
