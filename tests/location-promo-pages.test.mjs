@@ -11,20 +11,6 @@ function read(relativePath) {
 }
 
 describe('location campaign pages', () => {
-  it('sends Nashville ticket sign-ups to the free ticket Klaviyo form', () => {
-    const routes = JSON.parse(read('src/data/routes.json'));
-    const nashville = JSON.parse(read('data/locations.json')).locations.find((location) => location.slug === 'nashville');
-    expect(read('src/pages/nashville/signup.astro')).toContain("const formId = 'XHnsxT';");
-    expect(routes.routes).toContainEqual(expect.objectContaining({
-      canonicalPath: '/nashville/signup',
-      outputFile: 'nashville/signup.html',
-    }));
-    expect(nashville.status).toBe('coming-soon');
-    expect(nashville.signupUrl).toBe('/nashville/signup');
-    expect(read('_redirects')).toContain('/nashville/signup.html /nashville/signup 301');
-    expect(read('cms/migrations/index.ts')).toContain("name: '20261110_090000_nashville_signup_page'");
-  });
-
   it('gives each open location an unlisted, noindex staff sign-up page for QR codes', () => {
     const routes = JSON.parse(read('src/data/routes.json'));
     const robots = JSON.parse(read('src/data/site/seo-robots.json'));
@@ -37,6 +23,7 @@ describe('location campaign pages', () => {
       'mount-prospect': 'RrFyyG',
       'orland-park': 'VzwmTf',
       dallas: 'VA7BVB',
+      nashville: 'VyQRqf',
     };
     for (const [slug, formId] of Object.entries(staffForms)) {
       const canonicalPath = `/${slug}/signup`;
@@ -69,6 +56,18 @@ describe('location campaign pages', () => {
     expect(routes.aliases.some((alias) => alias.source.startsWith('/dallas/signup'))).toBe(false);
     expect(read('_redirects')).not.toContain('/dallas/signup /dallas 301');
     expect(read('cms/migrations/20261104_090000_retire_dallas_signup.ts')).toContain('SET "published" = false');
+  });
+
+  it('books Nashville on Roller now that tickets are on sale', () => {
+    const nashville = JSON.parse(read('data/locations.json')).locations.find((location) => location.slug === 'nashville');
+    const checkout = 'https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home';
+    // /nashville/signup is now the unlisted staff QR page, not the free-ticket form.
+    expect(read('src/pages/nashville/signup.astro')).not.toContain('XHnsxT');
+    expect(nashville.signupUrl).toBeUndefined();
+    expect(nashville.bookingUrl).toBe(checkout);
+    expect(nashville.rollerCheckoutUrl).toBe(checkout);
+    expect(nashville.bookingProvider).toBe('roller');
+    expect(read('cms/migrations/index.ts')).toContain("name: '20261215_090000_nashville_booking'");
   });
 
   it('retires every School Night page to its location homepage', () => {

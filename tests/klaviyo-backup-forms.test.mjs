@@ -346,7 +346,7 @@ describe('Klaviyo backup forms', () => {
       if (String(loc.signupFormId || '').trim()) referenced.add(loc.signupFormId.trim());
     }
     expect([...referenced].sort()).toEqual(
-      expect.arrayContaining(['RrFyyG', 'SKKE6Y', 'SmY6Us', 'TdKs4g', 'TwcrHA', 'TzbcnW', 'VA7BVB', 'VzwmTf', 'WC5BHF', 'WKi36B', 'XHnsxT', 'XZcy3N', 'XmbdNb', 'YAhjX2', 'YsG3eB']),
+      expect.arrayContaining(['RrFyyG', 'SKKE6Y', 'SmY6Us', 'TdKs4g', 'TwcrHA', 'TzbcnW', 'VA7BVB', 'VzwmTf', 'VyQRqf', 'WC5BHF', 'WKi36B', 'XZcy3N', 'XmbdNb', 'YAhjX2', 'YsG3eB']),
     );
     for (const formId of referenced) {
       expect(KLAVIYO_FORMS, `Klaviyo form ${formId} needs a backup entry`).toHaveProperty(formId);
