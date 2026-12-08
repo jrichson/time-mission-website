@@ -62,6 +62,12 @@ function query(config, database, sql) {
   return JSON.parse(out)[0]?.results || [];
 }
 
+// A caller that copied the address template (?q={query}) without filling it in.
+// It read our published instructions but asked nothing, so it is not a question.
+export function isUnfilledTemplate(query) {
+  return /^\s*\{[^{}]*\}\s*$/.test(String(query ?? ''));
+}
+
 export function isWeak(row) {
   if (Number(row.result_count) === 0) return true;
   if (row.best_similarity === null || row.best_similarity === undefined) return Number(row.keyword_matches) === 0;
@@ -70,7 +76,8 @@ export function isWeak(row) {
 
 export function summarize(rows, { days, today = new Date().toISOString().slice(0, 10) }) {
   const own = new Set(OWN_AGENTS);
-  const external = rows.filter((r) => !own.has(r.agent));
+  const outside = rows.filter((r) => !own.has(r.agent));
+  const external = outside.filter((r) => !isUnfilledTemplate(r.query));
   const dayList = [];
   for (let i = days - 1; i >= 0; i -= 1) dayList.push(new Date(Date.parse(today) - i * 86400000).toISOString().slice(0, 10));
   const perDay = dayList.map((day) => ({
@@ -97,7 +104,8 @@ export function summarize(rows, { days, today = new Date().toISOString().slice(0
     from: dayList[0],
     to: today,
     total: external.length,
-    ownChecks: rows.length - external.length,
+    ownChecks: rows.length - outside.length,
+    unfilledTemplates: outside.length - external.length,
     bySite: { US: external.filter((r) => r.site === 'US').length, EU: external.filter((r) => r.site === 'EU').length },
     perDay,
     agents,
@@ -110,6 +118,7 @@ function textReport(s) {
   const lines = [
     `Agent site search, ${s.from} to ${s.to}`,
     `${s.total} searches by agents (US ${s.bySite.US}, EU ${s.bySite.EU}); ${s.ownChecks} from our own checks, not counted`,
+    ...(s.unfilledTemplates ? [`${s.unfilledTemplates} requests sent the address template ({query}) without a question, not counted`] : []),
     '',
     'By agent:',
     ...(s.agents.length ? s.agents.map((a) => `  ${String(a.searches).padStart(5)}  ${a.agent}`) : ['  none yet']),
@@ -177,7 +186,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 <section class="card"><h2>Searches per day</h2>
 <div class="chart" role="img" aria-label="Searches per day, US and EU">${bars}</div>
 <div class="axis"><span>${esc(s.from)}</span><span>${esc(s.to)}</span></div>
-<div class="legend"><span><i style="background:var(--us)"></i>US</span><span><i style="background:var(--eu)"></i>EU</span><span>Our own checks (${s.ownChecks}) are left out.</span></div>
+<div class="legend"><span><i style="background:var(--us)"></i>US</span><span><i style="background:var(--eu)"></i>EU</span><span>Our own checks (${s.ownChecks}) are left out.${s.unfilledTemplates ? ` So are ${s.unfilledTemplates} requests that sent the address template without a question.` : ''}</span></div>
 </section>
 <section class="card"><h2>Which agents search</h2>
 ${s.agents.length ? `<table><thead><tr><th>Agent</th><th class="num">Searches</th></tr></thead><tbody>${agentRows}</tbody></table>` : '<p class="empty">No agent searches yet.</p>'}
