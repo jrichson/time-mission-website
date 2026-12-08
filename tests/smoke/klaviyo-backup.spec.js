@@ -134,7 +134,7 @@ test('Creator pages share one form and the backup preselects the page location',
   await backup.getByLabel('Instagram or TikTok handle (@yourname) *').fill('@creator');
   await backup.getByLabel('Primary platform *').selectOption('TikTok');
   await backup.getByLabel('Audience size (followers) *').selectOption('5K to 25K');
-  await backup.getByRole('button', { name: 'Apply to Collaborate' }).click();
+  await backup.getByRole('button', { name: 'Submit' }).click();
 
   await expect(page.locator('[data-tm-klaviyo-backup-success]')).toBeVisible();
   await expect(page.locator('[data-tm-klaviyo-backup-success]')).toContainText('Application received!');

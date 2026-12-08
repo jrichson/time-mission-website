@@ -133,7 +133,7 @@ export const KLAVIYO_FORMS = Object.freeze({
     site: 'us',
     listId: 'VQWtvH',
     title: 'Creator Collaborations application',
-    intro: 'Join the Time Mission Creator Program. Tell us a little about you and your audience, and our team will review and reach out about collab opportunities.',
+    intro: 'Fill out the form below and our team will review your submission and be in touch about scheduling your visit if it’s a fit.',
     fields: [
       { name: 'given_name', label: 'Full name', type: 'text', autocomplete: 'name', klaviyo: 'first_name' },
       { name: 'email', label: 'Email address', type: 'email', autocomplete: 'email', required: true, klaviyo: 'email' },
@@ -176,7 +176,7 @@ export const KLAVIYO_FORMS = Object.freeze({
         ],
       },
     ],
-    submitLabel: 'Apply to Collaborate',
+    submitLabel: 'Submit',
     // The Klaviyo form shows no consent line; the backup still says what the visitor signs up for.
     consent: 'By submitting this form, you agree to receive emails from Time Mission about the Creator Program. You can unsubscribe at any time using the link in any email.',
     smsConsent: false,
