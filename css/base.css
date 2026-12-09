@@ -60,6 +60,59 @@ html {
     overflow-x: clip;
 }
 
+/* Deliberately faint: a small icon in the corner, with no visible text. */
+.motion-toggle {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    inset-block-end: 0.75rem;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--white);
+    opacity: 0.3;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.motion-toggle:hover,
+.motion-toggle:focus-visible {
+    opacity: 0.85;
+}
+
+.motion-toggle:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+}
+
+.motion-toggle svg {
+    width: 10px;
+    height: 10px;
+}
+
+@media (max-width: 768px) {
+    .motion-toggle {
+        inset-inline-end: 0.5rem;
+        inset-block-end: 0.5rem;
+        opacity: 0.2;
+    }
+
+    .motion-toggle svg {
+        width: 8px;
+        height: 8px;
+    }
+}
+
+.motion-toggle[hidden] {
+    display: none;
+}
+
 .motion-paused main *,
 .motion-paused main *::before,
 .motion-paused main *::after {
