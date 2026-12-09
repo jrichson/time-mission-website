@@ -886,6 +886,7 @@
         'orland-park': 'https://book.orlandpark.timemission.com/onlinecheckout/en-us/login',
         philadelphia: 'https://book.philadelphia.timemission.com/onlinecheckout/en-us/login',
         houston: 'https://book.houston.timemission.com/onlinecheckout/en-us/login',
+        dallas: 'https://book.dallas.timemission.com/onlinecheckout/en-us/login',
     };
 
     function accountLoginUrl() {

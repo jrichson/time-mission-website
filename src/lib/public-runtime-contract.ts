@@ -53,7 +53,7 @@ export const publicRuntimeScripts: RuntimeScript[] = [
     { id: 'locationCatalogView', src: '/js/location-catalog-view.js', version: 17 },
     { id: 'tickerSchedule', src: '/js/ticker-schedule.js', version: 2 },
     { id: 'locations', src: '/js/locations.js', version: 32 },
-    { id: 'nav', src: '/js/nav.js', version: 34 },
+    { id: 'nav', src: '/js/nav.js', version: 35 },
     { id: 'bookingController', src: '/js/booking-controller.js', version: 25 },
     { id: 'ticketPanel', src: '/js/ticket-panel.js', version: 13 },
     { id: 'a11y', src: '/js/a11y.js', version: 3 },
