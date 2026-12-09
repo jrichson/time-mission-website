@@ -184,6 +184,26 @@ describe('location campaign pages', () => {
     expect(shell).toContain("bookingPresentation === 'roller'");
   });
 
+  it('publishes the Nashville grand opening offer with the exact OPEN50 checkout', () => {
+    const page = read('src/pages/nashville/grand-opening.astro');
+    const routes = JSON.parse(read('src/data/routes.json'));
+    const list = Array.isArray(routes) ? routes : routes.routes;
+    const seo = JSON.parse(read('src/data/site/seo-routes.json'));
+
+    expect(page).toContain('bookingPresentation="direct"');
+    expect(page).toContain('promoCode="OPEN50"');
+    expect(page).toContain('https://ecom.roller.app/TimeMissionNashville/onlinecheckout/en-US/products?code=OPEN50');
+    expect(page).toContain('/assets/photos/promos/nashville-grand-opening-1200.webp');
+    expect(list.find((route) => route.id === 'nashville-grand-opening')).toMatchObject({
+      canonicalPath: '/nashville/grand-opening',
+      sitemap: true,
+    });
+    expect(seo['/nashville/grand-opening'].title).toBe('50% Off Tickets: Grand Opening | Time Mission Nashville');
+    for (const width of [480, 800, 1200, 1600]) {
+      expect(fs.existsSync(path.join(root, `assets/photos/promos/nashville-grand-opening-${width}.webp`))).toBe(true);
+    }
+  });
+
   it('schedules the linked location tickers and restores the standing messages after each sale', () => {
     const brusselsSnapshot = read('cms/migration-data/20260902_brussels_back_to_school_sale_snapshot.ts');
     const usSnapshot = read('cms/migration-data/20260908_school_night_promotions_snapshot.ts');

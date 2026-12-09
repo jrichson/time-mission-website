@@ -13,6 +13,7 @@ import * as migration_20261212_090000_nashville_waiver from './20261212_090000_n
 import * as migration_20261213_090000_dallas_booking_domain from './20261213_090000_dallas_booking_domain';
 import * as migration_20261214_090000_yext_hours_sync from './20261214_090000_yext_hours_sync';
 import * as migration_20261215_090000_nashville_booking from './20261215_090000_nashville_booking';
+import * as migration_20261216_090000_nashville_grand_opening from './20261216_090000_nashville_grand_opening';
 import * as migration_20261125_090000_staff_signup_pages from './20261125_090000_staff_signup_pages';
 import * as migration_20261126_090000_holiday_hours_va_il from './20261126_090000_holiday_hours_va_il';
 import * as migration_20261201_090000_location_landmark_titles from './20261201_090000_location_landmark_titles';
@@ -626,5 +627,10 @@ export const migrations = [
     up: migration_20261215_090000_nashville_booking.up,
     down: migration_20261215_090000_nashville_booking.down,
     name: '20261215_090000_nashville_booking'
+  },
+  {
+    up: migration_20261216_090000_nashville_grand_opening.up,
+    down: migration_20261216_090000_nashville_grand_opening.down,
+    name: '20261216_090000_nashville_grand_opening'
   },
 ];
