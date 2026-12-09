@@ -10,6 +10,7 @@ import { locationTeamSize } from './location-team-size';
 import { applyTmMediaBase } from './tm-media';
 import routes from '../data/routes.json';
 import { activeSiteProfile, routeServesProfile } from './site-profile';
+import { SEO_LANDING_SUBPAGE_LABELS } from './seo-landing/pages.mjs';
 
 function locationBySlug(slug: string): LocationRecord {
     const location = allLocations.find((entry) => entry.slug === slug);
@@ -150,6 +151,9 @@ const LOCAL_SUBPAGE_LABELS: Record<string, string> = {
     educators: 'Educators',
     creators: 'Creator Program',
     signup: 'Ticket Sign-Up',
+    'things-to-do': SEO_LANDING_SUBPAGE_LABELS['things-to-do'].en,
+    'kids-and-family': SEO_LANDING_SUBPAGE_LABELS['kids-and-family'].en,
+    'birthday-parties': SEO_LANDING_SUBPAGE_LABELS['birthday-parties'].en,
 };
 
 interface LocalSubpage {

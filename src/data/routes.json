@@ -783,6 +783,266 @@
       "outputFile": "manassas/holiday-party.html",
       "sitemap": true,
       "status": 301
+    },
+    {
+      "id": "time-mission-vs-escape-rooms",
+      "canonicalPath": "/time-mission-vs-escape-rooms",
+      "redirectSources": [
+        "/time-mission-vs-escape-rooms.html"
+      ],
+      "outputFile": "time-mission-vs-escape-rooms.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "chicago",
+      "canonicalPath": "/chicago",
+      "redirectSources": [
+        "/chicago.html"
+      ],
+      "outputFile": "chicago.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "mount-prospect-things-to-do",
+      "canonicalPath": "/mount-prospect/things-to-do",
+      "redirectSources": [
+        "/mount-prospect/things-to-do.html"
+      ],
+      "outputFile": "mount-prospect/things-to-do.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "mount-prospect-kids-and-family",
+      "canonicalPath": "/mount-prospect/kids-and-family",
+      "redirectSources": [
+        "/mount-prospect/kids-and-family.html"
+      ],
+      "outputFile": "mount-prospect/kids-and-family.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "mount-prospect-birthday-parties",
+      "canonicalPath": "/mount-prospect/birthday-parties",
+      "redirectSources": [
+        "/mount-prospect/birthday-parties.html"
+      ],
+      "outputFile": "mount-prospect/birthday-parties.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "philadelphia-things-to-do",
+      "canonicalPath": "/philadelphia/things-to-do",
+      "redirectSources": [
+        "/philadelphia/things-to-do.html"
+      ],
+      "outputFile": "philadelphia/things-to-do.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "philadelphia-kids-and-family",
+      "canonicalPath": "/philadelphia/kids-and-family",
+      "redirectSources": [
+        "/philadelphia/kids-and-family.html"
+      ],
+      "outputFile": "philadelphia/kids-and-family.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "philadelphia-birthday-parties",
+      "canonicalPath": "/philadelphia/birthday-parties",
+      "redirectSources": [
+        "/philadelphia/birthday-parties.html"
+      ],
+      "outputFile": "philadelphia/birthday-parties.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "west-nyack-things-to-do",
+      "canonicalPath": "/west-nyack/things-to-do",
+      "redirectSources": [
+        "/west-nyack/things-to-do.html"
+      ],
+      "outputFile": "west-nyack/things-to-do.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "west-nyack-kids-and-family",
+      "canonicalPath": "/west-nyack/kids-and-family",
+      "redirectSources": [
+        "/west-nyack/kids-and-family.html"
+      ],
+      "outputFile": "west-nyack/kids-and-family.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "west-nyack-birthday-parties",
+      "canonicalPath": "/west-nyack/birthday-parties",
+      "redirectSources": [
+        "/west-nyack/birthday-parties.html"
+      ],
+      "outputFile": "west-nyack/birthday-parties.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "lincoln-things-to-do",
+      "canonicalPath": "/lincoln/things-to-do",
+      "redirectSources": [
+        "/lincoln/things-to-do.html"
+      ],
+      "outputFile": "lincoln/things-to-do.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "lincoln-kids-and-family",
+      "canonicalPath": "/lincoln/kids-and-family",
+      "redirectSources": [
+        "/lincoln/kids-and-family.html"
+      ],
+      "outputFile": "lincoln/kids-and-family.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "lincoln-birthday-parties",
+      "canonicalPath": "/lincoln/birthday-parties",
+      "redirectSources": [
+        "/lincoln/birthday-parties.html"
+      ],
+      "outputFile": "lincoln/birthday-parties.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "manassas-things-to-do",
+      "canonicalPath": "/manassas/things-to-do",
+      "redirectSources": [
+        "/manassas/things-to-do.html"
+      ],
+      "outputFile": "manassas/things-to-do.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "manassas-kids-and-family",
+      "canonicalPath": "/manassas/kids-and-family",
+      "redirectSources": [
+        "/manassas/kids-and-family.html"
+      ],
+      "outputFile": "manassas/kids-and-family.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "manassas-birthday-parties",
+      "canonicalPath": "/manassas/birthday-parties",
+      "redirectSources": [
+        "/manassas/birthday-parties.html"
+      ],
+      "outputFile": "manassas/birthday-parties.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "houston-things-to-do",
+      "canonicalPath": "/houston/things-to-do",
+      "redirectSources": [
+        "/houston/things-to-do.html"
+      ],
+      "outputFile": "houston/things-to-do.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "houston-kids-and-family",
+      "canonicalPath": "/houston/kids-and-family",
+      "redirectSources": [
+        "/houston/kids-and-family.html"
+      ],
+      "outputFile": "houston/kids-and-family.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "houston-birthday-parties",
+      "canonicalPath": "/houston/birthday-parties",
+      "redirectSources": [
+        "/houston/birthday-parties.html"
+      ],
+      "outputFile": "houston/birthday-parties.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "orland-park-things-to-do",
+      "canonicalPath": "/orland-park/things-to-do",
+      "redirectSources": [
+        "/orland-park/things-to-do.html"
+      ],
+      "outputFile": "orland-park/things-to-do.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "orland-park-kids-and-family",
+      "canonicalPath": "/orland-park/kids-and-family",
+      "redirectSources": [
+        "/orland-park/kids-and-family.html"
+      ],
+      "outputFile": "orland-park/kids-and-family.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "orland-park-birthday-parties",
+      "canonicalPath": "/orland-park/birthday-parties",
+      "redirectSources": [
+        "/orland-park/birthday-parties.html"
+      ],
+      "outputFile": "orland-park/birthday-parties.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "edison-things-to-do",
+      "canonicalPath": "/edison/things-to-do",
+      "redirectSources": [
+        "/edison/things-to-do.html"
+      ],
+      "outputFile": "edison/things-to-do.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "edison-kids-and-family",
+      "canonicalPath": "/edison/kids-and-family",
+      "redirectSources": [
+        "/edison/kids-and-family.html"
+      ],
+      "outputFile": "edison/kids-and-family.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "edison-birthday-parties",
+      "canonicalPath": "/edison/birthday-parties",
+      "redirectSources": [
+        "/edison/birthday-parties.html"
+      ],
+      "outputFile": "edison/birthday-parties.html",
+      "sitemap": true,
+      "status": 301
     }
   ],
   "aliases": [

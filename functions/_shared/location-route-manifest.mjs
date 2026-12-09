@@ -134,7 +134,9 @@ export const PREFIXABLE_CANONICAL_PATHS = [
   "/accessibility",
   "/licensing",
   "/waiver",
-  "/creators"
+  "/creators",
+  "/time-mission-vs-escape-rooms",
+  "/chicago"
 ];
 export const PREFIXABLE_ROUTE_ALIASES = [
   [
@@ -264,6 +266,14 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   [
     "/creators.html",
     "/creators"
+  ],
+  [
+    "/time-mission-vs-escape-rooms.html",
+    "/time-mission-vs-escape-rooms"
+  ],
+  [
+    "/chicago.html",
+    "/chicago"
   ],
   [
     "/adult-birthday-parties",

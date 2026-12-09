@@ -1,0 +1,284 @@
+---
+/**
+ * Renders an SEO landing page model from src/lib/seo-landing/pages.mjs:
+ * /time-mission-vs-escape-rooms, /chicago and /{city}/{things-to-do|kids-and-family|birthday-parties}.
+ * Uses the group-event page styles (same as /groups/birthdays) so no new CSS ships.
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { allLocations } from '../data/locations';
+import { definePage } from '../lib/define-page';
+import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
+import { SEO_LANDING_STATIC_COPY as staticCopy, findSeoLandingPage } from '../lib/seo-landing/pages.mjs';
+
+interface Props {
+    canonicalPath: string;
+}
+
+const { canonicalPath } = Astro.props;
+const model = findSeoLandingPage(allLocations, canonicalPath);
+const page = definePage({ canonicalPath: model.canonicalPath });
+const location = model.locationSlug ? allLocations.find((entry) => entry.slug === model.locationSlug) : null;
+
+// FAQPage JSON-LD is left out on purpose: scripts/check-schema-output.js rejects it site-wide
+// (Google limits FAQ rich results). The FAQ stays visible on the page.
+const ld = serializeGraph(buildSimpleGraph(
+    model.breadcrumbs.map((crumb: { label: { en: string }; href: string }) => ({ label: crumb.label.en, href: crumb.href })),
+));
+
+const heroImages: Record<string, { srcset: string; src: string; width: number; height: number; alt: string }> = {
+    'birthday-parties': {
+        srcset: '/assets/photos/TM-Groups-480.webp 480w, /assets/photos/TM-Groups-800.webp 800w, /assets/photos/TM-Groups-1200.webp 1200w, /assets/photos/TM-Groups.webp 1920w',
+        src: '/assets/photos/TM-Groups.jpg',
+        width: 1920,
+        height: 1280,
+        alt: staticCopy.birthdayImageAlt.en,
+    },
+    'kids-and-family': {
+        srcset: '/assets/photos/groups/field-trips-480.webp 480w, /assets/photos/groups/field-trips-800.webp 800w, /assets/photos/groups/field-trips-1200.webp 1200w, /assets/photos/groups/field-trips-1600.webp 1600w',
+        src: '/assets/photos/groups/field-trips.jpg',
+        width: 1920,
+        height: 1280,
+        alt: staticCopy.groupImageAlt.en,
+    },
+    default: {
+        srcset: '/assets/photos/experiences/Time-Mission-Magma-Mayhem-1-480.webp 480w, /assets/photos/experiences/Time-Mission-Magma-Mayhem-1-800.webp 800w, /assets/photos/experiences/Time-Mission-Magma-Mayhem-1-1200.webp 1200w, /assets/photos/experiences/Time-Mission-Magma-Mayhem-1.webp 1600w',
+        src: '/assets/photos/experiences/Time-Mission-Magma-Mayhem-1.jpg',
+        width: 1600,
+        height: 1067,
+        alt: staticCopy.missionImageAlt.en,
+    },
+};
+const hero = heroImages[model.kind] ?? heroImages.default;
+const heroSrcsetFirst = hero.srcset.split(',')[0].trim().split(' ')[0];
+
+interface Cta {
+    kind: string;
+    label: { en: string };
+    locationSlug: string | null;
+    groupType?: string;
+    secondary?: boolean;
+}
+
+function ctaView(cta: Cta) {
+    const loc = cta.locationSlug ? allLocations.find((entry) => entry.slug === cta.locationSlug) : null;
+    const checkoutUrl = loc ? String(loc.rollerCheckoutUrl || loc.bookingUrl || '').trim() : '';
+    const attrs: Record<string, string> = { 'data-tm-booking-trigger': '', 'data-tm-booking-kind': cta.kind };
+    if (loc) attrs['data-tm-location'] = loc.slug;
+    let href = '#';
+    if (cta.kind === 'tickets') {
+        href = checkoutUrl || '#';
+        if (checkoutUrl) attrs['data-tm-booking-url'] = checkoutUrl;
+    } else if (cta.kind === 'group-tickets') {
+        const groupType = cta.groupType || '';
+        href = String(loc?.groupCheckoutUrls?.[groupType as keyof NonNullable<typeof loc.groupCheckoutUrls>] || loc?.groupCheckoutUrl || checkoutUrl || '#');
+        attrs['data-tm-group-type'] = groupType;
+    } else {
+        const groupType = cta.groupType || 'default';
+        href = String(loc?.groupFormUrls?.[groupType as keyof NonNullable<typeof loc.groupFormUrls>] || loc?.groupFormUrls?.default || '#');
+        attrs['data-tm-group-type'] = groupType;
+        attrs['data-tm-default-label'] = cta.label.en;
+    }
+    return { href, attrs, label: cta.label.en, secondary: Boolean(cta.secondary) };
+}
+
+const heroCtas = (model.hero.ctas as Cta[]).map(ctaView);
+const finalCtas = (model.cta.ctas as Cta[]).map(ctaView);
+---
+
+<SiteLayout
+    canonicalPath={page.canonicalPath}
+    bodyClass="has-noise tm-seo-landing-page"
+    bodyDataLocation={location?.slug}
+>
+    <Fragment slot="head-extra">
+        <link rel="preload" as="image" href={heroSrcsetFirst} imagesrcset={hero.srcset} imagesizes="100vw" type="image/webp" fetchpriority="high" />
+        <link rel="stylesheet" href="/css/faq.css?v=5" />
+        <link rel="stylesheet" href="/css/page-group-event.css?v=3" />
+    </Fragment>
+    <Fragment slot="json-ld">
+        <script type="application/ld+json" is:inline set:html={ld}></script>
+    </Fragment>
+
+    <section class="hero tm-page-header">
+        <div class="hero-bg">
+            <picture>
+                <source srcset={hero.srcset} sizes="100vw" type="image/webp" />
+                <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} loading="eager" fetchpriority="high" decoding="async" />
+            </picture>
+        </div>
+        <div class="hero-content">
+            <div class="section-badge">{model.hero.badge.en}</div>
+            <h1 class="hero-title">{model.hero.heading.en}</h1>
+            <p class="hero-subtitle">{model.hero.subtitle.en}</p>
+            {heroCtas.length > 0 && (
+                <div class="hero-cta">
+                    {heroCtas.map((cta) => (
+                        <a href={cta.href} class={cta.secondary ? 'btn-secondary' : 'btn-primary btn-tickets'} {...cta.attrs}>
+                            {cta.label}
+                            {!cta.secondary && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>}
+                        </a>
+                    ))}
+                </div>
+            )}
+        </div>
+    </section>
+
+    {model.sections.map((section: any, index: number) => (
+        <section class:list={['event-page-section', { 'alt-bg': index % 2 === 1 }]}>
+            <div class="event-page-section-inner">
+                <div class="event-page-section-header reveal">
+                    {section.badge && <div class="section-badge">{section.badge.en}</div>}
+                    <h2>{section.heading.en}</h2>
+                    {section.intro && <p>{section.intro.en}</p>}
+                </div>
+
+                {section.type === 'features' && (
+                    <div class="event-page-feature-grid">
+                        {section.cards.map((card: any) => (
+                            <div class="event-page-feature-card reveal">
+                                <h3>{card.heading.en}</h3>
+                                <p>{card.body.en}</p>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {section.type === 'steps' && (
+                    <div class="event-page-feature-grid">
+                        {section.cards.map((card: any) => (
+                            <div class="event-page-feature-card reveal">
+                                <span class="event-page-step-number">{card.step.en}</span>
+                                <h3>{card.heading.en}</h3>
+                                <p>{card.body.en}</p>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {section.type === 'list' && (
+                    <ul class="event-page-includes reveal">
+                        {section.items.map((item: any) => <li>{item.en}</li>)}
+                    </ul>
+                )}
+
+                {section.type === 'compare' && (
+                    <>
+                        <div class="event-page-feature-grid">
+                            {section.columns.map((column: any) => (
+                                <div class="event-page-feature-card reveal">
+                                    <h3>{column.heading.en}</h3>
+                                    <ul class="event-page-includes">
+                                        {column.items.map((item: any) => <li>{item.en}</li>)}
+                                    </ul>
+                                </div>
+                            ))}
+                        </div>
+                        <p class="event-page-cta-subtitle">{section.note.en}</p>
+                    </>
+                )}
+
+                {section.type === 'visit' && (
+                    <div class="event-page-feature-grid">
+                        <div class="event-page-feature-card reveal">
+                            <ul class="event-page-includes">
+                                {section.facts.map((fact: any) => (
+                                    <li>
+                                        <strong>{fact.label.en}</strong>{' '}
+                                        {fact.href ? <a href={fact.href}>{fact.value.en}</a> : fact.value.en}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                        <div class="event-page-feature-card reveal">
+                            <h3>{section.hoursHeading.en}</h3>
+                            <ul class="event-page-includes">
+                                {section.hours.map((row: any) => (
+                                    <li><strong>{row.day.en}</strong>{' '}{row.hours.en}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                )}
+
+                {section.type === 'locations' && (
+                    <div class="event-page-feature-grid">
+                        {section.locations.map((loc: any) => {
+                            const cta = ctaView(loc.cta);
+                            return (
+                                <div class="event-page-feature-card reveal">
+                                    <h3><a href={loc.pageLink.href}>{loc.heading.en}</a></h3>
+                                    <p>{loc.area.en}</p>
+                                    <ul class="event-page-includes">
+                                        <li>{loc.mapUrl ? <a href={loc.mapUrl}>{loc.address.en}</a> : loc.address.en}</li>
+                                        {loc.phone && <li><a href={`tel:${loc.phoneE164}`}>{loc.phone}</a></li>}
+                                    </ul>
+                                    <h4>{loc.hoursHeading.en}</h4>
+                                    <ul class="event-page-includes">
+                                        {loc.hours.map((row: any) => <li><strong>{row.day.en}</strong>{' '}{row.hours.en}</li>)}
+                                    </ul>
+                                    <ul class="event-page-includes">
+                                        <li><a href={loc.pageLink.href}>{loc.pageLink.label.en}</a></li>
+                                        {loc.subLinks.map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
+                                    </ul>
+                                    <div class="event-page-cta-buttons">
+                                        <a href={cta.href} class="btn-primary btn-tickets" {...cta.attrs}>{cta.label}</a>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+
+                {(section.type === 'links' || section.type === 'locationLinks') && (
+                    <ul class="event-page-includes reveal">
+                        {section.links.map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
+                        {(section.moreLinks || []).map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
+                    </ul>
+                )}
+            </div>
+        </section>
+    ))}
+
+    {model.faqs.length > 0 && (
+        <section class="event-page-faq">
+            <div class="event-page-faq-inner">
+                <div class="event-page-section-header reveal">
+                    <div class="section-badge">{staticCopy.faqBadge.en}</div>
+                    <h2>{staticCopy.faqHeading.en}</h2>
+                </div>
+                <div class="faq-section">
+                    {model.faqs.map((faq: any) => (
+                        <div class="faq-item reveal">
+                            <div class="faq-question">
+                                <h3>{faq.q.en}</h3>
+                                <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></div>
+                            </div>
+                            <div class="faq-answer">
+                                <div class="faq-answer-content">{faq.a.en}</div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+    )}
+
+    <section class="event-page-cta">
+        <div class="event-page-cta-inner">
+            <h2>{model.cta.heading.en}</h2>
+            <p class="event-page-cta-subtitle">{model.cta.body.en}</p>
+            <div class="event-page-cta-buttons">
+                {finalCtas.map((cta) => (
+                    <a href={cta.href} class={cta.secondary ? 'btn-secondary' : 'btn-primary btn-tickets'} {...cta.attrs}>
+                        {cta.label}
+                        {!cta.secondary && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>}
+                    </a>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <Fragment slot="after-site-scripts">
+        <script is:inline defer src="/js/page-group-event-after.js?v=1"></script>
+    </Fragment>
+</SiteLayout>

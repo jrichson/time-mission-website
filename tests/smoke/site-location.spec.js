@@ -458,7 +458,10 @@ test('location pages link to their own subpages from the Groups card', async ({ 
   await expect(page.locator('#groups .groups-event-type').filter({ hasText: 'Holidays' }))
     .toHaveAttribute('href', hasHoustonHolidayPage ? '/houston/holiday-party' : '/groups/holidays');
 
-  // Edison has no subpages, so the card keeps its original layout.
+  // Every open US location links to its SEO landing pages.
   await page.goto('/edison');
-  await expect(page.locator('#groups .location-local-links')).toHaveCount(0);
+  const edisonLinks = page.locator('#groups .location-local-links');
+  await expect(edisonLinks.getByRole('link', { name: 'Things to Do' })).toHaveAttribute('href', '/edison/things-to-do');
+  await expect(edisonLinks.getByRole('link', { name: 'Kids & Family' })).toHaveAttribute('href', '/edison/kids-and-family');
+  await expect(edisonLinks.getByRole('link', { name: 'Birthday Parties' })).toHaveAttribute('href', '/edison/birthday-parties');
 });
