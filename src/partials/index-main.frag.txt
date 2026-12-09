@@ -14,6 +14,7 @@
                 <span class="line-2" aria-hidden="true" role="presentation"></span>
             </h1>
             <p class="hero-tagline" data-tm-hero-tagline>The Real-Life Video Game</p>
+            <p class="hero-meta" data-i18n="home.hero.meta">25+ Missions • Teams of 2-5</p>
             <p class="hero-subtitle" data-i18n="home.hero.subtitle">Teams of 2-5 compete through 25+ immersive missions. Test your speed, strength, skill, and&nbsp;smarts.</p>
             <div class="hero-cta">
                 <a href="#" class="btn-primary btn-tickets" data-tm-booking-trigger>
