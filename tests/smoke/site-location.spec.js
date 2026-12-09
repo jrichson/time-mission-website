@@ -239,13 +239,16 @@ test('Nashville pages show the opening offer ticker', async ({ page }) => {
       await window.TM.ready;
       window.TMTickerSchedule?.refresh(new Date('2026-12-10T00:00:00Z'));
     });
-    // The link to the offer page comes from the CMS banner, which the release migration updates.
+    // The "Learn more" link to the offer page comes from the CMS banner, so local
+    // builds show the text alone and release builds add the link.
     const item = page.locator('.ticker-bar .ticker-item').first();
-    await expect(item).toHaveText('OPENING OFFER: 50% OFF TICKETS');
+    await expect(item).toContainText('OPENING OFFER: 50% OFF TICKETS');
+    const links = item.locator('a');
+    if (await links.count()) await expect(links.first()).toHaveAttribute('href', /\/nashville\/grand-opening$/);
     await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
   }
   await page.goto('/es/nashville');
-  await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('OFERTA DE APERTURA: 50% DE DESCUENTO EN ENTRADAS');
+  await expect(page.locator('.ticker-bar .ticker-item').first()).toContainText('OFERTA DE APERTURA: 50% DE DESCUENTO EN ENTRADAS');
 });
 
 test('desktop location selector hands Brussels off to the EU site', async ({ page, isMobile }) => {
