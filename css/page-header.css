@@ -1,6 +1,10 @@
 /* ==========================================================================
    Standard page header: full-width cover photo on top, title panel
    overlapping its bottom edge (title left, copy + buttons right).
+
+   Focal point: the photo is cropped toward its upper part so heads stay in
+   frame. Override per page with an inline custom property on the section,
+   e.g. <section class="tm-page-header" style="--tm-hero-focal: 50% 15%">.
    ========================================================================== */
 body .tm-page-header {
     position: relative;
@@ -24,7 +28,7 @@ body .tm-page-header > .about-hero-bg {
     position: relative !important;
     inset: auto !important;
     width: 100% !important;
-    height: clamp(380px, 62vh, 640px) !important;
+    height: clamp(440px, 76vh, 920px) !important;
     overflow: hidden;
     opacity: 1 !important;
     transform: none !important;
@@ -60,9 +64,11 @@ body .tm-page-header > .about-hero-bg img {
     width: 100% !important;
     height: 100% !important;
     object-fit: cover;
+    object-position: var(--tm-hero-focal, center 25%) !important;
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;
+    animation: none !important;
 }
 
 body .tm-page-header .tm-page-header-shade {
@@ -78,10 +84,10 @@ body .tm-page-header > .about-hero-content {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     column-gap: clamp(2rem, 5vw, 4.5rem);
     align-items: center;
-    width: min(1180px, calc(100% - 2.5rem)) !important;
+    width: min(1040px, calc(100% - 2.5rem)) !important;
     max-width: none !important;
-    margin: clamp(-150px, -12vw, -96px) auto 0 !important;
-    padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 4.5vw, 4rem) !important;
+    margin: clamp(-96px, -6vw, -56px) auto 0 !important;
+    padding: clamp(1.5rem, 2.6vw, 2.25rem) clamp(1.25rem, 3.2vw, 2.75rem) !important;
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 24px;
     background:
@@ -155,14 +161,14 @@ body .tm-page-header .hero-scroll {
 @media (max-width: 900px) {
     body .tm-page-header > .hero-bg,
     body .tm-page-header > .about-hero-bg {
-        height: clamp(300px, 52vh, 440px) !important;
+        height: clamp(360px, 62vh, 620px) !important;
     }
 
     body .tm-page-header > .hero-content,
     body .tm-page-header > .about-hero-content {
         grid-template-columns: minmax(0, 1fr);
         width: calc(100% - 1.5rem) !important;
-        margin-top: -72px !important;
+        margin-top: -48px !important;
         padding: 1.75rem 1.25rem !important;
         border-radius: 20px;
     }
@@ -183,5 +189,18 @@ body .tm-page-header .hero-scroll {
     body .tm-page-header .hero-title {
         margin-bottom: 1rem !important;
         font-size: clamp(1.45rem, 6.2vw, 2.2rem) !important;
+    }
+}
+
+/* Phones: the title card sits below the photo so faces are never covered. */
+@media (max-width: 600px) {
+    body .tm-page-header > .hero-bg,
+    body .tm-page-header > .about-hero-bg {
+        height: clamp(320px, 62vh, 520px) !important;
+    }
+
+    body .tm-page-header > .hero-content,
+    body .tm-page-header > .about-hero-content {
+        margin-top: 0.75rem !important;
     }
 }

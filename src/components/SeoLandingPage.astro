@@ -2,13 +2,16 @@
 /**
  * Renders an SEO landing page model from src/lib/seo-landing/pages.mjs:
  * /time-mission-vs-escape-rooms, /chicago and /{city}/{things-to-do|kids-and-family|birthday-parties}.
- * Uses the group-event page styles (same as /groups/birthdays) so no new CSS ships.
+ * Builds on the group-event page styles (same as /groups/birthdays); css/page-seo-landing.css
+ * adds the photo-led layout (image cards, split sections, photo breaks, gallery strip).
+ * Photos come from src/lib/seo-landing/photos.mjs.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { allLocations } from '../data/locations';
 import { definePage } from '../lib/define-page';
 import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
 import { SEO_LANDING_STATIC_COPY as staticCopy, findSeoLandingPage } from '../lib/seo-landing/pages.mjs';
+import SeoPhoto from './SeoPhoto.astro';
 
 interface Props {
     canonicalPath: string;
@@ -25,32 +28,20 @@ const ld = serializeGraph(buildSimpleGraph(
     model.breadcrumbs.map((crumb: { label: { en: string }; href: string }) => ({ label: crumb.label.en, href: crumb.href })),
 ));
 
-const heroImages: Record<string, { srcset: string; src: string; width: number; height: number; alt: string }> = {
-    'birthday-parties': {
-        srcset: '/assets/photos/TM-Groups-480.webp 480w, /assets/photos/TM-Groups-800.webp 800w, /assets/photos/TM-Groups-1200.webp 1200w, /assets/photos/TM-Groups.webp 1920w',
-        src: '/assets/photos/TM-Groups.jpg',
-        width: 1920,
-        height: 1280,
-        alt: staticCopy.birthdayImageAlt.en,
-    },
-    'kids-and-family': {
-        srcset: '/assets/photos/groups/field-trips-480.webp 480w, /assets/photos/groups/field-trips-800.webp 800w, /assets/photos/groups/field-trips-1200.webp 1200w, /assets/photos/groups/field-trips-1600.webp 1600w',
-        src: '/assets/photos/groups/field-trips.jpg',
-        width: 1920,
-        height: 1280,
-        alt: staticCopy.groupImageAlt.en,
-    },
-    default: {
-        srcset: '/assets/photos/experiences/Time-Mission-Magma-Mayhem-1-480.webp 480w, /assets/photos/experiences/Time-Mission-Magma-Mayhem-1-800.webp 800w, /assets/photos/experiences/Time-Mission-Magma-Mayhem-1-1200.webp 1200w, /assets/photos/experiences/Time-Mission-Magma-Mayhem-1.webp 1600w',
-        src: '/assets/photos/experiences/Time-Mission-Magma-Mayhem-1.jpg',
-        width: 1600,
-        height: 1067,
-        alt: staticCopy.missionImageAlt.en,
-    },
-};
-const hero = heroImages[model.kind] ?? heroImages.default;
-const heroSrcsetFirst = hero.srcset.split(',')[0].trim().split(' ')[0];
+const hero = model.hero.photo;
+const heroSrcset = hero.sources.map((source: { src: string; width: number }) => `${source.src} ${source.width}w`).join(', ');
+const heroSrcsetFirst = hero.sources[0].src;
 
+// Split (photo + text) sections alternate sides down the page.
+let splitCount = 0;
+const nextSplitReversed = () => splitCount++ % 2 === 1;
+
+// Background tint alternates across text sections only (photo breaks and the gallery are full-bleed).
+let tintCount = 0;
+const nextTint = () => tintCount++ % 2 === 1;
+
+const CARD_SIZES = '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 380px';
+const SPLIT_SIZES = '(max-width: 900px) 100vw, 50vw';
 interface Cta {
     kind: string;
     label: { en: string };
@@ -91,20 +82,20 @@ const finalCtas = (model.cta.ctas as Cta[]).map(ctaView);
     bodyDataLocation={location?.slug}
 >
     <Fragment slot="head-extra">
-        <link rel="preload" as="image" href={heroSrcsetFirst} imagesrcset={hero.srcset} imagesizes="100vw" type="image/webp" fetchpriority="high" />
+        <link rel="preload" as="image" href={heroSrcsetFirst} imagesrcset={heroSrcset} imagesizes="100vw" type="image/webp" fetchpriority="high" />
         <link rel="stylesheet" href="/css/faq.css?v=5" />
         <link rel="stylesheet" href="/css/page-group-event.css?v=3" />
-        <link rel="stylesheet" href="/css/page-seo-landing.css?v=1" />
+        <link rel="stylesheet" href="/css/page-seo-landing.css?v=2" />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={ld}></script>
     </Fragment>
 
-    <section class="hero tm-page-header">
+    <section class="hero tm-page-header" style={`--tm-hero-focal: ${model.hero.focal || hero.focal}`}>
         <div class="hero-bg">
             <picture>
-                <source srcset={hero.srcset} sizes="100vw" type="image/webp" />
-                <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} loading="eager" fetchpriority="high" decoding="async" />
+                <source srcset={heroSrcset} sizes="100vw" type="image/webp" />
+                <img src={hero.fallback} alt={hero.alt.en} width={hero.width} height={hero.height} loading="eager" fetchpriority="high" decoding="async" />
             </picture>
         </div>
         <div class="hero-content">
@@ -124,121 +115,161 @@ const finalCtas = (model.cta.ctas as Cta[]).map(ctaView);
         </div>
     </section>
 
-    {model.sections.map((section: any, index: number) => (
-        <section class:list={['event-page-section', { 'alt-bg': index % 2 === 1 }]}>
-            <div class="event-page-section-inner">
-                <div class="event-page-section-header reveal">
-                    {section.badge && <div class="section-badge">{section.badge.en}</div>}
-                    <h2>{section.heading.en}</h2>
-                    {section.intro && <p>{section.intro.en}</p>}
-                </div>
+    {model.sections.map((section: any) => {
+        if (section.type === 'photoBreak') {
+            return (
+                <figure class="seo-photo-break">
+                    <SeoPhoto photo={section.photo} sizes="100vw" />
+                </figure>
+            );
+        }
 
-                {section.type === 'features' && (
-                    <div class="event-page-feature-grid">
-                        {section.cards.map((card: any) => (
-                            <div class="event-page-feature-card reveal">
-                                <h3>{card.heading.en}</h3>
-                                <p>{card.body.en}</p>
-                            </div>
+        if (section.type === 'gallery') {
+            return section.photos.length > 0 && (
+                <section class="seo-gallery" aria-label={section.label.en}>
+                    <ul class="seo-gallery-track">
+                        {section.photos.map((photo: any) => (
+                            <li class="seo-gallery-item">
+                                <SeoPhoto photo={photo} sizes="(max-width: 700px) 78vw, 380px" />
+                            </li>
                         ))}
-                    </div>
-                )}
-
-                {section.type === 'steps' && (
-                    <div class="event-page-feature-grid">
-                        {section.cards.map((card: any) => (
-                            <div class="event-page-feature-card reveal">
-                                <span class="event-page-step-number">{card.step.en}</span>
-                                <h3>{card.heading.en}</h3>
-                                <p>{card.body.en}</p>
-                            </div>
-                        ))}
-                    </div>
-                )}
-
-                {section.type === 'list' && (
-                    <ul class="event-page-includes reveal">
-                        {section.items.map((item: any) => <li>{item.en}</li>)}
                     </ul>
-                )}
+                </section>
+            );
+        }
 
-                {section.type === 'compare' && (
-                    <>
-                        <div class="event-page-feature-grid">
-                            {section.columns.map((column: any) => (
-                                <div class="event-page-feature-card reveal">
-                                    <h3>{column.heading.en}</h3>
-                                    <ul class="event-page-includes">
-                                        {column.items.map((item: any) => <li>{item.en}</li>)}
-                                    </ul>
-                                </div>
+        const reversed = ['list', 'visit', 'locationLinks'].includes(section.type) ? nextSplitReversed() : false;
+        return (
+            <section class:list={['event-page-section', 'seo-section', `seo-section--${section.type}`, { 'alt-bg': nextTint() }]}>
+                <div class="event-page-section-inner">
+                    <div class="event-page-section-header reveal">
+                        {section.badge && <div class="section-badge">{section.badge.en}</div>}
+                        <h2>{section.heading.en}</h2>
+                        {section.intro && <p>{section.intro.en}</p>}
+                    </div>
+
+                    {(section.type === 'features' || section.type === 'steps') && (
+                        <div class="seo-card-grid">
+                            {section.cards.map((card: any) => (
+                                <article class="seo-photo-card reveal">
+                                    {card.photo && <SeoPhoto photo={card.photo} sizes={CARD_SIZES} class="seo-photo-card-media" />}
+                                    <div class="seo-photo-card-body">
+                                        {card.step && <span class="event-page-step-number">{card.step.en}</span>}
+                                        <h3>{card.heading.en}</h3>
+                                        <p>{card.body.en}</p>
+                                    </div>
+                                </article>
                             ))}
                         </div>
-                        <p class="event-page-cta-subtitle">{section.note.en}</p>
-                    </>
-                )}
+                    )}
 
-                {section.type === 'visit' && (
-                    <div class="event-page-feature-grid">
-                        <div class="event-page-feature-card reveal">
-                            <ul class="event-page-includes">
-                                {section.facts.map((fact: any) => (
-                                    <li>
-                                        <strong>{fact.label.en}</strong>{' '}
-                                        {fact.href ? <a href={fact.href}>{fact.value.en}</a> : fact.value.en}
-                                    </li>
-                                ))}
-                            </ul>
+                    {section.type === 'list' && (
+                        <div class:list={['seo-split', { 'seo-split--reverse': reversed }]}>
+                            <SeoPhoto photo={section.photo} sizes={SPLIT_SIZES} class="seo-split-media reveal" />
+                            <div class="seo-split-body reveal">
+                                <ul class="event-page-includes">
+                                    {section.items.map((item: any) => <li>{item.en}</li>)}
+                                </ul>
+                            </div>
                         </div>
-                        <div class="event-page-feature-card reveal">
-                            <h3>{section.hoursHeading.en}</h3>
-                            <ul class="event-page-includes">
-                                {section.hours.map((row: any) => (
-                                    <li><strong>{row.day.en}</strong>{' '}{row.hours.en}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-                )}
+                    )}
 
-                {section.type === 'locations' && (
-                    <div class="event-page-feature-grid">
-                        {section.locations.map((loc: any) => {
-                            const cta = ctaView(loc.cta);
-                            return (
-                                <div class="event-page-feature-card reveal">
-                                    <h3><a href={loc.pageLink.href}>{loc.heading.en}</a></h3>
-                                    <p>{loc.area.en}</p>
-                                    <ul class="event-page-includes">
-                                        <li>{loc.mapUrl ? <a href={loc.mapUrl}>{loc.address.en}</a> : loc.address.en}</li>
-                                        {loc.phone && <li><a href={`tel:${loc.phoneE164}`}>{loc.phone}</a></li>}
-                                    </ul>
-                                    <h4>{loc.hoursHeading.en}</h4>
-                                    <ul class="event-page-includes">
-                                        {loc.hours.map((row: any) => <li><strong>{row.day.en}</strong>{' '}{row.hours.en}</li>)}
-                                    </ul>
-                                    <ul class="event-page-includes">
-                                        <li><a href={loc.pageLink.href}>{loc.pageLink.label.en}</a></li>
-                                        {loc.subLinks.map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
-                                    </ul>
-                                    <div class="event-page-cta-buttons">
-                                        <a href={cta.href} class="btn-primary btn-tickets" {...cta.attrs}>{cta.label}</a>
+                    {section.type === 'compare' && (
+                        <>
+                            {section.photo && <SeoPhoto photo={section.photo} sizes="(max-width: 1200px) 100vw, 1180px" class="seo-banner reveal" />}
+                            <div class="seo-compare-grid">
+                                {section.columns.map((column: any) => (
+                                    <div class="event-page-feature-card reveal">
+                                        <h3>{column.heading.en}</h3>
+                                        <ul class="event-page-includes">
+                                            {column.items.map((item: any) => <li>{item.en}</li>)}
+                                        </ul>
                                     </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                )}
+                                ))}
+                            </div>
+                            <p class="event-page-cta-subtitle">{section.note.en}</p>
+                        </>
+                    )}
 
-                {(section.type === 'links' || section.type === 'locationLinks') && (
-                    <ul class="event-page-includes reveal">
-                        {section.links.map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
-                        {(section.moreLinks || []).map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
-                    </ul>
-                )}
-            </div>
-        </section>
-    ))}
+                    {section.type === 'visit' && (
+                        <div class:list={['seo-split', { 'seo-split--reverse': reversed }]}>
+                            <SeoPhoto photo={section.photo} sizes={SPLIT_SIZES} class="seo-split-media reveal" />
+                            <div class="seo-split-body seo-visit-cards">
+                                <div class="event-page-feature-card reveal">
+                                    <ul class="event-page-includes">
+                                        {section.facts.map((fact: any) => (
+                                            <li>
+                                                <strong>{fact.label.en}</strong>{' '}
+                                                {fact.href ? <a href={fact.href}>{fact.value.en}</a> : fact.value.en}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                <div class="event-page-feature-card reveal">
+                                    <h3>{section.hoursHeading.en}</h3>
+                                    <ul class="event-page-includes">
+                                        {section.hours.map((row: any) => (
+                                            <li><strong>{row.day.en}</strong>{' '}{row.hours.en}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {section.type === 'locations' && (
+                        <div class="seo-card-grid seo-card-grid--two">
+                            {section.locations.map((loc: any) => {
+                                const cta = ctaView(loc.cta);
+                                return (
+                                    <article class="seo-photo-card reveal">
+                                        {loc.photo && <SeoPhoto photo={loc.photo} sizes={SPLIT_SIZES} class="seo-photo-card-media" />}
+                                        <div class="seo-photo-card-body">
+                                            <h3><a href={loc.pageLink.href}>{loc.heading.en}</a></h3>
+                                            <p>{loc.area.en}</p>
+                                            <ul class="event-page-includes">
+                                                <li>{loc.mapUrl ? <a href={loc.mapUrl}>{loc.address.en}</a> : loc.address.en}</li>
+                                                {loc.phone && <li><a href={`tel:${loc.phoneE164}`}>{loc.phone}</a></li>}
+                                            </ul>
+                                            <h4>{loc.hoursHeading.en}</h4>
+                                            <ul class="event-page-includes">
+                                                {loc.hours.map((row: any) => <li><strong>{row.day.en}</strong>{' '}{row.hours.en}</li>)}
+                                            </ul>
+                                            <ul class="event-page-includes">
+                                                <li><a href={loc.pageLink.href}>{loc.pageLink.label.en}</a></li>
+                                                {loc.subLinks.map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
+                                            </ul>
+                                            <div class="event-page-cta-buttons">
+                                                <a href={cta.href} class="btn-primary btn-tickets" {...cta.attrs}>{cta.label}</a>
+                                            </div>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {section.type === 'locationLinks' && (
+                        <div class:list={['seo-split', { 'seo-split--reverse': reversed }]}>
+                            <SeoPhoto photo={section.photo} sizes={SPLIT_SIZES} class="seo-split-media reveal" />
+                            <div class="seo-split-body reveal">
+                                <ul class="event-page-includes seo-link-columns">
+                                    {section.links.map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
+                                    {(section.moreLinks || []).map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
+                                </ul>
+                            </div>
+                        </div>
+                    )}
+
+                    {section.type === 'links' && (
+                        <ul class="event-page-includes seo-link-columns reveal">
+                            {section.links.map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
+                        </ul>
+                    )}
+                </div>
+            </section>
+        );
+    })}
 
     {model.faqs.length > 0 && (
         <section class="event-page-faq">

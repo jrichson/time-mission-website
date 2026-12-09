@@ -14,11 +14,26 @@
  * Plain .mjs so the Astro pages and the Node sync script share it.
  */
 
+import { SEO_LANDING_GALLERY, SEO_LANDING_GALLERY_LABEL, seoLandingPhoto } from './photos.mjs';
+
 /** @typedef {{ en: string, es: string }} Copy */
 
 /** @returns {Copy} */
 export function t(en, es) {
     return { en, es };
+}
+
+/** A section-leading photo (resolved so its alt text travels with the page model). */
+function ph(id) {
+    return seoLandingPhoto(id);
+}
+
+function photoBreak(id) {
+    return { type: 'photoBreak', photo: ph(id) };
+}
+
+function gallery() {
+    return { type: 'gallery', label: SEO_LANDING_GALLERY_LABEL, photos: SEO_LANDING_GALLERY.map(ph) };
 }
 
 export const SEO_LANDING_KINDS = ['things-to-do', 'kids-and-family', 'birthday-parties'];
@@ -34,9 +49,6 @@ export const SEO_LANDING_SUBPAGE_LABELS = {
 export const SEO_LANDING_STATIC_COPY = {
     faqBadge: t('Got Questions?', '¿Tienes preguntas?'),
     faqHeading: t('Frequently Asked', 'Preguntas frecuentes'),
-    birthdayImageAlt: t('Birthday party at Time Mission', 'Fiesta de cumpleaños en Time Mission'),
-    groupImageAlt: t('Group playing at Time Mission', 'Grupo jugando en Time Mission'),
-    missionImageAlt: t('Players inside a Time Mission mission room', 'Jugadores dentro de una sala de misión de Time Mission'),
 };
 
 export const ESCAPE_ROOM_PATH = '/time-mission-vs-escape-rooms';
@@ -153,7 +165,7 @@ function siblingLinks(location, currentKind) {
     return links;
 }
 
-function visitSection(location, heading) {
+function visitSection(location, heading, photoId) {
     const { min, max } = teamSize(location);
     const facts = [
         { label: t('Address', 'Dirección'), value: t(addressText(location), addressText(location)), href: location.mapUrl || '' },
@@ -167,6 +179,7 @@ function visitSection(location, heading) {
     });
     return {
         type: 'visit',
+        photo: ph(photoId),
         badge: t('Plan your visit', 'Planea tu visita'),
         heading,
         intro: venueNote(location),
@@ -233,6 +246,7 @@ function thingsToDoPage(location) {
         ],
         hero: {
             badge: t(label, label),
+            photo: ph('lightFloorGroup'),
             heading: t(`Things to Do in ${city}`, `Qué hacer en ${city}`),
             subtitle: t(
                 `Trade the usual night out for 25+ interactive mission rooms. Each room is a quick challenge, your team scores points, and the leaderboard decides who wins.`,
@@ -251,6 +265,7 @@ function thingsToDoPage(location) {
                 ),
                 cards: [
                     {
+                        photo: ph('glitchMatrix'),
                         heading: t('25+ Mission Rooms', 'Más de 25 salas de misión'),
                         body: t(
                             'Each room is a self-contained challenge that takes a few minutes, about 1 to 5. Pick the order, replay your favorites, and keep moving.',
@@ -258,6 +273,7 @@ function thingsToDoPage(location) {
                         ),
                     },
                     {
+                        photo: ph('bigBang'),
                         heading: t('Points, Not Padlocks', 'Puntos, no candados'),
                         body: t(
                             'Every mission adds to your team score, with a live leaderboard and a personal score for every player.',
@@ -265,6 +281,7 @@ function thingsToDoPage(location) {
                         ),
                     },
                     {
+                        photo: ph('couplePointing'),
                         heading: t('Works For Any Crew', 'Para cualquier grupo'),
                         body: t(
                             'Date night, friends, families, coworkers, and visitors in town. Different rooms test speed, strength, memory, and teamwork, so everyone contributes.',
@@ -273,8 +290,10 @@ function thingsToDoPage(location) {
                     },
                 ],
             },
+            photoBreak('jungleTemple'),
             {
                 type: 'list',
+                photo: ph('artificialIntelligence'),
                 badge: t('Who it is for', 'Para quién es'),
                 heading: t(`Ways to spend an afternoon or evening in ${city}`, `Formas de pasar una tarde o una noche en ${city}`),
                 items: [
@@ -285,7 +304,8 @@ function thingsToDoPage(location) {
                     t('Teams and groups: birthdays, outings, and private events', 'Equipos y grupos: cumpleaños, salidas y eventos privados'),
                 ],
             },
-            visitSection(location, t(`Visit Time Mission ${city}`, `Visita Time Mission ${city}`)),
+            visitSection(location, t(`Visit Time Mission ${city}`, `Visita Time Mission ${city}`), 'persianPalace'),
+            gallery(),
             {
                 type: 'links',
                 heading: t(`More from Time Mission ${city}`, `Más de Time Mission ${city}`),
@@ -336,6 +356,7 @@ function kidsAndFamilyPage(location) {
         ],
         hero: {
             badge: t(label, label),
+            photo: ph('kidsFieldTrip'),
             heading: t(`Indoor Activities for Kids in ${city}`, `Actividades bajo techo para niños en ${city}`),
             subtitle: t(
                 'A family outing where kids and grown-ups play on the same team. Short, active mission rooms, real scores, and no one sits on the sidelines.',
@@ -354,6 +375,7 @@ function kidsAndFamilyPage(location) {
                 ),
                 cards: [
                     {
+                        photo: ph('kidsLaserGrid'),
                         heading: t('Short Rooms, Big Energy', 'Salas cortas, mucha energía'),
                         body: t(
                             'Rooms take a few minutes each, about 1 to 5, so attention spans stay locked in and the next challenge is always close.',
@@ -361,6 +383,7 @@ function kidsAndFamilyPage(location) {
                         ),
                     },
                     {
+                        photo: ph('kidsBallPit'),
                         heading: t('Everyone Contributes', 'Todos aportan'),
                         body: t(
                             'Mixed-ability teams work because different rooms reward different skills. Younger players are part of the score, not spectators.',
@@ -368,6 +391,7 @@ function kidsAndFamilyPage(location) {
                         ),
                     },
                     {
+                        photo: ph('piratesAttack'),
                         heading: t('Rain Or Shine', 'Llueva o haga sol'),
                         body: t(
                             'An indoor activity that keeps kids moving when it is too hot, too cold, or too wet to be outside.',
@@ -376,8 +400,10 @@ function kidsAndFamilyPage(location) {
                     },
                 ],
             },
+            photoBreak('lightFloorFriends'),
             {
                 type: 'list',
+                photo: ph('teamRedRoom'),
                 badge: t('Good to know', 'Bueno saberlo'),
                 heading: t('Ages and family rules', 'Edades y reglas para familias'),
                 items: [
@@ -388,7 +414,8 @@ function kidsAndFamilyPage(location) {
                 ],
                 // TODO(content): add stroller, quiet-space, or sensory guidance only once each venue confirms it.
             },
-            visitSection(location, t(`Plan a family visit to Time Mission ${city}`, `Planea una visita familiar a Time Mission ${city}`)),
+            visitSection(location, t(`Plan a family visit to Time Mission ${city}`, `Planea una visita familiar a Time Mission ${city}`), 'jungleTemple'),
+            gallery(),
             {
                 type: 'links',
                 heading: t('Planning a kids event?', '¿Planeas un evento para niños?'),
@@ -449,6 +476,7 @@ function birthdayPartiesPage(location) {
         ],
         hero: {
             badge: t('Groups & Parties', 'Grupos y fiestas'),
+            photo: ph('lightFloorFriends'),
             heading: t(`Birthday Parties in ${city}`, `Fiestas de cumpleaños en ${city}`),
             subtitle: t(
                 `Give the guest of honor a birthday they will actually remember, kids or adults. 25+ interactive missions at Time Mission ${city}, head-to-head competition, and a session built around your crew.`,
@@ -467,6 +495,7 @@ function birthdayPartiesPage(location) {
                 ),
                 cards: [
                     {
+                        photo: ph('glitchMatrix'),
                         heading: t('25+ Mission Rooms', 'Más de 25 salas de misión'),
                         body: t(
                             'Every room is a new challenge: physical, strategic, goofy, competitive. A different kind of birthday from anywhere else.',
@@ -474,6 +503,7 @@ function birthdayPartiesPage(location) {
                         ),
                     },
                     {
+                        photo: ph('kidsBallPit'),
                         heading: t('Everyone Plays', 'Todos juegan'),
                         body: t(
                             'Split into teams, race the clock, and score points together. Kids, grown-ups, and every age in between get in the game.',
@@ -481,6 +511,7 @@ function birthdayPartiesPage(location) {
                         ),
                     },
                     {
+                        photo: ph('partyCelebration'),
                         heading: t('Guest Of Honor Gets The Spotlight', 'El cumpleañero es el protagonista'),
                         body: t(
                             'Live leaderboard, real scores, real bragging rights. Turning 8 or 38, the guest of honor leaves with stories.',
@@ -489,8 +520,10 @@ function birthdayPartiesPage(location) {
                     },
                 ],
             },
+            photoBreak('jungleTemple'),
             {
                 type: 'list',
+                photo: ph('birthdayGroup'),
                 badge: t('What to expect', 'Qué esperar'),
                 heading: t('A session built for your crew', 'Una sesión pensada para tu grupo'),
                 intro: t(
@@ -513,6 +546,7 @@ function birthdayPartiesPage(location) {
                 cards: [
                     {
                         step: t('Step 01', 'Paso 01'),
+                        photo: ph('friendsConsole'),
                         heading: t('Pick a Date', 'Elige una fecha'),
                         body: t(
                             'Choose your date and headcount with Book Now, or send an inquiry for a larger group.',
@@ -521,6 +555,7 @@ function birthdayPartiesPage(location) {
                     },
                     {
                         step: t('Step 02', 'Paso 02'),
+                        photo: ph('teamEvent'),
                         heading: t('Plan Your Extras', 'Planea los extras'),
                         body: t(
                             `Ask Time Mission ${city} what party extras are available when you book.`,
@@ -529,6 +564,7 @@ function birthdayPartiesPage(location) {
                     },
                     {
                         step: t('Step 03', 'Paso 03'),
+                        photo: ph('teamRedRoom'),
                         heading: t('Show Up & Compete', 'Llega y compite'),
                         body: t(
                             'Arrive, split into teams, and let the birthday crew take over the missions. The leaderboard does the rest.',
@@ -537,7 +573,8 @@ function birthdayPartiesPage(location) {
                     },
                 ],
             },
-            visitSection(location, t(`Where to find Time Mission ${city}`, `Dónde encontrar Time Mission ${city}`)),
+            visitSection(location, t(`Where to find Time Mission ${city}`, `Dónde encontrar Time Mission ${city}`), 'persianPalace'),
+            gallery(),
             {
                 type: 'links',
                 heading: t('More party and event ideas', 'Más ideas para fiestas y eventos'),
@@ -614,6 +651,7 @@ function chicagoPage(locations) {
         ],
         hero: {
             badge: t('Chicagoland', 'Área de Chicago'),
+            photo: ph('lightFloorGroup'),
             heading: t('Time Mission Chicago', 'Time Mission Chicago'),
             subtitle: t(
                 'Two Chicago-area locations, one mission: 25+ interactive rooms, team scoring, and a live leaderboard. Choose the location closest to you.',
@@ -630,8 +668,9 @@ function chicagoPage(locations) {
                     'There is no Time Mission inside the city limits. Both Chicago-area venues are in the suburbs, each with its own hours and online booking.',
                     'No hay un Time Mission dentro de la ciudad. Los dos locales del área de Chicago están en los suburbios, cada uno con su propio horario y reservas en línea.',
                 ),
-                locations: chicagoLocations.map((location) => ({
+                locations: chicagoLocations.map((location, index) => ({
                     slug: location.slug,
+                    photo: ph(index === 0 ? 'bigBang' : 'artificialIntelligence'),
                     heading: t(`Time Mission ${location.shortName}`, `Time Mission ${location.shortName}`),
                     area: areaNotes[location.slug],
                     address: t(addressText(location), addressText(location)),
@@ -648,6 +687,7 @@ function chicagoPage(locations) {
                     cta: ticketsCta(location, t(`Book ${location.shortName}`, `Reservar ${location.shortName}`)),
                 })),
             },
+            photoBreak('lightFloorFriends'),
             {
                 type: 'features',
                 badge: t('What you play', 'A qué juegas'),
@@ -658,19 +698,23 @@ function chicagoPage(locations) {
                 ),
                 cards: [
                     {
+                        photo: ph('glitchMatrix'),
                         heading: t('25+ Mission Rooms', 'Más de 25 salas de misión'),
                         body: t('Each room takes a few minutes, about 1 to 5. Replay favorites to beat your score.', 'Cada sala dura unos minutos, de 1 a 5 aproximadamente. Repite tus favoritas para superar tu puntuación.'),
                     },
                     {
+                        photo: ph('kidsBallPit'),
                         heading: t('Ages 6 And Up', 'Desde los 6 años'),
                         body: t('Kids 6-13 need an adult in the group, so families can play together.', 'Los niños de 6 a 13 años necesitan un adulto en el grupo, así que las familias pueden jugar juntas.'),
                     },
                     {
+                        photo: ph('partyCelebration'),
                         heading: t('Groups And Parties', 'Grupos y fiestas'),
                         body: t('Birthdays, team outings, field trips, and private events at either location.', 'Cumpleaños, salidas de equipo, excursiones escolares y eventos privados en cualquiera de los dos locales.'),
                     },
                 ],
             },
+            gallery(),
             {
                 type: 'links',
                 heading: t('Plan your Chicago-area mission', 'Planea tu misión en el área de Chicago'),
@@ -734,6 +778,7 @@ function escapeRoomPage(locations) {
         ],
         hero: {
             badge: t('Escape room alternative', 'Alternativa al escape room'),
+            photo: ph('lightFloorGroup'),
             heading: t('Time Mission vs. Escape Rooms', 'Time Mission vs. escape rooms'),
             subtitle: t(
                 'Love escape rooms? Time Mission takes the puzzles, adds physical and skill challenges, and spreads them across 25+ short rooms where every mission scores points.',
@@ -744,6 +789,7 @@ function escapeRoomPage(locations) {
         sections: [
             {
                 type: 'compare',
+                photo: ph('serverHeist'),
                 badge: t('Side by side', 'Lado a lado'),
                 heading: t('How Time Mission is different from an escape room', 'En qué se diferencia Time Mission de un escape room'),
                 intro: t(
@@ -785,6 +831,7 @@ function escapeRoomPage(locations) {
                 heading: t('What escape room fans like about Time Mission', 'Lo que les gusta de Time Mission a los fans de los escape rooms'),
                 cards: [
                     {
+                        photo: ph('controlRoom'),
                         heading: t('No Getting Stuck', 'Sin quedarse atascado'),
                         body: t(
                             'If one room is not clicking, move to the next. Short missions keep the energy up for the whole session.',
@@ -792,6 +839,7 @@ function escapeRoomPage(locations) {
                         ),
                     },
                     {
+                        photo: ph('bigBang'),
                         heading: t('A Score To Beat', 'Una puntuación que superar'),
                         body: t(
                             'Points and a live leaderboard turn every room into friendly competition, within your team or against other teams.',
@@ -799,6 +847,7 @@ function escapeRoomPage(locations) {
                         ),
                     },
                     {
+                        photo: ph('persianPalace'),
                         heading: t('More Ways To Win', 'Más formas de ganar'),
                         body: t(
                             'Puzzle solvers, fast movers, and steady hands all get a room where they shine, so mixed groups work well.',
@@ -807,8 +856,10 @@ function escapeRoomPage(locations) {
                     },
                 ],
             },
+            photoBreak('jungleTemple'),
             {
                 type: 'list',
+                photo: ph('couplePointing'),
                 badge: t('Session basics', 'Lo básico de la sesión'),
                 heading: t('How a Time Mission visit works', 'Cómo funciona una visita a Time Mission'),
                 items: [
@@ -819,8 +870,10 @@ function escapeRoomPage(locations) {
                 ],
                 // TODO(content): session lengths and team sizes can vary by venue (Lincoln teams are 2 to 4); confirm before citing per-location specifics.
             },
+            gallery(),
             {
                 type: 'locationLinks',
+                photo: ph('lightFloorFriends'),
                 badge: t('Find a location', 'Encuentra un local'),
                 heading: t('Find Time Mission near you', 'Encuentra Time Mission cerca de ti'),
                 intro: t(
@@ -885,7 +938,25 @@ export function buildSeoLandingPages(allLocationRecords, region = 'us') {
     for (const location of locations) {
         pages.push(thingsToDoPage(location), kidsAndFamilyPage(location), birthdayPartiesPage(location));
     }
-    return pages;
+    return pages.map(dedupeGallery);
+}
+
+/** Keep the gallery strip from repeating photos the page already shows. */
+function dedupeGallery(page) {
+    const used = new Set();
+    const walk = (value) => {
+        if (!value || typeof value !== 'object') return;
+        if (Array.isArray(value)) { value.forEach(walk); return; }
+        if (value.type === 'gallery') return;
+        if (typeof value.id === 'string' && Array.isArray(value.sources)) used.add(value.id);
+        Object.values(value).forEach(walk);
+    };
+    walk(page.hero);
+    walk(page.sections);
+    for (const section of page.sections) {
+        if (section.type === 'gallery') section.photos = section.photos.filter((photo) => !used.has(photo.id));
+    }
+    return page;
 }
 
 export function findSeoLandingPage(allLocationRecords, canonicalPath, region = 'us') {

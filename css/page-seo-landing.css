@@ -1,6 +1,13 @@
-/* SEO landing pages (src/components/SeoLandingPage.astro) only. */
+/* ==========================================================================
+   SEO landing pages only (src/components/SeoLandingPage.astro):
+   /{city}/things-to-do, /{city}/kids-and-family, /{city}/birthday-parties,
+   /chicago, /time-mission-vs-escape-rooms.
+   Photo-led layout on top of css/page-group-event.css.
+   ========================================================================== */
+
+/* ----- Links on the dark background ----- */
 .tm-seo-landing-page .event-page-includes a,
-.tm-seo-landing-page .event-page-feature-card h3 a {
+.tm-seo-landing-page .seo-photo-card h3 a {
     color: #fff;
     text-decoration: underline;
     text-decoration-color: var(--orange);
@@ -10,7 +17,292 @@
 
 .tm-seo-landing-page .event-page-includes a:hover,
 .tm-seo-landing-page .event-page-includes a:focus-visible,
-.tm-seo-landing-page .event-page-feature-card h3 a:hover,
-.tm-seo-landing-page .event-page-feature-card h3 a:focus-visible {
+.tm-seo-landing-page .seo-photo-card h3 a:hover,
+.tm-seo-landing-page .seo-photo-card h3 a:focus-visible {
     color: var(--orange);
+}
+
+/* ----- Section rhythm: tighter headings so copy stays at 2-4 lines ----- */
+.tm-seo-landing-page .seo-section .event-page-section-inner {
+    max-width: 74rem;
+}
+
+.tm-seo-landing-page .seo-section .event-page-section-header {
+    max-width: 50rem;
+}
+
+.tm-seo-landing-page .seo-section .event-page-section-header h2 {
+    font-size: clamp(1.85rem, 3.4vw, 2.9rem);
+}
+
+.tm-seo-landing-page .seo-section .event-page-section-header p {
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+/* Shared photo frame */
+.tm-seo-landing-page .seo-photo-card-media,
+.tm-seo-landing-page .seo-split-media,
+.tm-seo-landing-page .seo-banner,
+.tm-seo-landing-page .seo-photo-break picture,
+.tm-seo-landing-page .seo-gallery-item picture {
+    display: block;
+    overflow: hidden;
+    background: var(--dark);
+}
+
+.tm-seo-landing-page .seo-photo-card-media img,
+.tm-seo-landing-page .seo-split-media img,
+.tm-seo-landing-page .seo-banner img,
+.tm-seo-landing-page .seo-photo-break img,
+.tm-seo-landing-page .seo-gallery-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ----- Image cards: photo on top, short text under it ----- */
+.tm-seo-landing-page .seo-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-gutter-lg, 2rem);
+}
+
+.tm-seo-landing-page .seo-card-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tm-seo-landing-page .seo-photo-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 18px;
+    background: var(--dark);
+    transition:
+        border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease;
+}
+
+.tm-seo-landing-page .event-page-section.alt-bg .seo-photo-card {
+    background: var(--black);
+}
+
+.tm-seo-landing-page .seo-photo-card:hover {
+    border-color: rgba(255, 107, 44, 0.35);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.tm-seo-landing-page .seo-photo-card-media {
+    aspect-ratio: 4 / 3;
+}
+
+.tm-seo-landing-page .seo-photo-card:hover .seo-photo-card-media img {
+    transform: scale(1.04);
+}
+
+.tm-seo-landing-page .seo-photo-card-media img {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tm-seo-landing-page .seo-photo-card-body {
+    padding: 1.4rem 1.5rem 1.6rem;
+}
+
+.tm-seo-landing-page .seo-photo-card-body h3 {
+    margin: 0 0 0.6rem;
+    font-family: var(--display);
+    font-weight: var(--display-weight, 400);
+    text-transform: var(--display-case, none);
+    letter-spacing: var(--display-tracking, 0.02em);
+    font-size: 1.2rem;
+    line-height: 1.2;
+    color: var(--white);
+}
+
+.tm-seo-landing-page .seo-photo-card-body h4 {
+    margin: 1.25rem 0 0.75rem;
+    color: var(--white);
+}
+
+.tm-seo-landing-page .seo-photo-card-body p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.tm-seo-landing-page .seo-photo-card-body .event-page-step-number {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.tm-seo-landing-page .seo-photo-card-body .event-page-includes {
+    margin-top: 1rem;
+}
+
+.tm-seo-landing-page .seo-photo-card-body .event-page-cta-buttons {
+    justify-content: flex-start;
+    margin-top: 1.5rem;
+}
+
+/* ----- Split sections: photo one side, short text the other; alternates ----- */
+.tm-seo-landing-page .seo-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+}
+
+.tm-seo-landing-page .seo-split--reverse .seo-split-media {
+    order: 2;
+}
+
+.tm-seo-landing-page .seo-split-media {
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+    box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.8);
+}
+
+.tm-seo-landing-page .seo-visit-cards {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.tm-seo-landing-page .seo-visit-cards .event-page-feature-card {
+    padding: 1.5rem 1.6rem;
+}
+
+/* ----- Compare: wide photo banner, then the two columns ----- */
+.tm-seo-landing-page .seo-banner {
+    aspect-ratio: 21 / 9;
+    margin-bottom: var(--space-gutter-lg, 2rem);
+    border-radius: 20px;
+}
+
+.tm-seo-landing-page .seo-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-gutter-lg, 2rem);
+}
+
+/* ----- Link lists in two columns ----- */
+.tm-seo-landing-page .seo-link-columns {
+    columns: 2 18rem;
+    column-gap: 2.5rem;
+    display: block;
+}
+
+.tm-seo-landing-page .seo-link-columns li {
+    break-inside: avoid;
+    margin-bottom: 0.85rem;
+}
+
+.tm-seo-landing-page .seo-split-body .seo-link-columns {
+    columns: 1;
+}
+
+/* ----- Full-width photo break between sections ----- */
+.tm-seo-landing-page .seo-photo-break {
+    margin: 0;
+    height: clamp(320px, 62vh, 680px);
+}
+
+.tm-seo-landing-page .seo-photo-break picture {
+    height: 100%;
+}
+
+/* ----- Gallery strip: real mission rooms and people playing ----- */
+.tm-seo-landing-page .seo-gallery {
+    padding: clamp(2.5rem, 5vw, 4rem) 0;
+    background: var(--black);
+}
+
+.tm-seo-landing-page .seo-gallery-track {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 0 var(--space-page-inline, 1.5rem) 0.75rem;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-page-inline, 1.5rem);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.tm-seo-landing-page .seo-gallery-item {
+    flex: 0 0 clamp(240px, 26vw, 380px);
+    scroll-snap-align: start;
+}
+
+.tm-seo-landing-page .seo-gallery-item picture {
+    aspect-ratio: 4 / 5;
+    border-radius: 16px;
+}
+
+/* ----- Tablet ----- */
+@media (max-width: 1024px) {
+    .tm-seo-landing-page .seo-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tm-seo-landing-page .seo-card-grid > .seo-photo-card:nth-child(3):last-child {
+        grid-column: 1 / -1;
+    }
+
+    .tm-seo-landing-page .seo-card-grid > .seo-photo-card:nth-child(3):last-child .seo-photo-card-media {
+        aspect-ratio: 21 / 9;
+    }
+}
+
+@media (max-width: 900px) {
+    .tm-seo-landing-page .seo-split,
+    .tm-seo-landing-page .seo-compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tm-seo-landing-page .seo-split--reverse .seo-split-media {
+        order: 0;
+    }
+
+    .tm-seo-landing-page .seo-banner {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* ----- Phone ----- */
+@media (max-width: 640px) {
+    .tm-seo-landing-page .seo-card-grid,
+    .tm-seo-landing-page .seo-card-grid--two {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    .tm-seo-landing-page .seo-card-grid > .seo-photo-card:nth-child(3):last-child .seo-photo-card-media {
+        aspect-ratio: 4 / 3;
+    }
+
+    .tm-seo-landing-page .seo-photo-break {
+        height: clamp(240px, 48vh, 420px);
+    }
+
+    .tm-seo-landing-page .seo-link-columns {
+        columns: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tm-seo-landing-page .seo-photo-card,
+    .tm-seo-landing-page .seo-photo-card-media img {
+        transition: none;
+    }
+
+    .tm-seo-landing-page .seo-photo-card:hover,
+    .tm-seo-landing-page .seo-photo-card:hover .seo-photo-card-media img {
+        transform: none;
+    }
 }
