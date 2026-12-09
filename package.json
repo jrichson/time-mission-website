@@ -39,6 +39,7 @@
     "check:llms-txt": "node scripts/check-llms-txt.js",
     "check:agent-search": "node scripts/check-agent-search.mjs",
     "report:agent-search": "node scripts/report-agent-search.mjs",
+    "new:opening-offer": "node scripts/new-opening-offer.mjs",
     "check:geo-answer-blocks": "node scripts/check-geo-answer-blocks.js",
     "check:hero-media": "node scripts/check-hero-media-contract.js",
     "check:rsl": "node scripts/check-rsl.js",
