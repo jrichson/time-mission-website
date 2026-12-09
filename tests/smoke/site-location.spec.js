@@ -352,7 +352,7 @@ test('Lincoln publishes its 2-4 player limit across the location experience', as
   await page.goto('/lincoln');
 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /groups of 2–4/);
-  await expect(page.locator('.hero-subtitle')).toContainText('Teams of 2-4');
+  await expect(page.locator('.hero-subtext-line2')).toContainText('TEAMS OF 2-4');
   await expect(page.locator('.stat-card').filter({ hasText: 'Players Per Team' }).locator('.stat-number'))
     .toHaveText('2-4');
   await expect(page.locator('#ticketPlayersInfo')).toHaveText('Teams of 2-4 players per mission');

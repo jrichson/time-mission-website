@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { prepareSiteSmoke, waitForLanguageRuntime } = require('./site-helpers');
+const { chooseVenueInPicker, prepareSiteSmoke, waitForLanguageRuntime } = require('./site-helpers');
 const eu = process.env.TM_SITE_PROFILE === 'eu';
 const venue = eu ? 'eindhoven' : 'mount-prospect';
 const otherVenue = eu ? 'brussels' : 'houston';
@@ -37,7 +37,7 @@ for (const locale of locales) {
     await page.locator('#utilityLocationName').click();
     const link = page.locator(`#locationDropdown [data-tm-location-slug="${otherVenue}"]`);
     await expect(link).toHaveAttribute('href', destination.replace(`/${venue}/`, `/${otherVenue}/`));
-    await link.click();
+    await chooseVenueInPicker(page, otherVenue);
     await expect(page).toHaveURL(new RegExp(destination.replace(`/${venue}/`, `/${otherVenue}/`) + '$'));
     await ready(page);
     await expect.poll(() => page.evaluate(() => window.TM.current?.slug)).toBe(otherVenue);

@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { prepareSmokePage } = require('./network');
+const { chooseVenueInPicker } = require('./site-helpers');
 
 test.beforeEach(async ({ page }) => {
   await prepareSmokePage(page);
@@ -40,7 +41,7 @@ test.describe('Mobile location selector', () => {
 
     const philly = page.locator('#locationDropdown a[href*="philadelphia"]').first();
     await expect(philly).toHaveAttribute('href', '/philadelphia/groups');
-    await philly.tap();
+    await chooseVenueInPicker(page, 'philadelphia', { tap: true });
 
     await expect(page).toHaveURL(/\/philadelphia\/groups$/);
     await expect.poll(() => page.evaluate(() => localStorage.getItem('tm_location'))).toBeNull();
@@ -67,7 +68,7 @@ test.describe('Mobile location selector', () => {
 
     const edison = page.locator('#locationDropdown a[data-tm-location-slug="edison"]').first();
     await expect(edison).toHaveAttribute('href', '/edison?utm_source=paid&utm_campaign=edison');
-    await edison.tap();
+    await chooseVenueInPicker(page, 'edison', { tap: true });
 
     await expect(page).toHaveURL(/\/edison\?utm_source=paid&utm_campaign=edison$/);
     await expect(page.locator('.hero .btn-location-book')).toHaveAttribute(

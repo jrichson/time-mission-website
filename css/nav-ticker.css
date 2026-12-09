@@ -212,11 +212,11 @@
 
 
 /* ===================================   TICKER REDESIGN: bold brand orange bar
-   Orange is the start color of the TM26 / Book Now gradient (#FAAE17).
-   Black text on #FAAE17 is about 11:1 contrast (passes WCAG AA and AAA).
+   Orange is the brand accent (--orange, #FF6B2C), not the yellow-amber gradient start.
+   Black text on #FF6B2C is about 7.4:1 contrast (passes WCAG AA and AAA for large text).
    ========================================== */
 :root {
-    --tm-ticker-bg: #FAAE17;
+    --tm-ticker-bg: var(--orange, #FF6B2C); /* brand accent orange; black text is 7.4:1 */
     --tm-ticker-ink: #0A0A0A;
 }
 

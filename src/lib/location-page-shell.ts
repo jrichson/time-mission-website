@@ -83,15 +83,17 @@ export function heroTaglineText(location: LocationRecord): string {
     return `${location.shortName}'s Real-Life Video Game`;
 }
 
-/** Two-line hero subtext, the same as the homepage (css/hero-subtext.css). US pages only. */
-const HERO_SUBTEXT_HTML = '<div class="hero-subtext">'
-    + '<p class="hero-subtext-line1" data-i18n="home.hero.subLine1">Immersive Time Travel Experience</p>'
-    + '<p class="hero-subtext-line2"><span data-i18n="home.hero.subLine2">25+ MISSIONS • TEAMS OF 2-5</span></p>'
-    + '</div>';
-
+/**
+ * Two-line hero subtext, the same as the homepage (css/hero-subtext.css). US pages only.
+ * Line 2 carries the venue's own team size (Lincoln is 2-4), so it skips the homepage i18n key.
+ */
 function heroTaglineHtml(location: LocationRecord): string {
     if (location.region !== 'us') return '';
-    return HERO_SUBTEXT_HTML;
+    const teamSize = locationTeamSize(location);
+    return '<div class="hero-subtext">'
+        + '<p class="hero-subtext-line1" data-i18n="home.hero.subLine1">Immersive Time Travel Experience</p>'
+        + `<p class="hero-subtext-line2"><span>25+ MISSIONS • TEAMS OF ${escapeHtml(String(teamSize.min))}-${escapeHtml(String(teamSize.max))}</span></p>`
+        + '</div>';
 }
 
 function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): { html: string; faqItems: LocationFaqItem[] } {

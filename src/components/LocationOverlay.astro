@@ -4,11 +4,11 @@ import { locationShowsComingSoon } from '../lib/location-status';
 import { allLocations } from '../data/locations';
 import {
     locationsForRegion,
-    locationListLabel,
     orderedLocationRegions,
 } from '../lib/location-list';
 import { locationHref, locationHrefIsExternal, locationStatusBadge } from '../lib/location-view';
 import { activeSiteProfile } from '../lib/site-profile';
+import { locationAreas, locationCityName } from '../lib/location-browse';
 
 interface Props {
     currentLang?: string;
@@ -22,6 +22,7 @@ const regionMetadata = {
 const locationGroups = orderedLocationRegions(activeSiteProfile.internalRegion).map((region) => ({
     ...regionMetadata[region],
     locations: locationsForRegion(allLocations, region),
+    areas: locationAreas(allLocations, region),
     region,
 }));
 
@@ -52,8 +53,15 @@ function statusClass(loc: (typeof allLocations)[number]) {
     return undefined;
 }
 
-function locationLabelI18n(loc: (typeof allLocations)[number]) {
-    return loc.region === 'europe' ? `footer.location.${loc.slug}` : undefined;
+function cityI18n(loc: (typeof allLocations)[number]) {
+    return loc.region === 'europe' ? `location.city.${loc.slug}` : undefined;
+}
+
+function areaNote(locations: (typeof allLocations)) {
+    if (locations.length && locations.every((loc) => locationShowsComingSoon(loc))) {
+        return { text: 'Coming Soon', i18n: 'location.comingSoon', kind: 'soon' };
+    }
+    return null;
 }
 ---
 
@@ -84,11 +92,53 @@ function locationLabelI18n(loc: (typeof allLocations)[number]) {
         </div>
     </div>
     <div class="location-overlay-body">
-        <div class="location-overlay-left">
+        <div class="location-overlay-left" data-location-view="browse">
+            <div class="location-browse" data-location-browse>
+                {locationGroups.map((group) => (
+                    <div class="location-browse-region" data-location-region={group.region}>
+                        <div class="location-browse-title" data-i18n={group.i18n}>{group.label}</div>
+                        <ul class="location-area-list">
+                            {group.areas.map((area) => {
+                                const note = areaNote(area.locations);
+                                return (
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="location-area-btn"
+                                        data-location-area-target={area.id}
+                                        aria-controls={`location-area-${area.id}`}
+                                        aria-expanded="false"
+                                    >
+                                        <span class="location-area-name" data-i18n={area.i18n}>{area.name}</span>
+                                        {note && <span class="location-area-note" data-i18n={note.i18n}>{note.text}</span>}
+                                    </button>
+                                </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+            <button type="button" class="location-browse-all" data-location-browse-all hidden>
+                <span data-i18n="location.browseAll">Browse all locations</span>
+            </button>
             {locationGroups.map((group) => (
                 <div class="location-group" data-location-region={group.region}>
                     <div class="location-group-title" data-i18n={group.i18n}>{group.label}</div>
-                    {group.locations.map((loc) => {
+                    {group.areas.map((area) => (
+                    <section class="location-area" id={`location-area-${area.id}`} data-location-area={area.id} aria-labelledby={`location-area-title-${area.id}`}>
+                        <div class="location-area-head">
+                            <button type="button" class="location-area-back" data-location-back aria-label="Back to all locations" data-i18n-aria-label="location.back">
+                                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+                            </button>
+                            <p class="location-area-crumb">
+                                <span data-i18n={group.i18n}>{group.label}</span>
+                                <span aria-hidden="true">›</span>
+                                <span class="location-area-crumb-current" data-i18n={area.i18n}>{area.name}</span>
+                            </p>
+                            <h3 class="location-area-title" id={`location-area-title-${area.id}`} data-i18n={area.i18n}>{area.name}</h3>
+                        </div>
+                    {area.locations.map((loc) => {
                     const badge = selectorBadge(loc);
                     const externalLocationHref = locationHrefIsExternal(loc);
                     return (
@@ -97,11 +147,12 @@ function locationLabelI18n(loc: (typeof allLocations)[number]) {
                         data-city={loc.shortName}
                         data-tm-location-slug={loc.slug}
                         data-tm-external-location={externalLocationHref ? 'true' : undefined}
+                        data-search={`${area.name} ${area.code}`.toLowerCase()}
                         class={statusClass(loc)}
                         target={externalLocationHref ? '_blank' : undefined}
                         rel={externalLocationHref ? 'noopener' : undefined}
                     >
-                        <span class="location-link-label"><span data-i18n={locationLabelI18n(loc)}>{locationListLabel(loc)}</span></span>
+                        <span class="location-link-label"><span class="location-link-region"><span data-i18n={loc.region === 'europe' ? area.i18n : undefined}>{loc.region === 'europe' ? area.name : area.code}</span> – </span><span data-i18n={cityI18n(loc)}>{locationCityName(loc)}</span></span>
                         {badge ? (
                             <span class="coming-soon-tag" data-i18n={selectorBadgeI18n(loc)}>
                                 {' '}{badge}
@@ -112,6 +163,8 @@ function locationLabelI18n(loc: (typeof allLocations)[number]) {
                     </a>
                     );
                     })}
+                    </section>
+                    ))}
                 </div>
             ))}
             <p class="location-search-empty" hidden data-i18n="location.searchEmpty">No locations match your search.</p>

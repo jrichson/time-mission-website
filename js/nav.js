@@ -464,6 +464,123 @@
         return link;
     }
 
+    // Picker views: "browse" (countries and states), "area" (one state's venues),
+    // "flat" (search results or nearest-first list across every venue).
+    const pickerList = locationOverlay ? locationOverlay.querySelector('.location-overlay-left') : null;
+    const browseAllBtn = locationOverlay ? locationOverlay.querySelector('[data-location-browse-all]') : null;
+    let activeAreaId = '';
+
+    function setPickerView(view, areaId) {
+        if (!pickerList) return;
+        pickerList.dataset.locationView = view;
+        activeAreaId = view === 'area' ? (areaId || activeAreaId) : '';
+        pickerList.querySelectorAll('[data-location-area]').forEach(function (area) {
+            area.classList.toggle('is-active', view === 'area' && area.dataset.locationArea === activeAreaId);
+        });
+        pickerList.querySelectorAll('.location-group').forEach(function (group) {
+            group.classList.toggle('has-active-area', view === 'area' && !!group.querySelector('[data-location-area].is-active'));
+        });
+        pickerList.querySelectorAll('[data-location-area-target]').forEach(function (btn) {
+            btn.setAttribute('aria-expanded', String(view === 'area' && btn.dataset.locationAreaTarget === activeAreaId));
+        });
+        if (browseAllBtn) browseAllBtn.hidden = view !== 'flat' || !!(locationSearchInput && locationSearchInput.value.trim());
+        if (view !== 'area') collapseInlineInfo();
+    }
+
+    function openPickerArea(areaId) {
+        setPickerView('area', areaId);
+        const title = pickerList && pickerList.querySelector('[data-location-area="' + areaId + '"] .location-area-back');
+        if (title) title.focus({ preventScroll: true });
+        if (locationOverlay) locationOverlay.scrollTop = 0;
+    }
+
+    function backToPickerBrowse() {
+        const lastArea = activeAreaId;
+        setPickerView('browse');
+        const btn = lastArea && pickerList && pickerList.querySelector('[data-location-area-target="' + lastArea + '"]');
+        if (btn) btn.focus({ preventScroll: true });
+    }
+
+    // Phones: tapping a venue opens its details right under the card instead of leaving the picker.
+    const locationInfoHome = document.getElementById('locationInfo');
+    const locationInfoHomeParent = locationInfoHome ? locationInfoHome.parentElement : null;
+    const locationInfoHomeNext = locationInfoHome ? locationInfoHome.nextSibling : null;
+    let inlineInfoLink = null;
+
+    function ensureViewPageLink(info) {
+        let viewLink = info.querySelector('.location-info-view');
+        if (!viewLink) {
+            viewLink = document.createElement('a');
+            viewLink.className = 'location-info-view';
+            viewLink.setAttribute('data-i18n', 'location.viewPage');
+            const actions = info.querySelector('.location-info-actions');
+            if (actions) actions.appendChild(viewLink);
+        }
+        viewLink.textContent = translate('location.viewPage', 'View location page');
+        return viewLink;
+    }
+
+    function collapseInlineInfo() {
+        if (!locationInfoHome || !inlineInfoLink) return;
+        inlineInfoLink.classList.remove('is-expanded');
+        inlineInfoLink.setAttribute('aria-expanded', 'false');
+        inlineInfoLink = null;
+        locationInfoHome.classList.remove('is-inline');
+        locationInfoHome.style.order = '';
+        if (locationInfoHomeParent) locationInfoHomeParent.insertBefore(locationInfoHome, locationInfoHomeNext);
+    }
+
+    function expandInlineInfo(link) {
+        if (!locationInfoHome) return false;
+        const slug = getLocationSlug(link);
+        if (!slug) return false;
+        collapseInlineInfo();
+        showLocationInfo(slug);
+        const viewLink = ensureViewPageLink(locationInfoHome);
+        viewLink.href = link.href;
+        viewLink.dataset.city = link.dataset.city || '';
+        link.after(locationInfoHome);
+        locationInfoHome.style.order = link.style.order || '';
+        locationInfoHome.classList.add('is-inline');
+        link.classList.add('is-expanded');
+        link.setAttribute('aria-expanded', 'true');
+        inlineInfoLink = link;
+        requestAnimationFrame(function () {
+            link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+        return true;
+    }
+
+    if (narrowPickerQuery && typeof narrowPickerQuery.addEventListener === 'function') {
+        narrowPickerQuery.addEventListener('change', function (event) {
+            if (!event.matches) collapseInlineInfo();
+        });
+    }
+
+    if (pickerList) {
+        pickerList.addEventListener('click', function (event) {
+            const areaBtn = event.target.closest && event.target.closest('[data-location-area-target]');
+            if (areaBtn) {
+                event.stopPropagation();
+                openPickerArea(areaBtn.dataset.locationAreaTarget);
+                return;
+            }
+            const back = event.target.closest && event.target.closest('[data-location-back]');
+            if (back) {
+                event.stopPropagation();
+                backToPickerBrowse();
+                return;
+            }
+            const browseAll = event.target.closest && event.target.closest('[data-location-browse-all]');
+            if (browseAll) {
+                event.stopPropagation();
+                setPickerView('browse');
+            }
+        });
+    }
+
+    let locationSearchInput = document.getElementById('locationSearch');
+
     if (locationBtn && locationOverlay) {
         const closeBtn = locationOverlay.querySelector('.location-dropdown-close');
         let opener;
@@ -474,6 +591,7 @@
             if (restoreBackground) return;
             opener = trigger;
             previousOverflow = document.body.style.overflow;
+            if (pickerList && pickerList.dataset.locationView !== 'flat') setPickerView('browse');
             locationOverlay.classList.add('open');
             if (navEl) navEl.classList.add('location-open');
             requestAnimationFrame(syncLocationSelectionLinks);
@@ -483,6 +601,7 @@
         }
         function closeLocationOverlay() {
             if (!restoreBackground) return;
+            collapseInlineInfo();
             locationOverlay.classList.remove('open');
             if (navEl) navEl.classList.remove('location-open');
             restoreBackground();
@@ -535,6 +654,27 @@
         locationOverlay.addEventListener('click', (e) => {
             const link = getLocationLinkFromEvent(e.target);
             if (!link) return;
+
+            // "View location page" in the inline card selects the venue exactly like a second tap on it.
+            if (link.classList.contains('location-info-view') && inlineInfoLink) {
+                if (isPlainPrimaryClick(e)) {
+                    e.preventDefault();
+                    inlineInfoLink.click();
+                }
+                return;
+            }
+
+            // Phones: first tap on a venue card shows its details under the card.
+            if (narrowPickerQuery.matches
+                && link.dataset.tmLocationSlug
+                && !link.closest('#locationInfo')
+                && !link.classList.contains('is-expanded')
+                && link.dataset.tmExternalLocation !== 'true'
+                && isPlainPrimaryClick(e)
+                && expandInlineInfo(link)) {
+                e.preventDefault();
+                return;
+            }
 
             syncLocationSelectionLinks();
             const cityName = link.dataset.city;
@@ -926,16 +1066,23 @@
             let matches = 0;
             locationOverlay.querySelectorAll('.location-group').forEach(function (group) {
                 let groupMatches = 0;
-                group.querySelectorAll('a[data-tm-location-slug]').forEach(function (link) {
-                    const text = (link.textContent + ' ' + (link.dataset.city || '') + ' ' + (link.dataset.tmLocationSlug || '')).toLowerCase();
-                    const show = !query || text.indexOf(query) !== -1;
-                    link.hidden = !show;
-                    if (show) groupMatches += 1;
+                group.querySelectorAll('[data-location-area]').forEach(function (area) {
+                    let areaMatches = 0;
+                    area.querySelectorAll('a[data-tm-location-slug]').forEach(function (link) {
+                        const text = (link.textContent + ' ' + (link.dataset.city || '') + ' ' + (link.dataset.tmLocationSlug || '') + ' ' + (link.dataset.search || '')).toLowerCase();
+                        const show = !query || text.indexOf(query) !== -1;
+                        link.hidden = !show;
+                        if (show) areaMatches += 1;
+                    });
+                    area.hidden = areaMatches === 0;
+                    groupMatches += areaMatches;
                 });
                 group.hidden = groupMatches === 0;
                 matches += groupMatches;
             });
-            if (searchEmpty) searchEmpty.hidden = matches > 0;
+            if (searchEmpty) searchEmpty.hidden = !query || matches > 0;
+            if (query) setPickerView('flat');
+            else setPickerView(locationOverlay.classList.contains('has-distances') ? 'flat' : 'browse');
         }
         locationSearch.addEventListener('input', filterLocations);
         document.addEventListener('tm:language-changed', syncSearchPlaceholder);
@@ -1004,20 +1151,16 @@
                     chip.remove();
                 }
             });
-            links.sort(function (a, b) { return Number(a.dataset.distance) - Number(b.dataset.distance); })
-                .forEach(function (link) { group.appendChild(link); });
+            links.slice().sort(function (a, b) { return Number(a.dataset.distance) - Number(b.dataset.distance); })
+                .forEach(function (link, index) { link.style.order = String(index + 1); });
             group.dataset.distance = String(groupMin);
         });
         // Closest region first (e.g. Europe on top for visitors in Europe)
-        const parent = groups[0] && groups[0].parentElement;
-        if (parent) {
-            const anchorNode = parent.querySelector('.location-search-empty');
-            groups.slice().sort(function (a, b) { return Number(a.dataset.distance) - Number(b.dataset.distance); })
-                .forEach(function (group) { parent.insertBefore(group, anchorNode || null); });
-        }
+        groups.slice().sort(function (a, b) { return Number(a.dataset.distance) - Number(b.dataset.distance); })
+            .forEach(function (group, index) { group.style.order = String(index + 1); });
         if (nearest) {
             nearest.link.classList.add('is-nearest');
-            nearest.link.parentElement.insertBefore(nearest.link, nearest.link.parentElement.querySelector('a[data-tm-location-slug]'));
+            nearest.link.style.order = '0';
             const tag = document.createElement('span');
             tag.className = 'location-nearest-tag';
             tag.setAttribute('data-i18n', 'location.nearest');
@@ -1029,6 +1172,7 @@
             if (label) label.after(tag);
         }
         locationOverlay.classList.add('has-distances');
+        setPickerView('flat');
     }
 
     const geoButton = locationOverlay ? locationOverlay.querySelector('[data-location-use-mine]') : null;

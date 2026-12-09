@@ -105,7 +105,11 @@ describe('shared shell interactions', () => {
     view.click(view.geoButton);
     expect(view.request()).not.toBeNull();
     view.request().success({ coords: { latitude: 40, longitude: -75 } });
-    expect(view.group.children[0].dataset.tmLocationSlug).toBe('near');
+    // Rows are reordered visually (CSS order) so the state groups stay intact.
+    const byDistance = [...view.group.children]
+      .filter((child) => child.dataset && child.dataset.tmLocationSlug)
+      .sort((a, b) => Number(a.style.order) - Number(b.style.order));
+    expect(byDistance[0].dataset.tmLocationSlug).toBe('near');
     expect(view.selections).toEqual([]);
     expect(view.window.TM.current).toBe(selected);
     expect(view.window.localStorage.getItem('tm_geo_position')).toBeNull();

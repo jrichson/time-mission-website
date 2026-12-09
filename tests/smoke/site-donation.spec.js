@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { prepareSiteSmoke } = require('./site-helpers');
+const { chooseVenueInPicker, prepareSiteSmoke } = require('./site-helpers');
 
 test.beforeEach(async ({ page }) => {
   await prepareSiteSmoke(page);
@@ -31,7 +31,7 @@ test('donation page embeds only selected donation-enabled locations', async ({ p
   await expect(page.locator('[data-tm-donation-link]')).toBeHidden();
 
   await page.locator('#utilityChoose').click();
-  await page.locator('#locationDropdown [data-tm-location-slug="mount-prospect"]').click();
+  await chooseVenueInPicker(page, 'mount-prospect');
   await expect(page).toHaveURL(/\/mount-prospect\/donation$/);
   await expect.poll(() => page.evaluate(() => window.TM?.current?.slug)).toBe('mount-prospect');
   await expect(section).toBeVisible();
@@ -46,7 +46,7 @@ test('donation page embeds only selected donation-enabled locations', async ({ p
   await expect(page.locator('[data-tm-donation-link] a')).toHaveAttribute('href', '/mount-prospect/donation');
 
   await page.locator(isMobile ? '#utilityLocationName' : '#utilityChange').click();
-  await page.locator('#locationDropdown [data-tm-location-slug="houston"]').click();
+  await chooseVenueInPicker(page, 'houston');
   await expect(page).toHaveURL(/\/houston\/donation$/);
   await expect.poll(() => page.evaluate(() => window.TM?.current?.slug)).toBe('houston');
   await expect(section).toBeHidden();

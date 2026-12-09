@@ -256,6 +256,23 @@
         return bodySlug || getUrlLocationSlug();
     }
 
+    // Venues without a stored time zone fall back to their state or country's zone,
+    // so "today's hours" still shows (several CMS venue records have no timeZone).
+    const STATE_TIME_ZONES = {
+        AZ: 'America/Phoenix', IL: 'America/Chicago', TN: 'America/Chicago', TX: 'America/Chicago',
+        MA: 'America/New_York', NJ: 'America/New_York', NY: 'America/New_York', PA: 'America/New_York',
+        RI: 'America/New_York', VA: 'America/New_York',
+    };
+    const COUNTRY_TIME_ZONES = { Belgium: 'Europe/Brussels', Netherlands: 'Europe/Amsterdam' };
+    function venueTimeZone(loc) {
+        if (!loc) return '';
+        if (loc.timeZone) return loc.timeZone;
+        const address = loc.address || {};
+        return STATE_TIME_ZONES[String(address.state || '').toUpperCase()]
+            || COUNTRY_TIME_ZONES[address.country]
+            || '';
+    }
+
     const TM = {
         locations: [],
         current: null,
@@ -475,10 +492,11 @@
 
         getTodayHours() {
             const loc = TM.current;
-            if (!loc || !loc.timeZone || loc.status === 'temporarily-closed') return null;
+            const timeZone = venueTimeZone(loc);
+            if (!loc || !timeZone || loc.status === 'temporarily-closed') return null;
             try {
                 const parts = new Intl.DateTimeFormat('en-US', {
-                    timeZone: loc.timeZone, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
+                    timeZone: timeZone, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
                 }).formatToParts(new Date());
                 const part = (type) => parts.find((value) => value.type === type)?.value || '';
                 const date = part('year') + '-' + part('month') + '-' + part('day');
@@ -496,7 +514,7 @@
             let currentMinutes;
             try {
                 const parts = new Intl.DateTimeFormat('en-US', {
-                    timeZone: TM.current.timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+                    timeZone: venueTimeZone(TM.current), hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
                 }).formatToParts(new Date());
                 const part = (type) => Number(parts.find((value) => value.type === type)?.value);
                 currentMinutes = part('hour') * 60 + part('minute');
