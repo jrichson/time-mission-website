@@ -13,8 +13,10 @@
                 <span class="line-1" aria-hidden="true" data-i18n="home.hero.line1">STEP INTO THE</span>
                 <span class="line-2" aria-hidden="true" role="presentation"></span>
             </h1>
-            <p class="hero-tagline" data-tm-hero-tagline>The Real-Life Video Game</p>
-            <p class="hero-subtitle" data-i18n="home.hero.subtitle">Teams of 2-5 compete through 25+ immersive missions. Test your speed, strength, skill, and&nbsp;smarts.</p>
+            <div class="hero-subtext">
+                <p class="hero-subtext-line1" data-i18n="home.hero.subLine1">IMMERSIVE TIME TRAVEL EXPERIENCE</p>
+                <p class="hero-subtext-line2"><span data-i18n="home.hero.subLine2">25+ MISSIONS • TEAMS OF 2-5</span></p>
+            </div>
             <div class="hero-cta">
                 <a href="#" class="btn-primary btn-tickets" data-tm-booking-trigger>
                     <span data-i18n="nav.tickets">Tickets</span>
