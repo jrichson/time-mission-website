@@ -113,6 +113,11 @@ body .tm-page-header .section-badge {
     margin: 0 !important;
 }
 
+/* Title reads as two balanced lines: lead word(s), then the highlighted word */
+body .tm-page-header .hero-title > span {
+    display: block;
+}
+
 body .tm-page-header h1,
 body .tm-page-header .hero-title {
     grid-column: 1;
@@ -121,7 +126,9 @@ body .tm-page-header .hero-title {
     max-width: none !important;
     width: auto !important;
     margin: 0.75rem 0 0 !important;
-    font-size: clamp(1.8rem, 2.8vw, 2.45rem) !important;
+    font-size: clamp(2.2rem, 4.2vw, 3.6rem) !important;
+    line-height: 1.02 !important;
+    text-wrap: balance;
     text-align: left !important;
 }
 
@@ -129,8 +136,8 @@ body .tm-page-header .hero-content > p,
 body .tm-page-header .about-hero-content > p,
 body .tm-page-header .hero-subtitle {
     grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
+    grid-row: 1;
+    align-self: end;
     max-width: 56ch !important;
     margin: 0 !important;
     color: rgba(255, 255, 255, 0.75) !important;
@@ -141,16 +148,29 @@ body .tm-page-header .hero-subtitle {
 
 body .tm-page-header .hero-cta {
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 2;
+    align-self: start;
+    flex-wrap: wrap;
     justify-content: flex-start !important;
     margin: 1.5rem 0 0 !important;
 }
 
+/* Field Trips award seals: big, glowing, under the title on the left */
 body .tm-page-header .stem-seals {
-    grid-column: 2;
-    grid-row: 4;
+    grid-column: 1;
+    grid-row: 3;
     justify-content: flex-start !important;
-    margin: 1.25rem 0 0 !important;
+    gap: 1.25rem !important;
+    margin: 1.5rem 0 0 !important;
+}
+
+body .tm-page-header .stem-seal img {
+    width: clamp(96px, 9vw, 128px) !important;
+    filter: drop-shadow(0 0 18px rgba(250, 174, 23, 0.55)) drop-shadow(0 0 42px rgba(255, 27, 206, 0.35)) !important;
+}
+
+body .tm-page-header .stem-seal--round img {
+    width: clamp(110px, 10.5vw, 148px) !important;
 }
 
 body .tm-page-header .scroll-indicator,
@@ -188,7 +208,7 @@ body .tm-page-header .hero-scroll {
     body .tm-page-header h1,
     body .tm-page-header .hero-title {
         margin-bottom: 1rem !important;
-        font-size: clamp(1.45rem, 6.2vw, 2.2rem) !important;
+        font-size: clamp(2rem, 9vw, 3rem) !important;
     }
 }
 
@@ -203,4 +223,65 @@ body .tm-page-header .hero-scroll {
     body .tm-page-header > .about-hero-content {
         margin-top: 0.75rem !important;
     }
+}
+
+@media (max-width: 900px) {
+    body .tm-page-header .stem-seals {
+        margin: 1.5rem 0 0 !important;
+    }
+
+    body .tm-page-header .stem-seal img { width: 88px !important; }
+    body .tm-page-header .stem-seal--round img { width: 100px !important; }
+}
+
+/* Buttons sit side by side on desktop */
+@media (min-width: 901px) {
+    body .tm-page-header .hero-cta {
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+    }
+
+    body .tm-page-header .hero-cta {
+        flex-wrap: nowrap !important;
+    }
+
+    body .tm-page-header .hero-cta > * {
+        flex: 0 1 auto;
+        width: auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding-left: clamp(1rem, 1.6vw, 1.75rem) !important;
+        padding-right: clamp(1rem, 1.6vw, 1.75rem) !important;
+        white-space: nowrap;
+    }
+
+    /* With award seals, keep the copy and buttons centered against the taller left column */
+    body .tm-page-header > .hero-content:has(.stem-seals) .hero-subtitle {
+        grid-row: 1 / span 2;
+    }
+
+    body .tm-page-header > .hero-content:has(.stem-seals) .hero-cta {
+        grid-row: 3;
+    }
+}
+
+/* Desktop: title block on the left, copy + buttons on the right, both centered on one line */
+@media (min-width: 901px) {
+    body .tm-page-header > .hero-content {
+        grid-template-rows: auto auto auto;
+        align-content: center;
+    }
+
+    body .tm-page-header .section-badge { grid-row: 1; align-self: end; }
+    body .tm-page-header h1,
+    body .tm-page-header .hero-title { grid-row: 2 / span 2; align-self: start; }
+    body .tm-page-header .hero-content > p,
+    body .tm-page-header .about-hero-content > p,
+    body .tm-page-header .hero-subtitle { grid-row: 1 / span 2; align-self: center; }
+    body .tm-page-header .hero-cta { grid-row: 3; align-self: start; }
+    body .tm-page-header .stem-seals { grid-row: 4; }
+
+    body .tm-page-header > .hero-content:has(.stem-seals) .hero-subtitle { grid-row: 1 / span 3; align-self: end; }
+    body .tm-page-header > .hero-content:has(.stem-seals) .hero-cta { grid-row: 4; align-self: start; }
 }
