@@ -143,7 +143,7 @@ describe('CMS blog posts', () => {
     expect(home).toContain("href: '/blog'");
     expect(home).not.toContain('/admin/collections/blog-posts');
     expect(list).toContain('New post');
-    expect(create).toContain('Make it worth the click.');
+    expect(create).toContain('title="New blog post"');
     expect(editor).toContain('Original article');
     expect(editor).toContain('Shared link');
     expect(editor).toContain('Save and preview');
@@ -204,8 +204,8 @@ describe('CMS blog posts', () => {
       'Choose a location',
     );
     expect(locationField?.options).toContainEqual({ label: 'Time Mission Eindhoven', value: 'eindhoven' });
-    expect(publishedField?.label).toBe('Published in CMS');
-    expect(publishedField?.admin?.description).toContain('Live after deploy');
+    expect(publishedField?.label).toBe('Approved');
+    expect(publishedField?.admin?.description).toContain('next deploy');
     expect(includeInSitemapField?.defaultValue).toBe(true);
     expect(showInPressRoomField).toMatchObject({
       name: 'showInPressRoom',

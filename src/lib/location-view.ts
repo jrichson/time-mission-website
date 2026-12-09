@@ -16,6 +16,8 @@ export interface LocationContactItem {
 export interface LocationHoursRow {
     day: string;
     label: string;
+    /** A dated holiday or one-off row; its day is free text rather than a weekday name. */
+    special?: boolean;
 }
 
 export interface LocationCtaView {
@@ -143,6 +145,7 @@ export function locationHoursRows(
     const specialRows = upcomingLocationSpecialHours(loc, now).map((hours) => ({
         day: hours.name,
         label: hours.label,
+        special: true,
     }));
     const recurringRows = locationDayOrder.flatMap(([key, day]) => {
         const label = loc.hours?.[key]?.label;

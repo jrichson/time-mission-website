@@ -2,6 +2,7 @@ import type { LocationRecord } from '../../data/locations';
 import org from '../../data/site/seo-organization.json';
 import { upcomingLocationSpecialHours } from '../location-hours';
 import { activeSiteProfile } from '../site-profile';
+import { venuePrices } from '../venue-prices';
 
 const baseUrl = activeSiteProfile.origin;
 
@@ -54,6 +55,16 @@ export interface LocalBusinessNode {
         validThrough: string;
     }>;
     sameAs?: string[];
+    makesOffer?: Array<{
+        '@type': 'Offer';
+        name: string;
+        description: string;
+        price: string;
+        priceCurrency: string;
+        url: string;
+    }>;
+    areaServed?: string[];
+    containedInPlace?: { '@type': 'Place'; name: string };
 }
 
 const DEFAULT_VENUE_IMAGE = `${baseUrl}/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg`;
@@ -141,6 +152,22 @@ export function localBusinessNode(loc: LocationRecord, canonicalPath: string, no
             closes: schemaClockTime(hours.close!),
             validFrom: hours.date,
             validThrough: hours.date,
+        }));
+    }
+    const areaServed = loc.areaServed?.length ? loc.areaServed : loc.localFacts?.areaServed;
+    if (areaServed?.length) node.areaServed = areaServed;
+    const containedIn = loc.containedIn ?? loc.localFacts?.containedIn;
+    if (containedIn) node.containedInPlace = { '@type': 'Place', name: containedIn };
+    if (loc.googleMapsUrl?.trim()) node.sameAs = [loc.googleMapsUrl];
+    const prices = venuePrices(loc);
+    if (prices) {
+        node.makesOffer = prices.sessions.map((session) => ({
+            '@type': 'Offer',
+            name: `${session.minutes} minute session`,
+            description: `Lowest standard price per person, ${prices.taxIncluded ? 'tax included' : 'before tax and fees'}. Checked ${prices.checkedOn}.`,
+            price: session.price.toFixed(2),
+            priceCurrency: prices.currency,
+            url: prices.checkoutUrl,
         }));
     }
     return node;

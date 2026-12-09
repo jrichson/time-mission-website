@@ -20,6 +20,7 @@
 
     function navigateToHref(href) {
         if (window.TMNavigation) href = window.TMNavigation.href(href);
+        href = BookingJourney.decorateOutboundUrl(href);
         if (BookingJourney.isExternalHttpUrl(href) && typeof window.open === 'function') {
             var opened = window.open(href, '_blank', 'noopener');
             if (opened && typeof opened.opener !== 'undefined') opened.opener = null;
@@ -59,19 +60,30 @@
 
     function showBookingFrame(loc, href) {
         var frame = bookingFrameProvider();
-        return !!(frame && typeof frame.show === 'function' && frame.show(loc, href));
+        return !!(frame && typeof frame.show === 'function' && frame.show(loc, BookingJourney.decorateOutboundUrl(href)));
+    }
+
+    // The checkout without the linker's _gl, which changes on every decoration.
+    function rollerCheckoutIdentity(url) {
+        return String(url || '').replace(/([?&])_gl=[^&#]*&?/, '$1').replace(/[?&](#|$)/, '$1');
     }
 
     function loadRollerCheckout(loc, href, onReady, onError) {
-        var checkoutUrl = String(href || '').trim()
+        var checkoutUrl = BookingJourney.decorateOutboundUrl(
+            String(href || '').trim()
             || (loc && loc.rollerCheckoutUrl && String(loc.rollerCheckoutUrl).trim())
-            || '';
+            || ''
+        );
         if (!checkoutUrl) {
             if (typeof onError === 'function') onError();
             return;
         }
         var existing = document.getElementById('roller-checkout');
-        if (existing && existing.getAttribute('data-checkout') !== checkoutUrl && existing.parentNode) {
+        if (
+            existing
+            && rollerCheckoutIdentity(existing.getAttribute('data-checkout')) !== rollerCheckoutIdentity(checkoutUrl)
+            && existing.parentNode
+        ) {
             existing.parentNode.removeChild(existing);
             existing = null;
         }

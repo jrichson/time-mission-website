@@ -525,6 +525,7 @@
             location_slug: locationSlug,
             cta_id: ctaId,
         });
+        // The navigation adapter adds the cross-domain linker's _gl before opening the overlay.
         executeNavigationAction({ provider: 'roller', href: href }, getLocation(locationSlug), {});
     }
 

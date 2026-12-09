@@ -1,0 +1,17 @@
+{
+  "items": {
+    "sessionLength": {
+      "q": "How long is a session?",
+      "a": "Sessions are available in 60, 90, or 120 minute options. Choose the length that works best for your group, more time means more missions to conquer."
+    },
+    "ages": {
+      "q": "What ages can play?",
+      "a": "The minimum age to enter Time Mission is 6 years old. Ages 6-13 must be accompanied by an adult. Ages 14+ can play on their own."
+    },
+    "advanceBooking": {
+      "q": "Do I need to book in advance?",
+      "a": "We recommend booking online to guarantee your spot, especially on weekends. Walk-ins are welcome based on availability."
+    }
+  },
+  "advanceBookingLocations": ["philadelphia", "west-nyack", "mount-prospect", "lincoln", "manassas"]
+}

@@ -14,13 +14,13 @@
     var initTagline = requireWidget('initTagline');
     var initMinutesCycler = requireWidget('initMinutesCycler');
     var initPointsCounter = requireWidget('initPointsCounter');
+    var initStatCountUps = requireWidget('initStatCountUps');
     var initExperiencesCarousel = requireWidget('initExperiencesCarousel');
     var initMiniFaq = requireWidget('initMiniFaq');
     var initTestimonialsSimple = requireWidget('initTestimonialsSimple');
     var initTestimonialsTransform = requireWidget('initTestimonialsTransform');
     var initPressTicker = requireWidget('initPressTicker');
     var initRevealOnScroll = requireWidget('initRevealOnScroll');
-    var initSmoothScroll = requireWidget('initSmoothScroll');
 
     function localizedLocationName(value, slug) {
         var fallback = String(value || '');
@@ -55,13 +55,13 @@
 
         initMinutesCycler();
         initPointsCounter();
+        initStatCountUps();
         initExperiencesCarousel();
         initMiniFaq();
         if (opts.testimonials === 'transform') initTestimonialsTransform();
         else initTestimonialsSimple();
         initPressTicker();
         initRevealOnScroll();
-        initSmoothScroll();
     }
 
     function initCity(config) {

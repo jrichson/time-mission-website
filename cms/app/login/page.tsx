@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { currentCmsUser } from '../../lib/cms-auth';
@@ -35,7 +36,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
           <strong>CMS</strong>
         </div>
         <div className={styles.heading}>
-          <p>Mission Control</p>
+          <p>Website editor</p>
           <h1 id="login-title">Sign in to edit the website.</h1>
           <span>Use the CMS account created for your email address.</span>
         </div>
@@ -58,10 +59,10 @@ export default async function LoginPage({ searchParams }: PageProps) {
             <span>Password</span>
             <input autoComplete="current-password" name="password" required type="password" />
           </label>
-          <button type="submit">Enter Mission Control</button>
+          <button type="submit">Sign in</button>
         </form>
         <p className={styles.note}>
-          Need access or a password reset? Ask the CMS owner for a new setup link.
+          <Link href="/forgot">Forgot your password?</Link> New accounts come from the CMS owner.
         </p>
       </section>
     </main>

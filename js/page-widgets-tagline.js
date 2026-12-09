@@ -65,6 +65,7 @@
         async function deleteText() {
             var currentText = taglineElement.textContent;
             for (var i = currentText.length; i >= 0; i--) {
+                if (widgets.motionIsPaused()) return;
                 taglineElement.textContent = currentText.substring(0, i);
                 await sleep(30); // Delete speed
             }
@@ -72,13 +73,15 @@
 
         async function typeText(text) {
             for (var i = 0; i <= text.length; i++) {
+                if (widgets.motionIsPaused()) return;
                 taglineElement.textContent = text.substring(0, i);
                 await sleep(50); // Type speed
             }
         }
 
         async function rotateTagline() {
-            if (isTyping) return;
+            if (isTyping || widgets.motionIsPaused()) return;
+            var previousText = taglineElement.textContent;
             taglines = getTranslatedArray(translationKey, fallbackTaglines);
             if (!taglines.length) return;
             isTyping = true;
@@ -86,8 +89,15 @@
             await deleteText();
             await sleep(200); // Pause between delete and type
 
+            if (widgets.motionIsPaused()) {
+                taglineElement.textContent = previousText;
+                isTyping = false;
+                return;
+            }
+
             currentTaglineIndex = (currentTaglineIndex + 1) % taglines.length;
             await typeText(taglines[currentTaglineIndex]);
+            taglineElement.textContent = taglines[currentTaglineIndex];
 
             isTyping = false;
         }

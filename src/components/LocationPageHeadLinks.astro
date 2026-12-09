@@ -1,15 +1,18 @@
 ---
 interface Props {
     pageCss: string;
+    /** The page shows a "Visiting <venue>" local facts section. */
+    venueFacts?: boolean;
 }
 
-const { pageCss } = Astro.props;
+const { pageCss, venueFacts = false } = Astro.props;
 ---
 
 <link rel="preload" as="image" href="/assets/photos/experiences/light-floor-hero-poster-1200.webp" type="image/webp" fetchpriority="high" />
-<link rel="stylesheet" href="/css/location-page.css?v=7" />
+<link rel="stylesheet" href="/css/location-page.css?v=9" />
 <link rel="stylesheet" href="/css/hero-mobile.css?v=2" />
 <link rel="stylesheet" href="/css/location-page-stats.css?v=1" />
 <link rel="stylesheet" href="/css/location-page-sections.css?v=2" />
 <link rel="stylesheet" href={pageCss} />
 <link rel="stylesheet" href="/css/faq.css?v=5" />
+{venueFacts && <link rel="stylesheet" href="/css/local-venue.css?v=5" />}

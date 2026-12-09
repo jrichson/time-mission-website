@@ -45,3 +45,10 @@
     padding-inline: 2.25rem !important;
     font-size: 1rem !important;
 }
+
+/* Gradient CTA buttons (Book Now, Tickets, Book Your Adventure, mobile book bar):
+   white label on every page, at every width and in every state. */
+:is(.btn-primary, .btn-tickets, .btn-group-tickets, .mobile-book-btn, .btn-ticket-book),
+:is(.btn-primary, .btn-tickets, .btn-group-tickets, .mobile-book-btn, .btn-ticket-book):is(:hover, :focus, :focus-visible, :active, :visited) {
+    color: #FFFFFF !important;
+}

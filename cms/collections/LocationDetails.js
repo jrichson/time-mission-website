@@ -1,6 +1,23 @@
 import { isAdminOrEditor } from './Users.js';
 import { markCmsDeployNeeded } from '../lib/cms-deploy-gate.js';
 import { LOCATION_DETAIL_OPTIONS, LOCATION_HOUR_DAYS, LOCATION_MISSION_OPTIONS } from '../lib/location-details-options.js';
+import {
+  NEEDS_REVIEW_FIELD,
+  isVenueManager,
+  managesAllVenues,
+  notVenueManager,
+  venueManagerCan,
+  venueScopeError,
+  venueWhere,
+} from '../lib/venue-scope.js';
+import {
+  EDITED_BY_FIELD,
+  VERSION_HISTORY,
+  canReadHistory,
+  ensureBaselineVersion,
+  stampEditor,
+} from '../lib/change-tracking.js';
+import { notifyReviewNeeded } from '../lib/cms-notify.js';
 
 const TIME_24_HOUR_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const GROUP_FORM_KEY_PATTERN = /^[a-z0-9-]+$/;
@@ -15,6 +32,53 @@ function canManageLocationDetails({ req: { user } }) {
   if (!user || user.collection !== 'users') return false;
 
   return isAdminOrEditor(user);
+}
+
+function canOpenLocationDetails({ req }) {
+  return canManageLocationDetails({ req }) || isVenueManager(req.user);
+}
+
+// Venue managers read and update only the venues assigned to them.
+function readLocationDetails({ req }) {
+  if (canManageLocationDetails({ req })) return true;
+  if (isVenueManager(req.user)) return venueWhere(req.user, 'locationSlug');
+
+  return { published: { equals: true } };
+}
+
+function updateLocationDetails({ req }) {
+  if (canManageLocationDetails({ req })) return true;
+  if (venueManagerCan(req.user, 'hours') || venueManagerCan(req.user, 'bookingLinks')) {
+    return venueWhere(req.user, 'locationSlug');
+  }
+
+  return false;
+}
+
+// Hours: everyone who can update the record, except venue managers the owner
+// switched off. Payload keeps the stored value for a field the user can't write.
+function canWriteHours({ req }) {
+  return !isVenueManager(req.user) || venueManagerCan(req.user, 'hours');
+}
+
+// Booking and visitor links: admins, and venue managers the owner allowed.
+function canWriteBookingLinks({ req: { user } }) {
+  return isCmsAdmin(user) || venueManagerCan(user, 'bookingLinks');
+}
+
+// Backstop for the where clause above: a venue manager save must stay on one
+// of their venues, and it is flagged so the owner reviews it before deploy.
+// Published stays as it was (venue managers cannot change it), so the owner's
+// deploy is the approval step for hours.
+function guardVenueManagerLocationSave({ data, operation, originalDoc, req }) {
+  if (!isVenueManager(req.user)) return data;
+
+  const stored = operation === 'update' ? originalDoc : null;
+  if (!stored || !managesAllVenues(req.user, [stored.locationSlug])) {
+    throw venueScopeError('You can only change the venues assigned to you.');
+  }
+
+  return { ...data, needsReview: true };
 }
 
 function canCreateOrDeleteLocationDetails({ req: { user } }) {
@@ -143,11 +207,13 @@ export const LocationDetails = {
     description:
       'Public address, hours, booking links, and mission availability for existing locations.',
   },
+  versions: VERSION_HISTORY,
   access: {
-    admin: canManageLocationDetails,
-    read: ({ req }) => (canManageLocationDetails({ req }) ? true : { published: { equals: true } }),
+    readVersions: canReadHistory,
+    admin: canOpenLocationDetails,
+    read: readLocationDetails,
     create: canCreateOrDeleteLocationDetails,
-    update: canManageLocationDetails,
+    update: updateLocationDetails,
     delete: canCreateOrDeleteLocationDetails,
   },
   fields: [
@@ -159,6 +225,7 @@ export const LocationDetails = {
           type: 'text',
           required: true,
           maxLength: 120,
+          access: { update: notVenueManager },
           admin: { description: 'Editor label only. Visitors will not see this title.' },
         },
         {
@@ -182,16 +249,19 @@ export const LocationDetails = {
       name: 'published',
       type: 'checkbox',
       defaultValue: true,
-      label: 'Published in CMS',
+      label: 'Approved',
+      access: { update: notVenueManager },
       admin: {
         position: 'sidebar',
         components: {
           Cell: '/components/AdminListCells.tsx#PublishedStatusCell',
         },
         description:
-          'Published in CMS means approved. Address and hours are Live after deploy when the static public site rebuilds.',
+          'Approved changes go live at the next deploy, when the public site rebuilds.',
       },
     },
+    NEEDS_REVIEW_FIELD,
+    EDITED_BY_FIELD,
     {
       type: 'tabs',
       tabs: [
@@ -203,6 +273,7 @@ export const LocationDetails = {
               name: 'address',
               type: 'group',
               label: 'Public address',
+              access: { update: notVenueManager },
               admin: {
                 description: 'Booking and inquiry destinations are under the Booking & forms tab.',
               },
@@ -265,6 +336,7 @@ export const LocationDetails = {
               name: 'hours',
               type: 'group',
               label: 'Public hours',
+              access: { update: canWriteHours },
               admin: {
                 description:
                   'Leave a day blank only when this location does not have public hours yet.',
@@ -275,6 +347,7 @@ export const LocationDetails = {
               name: 'specialHours',
               type: 'array',
               label: 'Holiday and special hours',
+              access: { update: canWriteHours },
               labels: {
                 singular: 'Special-hours date',
                 plural: 'Special-hours dates',
@@ -302,7 +375,10 @@ export const LocationDetails = {
                       required: true,
                       maxLength: 80,
                       label: 'Public name',
-                      admin: { description: 'Example: Labor Day.' },
+                      admin: {
+                        description:
+                          'Example: Labor Day, or Mon, Dec 21. Dates and common holiday names are translated automatically; other text shows in English on translated pages.',
+                      },
                     },
                   ],
                 },
@@ -312,7 +388,10 @@ export const LocationDetails = {
                   required: true,
                   maxLength: 80,
                   label: 'Public hours text',
-                  admin: { description: 'Example: 10am - 10pm.' },
+                  admin: {
+                    description:
+                      'Example: 10am - 10pm, Noon - Midnight, or Closed. These formats are translated automatically.',
+                  },
                   validate: validateHoursLabel,
                 },
                 {
@@ -349,10 +428,11 @@ export const LocationDetails = {
               type: 'group',
               label: 'Booking and visitor links',
               access: {
-                update: ({ req: { user } }) => isCmsAdmin(user),
+                update: canWriteBookingLinks,
               },
               admin: {
-                description: 'Only administrators can change these destinations.',
+                description:
+                  'Only administrators, and venue managers the owner allows, can change these destinations. A venue manager change waits for review.',
               },
               fields: [
                 {
@@ -456,6 +536,7 @@ export const LocationDetails = {
             {
               name: 'hiddenMissionIds',
               type: 'array',
+              access: { update: notVenueManager },
               maxRows: LOCATION_MISSION_OPTIONS.length,
               label: 'Unavailable missions',
               labels: { singular: 'Unavailable mission', plural: 'Unavailable missions' },
@@ -479,9 +560,11 @@ export const LocationDetails = {
     },
   ],
   hooks: {
+    beforeChange: [ensureBaselineVersion('location-details'), stampEditor, guardVenueManagerLocationSave],
     afterChange: [
       ({ doc, previousDoc, req }) =>
         markCmsDeployNeeded({ action: 'change', collection: 'location-details', doc, previousDoc, req }),
+      notifyReviewNeeded('location-details'),
     ],
     afterDelete: [
       ({ doc, req }) => markCmsDeployNeeded({ action: 'delete', collection: 'location-details', doc, req }),

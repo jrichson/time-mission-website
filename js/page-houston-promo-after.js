@@ -1,6 +1,12 @@
 (function () {
     'use strict';
 
+    // Adds the cross-domain linker's _gl (see TMBookingJourney.decorateOutboundUrl).
+    function decorateOutbound(url) {
+        var journey = window.TMBookingJourney;
+        return journey && typeof journey.decorateOutboundUrl === 'function' ? journey.decorateOutboundUrl(url) : url;
+    }
+
     // Opted-in Roller links open the checkout in the page language (Roller reads it from the path).
     function localizedCheckout(link) {
         var href = String(link.getAttribute('href') || '').trim();
@@ -49,7 +55,7 @@
 
         event.preventDefault();
         window.setTimeout(function () {
-            window.location.assign(destination);
+            window.location.assign(decorateOutbound(destination));
         }, 0);
     }, true);
 })();

@@ -1,0 +1,133 @@
+{
+  "_note": "Wording around the CMS text on venue group pages (/<venue>/groups and /<venue>/groups/<type>). {page} and {pageTitle} are the page names below, {place} is the venue's town (with state in the US), {name} is the venue name such as Time Mission Manassas, {landmark} the venue's landmark, {price} its lowest ticket price. The local facts and each page's note come from the CMS and are translated there or at release. Page titles and descriptions built from these templates are written to src/data/site/page-i18n.json by npm run generate:group-page-i18n.",
+  "en": {
+    "pages": {
+      "hub": "Group events",
+      "birthdays": "Birthday parties",
+      "corporate": "Corporate events",
+      "field-trips": "Field trips",
+      "private-events": "Private events",
+      "holidays": "Holiday parties",
+      "bachelor-ette": "Bachelor and bachelorette parties"
+    },
+    "pageTitles": {
+      "hub": "Group Events",
+      "birthdays": "Birthday Parties",
+      "corporate": "Corporate Events",
+      "field-trips": "Field Trips",
+      "private-events": "Private Events",
+      "holidays": "Holiday Parties",
+      "bachelor-ette": "Bachelor & Bachelorette Parties"
+    },
+    "metaTitle": "{pageTitle} in {place} | Time Mission",
+    "metaDescription": "{page} at {name}: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.",
+    "answerTitle": "{page} in {place}",
+    "heroLine": "in {place}",
+    "noteLabel": "At {name}",
+    "insideLandmark": "Inside {landmark}",
+    "nearLandmark": "{landmark}",
+    "pricesLine": "Tickets at {name} start at {price} per guest. Group packages are quoted when you inquire.",
+    "gettingHereTitle": "Getting to {name}"
+  },
+  "es": {
+    "pages": {
+      "hub": "Eventos para grupos",
+      "birthdays": "Fiestas de cumpleaños",
+      "corporate": "Eventos corporativos",
+      "field-trips": "Excursiones escolares",
+      "private-events": "Eventos privados",
+      "holidays": "Fiestas de temporada",
+      "bachelor-ette": "Despedidas de soltero y soltera"
+    },
+    "pageTitles": {
+      "hub": "Eventos para grupos",
+      "birthdays": "Fiestas de cumpleaños",
+      "corporate": "Eventos corporativos",
+      "field-trips": "Excursiones escolares",
+      "private-events": "Eventos privados",
+      "holidays": "Fiestas de temporada",
+      "bachelor-ette": "Despedidas de soltero y soltera"
+    },
+    "metaTitle": "{pageTitle} en {place} | Time Mission",
+    "metaDescription": "{page} en {name}: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo.",
+    "answerTitle": "{page} en {place}",
+    "heroLine": "en {place}",
+    "noteLabel": "En {name}",
+    "insideLandmark": "Dentro de {landmark}",
+    "nearLandmark": "{landmark}",
+    "pricesLine": "Las entradas en {name} empiezan en {price} por persona. Los paquetes para grupos se cotizan cuando envías tu solicitud.",
+    "gettingHereTitle": "Cómo llegar a {name}"
+  },
+  "nl": {
+    "pages": {
+      "hub": "Groepsuitjes",
+      "birthdays": "Verjaardagsfeestjes",
+      "corporate": "Bedrijfsuitjes",
+      "field-trips": "Schooluitstapjes",
+      "private-events": "Privé-evenementen",
+      "holidays": "Eindejaarsfeesten",
+      "bachelor-ette": "Vrijgezellenfeesten"
+    },
+    "pageTitles": {
+      "hub": "Groepsuitjes",
+      "birthdays": "Verjaardagsfeestjes",
+      "corporate": "Bedrijfsuitjes",
+      "field-trips": "Schooluitstapjes",
+      "private-events": "Privé-evenementen",
+      "holidays": "Eindejaarsfeesten",
+      "bachelor-ette": "Vrijgezellenfeesten"
+    },
+    "metaTitle": "{pageTitle} in {place} | Time Mission",
+    "metaDescription": "{page} bij {name}: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou.",
+    "answerTitle": "{page} in {place}",
+    "heroLine": "in {place}",
+    "noteLabel": "Bij {name}",
+    "insideLandmark": "In {landmark}",
+    "nearLandmark": "{landmark}",
+    "pricesLine": "Tickets bij {name} beginnen bij {price} per persoon. Groepspakketten krijg je op aanvraag.",
+    "gettingHereTitle": "Zo kom je bij {name}"
+  },
+  "fr": {
+    "pages": {
+      "hub": "Événements de groupe",
+      "birthdays": "Fêtes d'anniversaire",
+      "corporate": "Événements d'entreprise",
+      "field-trips": "Sorties scolaires",
+      "private-events": "Événements privés",
+      "holidays": "Fêtes de fin d'année",
+      "bachelor-ette": "Enterrements de vie de garçon et de jeune fille"
+    },
+    "pageTitles": {
+      "hub": "Événements de groupe",
+      "birthdays": "Fêtes d'anniversaire",
+      "corporate": "Événements d'entreprise",
+      "field-trips": "Sorties scolaires",
+      "private-events": "Événements privés",
+      "holidays": "Fêtes de fin d'année",
+      "bachelor-ette": "Enterrements de vie de garçon et de jeune fille"
+    },
+    "metaTitle": "{pageTitle} à {place} | Time Mission",
+    "metaDescription": "{page} chez {name} : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous.",
+    "answerTitle": "{page} à {place}",
+    "heroLine": "à {place}",
+    "noteLabel": "Chez {name}",
+    "insideLandmark": "Dans {landmark}",
+    "nearLandmark": "{landmark}",
+    "pricesLine": "Chez {name}, les billets commencent à {price} par personne. Les forfaits de groupe sont établis sur demande.",
+    "gettingHereTitle": "Venir chez {name}"
+  },
+  "placeNames": {
+    "nl": {
+      "antwerp": "Antwerpen",
+      "brussels": "Brussel"
+    },
+    "fr": {
+      "antwerp": "Anvers",
+      "brussels": "Bruxelles"
+    },
+    "es": {
+      "antwerp": "Amberes",
+      "brussels": "Bruselas"
+    }
+  }
+}

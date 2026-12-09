@@ -29,11 +29,11 @@ const landingTemplateActions: DashboardAction[] = [
   },
 ];
 
-const workflowSteps = ['Brief', 'Draft', 'Preview', 'Published in CMS', 'Live after deploy'];
+const workflowSteps = ['Brief', 'Draft', 'Preview', 'Approved', 'Live after deploy'];
 
 const missionControlAction: DashboardAction = {
   href: '/',
-  label: 'Back to Mission Control',
+  label: 'Back to CMS home',
   meta: 'Main home',
   text: 'Return to the main CMS dashboard for banners, locations, blogs, releases, and access.',
 };
@@ -72,7 +72,7 @@ export function LandingWizardDashboard() {
           <h2 id="tm-cms-directory-title">Create and review landing drafts.</h2>
         </div>
         <p>
-          Use this bridge only for landing-page work. Mission Control is the main CMS home for every other task.
+          Use this bridge only for landing-page work. The CMS home page has every other task.
         </p>
         <ol className="tm-landing-wizard__workflow" aria-label="Publishing workflow">
           {workflowSteps.map((step) => (

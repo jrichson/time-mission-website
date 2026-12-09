@@ -22,6 +22,7 @@ interface Props {
     bookingCtaRollerCheckout?: { url: string; locationSlug: string } | null;
     locationTicker?: string;
     locationTickerI18n?: string;
+    tickerEnabled?: boolean;
 }
 
 const {
@@ -35,6 +36,7 @@ const {
     bookingCtaRollerCheckout = null,
     locationTicker = '',
     locationTickerI18n = '',
+    tickerEnabled = true,
 } = Astro.props;
 const bookingCtaAttrs = {
     ...(bookingCtaIsBookingTrigger ? { 'data-tm-booking-trigger': '', 'data-tm-booking-kind': 'tickets' } : {}),
@@ -99,7 +101,7 @@ const tickerIsStatic = Boolean(
         (activeTickerBehavior === 'auto' && tickerMessageCanBeStatic(activeTickerMessage))
     ),
 );
-const tickerMessages: TickerMessage[] = activeSiteProfile.id === 'us' ? [] : activeTickerMessage
+const tickerMessages: TickerMessage[] = !tickerEnabled ? [] : activeTickerMessage
     ? tickerIsStatic
         ? [activeTickerMessage]
         : Array.from({ length: tickerCycles }, () => activeTickerMessage)
@@ -127,7 +129,8 @@ function externalLinkAttrs(href: string | null | undefined) {
         ? { target: '_blank', rel: 'noopener' }
         : {};
 }
-import { megaMenus } from '../lib/mega-menus';
+import { megaMenus, faqMenu } from '../lib/mega-menus';
+import { faqAnchorId } from '../lib/faq-anchor';
 ---
 
 <!-- Announcement Ticker -->
@@ -144,15 +147,15 @@ import { megaMenus } from '../lib/mega-menus';
             data-tm-ticker-fallback-behavior={cmsAnnouncementMessage ? fallbackTickerBehavior : undefined}
             data-tm-ticker-fallback-source={cmsAnnouncementMessage ? fallbackTickerSource : undefined}
         >
-            {tickerMessages.map((m) => (
-                <span class="ticker-item">
+            {tickerMessages.map((m, index) => (
+                <span class="ticker-item" aria-hidden={index > 0 ? 'true' : undefined}>
                     {'text' in m ? (
                         <>
                             <span data-i18n={m.textI18n}>{m.text}</span>
                             {m.href && (
                                 <>
                                     <span class="ticker-separator ticker-separator--arrow" aria-hidden="true">→</span>
-                                    <a class="ticker-link" href={m.href} data-i18n={m.linkLabelI18n} {...externalLinkAttrs(m.href)}>{m.linkLabel || 'Learn more'}</a>
+                                    <a class="ticker-link" href={m.href} data-i18n={m.linkLabelI18n} tabindex={index > 0 ? -1 : undefined} {...externalLinkAttrs(m.href)}>{m.linkLabel || 'Learn more'}</a>
                                 </>
                             )}
                         </>
@@ -214,7 +217,7 @@ import { megaMenus } from '../lib/mega-menus';
 <!-- Navigation -->
 <nav class={`nav${tickerMessages.length > 0 ? '' : ' nav--no-ticker'}`} id="nav">
     <div class="nav-left">
-        <button class="nav-menu-btn" aria-label="Open menu" data-i18n-aria-label="nav.openMenu">
+        <button type="button" class="nav-menu-btn" aria-label="Menu" data-i18n-aria-label="nav.menu" aria-controls="mobileMenu" aria-expanded="false">
             <div class="hamburger">
                 <span></span>
                 <span></span>
@@ -235,11 +238,31 @@ import { megaMenus } from '../lib/mega-menus';
                 { href: '/faq', i18n: 'nav.faq', label: 'FAQ' },
             ].map((item) => {
                 const mega = megaMenus[item.href];
+                if (item.href === '/faq') {
+                    return (
+                        <li class="has-mega has-mega--faq">
+                            <a href={item.href} data-i18n={item.i18n} data-label={item.label} aria-expanded="false" aria-controls="mega-faq">{item.label}</a>
+                            <div class="mega-panel mega-panel--faq" id="mega-faq">
+                                <ul class="mega-faq-list">
+                                    {faqMenu.questions.map((entry) => (
+                                        <li>
+                                            <a class="mega-faq-item" href={`/faq#${faqAnchorId(entry.section, entry.source)}`}>
+                                                <span class="mega-faq-q">{entry.q}</span>
+                                                <span class="mega-faq-preview">{entry.preview}</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <a class="mega-faq-all" href={faqMenu.seeAll.href}>{faqMenu.seeAll.label} <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                            </div>
+                        </li>
+                    );
+                }
                 return (
                     <li class={mega ? 'has-mega' : undefined}>
-                        <a href={item.href} data-i18n={item.i18n} data-label={item.label} aria-haspopup={mega ? 'true' : undefined}>{item.label}</a>
+                        <a href={item.href} data-i18n={item.i18n} data-label={item.label} aria-expanded={mega ? 'false' : undefined} aria-controls={mega ? `mega-${item.href.slice(1)}` : undefined}>{item.label}</a>
                         {mega && (
-                            <div class="mega-panel">
+                            <div class="mega-panel" id={`mega-${item.href.slice(1)}`}>
                                 <div class="mega-cards" data-mega-random={mega.viewAll ? '3' : undefined}>
                                     {mega.cards.map((card, index) => (
                                         <a class="mega-card" href={card.href} hidden={mega.viewAll && index >= 3 ? true : undefined}>
@@ -270,7 +293,7 @@ import { megaMenus } from '../lib/mega-menus';
     </div>
 
     <div class="nav-right">
-        <button class="location-btn" id="locationBtn" aria-label="Change location" data-i18n-aria-label="nav.changeLocation">
+        <button type="button" class="location-btn" id="locationBtn" aria-label="Change location" data-i18n-aria-label="nav.changeLocation" aria-controls="locationDropdown" aria-haspopup="dialog">
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                 <circle cx="12" cy="10" r="3"></circle>
@@ -280,11 +303,11 @@ import { megaMenus } from '../lib/mega-menus';
                 <polyline points="6,9 12,15 18,9"></polyline>
             </svg>
         </button>
-        <a href={bookingCtaRollerCheckout?.url || bookingCtaHref} class="btn-tickets" {...{ ...bookingCtaAttrs, 'data-i18n': undefined }}><span data-i18n="nav.bookNow">Book Now</span></a>
+        <a href={bookingCtaRollerCheckout?.url || bookingCtaHref} class="btn-tickets" {...bookingCtaAttrs}>{bookingCtaLabel}</a>
     </div>
 </nav>
 
 <!-- Mobile: BOOK pinned across the bottom of the screen (the nav button hides on small screens) -->
 <div class="mobile-book-bar">
-    <a href={bookingCtaRollerCheckout?.url || bookingCtaHref} class="btn-tickets mobile-book-btn" {...{ ...bookingCtaAttrs, 'data-i18n': undefined }}><span data-i18n="nav.tickets">Tickets</span></a>
+    <a href={bookingCtaRollerCheckout?.url || bookingCtaHref} class="btn-tickets mobile-book-btn" {...bookingCtaAttrs}>{bookingCtaLabel}</a>
 </div>

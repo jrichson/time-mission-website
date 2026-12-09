@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
-import { requireCmsUser } from '../../lib/cms-auth';
+import { CmsTopbar, PageIntro, primaryActionClass } from '../../components/CmsChrome';
+import { requireCmsUser, requireVenueArea } from '../../lib/cms-auth';
 import styles from './blog.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +26,8 @@ function dateLabel(value: unknown): string {
 }
 
 function locationLabel(value: unknown): string {
-  if (typeof value !== 'string' || !value) return 'Location needed';
+  // Posts without a venue run in the company-wide feed and the Press Room.
+  if (typeof value !== 'string' || !value) return 'Company-wide';
   return value
     .split('-')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -33,11 +35,12 @@ function locationLabel(value: unknown): string {
 }
 
 export const metadata = {
-  title: 'Blog workspace - Time Mission CMS',
+  title: 'Blog posts - Time Mission CMS',
 };
 
 export default async function BlogWorkspacePage() {
   const { payload, user } = await requireCmsUser('/blog');
+  requireVenueArea(user, 'blog');
   const result = await payload.find({
     collection: 'blog-posts' as never,
     depth: 0,
@@ -50,65 +53,38 @@ export default async function BlogWorkspacePage() {
 
   return (
     <main className={styles.shell}>
-      <nav className={styles.topbar} aria-label="CMS shortcuts">
-        <Link className={styles.brand} href="/">
-          <span>Time Mission</span>
-          <strong>CMS</strong>
-        </Link>
-        <nav aria-label="Blog actions">
-          <Link href="/deploy">Deploy</Link>
-          <Link className={styles.primary} href="/blog/new">New post</Link>
-        </nav>
-      </nav>
+      <CmsTopbar
+        action={
+          <Link className={primaryActionClass} href="/blog/new">
+            New post
+          </Link>
+        }
+        crumbs={[{ label: 'Blog posts' }]}
+        user={user}
+      />
 
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/">Mission Control</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Blog</span>
-      </nav>
-
-      <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}>Editorial workspace</p>
-          <h1>Stories, not database records.</h1>
-          <p>
-            Write original articles with images, share external coverage, preview the public design,
-            and approve posts for the next deploy.
-          </p>
-        </div>
-        <div className={styles.headerFact}>
-          <span>Saved posts</span>
-          <strong>{posts.length}</strong>
-        </div>
-      </header>
+      <PageIntro fact={{ label: 'Posts', value: posts.length }} title="Blog posts">
+        Write articles or share news coverage. Approved posts go live at the next deploy.
+      </PageIntro>
 
       <section className={styles.workspace} aria-labelledby="saved-posts-title">
-        <div className={styles.listHeader}>
-          <div>
-            <h2 id="saved-posts-title">Saved posts</h2>
-            <p>Select a row to keep editing or previewing it.</p>
-          </div>
-        </div>
+        <h2 className={styles.visuallyHidden} id="saved-posts-title">
+          All posts
+        </h2>
 
         {posts.length ? (
           <div className={styles.postList}>
             {posts.map((post) => (
-              <Link className={styles.postRow} href={`/blog/${post.id}`} key={post.id}>
+              <Link className={`${styles.postRow} ${styles.compactRow}`} href={`/blog/${post.id}`} key={post.id}>
                 <div className={styles.postTitle}>
-                  <span>{post.postType === 'external' ? 'Shared link' : 'Original article'}</span>
                   <strong>{post.title || 'Untitled post'}</strong>
-                  <p>/blog/{post.slug || 'url-needed'}</p>
-                </div>
-                <div className={styles.postMeta}>
-                  <span>Location</span>
-                  <strong>{locationLabel(post.locationSlug)}</strong>
-                </div>
-                <div className={styles.postMeta}>
-                  <span>Publish date</span>
-                  <strong>{dateLabel(post.publishDate)}</strong>
+                  <p>
+                    {post.postType === 'external' ? 'Shared link' : 'Article'} · {locationLabel(post.locationSlug)} ·{' '}
+                    {dateLabel(post.publishDate)}
+                  </p>
                 </div>
                 <span className={`${styles.status} ${post.published ? styles.published : ''}`}>
-                  {post.published ? 'Published in CMS' : 'Draft'}
+                  {post.published ? 'Approved' : 'Draft'}
                 </span>
               </Link>
             ))}

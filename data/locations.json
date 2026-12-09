@@ -6,6 +6,12 @@
       "name": "Time Mission Mount Prospect",
       "shortName": "Mount Prospect",
       "venueName": "Mount Prospect",
+      "openedOn": "2025-12-10",
+      "landmark": "Randhurst Village",
+      "pageH1": "Time Mission Mount Prospect at Randhurst Village — 25+ Interactive Mission Rooms",
+      "pageIntro": "Time Mission Mount Prospect is at Randhurst Village, 132 Randhurst Village Drive, in Chicago's northwest suburbs. Teams of 2 to 5 play through 25+ interactive mission rooms, choosing a 60, 90 or 120 minute session. Families, friends and coworkers come for birthday parties, corporate events, field trips and private events.",
+      "containedIn": "Randhurst Village",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Time+Mission+Mount+Prospect&query_place_id=ChIJzZeIxqK5D4gRctnAtXh7Ky0",
       "region": "us",
       "status": "open",
       "address": {
@@ -60,6 +66,111 @@
           "label": "10am - 8pm"
         }
       },
+      "specialHours": [
+        {
+          "date": "2026-11-26",
+          "name": "Thanksgiving, Nov 26",
+          "label": "Closed"
+        },
+        {
+          "date": "2026-11-27",
+          "name": "Black Friday, Nov 27",
+          "open": "11:00",
+          "close": "00:00",
+          "label": "11am - Midnight"
+        },
+        {
+          "date": "2026-12-21",
+          "name": "Mon, Dec 21",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "Tue, Dec 22",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "Wed, Dec 23",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-24",
+          "name": "Christmas Eve, Dec 24",
+          "open": "11:00",
+          "close": "20:00",
+          "label": "11am - 8pm"
+        },
+        {
+          "date": "2026-12-25",
+          "name": "Christmas Day, Dec 25",
+          "open": "12:00",
+          "close": "00:00",
+          "label": "12pm - Midnight"
+        },
+        {
+          "date": "2026-12-28",
+          "name": "Mon, Dec 28",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-29",
+          "name": "Tue, Dec 29",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "Wed, Dec 30",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-31",
+          "name": "New Year's Eve, Dec 31",
+          "open": "11:00",
+          "close": "20:00",
+          "label": "11am - 8pm"
+        },
+        {
+          "date": "2027-01-01",
+          "name": "New Year's Day, Jan 1",
+          "open": "11:00",
+          "close": "00:00",
+          "label": "11am - Midnight"
+        },
+        {
+          "date": "2027-01-04",
+          "name": "Mon, Jan 4",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2027-01-05",
+          "name": "Tue, Jan 5",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2027-01-06",
+          "name": "Wed, Jan 6",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        }
+      ],
       "bookingUrl": "https://book.mountprospect.timemission.com/timemissionmountprospect/onlinecheckout/en-us/home",
       "rollerCheckoutUrl": "https://book.mountprospect.timemission.com/timemissionmountprospect/onlinecheckout/en-us/home",
       "groupCheckoutUrl": "https://book.mountprospect.timemission.com/groupcheckout/en-us/products",
@@ -122,6 +233,11 @@
       "name": "Time Mission Philadelphia",
       "shortName": "Philadelphia",
       "venueName": null,
+      "openedOn": "2025-10-17",
+      "landmark": "Center City",
+      "pageH1": "Time Mission Philadelphia in Center City — 25+ Interactive Mission Rooms",
+      "pageIntro": "Time Mission Philadelphia is in Center City at 1530 Chestnut Street. Teams of 2 to 5 race through 25+ interactive mission rooms in 60, 90 or 120 minute sessions, earning points for speed, strength, skill and smarts. Groups book it for birthday parties, corporate team building, field trips, bachelor and bachelorette parties and private events.",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Time+Mission+Philadelphia&query_place_id=ChIJR7VfqnvHxokRylYXcxVo5bU",
       "region": "us",
       "status": "open",
       "address": {
@@ -246,6 +362,12 @@
       "name": "Time Mission West Nyack",
       "shortName": "West Nyack",
       "venueName": "Palisades Center",
+      "openedOn": "2022-12-11",
+      "landmark": "Palisades Center",
+      "pageH1": "Time Mission West Nyack at Palisades Center — 25+ Interactive Mission Rooms",
+      "pageIntro": "Find Time Mission West Nyack on Level 3 of Palisades Center, at 3532 Palisades Center Drive in Rockland County. One ticket opens 25+ interactive mission rooms for teams of 2 to 5, with sessions of 60, 90 or 120 minutes. It works for birthday parties, team building outings, school field trips, holiday parties and private events.",
+      "containedIn": "Palisades Center",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Time+Mission+West+Nyack&query_place_id=ChIJH1euqUvpwokRm9C3mBleW2U",
       "region": "us",
       "status": "open",
       "address": {
@@ -357,6 +479,13 @@
       "name": "Time Mission Lincoln",
       "shortName": "Lincoln",
       "venueName": "R1 Indoor Karting",
+      "openedOn": "2021-04",
+      "openedAsName": "TimeZone",
+      "landmark": "R1 Indoor Karting",
+      "pageH1": "Time Mission Lincoln at R1 Indoor Karting — 25+ Interactive Mission Rooms",
+      "pageIntro": "Time Mission Lincoln is inside R1 Indoor Karting at 100 Higginson Avenue, north of Providence. Teams of 2 to 4 take on 25+ interactive mission rooms in sessions of 60, 90 or 120 minutes. It hosts birthday parties, company team building, school field trips and private events.",
+      "containedIn": "R1 Indoor Karting",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Time+Mission+Lincoln&query_place_id=ChIJww9K3oND5IkR3y70tCG3ml4",
       "region": "us",
       "status": "open",
       "address": {
@@ -468,6 +597,23 @@
       "name": "Time Mission Manassas",
       "shortName": "Manassas",
       "venueName": "Manassas Mall",
+      "openedOn": "2025-01",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Time+Mission+Manassas&query_place_id=ChIJvT_YI6NdtokRGyXkvAa8oBM",
+      "localFacts": {
+        "area": "Manassas, VA",
+        "summary": "Time Mission Manassas is inside Manassas Mall on Sudley Road in Northern Virginia, with free parking at the mall.",
+        "areaServed": ["Manassas", "Manassas Park", "Prince William County", "Fairfax County", "Loudoun County", "Northern Virginia"],
+        "containedIn": "Manassas Mall",
+        "rating": "Rated 5.0 stars on Google by more than 3,000 guests.",
+        "ratingCheckedOn": "2026-11-13",
+        "items": [
+          { "label": "Where", "text": "Inside Manassas Mall, 8300 Sudley Rd, Suite A2, Manassas, VA 20109." },
+          { "label": "Parking", "text": "Parking is free in the Manassas Mall lots." },
+          { "label": "Buses", "text": "The mall has bus parking and easy drop-off for school and tour buses." },
+          { "label": "Getting here", "text": "The mall is on Sudley Road, close to I-66, Route 28 and the Prince William Parkway." },
+          { "label": "Who comes", "text": "Guests come from across Northern Virginia: Prince William County and nearby Fairfax and Loudoun, including Manassas Park, Gainesville, Bristow, Centreville, Haymarket and Woodbridge." }
+        ]
+      },
       "region": "us",
       "status": "open",
       "address": {
@@ -523,6 +669,111 @@
           "label": "10am - 8pm"
         }
       },
+      "specialHours": [
+        {
+          "date": "2026-11-26",
+          "name": "Thanksgiving, Nov 26",
+          "label": "Closed"
+        },
+        {
+          "date": "2026-11-27",
+          "name": "Black Friday, Nov 27",
+          "open": "11:00",
+          "close": "00:00",
+          "label": "11am - Midnight"
+        },
+        {
+          "date": "2026-12-21",
+          "name": "Mon, Dec 21",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "Tue, Dec 22",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "Wed, Dec 23",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-24",
+          "name": "Christmas Eve, Dec 24",
+          "open": "11:00",
+          "close": "20:00",
+          "label": "11am - 8pm"
+        },
+        {
+          "date": "2026-12-25",
+          "name": "Christmas Day, Dec 25",
+          "open": "12:00",
+          "close": "00:00",
+          "label": "12pm - Midnight"
+        },
+        {
+          "date": "2026-12-28",
+          "name": "Mon, Dec 28",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-29",
+          "name": "Tue, Dec 29",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "Wed, Dec 30",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-31",
+          "name": "New Year's Eve, Dec 31",
+          "open": "11:00",
+          "close": "20:00",
+          "label": "11am - 8pm"
+        },
+        {
+          "date": "2027-01-01",
+          "name": "New Year's Day, Jan 1",
+          "open": "11:00",
+          "close": "00:00",
+          "label": "11am - Midnight"
+        },
+        {
+          "date": "2027-01-04",
+          "name": "Mon, Jan 4",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2027-01-05",
+          "name": "Tue, Jan 5",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2027-01-06",
+          "name": "Wed, Jan 6",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        }
+      ],
       "bookingUrl": "https://book.manassas.timemission.com/timemissionmanassasmall/onlinecheckout/en-us/home",
       "rollerCheckoutUrl": "https://book.manassas.timemission.com/timemissionmanassasmall/onlinecheckout/en-us/home",
       "groupCheckoutUrl": "https://book.manassas.timemission.com/groupcheckout/en-us/products",
@@ -584,6 +835,12 @@
       "name": "Time Mission Houston",
       "shortName": "Houston",
       "venueName": null,
+      "openedOn": "2026-06-05",
+      "landmark": "Marq'E",
+      "pageH1": "Time Mission Houston at Marq'E — 25+ Interactive Mission Rooms",
+      "pageIntro": "Time Mission Houston is at Marq'E, 7620 Katy Freeway, Suite 355. Every ticket covers 25+ interactive mission rooms, played in teams of 2 to 5 over 60, 90 or 120 minutes. Houston groups use it for birthday parties, corporate team building, field trips, bachelor and bachelorette parties and private events.",
+      "containedIn": "Marq'E",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Time+Mission+Houston&query_place_id=ChIJD5E3FWrHQIYRnwuGOeahjfA",
       "region": "us",
       "status": "open",
       "address": {
@@ -803,6 +1060,12 @@
       "name": "Time Mission Orland Park",
       "shortName": "Orland Park",
       "venueName": null,
+      "openedOn": "2026-06-11",
+      "landmark": "Orland Square",
+      "pageH1": "Time Mission Orland Park at Orland Square — 25+ Interactive Mission Rooms",
+      "pageIntro": "Time Mission Orland Park is at Orland Square, 66 Orland Square Drive, Suite C, in Chicago's southwest suburbs. Sessions run 60, 90 or 120 minutes, and teams of 2 to 5 work through 25+ interactive mission rooms together. Book it for a birthday party, a corporate outing, a school field trip or a private event.",
+      "containedIn": "Orland Square",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Time+Mission+Orland+Park&query_place_id=ChIJx2mZgzw_DogRl21hEPArVpU",
       "region": "us",
       "status": "open",
       "address": {
@@ -858,6 +1121,111 @@
           "label": "10am - 8pm"
         }
       },
+      "specialHours": [
+        {
+          "date": "2026-11-26",
+          "name": "Thanksgiving, Nov 26",
+          "label": "Closed"
+        },
+        {
+          "date": "2026-11-27",
+          "name": "Black Friday, Nov 27",
+          "open": "11:00",
+          "close": "00:00",
+          "label": "11am - Midnight"
+        },
+        {
+          "date": "2026-12-21",
+          "name": "Mon, Dec 21",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-22",
+          "name": "Tue, Dec 22",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-23",
+          "name": "Wed, Dec 23",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-24",
+          "name": "Christmas Eve, Dec 24",
+          "open": "11:00",
+          "close": "20:00",
+          "label": "11am - 8pm"
+        },
+        {
+          "date": "2026-12-25",
+          "name": "Christmas Day, Dec 25",
+          "open": "12:00",
+          "close": "00:00",
+          "label": "12pm - Midnight"
+        },
+        {
+          "date": "2026-12-28",
+          "name": "Mon, Dec 28",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-29",
+          "name": "Tue, Dec 29",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-30",
+          "name": "Wed, Dec 30",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2026-12-31",
+          "name": "New Year's Eve, Dec 31",
+          "open": "11:00",
+          "close": "20:00",
+          "label": "11am - 8pm"
+        },
+        {
+          "date": "2027-01-01",
+          "name": "New Year's Day, Jan 1",
+          "open": "11:00",
+          "close": "00:00",
+          "label": "11am - Midnight"
+        },
+        {
+          "date": "2027-01-04",
+          "name": "Mon, Jan 4",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2027-01-05",
+          "name": "Tue, Jan 5",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        },
+        {
+          "date": "2027-01-06",
+          "name": "Wed, Jan 6",
+          "open": "11:00",
+          "close": "21:00",
+          "label": "11am - 9pm"
+        }
+      ],
       "bookingUrl": "https://book.orlandpark.timemission.com/timemissionorlandpark/onlinecheckout/en-us/home",
       "rollerCheckoutUrl": "https://book.orlandpark.timemission.com/timemissionorlandpark/onlinecheckout/en-us/home",
       "groupCheckoutUrl": "https://book.orlandpark.timemission.com/groupcheckout/en-us/products",
@@ -928,29 +1296,25 @@
       },
       "hours": {
         "mon": {
-          "open": "12:00",
-          "close": "20:00",
-          "label": "12:00 – 20:00"
+          "label": "Closed"
         },
         "tue": {
-          "open": "12:00",
-          "close": "20:00",
-          "label": "12:00 – 20:00"
+          "label": "Closed"
         },
         "wed": {
-          "open": "12:00",
+          "open": "14:00",
           "close": "20:00",
-          "label": "12:00 – 20:00"
+          "label": "14:00 – 20:00"
         },
         "thu": {
-          "open": "14:00",
+          "open": "16:00",
           "close": "23:00",
-          "label": "14:00 – 23:00"
+          "label": "16:00 – 23:00"
         },
         "fri": {
-          "open": "14:00",
+          "open": "16:00",
           "close": "23:00",
-          "label": "14:00 – 23:00"
+          "label": "16:00 – 23:00"
         },
         "sat": {
           "open": "12:00",
@@ -1090,39 +1454,91 @@
       "name": "Time Mission Dallas",
       "shortName": "Dallas",
       "venueName": null,
+      "openedOn": "2026-11-13",
+      "landmark": "Mockingbird Station",
+      "pageH1": "Time Mission Dallas at Mockingbird Station — 25+ Interactive Mission Rooms",
+      "pageIntro": "Time Mission Dallas is at Mockingbird Station, 5321 E. Mockingbird Lane, Suite 210. Teams of 2 to 5 compete across 25+ interactive mission rooms, with 60, 90 and 120 minute sessions to choose from. It is built for birthday parties, corporate events, field trips, holiday parties and private events in Dallas.",
+      "containedIn": "Mockingbird Station",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Time+Mission+Dallas&query_place_id=ChIJ-9QAz2ifToYR_AM8K5XhIWY",
       "region": "us",
-      "status": "coming-soon",
+      "status": "open",
       "address": {
-        "line1": "5307 E. Mockingbird Ln",
-        "line2": "Suite 200 & 201",
+        "line1": "5321 E. Mockingbird Ln",
+        "line2": "Suite 210",
         "city": "Dallas",
         "state": "TX",
         "zip": "75206",
         "country": "United States"
       },
       "geo": {
-        "latitude": 32.837,
-        "longitude": -96.7737
+        "latitude": 32.8378434,
+        "longitude": -96.7755481
       },
       "contact": {
-        "phone": "",
-        "email": ""
+        "phone": "(469) 722-0900",
+        "email": "dallas@timemission.com"
       },
-      "hours": {},
-      "bookingUrl": "",
-      "signupUrl": "/dallas/signup",
+      "hours": {
+        "mon": {
+          "open": "12:00",
+          "close": "22:00",
+          "label": "12pm - 10pm"
+        },
+        "tue": {
+          "open": "12:00",
+          "close": "22:00",
+          "label": "12pm - 10pm"
+        },
+        "wed": {
+          "open": "12:00",
+          "close": "22:00",
+          "label": "12pm - 10pm"
+        },
+        "thu": {
+          "open": "12:00",
+          "close": "22:00",
+          "label": "12pm - 10pm"
+        },
+        "fri": {
+          "open": "12:00",
+          "close": "23:00",
+          "label": "12pm - 11pm"
+        },
+        "sat": {
+          "open": "10:00",
+          "close": "23:00",
+          "label": "10am - 11pm"
+        },
+        "sun": {
+          "open": "10:00",
+          "close": "22:00",
+          "label": "10am - 10pm"
+        }
+      },
+      "bookingUrl": "https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products",
+      "rollerCheckoutUrl": "https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products",
+      "bookingProvider": "roller",
+      "groupFormUrls": {
+        "default": "/groups/inquire/dallas/default",
+        "birthdays": "/groups/inquire/dallas/birthdays",
+        "corporate": "/groups/inquire/dallas/corporate",
+        "field-trips": "/groups/inquire/dallas/field-trips",
+        "bachelor-ette": "/groups/inquire/dallas/bachelor-ette",
+        "private-events": "/groups/inquire/dallas/private-events",
+        "holidays": "/groups/inquire/dallas/holidays"
+      },
       "navLabel": "TX – Dallas",
-      "mapUrl": "https://maps.google.com/?q=5307+E.+Mockingbird+Ln+Suite+200+%26+201+Dallas+TX+75206",
+      "mapUrl": "https://maps.google.com/?q=5321+E.+Mockingbird+Ln+Suite+210+Dallas+TX+75206",
       "faqs": [],
-      "ticker": "DALLAS COMING SOON",
+      "ticker": "DALLAS NOW OPEN",
       "giftCardUrl": "",
       "countryCode": "US",
       "locale": null,
-      "timeZone": null,
+      "timeZone": "America/Chicago",
       "currency": null,
-      "phoneE164": null,
+      "phoneE164": "+14697220900",
       "hreflang": null,
-      "localBusinessSchemaEligible": false
+      "localBusinessSchemaEligible": true
     },
     {
       "id": "nashville",
@@ -1150,6 +1566,7 @@
       },
       "hours": {},
       "bookingUrl": "",
+      "signupUrl": "/nashville/signup",
       "navLabel": "TN – Nashville",
       "mapUrl": "https://maps.google.com/?q=209+10th+Avenue+South+Suite+217A+Nashville+TN+37203",
       "faqs": [
@@ -1160,6 +1577,7 @@
       ],
       "ticker": "NASHVILLE COMING SOON",
       "giftCardUrl": "",
+      "waiverUrl": "https://waiver.roller.app/TimeMissionNashville",
       "countryCode": "US",
       "locale": null,
       "timeZone": null,
@@ -1212,6 +1630,10 @@
       "name": "Time Mission Edison",
       "shortName": "Edison",
       "venueName": "Supercharged Entertainment New Jersey",
+      "openedOn": "2026-09-23",
+      "landmark": "Supercharged Entertainment",
+      "pageH1": "Time Mission Edison at Supercharged Entertainment — 25+ Interactive Mission Rooms",
+      "pageIntro": "Time Mission Edison is inside Supercharged Entertainment at 987 US-1 in Edison, New Jersey. Teams of 2 to 5 tackle 25+ interactive mission rooms in 60, 90 or 120 minute sessions. Tickets are booked through Supercharged Entertainment, and groups come for birthday parties, team building, field trips and private events.",
       "region": "us",
       "status": "open",
       "address": {
@@ -1280,7 +1702,12 @@
       "currency": null,
       "phoneE164": "+19086248242",
       "hreflang": null,
-      "localBusinessSchemaEligible": false
+      "geo": {
+        "latitude": 40.5203484,
+        "longitude": -74.3702525
+      },
+      "containedIn": "Supercharged Entertainment",
+      "localBusinessSchemaEligible": true
     },
     {
       "id": "scottsdale",

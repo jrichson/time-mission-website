@@ -59,9 +59,9 @@
             <div class="event-page-split">
                 <div class="event-page-split-image reveal">
                     <picture>
-                        <source srcset="/assets/photos/groups/field-trips-480.webp 480w, /assets/photos/groups/field-trips-800.webp 800w, /assets/photos/groups/field-trips-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">
-                        <source srcset="/assets/photos/groups/field-trips.jpg" type="image/jpeg">
-                        <img fetchpriority="low" src="/assets/photos/groups/field-trips.jpg" alt="Group playing at Time Mission" width="1920" height="1280" loading="lazy" decoding="async">
+                        <source srcset="/assets/photos/groups/birthday-kids-ball-pit-480.webp 480w, /assets/photos/groups/birthday-kids-ball-pit-800.webp 800w, /assets/photos/groups/birthday-kids-ball-pit-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">
+                        <source srcset="/assets/photos/groups/birthday-kids-ball-pit.jpg" type="image/jpeg">
+                        <img fetchpriority="low" src="/assets/photos/groups/birthday-kids-ball-pit.jpg" alt="Kids climbing across giant exercise balls at Time Mission" width="1600" height="1280" loading="lazy" decoding="async">
                     </picture>
                 </div>
                 <div class="event-page-split-copy reveal">
@@ -116,61 +116,61 @@
             </div>
             <div class="faq-section">
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>How many kids can we have at the party?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-1">
+                        <span>How many kids can we have at the party?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-1">
                         <div class="faq-answer-content">Minimum group size is typically 8 guests. Maximum depends on the location, most venues can comfortably host 20–30 for a birthday party. Let us know your headcount and we'll confirm what's possible.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Can we bring cake, food, or party extras?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-2">
+                        <span>Can we bring cake, food, or party extras?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-2">
                         <div class="faq-answer-content">It varies by location. Some venues have seating areas for cake and snacks, others are mission-only. When you request a quote, we'll walk you through what your specific location offers, including any food, drink, or add-on packages available there.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>What ages does this work for?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-3">
+                        <span>What ages does this work for?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-3">
                         <div class="faq-answer-content">Time Mission is perfect for ages 6 to 106. Kids 6–13 need an adult in the group. Ages 14+ can play on their own. Adult birthdays and milestone events are a big part of what we do too.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>How far in advance should we book?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-4">
+                        <span>How far in advance should we book?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-4">
                         <div class="faq-answer-content">Three to four weeks is the sweet spot for weekend parties, weekend slots fill fastest. Weekdays are usually available with a week's notice.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Is food available at the venue?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-5">
+                        <span>Is food available at the venue?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-5">
                         <div class="faq-answer-content">Food and drink offerings vary by location. Some venues have full concessions, others are BYO-friendly. We'll confirm what's available at your selected location when you book.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>What's the deposit and cancellation policy?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-6">
+                        <span>What's the deposit and cancellation policy?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-6">
                         <div class="faq-answer-content">A small deposit holds your date. Full details, including reschedule windows, are included in the booking confirmation we send once you request a quote.</div>
                     </div>
                 </div>
@@ -228,8 +228,8 @@
             <p data-i18n="home.newsletter.text">Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
             <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                 <input type="hidden" name="form-name" value="newsletter">
-                <p class="visually-hidden">
-                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field"></label>
+                <p class="visually-hidden" aria-hidden="true">
+                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off"></label>
                 </p>
                 <div class="newsletter-form">
                     <label class="visually-hidden" for="newsletter-given-name-birthdays" data-i18n="home.newsletter.firstName">First name</label>

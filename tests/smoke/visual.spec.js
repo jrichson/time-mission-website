@@ -23,6 +23,7 @@ const REDUCE_MOTION_CSS = `
 
 test.beforeEach(async ({ page }) => {
   await prepareSmokePage(page);
+  await page.route('https://cdn.rollerdigital.com/scripts/guest-agent/**', (route) => route.abort());
   await page.addInitScript(() => {
     const realSetInterval = window.setInterval.bind(window);
 
@@ -98,6 +99,10 @@ async function stabilizeForScreenshot(page) {
     const minutes = document.getElementById('minutesCounter');
     if (minutes) minutes.textContent = '60';
 
+    document.querySelectorAll('[data-count-to]').forEach((el) => {
+      el.textContent = el.getAttribute('data-count-to');
+    });
+
     const points = document.getElementById('pointsCounter');
     if (points) points.textContent = '0';
   });
@@ -105,6 +110,8 @@ async function stabilizeForScreenshot(page) {
 }
 
 test.describe('visual regression (representative templates)', () => {
+  test.describe.configure({ retries: process.env.CI ? 1 : 0 });
+
   test('homepage', async ({ page }) => {
     test.slow();
 

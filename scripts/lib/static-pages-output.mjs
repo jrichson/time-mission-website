@@ -54,9 +54,10 @@ export function applyStaticSecurity(distDir, policy) {
   fs.writeFileSync(headersPath, headers);
   // Real-user CSP reports are intentionally disabled: bots and repeated reports
   // must not consume the same quota needed by contact forms and daily alerts.
+  // /.well-known/search is the one public read endpoint (agent site search).
   fs.writeFileSync(path.join(distDir, '_routes.json'), JSON.stringify({
     version: 1,
-    include: ['/api/contact', '/api/newsletter', '/api/klaviyo-signup', '/api/monitor-status', '/api/social-feed'],
+    include: ['/api/contact', '/api/newsletter', '/api/klaviyo-signup', '/api/monitor-status', '/api/social-feed', '/api/leaderboard', '/api/venue-rating', '/.well-known/search'],
     exclude: [],
   }, null, 2) + '\n');
 }

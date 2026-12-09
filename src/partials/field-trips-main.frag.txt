@@ -64,9 +64,9 @@
             <div class="event-page-split">
                 <div class="event-page-split-image reveal">
                     <picture>
-                        <source srcset="/assets/photos/groups/field-trips-480.webp 480w, /assets/photos/groups/field-trips-800.webp 800w, /assets/photos/groups/field-trips-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">
-                        <source srcset="/assets/photos/groups/field-trips.jpg" type="image/jpeg">
-                        <img fetchpriority="low" src="/assets/photos/groups/field-trips.jpg" alt="Students on a Time Mission field trip" width="1920" height="1280" loading="lazy" decoding="async">
+                        <source srcset="/assets/photos/groups/field-trip-pirates-attack-480.webp 480w, /assets/photos/groups/field-trip-pirates-attack-800.webp 800w, /assets/photos/groups/field-trip-pirates-attack-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">
+                        <source srcset="/assets/photos/groups/field-trip-pirates-attack.jpg" type="image/jpeg">
+                        <img fetchpriority="low" src="/assets/photos/groups/field-trip-pirates-attack.jpg" alt="Kids firing cannons at a pirate ship in the Pirates Attack room at Time Mission" width="1600" height="1280" loading="lazy" decoding="async">
                     </picture>
                 </div>
                 <div class="event-page-split-copy reveal">
@@ -122,61 +122,61 @@
             </div>
             <div class="faq-section">
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>What group sizes do you accommodate?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-1">
+                        <span>What group sizes do you accommodate?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-1">
                         <div class="faq-answer-content">From 10-student small groups up to 125+ depending on the venue. Tell us your class size and we'll confirm what's possible at your chosen location.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>What are your chaperone requirements?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-2">
+                        <span>What are your chaperone requirements?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-2">
                         <div class="faq-answer-content">Chaperone ratios depend on grade level. Generally, one adult per 8–10 students for elementary groups and one per 15 for middle/high school. Chaperones who are not issued player wristbands are free.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Is there weekday availability?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-3">
+                        <span>Is there weekday availability?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-3">
                         <div class="faq-answer-content">Yes, weekdays are our most flexible days for field trips. Morning and afternoon slots both available.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>How does the experience align with curriculum?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-4">
+                        <span>How does the experience align with curriculum?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-4">
                         <div class="faq-answer-content">Missions cover physics, logic, problem-solving, and teamwork. We can provide an educator info packet that connects the experience to science, math, and social-emotional learning standards.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>Is there a place for lunches or bus drop-off?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-5">
+                        <span>Is there a place for lunches or bus drop-off?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-5">
                         <div class="faq-answer-content">Varies by location. Most venues have nearby lunch spots, bus drop-off zones, or parking options. If a venue handles lunch differently, we'll share those logistics when you book.</div>
                     </div>
                 </div>
 
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <h3>What's the age minimum?</h3>
-                        <div class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
-                    </div>
-                    <div class="faq-answer">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-6">
+                        <span>What's the age minimum?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-6">
                         <div class="faq-answer-content">Ages 6 and up. Kids under 14 need adult supervision in the group (which chaperones cover).</div>
                     </div>
                 </div>
@@ -234,8 +234,8 @@
             <p data-i18n="home.newsletter.text">Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
             <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                 <input type="hidden" name="form-name" value="newsletter">
-                <p class="visually-hidden">
-                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field"></label>
+                <p class="visually-hidden" aria-hidden="true">
+                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off"></label>
                 </p>
                 <div class="newsletter-form">
                     <label class="visually-hidden" for="newsletter-given-name" data-i18n="home.newsletter.firstName">First name</label>

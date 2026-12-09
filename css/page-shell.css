@@ -12,7 +12,7 @@
     top: 1rem;
     left: 1rem;
     z-index: 20000;
-    transform: translateY(-150%);
+    transform: translateY(calc(-100% - 1rem));
     padding: 0.75rem 1rem;
     border: 2px solid var(--orange);
     border-radius: 999px;
@@ -20,7 +20,6 @@
     color: var(--white);
     font-weight: 700;
     text-decoration: none;
-    transition: transform 0.2s ease;
 }
 
 .skip-link:focus {
@@ -88,24 +87,20 @@ body.has-noise::before {
     height: 14px;
 }
 
-/* Reveal animation (scroll-triggered) — opacity + transform only */
+/* Keep text legible throughout the scroll-triggered reveal. */
 .reveal {
-    opacity: 0;
     transform: translateY(1.25rem);
-    transition:
-        opacity var(--motion-slow) var(--ease-standard),
-        transform var(--motion-slow) var(--ease-standard);
+    transition: transform var(--motion-slow) var(--ease-standard);
 }
 
-.reveal.visible {
-    opacity: 1;
+.reveal.visible,
+.reveal:focus-within {
     transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
     .reveal,
     .reveal.visible {
-        opacity: 1;
         transform: none;
         transition: none;
     }
@@ -132,4 +127,62 @@ body.has-noise::before {
         padding: 0.4rem 0.85rem;
         letter-spacing: 0.12em;
     }
+}
+
+/* Photo backdrop for page headers (About section pages): bright photo, light scrim for legibility */
+.has-hero-photo {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.page-hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.page-hero-photo picture,
+.page-hero-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.page-hero-photo img {
+    object-fit: cover;
+    object-position: center 40%;
+}
+
+.page-hero-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(13, 13, 13, 0.25) 0%, rgba(13, 13, 13, 0.15) 45%, rgba(13, 13, 13, 0.75) 100%);
+}
+
+/* Gift cards: copy sits on the right, so darken that side only */
+.gift-card-hero .page-hero-photo::after {
+    background: linear-gradient(90deg, rgba(13, 13, 13, 0.15) 0%, rgba(13, 13, 13, 0.55) 50%, rgba(13, 13, 13, 0.8) 100%);
+}
+
+@media (max-width: 900px) {
+    .gift-card-hero .page-hero-photo::after {
+        background: linear-gradient(180deg, rgba(13, 13, 13, 0.2) 0%, rgba(13, 13, 13, 0.7) 45%, rgba(13, 13, 13, 0.85) 100%);
+    }
+}
+
+.has-hero-photo :is(h1, h2, p, .section-title, .page-subtitle, .section-badge) {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), 0 2px 24px rgba(0, 0, 0, 0.7);
+}
+
+header.page-header.has-hero-photo,
+section.page-header.has-hero-photo {
+    min-height: clamp(360px, 52vh, 560px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }

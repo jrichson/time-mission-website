@@ -9,7 +9,7 @@
         <div class="hero-overlay"></div>
         <div class="hero-content">
             <h1 class="hero-title">
-                <span class="visually-hidden hero-h1-seo">Time Mission Mount Prospect — 25+ Interactive Mission Rooms.</span>
+                <span class="visually-hidden hero-h1-seo">{{LOCATION_H1}}</span>
                 <span class="line-1" aria-hidden="true">STEP INTO THE</span>
                 <span class="line-2" aria-hidden="true" role="presentation"></span>
             </h1>
@@ -391,37 +391,7 @@
         </div>
 
         <div class="mini-faq-grid">
-            <div class="mini-faq-item">
-                <button class="mini-faq-q">
-                    How long is a session?
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
-                <div class="mini-faq-a">
-                    <p>Sessions are available in 60, 90, or 120 minute options. Choose the length that works best for your group, more time means more missions to conquer.</p>
-                </div>
-            </div>
-
-            <div class="mini-faq-item">
-                <button class="mini-faq-q">
-                    What ages can play?
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
-                <div class="mini-faq-a">
-                    <p>The minimum age to enter Time Mission is 6 years old. Ages 6-13 must be accompanied by an adult. Ages 14+ can play on their own.</p>
-                </div>
-            </div>
-
-            <div class="mini-faq-item">
-                <button class="mini-faq-q">
-                    Do I need to book in advance?
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
-                <div class="mini-faq-a">
-                    <p>We recommend booking online to guarantee your spot, especially on weekends. Walk-ins are welcome based on availability.</p>
-                </div>
-            </div>
-
-{{LOCATION_POLICY_FAQ_ITEM}}
+{{LOCATION_FAQ_ITEMS}}
         </div>
 
         <div class="mini-faq-cta">
@@ -488,8 +458,8 @@
             <p>Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
             <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                 <input type="hidden" name="form-name" value="newsletter">
-                <p class="visually-hidden">
-                    <label>Do not fill this out if you are human: <input name="bot-field"></label>
+                <p class="visually-hidden" aria-hidden="true">
+                    <label>Do not fill this out if you are human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
                 </p>
                 <div class="newsletter-form">
                     <label class="visually-hidden" for="newsletter-given-name">First name</label>

@@ -1,5 +1,6 @@
 <!-- Page Header -->
-    <header class="page-header">
+    <header class="page-header has-hero-photo">
+        <div class="page-hero-photo" aria-hidden="true"><picture><source srcset="/assets/photos/groups/bachelor-bachelorette-480.webp 480w, /assets/photos/groups/bachelor-bachelorette-800.webp 800w, /assets/photos/groups/bachelor-bachelorette-1200.webp 1200w, /assets/photos/groups/bachelor-bachelorette-1600.webp 1600w" sizes="100vw" type="image/webp"><img src="/assets/photos/groups/bachelor-bachelorette-1200.webp" alt="" width="1200" height="801" loading="eager" fetchpriority="high" decoding="async"></picture></div>
         <div class="section-badge">Get In Touch</div>
         <h1 class="section-title">CONTACT US</h1>
         <p class="page-subtitle">Have questions or need assistance? We're here to help make your Time Mission experience unforgettable.</p>
@@ -15,8 +16,8 @@
 
                 <form class="contact-form" name="contact" method="POST" action="/api/contact" data-tm-form="contact">
                     <input type="hidden" name="form-name" value="contact">
-                    <p class="visually-hidden">
-                        <label>Do not fill this out if you are human: <input name="bot-field"></label>
+                    <p class="visually-hidden" aria-hidden="true">
+                        <label>Do not fill this out if you are human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
                     </p>
                     <div class="form-row">
                         <div class="form-group">
@@ -135,8 +136,8 @@
             <p data-i18n="home.newsletter.text">Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
             <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                 <input type="hidden" name="form-name" value="newsletter">
-                <p class="visually-hidden">
-                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field"></label>
+                <p class="visually-hidden" aria-hidden="true">
+                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off"></label>
                 </p>
                 <div class="newsletter-form">
                     <label class="visually-hidden" for="newsletter-given-name" data-i18n="home.newsletter.firstName">First name</label>

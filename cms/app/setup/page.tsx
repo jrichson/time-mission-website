@@ -41,8 +41,8 @@ export default async function SetupPage({ searchParams }: PageProps) {
           <p>First-time setup</p>
           <h1 id="setup-title">Create the CMS owner.</h1>
           <span>
-            This page works only while the database has no CMS users. The first account receives
-            admin and deploy access.
+            This page only works before any account exists. The first account becomes the owner, with full
+            access, including deploys.
           </span>
         </div>
 
@@ -77,7 +77,7 @@ export default async function SetupPage({ searchParams }: PageProps) {
               type="password"
             />
           </label>
-          <button type="submit">Create owner and enter Mission Control</button>
+          <button type="submit">Create owner account</button>
         </form>
       </section>
     </main>

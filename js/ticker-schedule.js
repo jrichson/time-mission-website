@@ -22,9 +22,10 @@
         return fallback;
     }
 
-    function appendTickerItem(track, text, textI18n) {
+    function appendTickerItem(track, text, textI18n, duplicate) {
         var item = document.createElement('span');
         item.className = 'ticker-item';
+        if (duplicate) item.setAttribute('aria-hidden', 'true');
         if (textI18n) {
             var translated = document.createElement('span');
             translated.setAttribute('data-i18n', textI18n);
@@ -53,7 +54,7 @@
         var cycles = isStatic ? 1 : TICKER_CYCLES;
         track.textContent = '';
         for (var index = 0; index < cycles; index += 1) {
-            appendTickerItem(track, fallback, fallbackI18n);
+            appendTickerItem(track, fallback, fallbackI18n, index > 0);
         }
         track.classList.toggle('ticker-track--static', isStatic);
         track.dataset.tmTickerSource = track.dataset.tmTickerFallbackSource === 'default' ? 'default' : 'location';

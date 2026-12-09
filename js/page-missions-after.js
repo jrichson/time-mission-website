@@ -2,6 +2,12 @@
     var filterTabs = Array.prototype.slice.call(document.querySelectorAll('.filter-tab'));
     var portalCards = Array.prototype.slice.call(document.querySelectorAll('.portal-card'));
     var emptyState = document.querySelector('.portals-empty');
+    var filterStatus = document.getElementById('mission-filter-status');
+
+    function translate(key, fallback, values) {
+        return window.TMI18n?.text(key, fallback, values)
+            || fallback.replace(/\{(\w+)\}/g, function (_, name) { return values?.[name] ?? ''; });
+    }
     function currentHiddenMissionIds() {
         var loc = window.TM && window.TM.current;
         var rows = loc && Array.isArray(loc.hiddenMissionIds) ? loc.hiddenMissionIds : [];
@@ -22,19 +28,7 @@
     }
 
     function setCardVisible(card, isVisible) {
-        card.dataset.filterHidden = isVisible ? '0' : '1';
-        if (isVisible) {
-            card.style.display = '';
-            card.style.opacity = '1';
-            card.style.transform = 'translateY(0)';
-            return;
-        }
-
-        card.style.opacity = '0';
-        card.style.transform = 'translateY(20px)';
-        window.setTimeout(function () {
-            if (card.dataset.filterHidden === '1') card.style.display = 'none';
-        }, 300);
+        card.hidden = !isVisible;
     }
 
     function updateFilterCounts(hiddenMissionIds) {
@@ -47,7 +41,7 @@
         });
     }
 
-    function applyPortalFilters() {
+    function applyPortalFilters(announce) {
         var filter = activeFilter();
         var hiddenMissionIds = currentHiddenMissionIds();
         var visibleCount = 0;
@@ -67,14 +61,20 @@
         });
 
         if (emptyState) emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+        if (announce === true && filterStatus) {
+            filterStatus.textContent = visibleCount === 1
+                ? translate('a11y.oneMissionShown', '1 mission shown')
+                : translate('a11y.missionsShown', '{count} missions shown', { count: visibleCount });
+        }
     }
 
     filterTabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
             filterTabs.forEach(function (otherTab) {
                 otherTab.classList.toggle('active', otherTab === tab);
+                otherTab.setAttribute('aria-pressed', String(otherTab === tab));
             });
-            applyPortalFilters();
+            applyPortalFilters(true);
         });
     });
 
@@ -113,9 +113,31 @@
     } catch (e) { /* ignore malformed query */ }
 
     portalCards.forEach(function (card) {
+        var description = card.querySelector('.portal-desc');
+        var book = card.querySelector('.portal-cta');
+        var title = card.querySelector('.portal-title').textContent.trim();
+        var details = document.createElement('button');
+        description.id = 'mission-description-' + card.dataset.missionId;
+        details.type = 'button';
+        details.className = 'portal-details-button';
+        details.setAttribute('aria-controls', description.id);
+        book.before(details);
+
+        function setExpanded(expanded) {
+            card.classList.toggle('expanded', expanded);
+            details.setAttribute('aria-expanded', String(expanded));
+            details.textContent = expanded
+                ? translate('a11y.missionLess', 'Read less')
+                : translate('a11y.missionMore', 'Read more');
+            details.setAttribute('aria-label', `${details.textContent}: ${title}`);
+        }
+
+        setExpanded(false);
+        details.addEventListener('click', function () { setExpanded(!card.classList.contains('expanded')); });
+        document.addEventListener('tm:language-changed', function () { setExpanded(card.classList.contains('expanded')); });
         card.addEventListener('click', function (event) {
             if (event.target.closest('.portal-cta, a, button, .portal-badge')) return;
-            card.classList.toggle('expanded');
+            setExpanded(!card.classList.contains('expanded'));
         });
     });
 })();

@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import LocationPageHeadLinks from './LocationPageHeadLinks.astro';
+import { hasVenueFacts } from '../lib/venue-facts';
 import PageWidgetsScripts from './PageWidgetsScripts.astro';
 import { locationPageCssHref, locationPageLang } from '../lib/location-page-registry';
 import { locationCtaView } from '../lib/location-view';
@@ -38,7 +39,7 @@ const isTemporarilyClosed = cityPage.location.status === 'temporarily-closed';
     bookingCtaI18n={bookingCta.i18n}
 >
     <Fragment slot="head-extra">
-        <LocationPageHeadLinks pageCss={pageCss} />
+        <LocationPageHeadLinks pageCss={pageCss} venueFacts={hasVenueFacts(cityPage.location)} />
         {isTemporarilyClosed && <link rel="stylesheet" href="/css/temporary-closure.css?v=1" />}
     </Fragment>
     <Fragment slot="json-ld">

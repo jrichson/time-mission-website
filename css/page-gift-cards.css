@@ -166,7 +166,7 @@
             padding: 1rem 2.5rem;
             background: var(--gradient-primary);
             background-origin: border-box;
-            color: var(--white);
+            color: var(--black);
             text-decoration: none;
             font-family: var(--tech);
             font-weight: 600;
@@ -276,3 +276,13 @@
                 grid-template-columns: 1fr;
             }
         }
+
+/* Full-width photo backdrop behind the gift card hero */
+.gift-card-hero.has-hero-photo {
+    max-width: none;
+}
+
+.gift-card-hero.has-hero-photo .gift-card-showcase {
+    max-width: 1200px;
+    margin: 0 auto;
+}

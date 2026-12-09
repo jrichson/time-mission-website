@@ -1,7 +1,7 @@
     <!-- Hero -->
     <section class="about-hero tm-page-header">
         <div class="about-hero-bg">
-            <picture><source srcset="/assets/photos/venue/_Time-Mission_0078-480.webp 480w, /assets/photos/venue/_Time-Mission_0078-800.webp 800w, /assets/photos/venue/_Time-Mission_0078-1200.webp 1200w, /assets/photos/venue/_Time-Mission_0078.webp 1920w" sizes="100vw" type="image/webp"><img src="/assets/photos/venue/_Time-Mission_0078.jpg" alt="Time Mission venue" width="1920" height="1280" loading="eager" fetchpriority="high" decoding="async"></picture>
+            <picture><source srcset="/assets/photos/groups/group-orbital-relay-480.webp 480w, /assets/photos/groups/group-orbital-relay-800.webp 800w, /assets/photos/groups/group-orbital-relay-1200.webp 1200w, /assets/photos/groups/group-orbital-relay.jpg 1920w" sizes="100vw" type="image/webp"><img src="/assets/photos/groups/group-orbital-relay-1200.webp" alt="Friends playing the Orbital Relay mission" width="1920" height="1280" loading="eager" fetchpriority="high" decoding="async"></picture>
         </div>
         <div class="about-hero-content reveal">
             <div class="section-badge">OUR STORY</div>
@@ -39,7 +39,7 @@
         </div>
     </section>
 
-    <!-- How It Works Steps -->
+{{VENUE_ABOUT}}{{VENUE_OPENINGS}}    <!-- How It Works Steps -->
     <section class="steps">
         <div class="steps-header reveal">
             <div class="section-badge">GET STARTED</div>
@@ -150,8 +150,8 @@
             <p data-i18n="home.newsletter.text">Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
             <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                 <input type="hidden" name="form-name" value="newsletter">
-                <p class="visually-hidden">
-                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field"></label>
+                <p class="visually-hidden" aria-hidden="true">
+                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off"></label>
                 </p>
                 <div class="newsletter-form">
                     <label class="visually-hidden" for="newsletter-given-name" data-i18n="home.newsletter.firstName">First name</label>

@@ -23,13 +23,13 @@ const ld = serializeGraph(buildSimpleGraph([
             fetchpriority="high"
         />
         <link rel="stylesheet" href="/css/faq.css?v=5" />
-        <link rel="stylesheet" href="/css/page-gift-cards.css?v=1" />
+        <link rel="stylesheet" href="/css/page-gift-cards.css?v=2" />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={ld}></script>
     </Fragment>
     <div set:html={giftCardsMain} />
     <Fragment slot="after-site-scripts">
-        <script is:inline defer src="/js/page-gift-cards-after.js?v=2"></script>
+        <script is:inline defer src="/js/page-gift-cards-after.js?v=4"></script>
     </Fragment>
 </SiteLayout>

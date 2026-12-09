@@ -100,14 +100,14 @@ export const SitePages = {
       name: 'published',
       type: 'checkbox',
       defaultValue: true,
-      label: 'Published in CMS',
+      label: 'Approved',
       admin: {
         position: 'sidebar',
         components: {
           Cell: '/components/AdminListCells.tsx#PublishedStatusCell',
         },
         description:
-          'Published in CMS means this metadata is approved. It is Live after deploy when the static public site rebuilds.',
+          'Approved changes go live at the next deploy, when the public site rebuilds.',
       },
     },
     {

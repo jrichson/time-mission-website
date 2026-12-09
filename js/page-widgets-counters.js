@@ -11,15 +11,22 @@
     function initMinutesCycler() {
         var minutesEl = document.getElementById('minutesCounter');
         if (!minutesEl) return;
+        if (prefersReducedMotion()) {
+            minutesEl.textContent = '60–120';
+            return;
+        }
         var minuteValues = [60, 90, 120];
         var minuteIndex = 0;
         var timer = null;
 
         function cycleMinutes() {
+            if (widgets.motionIsPaused()) return;
             minutesEl.classList.add('fade-out');
             setTimeout(function () {
-                minuteIndex = (minuteIndex + 1) % minuteValues.length;
-                minutesEl.textContent = minuteValues[minuteIndex];
+                if (!widgets.motionIsPaused()) {
+                    minuteIndex = (minuteIndex + 1) % minuteValues.length;
+                    minutesEl.textContent = minuteValues[minuteIndex];
+                }
                 minutesEl.classList.remove('fade-out');
             }, 400);
         }
@@ -63,6 +70,7 @@
         }
 
         function addPoints() {
+            if (widgets.motionIsPaused()) return;
             var value = hitValues[hitIndex % hitValues.length];
             hitIndex++;
             currentScore += value;
@@ -81,6 +89,7 @@
             var startTime = performance.now();
 
             function tick(now) {
+                if (widgets.motionIsPaused()) return;
                 var elapsed = now - startTime;
                 var progress = Math.min(elapsed / duration, 1);
                 var eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
@@ -108,6 +117,45 @@
         runWhenVisible(pointsEl, startCounter, null, '120px 0px');
     }
 
+    // ==========================================
+    // STAT COUNT-UP, numbers climb once when the stats scroll into view
+    // ==========================================
+    function initStatCountUps() {
+        var els = document.querySelectorAll('[data-count-to]');
+        if (!els.length) return;
+        if (prefersReducedMotion()) return; // markup already shows final values
+
+        Array.prototype.forEach.call(els, function (el) {
+            var from = parseInt(el.getAttribute('data-count-from') || '0', 10);
+            var to = parseInt(el.getAttribute('data-count-to'), 10);
+            if (isNaN(from) || isNaN(to)) return;
+            var started = false;
+            el.textContent = String(from);
+
+            function start() {
+                if (started) return;
+                started = true;
+                var duration = Math.min(2200, 900 + Math.abs(to - from) * 12);
+                var startTime = null;
+                function tick(now) {
+                    if (widgets.motionIsPaused()) {
+                        el.textContent = String(to);
+                        return;
+                    }
+                    if (startTime === null) startTime = now;
+                    var progress = Math.min((now - startTime) / duration, 1);
+                    var eased = 1 - Math.pow(1 - progress, 3);
+                    el.textContent = String(Math.round(from + (to - from) * eased));
+                    if (progress < 1) requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+            }
+
+            runWhenVisible(el, start, null, '0px 0px -10% 0px');
+        });
+    }
+
     widgets.initMinutesCycler = initMinutesCycler;
     widgets.initPointsCounter = initPointsCounter;
+    widgets.initStatCountUps = initStatCountUps;
 })();

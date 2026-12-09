@@ -1,4 +1,5 @@
-    <section class="gift-card-hero">
+    <section class="gift-card-hero has-hero-photo">
+        <div class="page-hero-photo" aria-hidden="true"><picture><source srcset="/assets/photos/groups/private-event-egyptian-tomb-480.webp 480w, /assets/photos/groups/private-event-egyptian-tomb-800.webp 800w, /assets/photos/groups/private-event-egyptian-tomb-1200.webp 1200w" sizes="100vw" type="image/webp"><img src="/assets/photos/groups/private-event-egyptian-tomb-1200.webp" alt="" width="1200" height="960" loading="eager" fetchpriority="high" decoding="async"></picture></div>
         <div class="gift-card-showcase">
             <div class="gift-card-visual">
                 <div class="gift-card-mockup">
@@ -109,8 +110,8 @@
             <p data-i18n="home.newsletter.text">Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
             <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
                 <input type="hidden" name="form-name" value="newsletter">
-                <p class="visually-hidden">
-                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field"></label>
+                <p class="visually-hidden" aria-hidden="true">
+                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off"></label>
                 </p>
                 <div class="newsletter-form">
                     <label class="visually-hidden" for="gift-cards-newsletter-given-name" data-i18n="home.newsletter.firstName">First name</label>

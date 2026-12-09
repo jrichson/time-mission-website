@@ -1,4 +1,5 @@
-    <section class="tm-resource-hero tm-resource-hero--compact tm-press-head">
+    <section class="tm-resource-hero tm-resource-hero--compact tm-press-head has-hero-photo">
+        <div class="page-hero-photo" aria-hidden="true"><picture><source srcset="/assets/photos/groups/holiday-party-magma-mayhem-480.webp 480w, /assets/photos/groups/holiday-party-magma-mayhem-800.webp 800w, /assets/photos/groups/holiday-party-magma-mayhem-1200.webp 1200w" sizes="100vw" type="image/webp"><img src="/assets/photos/groups/holiday-party-magma-mayhem-1200.webp" alt="" width="1200" height="960" loading="eager" fetchpriority="high" decoding="async"></picture></div>
         <div class="tm-resource-shell tm-resource-hero-copy">
             <h1><img class="tm-press-logo" src="/assets/logo/time-mission-horizontal-white.svg" alt="Time Mission" width="1920" height="516" decoding="async"><span class="tm-press-title">Press Room</span></h1>
             <p>Official news, images, logo files, and media contacts in one place.</p>

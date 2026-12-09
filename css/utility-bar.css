@@ -18,8 +18,8 @@
     background: transparent;
     max-width: 100vw;
     font-family: var(--body);
-    font-size: 0.8rem;
-    color: var(--white-soft);
+    font-size: 0.875rem;
+    color: var(--white);
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
     transition: background var(--motion-standard) ease, backdrop-filter var(--motion-standard) ease;
 }
@@ -59,17 +59,33 @@ body:has(.nav.scrolled) .utility-bar {
 }
 
 .utility-pin {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
     color: var(--white);
 }
 
+.utility-location-name,
+.utility-link,
+.utility-choose,
+.utility-change,
+.utility-account-btn,
+.language-menu-btn {
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+}
+
 .utility-location-name {
+    display: inline-flex;
+    align-items: center;
     font-weight: 700;
     color: var(--white);
     text-decoration: none;
     white-space: nowrap;
+}
+
+.utility-location-name[hidden] {
+    display: none;
 }
 
 .utility-location-name:hover,
@@ -119,7 +135,9 @@ body:has(.nav.scrolled) .utility-bar {
 }
 
 .utility-link {
-    color: var(--white-soft);
+    display: inline-flex;
+    align-items: center;
+    color: var(--white);
     text-decoration: none;
     font-weight: 500;
     white-space: nowrap;
@@ -156,8 +174,8 @@ body:has(.nav.scrolled) .utility-bar {
 }
 
 .utility-account-btn svg {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
 }
 
 .utility-account-btn .utility-caret {
@@ -175,7 +193,7 @@ body:has(.nav.scrolled) .utility-bar {
     position: relative;
     min-height: 28px;
     gap: 0.4rem;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
 }
 
 .utility-right .language-switcher-icon {
@@ -190,7 +208,7 @@ body:has(.nav.scrolled) .utility-bar {
     padding: 0;
     border: 0;
     background: none;
-    color: var(--white-soft);
+    color: var(--white);
     font: inherit;
     font-weight: 500;
     cursor: pointer;
@@ -248,6 +266,7 @@ body:has(.nav.scrolled) .utility-bar {
 .language-menu-list button {
     display: flex;
     align-items: center;
+    min-height: var(--target-min);
     gap: 0.7rem;
     width: 100%;
     padding: 0.65rem 0.75rem;
@@ -331,7 +350,8 @@ body:has(.nav.scrolled) .utility-bar {
 }
 
 @media (max-width: 1024px) {
-    .utility-link {
+    .utility-link,
+    .utility-account {
         display: none;
     }
 
@@ -420,10 +440,6 @@ body:has(.nav.scrolled) .utility-bar {
         align-items: center;
         gap: 0.3rem;
         min-width: 0;
-    }
-
-    .utility-location-name[hidden] {
-        display: none !important;
     }
 
     .utility-location-name::after {

@@ -1,6 +1,34 @@
+import * as migration_20261106_090000_leaderboard_description from './20261106_090000_leaderboard_description';
 import * as migration_20261025_090000_leaderboard_page from './20261025_090000_leaderboard_page';
+import * as migration_20261201_100000_press_coverage from './20261201_100000_press_coverage';
+import * as migration_20261202_090000_cms_deploy_log from './20261202_090000_cms_deploy_log';
+import * as migration_20261203_090000_cms_change_notices from './20261203_090000_cms_change_notices';
+import * as migration_20261204_090000_venue_manager_switches from './20261204_090000_venue_manager_switches';
+import * as migration_20261205_090000_local_facts from './20261205_090000_local_facts';
+import * as migration_20261206_090000_site_settings from './20261206_090000_site_settings';
+import * as migration_20261207_090000_local_facts_fill from './20261207_090000_local_facts_fill';
+import * as migration_20261208_090000_local_group_pages from './20261208_090000_local_group_pages';
+import * as migration_20261209_090000_group_page_photos from './20261209_090000_group_page_photos';
+import * as migration_20261210_090000_group_page_facts from './20261210_090000_group_page_facts';
+import * as migration_20261211_090000_shorter_venue_titles from './20261211_090000_shorter_venue_titles';
+import * as migration_20261212_090000_nashville_waiver from './20261212_090000_nashville_waiver';
+import * as migration_20261213_090000_dallas_booking_domain from './20261213_090000_dallas_booking_domain';
+import * as migration_20261125_090000_staff_signup_pages from './20261125_090000_staff_signup_pages';
+import * as migration_20261126_090000_holiday_hours_va_il from './20261126_090000_holiday_hours_va_il';
+import * as migration_20261201_090000_location_landmark_titles from './20261201_090000_location_landmark_titles';
+import * as migration_20261130_100000_dallas_suite_210 from './20261130_100000_dallas_suite_210';
+import * as migration_20261130_090000_venue_manager_role from './20261130_090000_venue_manager_role';
+import * as migration_20261201_090000_cms_edit_history from './20261201_090000_cms_edit_history';
+import * as migration_20261114_100000_unpublish_manassas_group_pages from './20261114_100000_unpublish_manassas_group_pages';
+import * as migration_20261123_090000_brussels_hours from './20261123_090000_brussels_hours';
+import * as migration_20261114_090000_manassas_group_pages from './20261114_090000_manassas_group_pages';
+import * as migration_20261113_090000_dallas_now_open from './20261113_090000_dallas_now_open';
+import * as migration_20261110_090000_nashville_signup_page from './20261110_090000_nashville_signup_page';
+import * as migration_20261104_090000_dallas_group_form from './20261104_090000_dallas_group_form';
+import * as migration_20261104_090000_retire_dallas_signup from './20261104_090000_retire_dallas_signup';
 import * as migration_20261209_090000_seo_landing_pages from './20261209_090000_seo_landing_pages';
 import * as migration_20261024_090000_location_search_titles from './20261024_090000_location_search_titles';
+import * as migration_20261102_090000_dallas_opening_ticker from './20261102_090000_dallas_opening_ticker';
 import * as migration_20261023_090000_home_link_preview from './20261023_090000_home_link_preview';
 import * as migration_20261021_090000_creator_pages from './20261021_090000_creator_pages';
 import * as migration_20261022_090000_holiday_party_pages from './20261022_090000_holiday_party_pages';
@@ -459,6 +487,146 @@ export const migrations = [
     up: migration_20261025_090000_leaderboard_page.up,
     down: migration_20261025_090000_leaderboard_page.down,
     name: '20261025_090000_leaderboard_page'
+  },
+  {
+    up: migration_20261106_090000_leaderboard_description.up,
+    down: migration_20261106_090000_leaderboard_description.down,
+    name: '20261106_090000_leaderboard_description'
+  },
+  {
+    up: migration_20261102_090000_dallas_opening_ticker.up,
+    down: migration_20261102_090000_dallas_opening_ticker.down,
+    name: '20261102_090000_dallas_opening_ticker'
+  },
+  {
+    up: migration_20261104_090000_retire_dallas_signup.up,
+    down: migration_20261104_090000_retire_dallas_signup.down,
+    name: '20261104_090000_retire_dallas_signup'
+  },
+  {
+    up: migration_20261104_090000_dallas_group_form.up,
+    down: migration_20261104_090000_dallas_group_form.down,
+    name: '20261104_090000_dallas_group_form'
+  },
+  {
+    up: migration_20261110_090000_nashville_signup_page.up,
+    down: migration_20261110_090000_nashville_signup_page.down,
+    name: '20261110_090000_nashville_signup_page'
+  },
+  {
+    up: migration_20261113_090000_dallas_now_open.up,
+    down: migration_20261113_090000_dallas_now_open.down,
+    name: '20261113_090000_dallas_now_open'
+  },
+  {
+    up: migration_20261114_090000_manassas_group_pages.up,
+    down: migration_20261114_090000_manassas_group_pages.down,
+    name: '20261114_090000_manassas_group_pages'
+  },
+  {
+    up: migration_20261114_100000_unpublish_manassas_group_pages.up,
+    down: migration_20261114_100000_unpublish_manassas_group_pages.down,
+    name: '20261114_100000_unpublish_manassas_group_pages'
+  },
+  {
+    up: migration_20261123_090000_brussels_hours.up,
+    down: migration_20261123_090000_brussels_hours.down,
+    name: '20261123_090000_brussels_hours'
+  },
+  {
+    up: migration_20261125_090000_staff_signup_pages.up,
+    down: migration_20261125_090000_staff_signup_pages.down,
+    name: '20261125_090000_staff_signup_pages'
+  },
+  {
+    up: migration_20261126_090000_holiday_hours_va_il.up,
+    down: migration_20261126_090000_holiday_hours_va_il.down,
+    name: '20261126_090000_holiday_hours_va_il'
+  },
+  {
+    up: migration_20261130_100000_dallas_suite_210.up,
+    down: migration_20261130_100000_dallas_suite_210.down,
+    name: '20261130_100000_dallas_suite_210'
+  },
+  {
+    up: migration_20261201_090000_location_landmark_titles.up,
+    down: migration_20261201_090000_location_landmark_titles.down,
+    name: '20261201_090000_location_landmark_titles'
+  },
+  {
+    up: migration_20261130_090000_venue_manager_role.up,
+    down: migration_20261130_090000_venue_manager_role.down,
+    name: '20261130_090000_venue_manager_role'
+  },
+  {
+    up: migration_20261201_090000_cms_edit_history.up,
+    down: migration_20261201_090000_cms_edit_history.down,
+    name: '20261201_090000_cms_edit_history'
+  },
+  {
+    up: migration_20261201_100000_press_coverage.up,
+    down: migration_20261201_100000_press_coverage.down,
+    name: '20261201_100000_press_coverage'
+  },
+  {
+    up: migration_20261202_090000_cms_deploy_log.up,
+    down: migration_20261202_090000_cms_deploy_log.down,
+    name: '20261202_090000_cms_deploy_log'
+  },
+  {
+    up: migration_20261203_090000_cms_change_notices.up,
+    down: migration_20261203_090000_cms_change_notices.down,
+    name: '20261203_090000_cms_change_notices'
+  },
+  {
+    up: migration_20261204_090000_venue_manager_switches.up,
+    down: migration_20261204_090000_venue_manager_switches.down,
+    name: '20261204_090000_venue_manager_switches'
+  },
+  {
+    up: migration_20261205_090000_local_facts.up,
+    down: migration_20261205_090000_local_facts.down,
+    name: '20261205_090000_local_facts'
+  },
+  {
+    up: migration_20261206_090000_site_settings.up,
+    down: migration_20261206_090000_site_settings.down,
+    name: '20261206_090000_site_settings'
+  },
+  {
+    up: migration_20261207_090000_local_facts_fill.up,
+    down: migration_20261207_090000_local_facts_fill.down,
+    name: '20261207_090000_local_facts_fill'
+  },
+  {
+    up: migration_20261208_090000_local_group_pages.up,
+    down: migration_20261208_090000_local_group_pages.down,
+    name: '20261208_090000_local_group_pages'
+  },
+  {
+    up: migration_20261209_090000_group_page_photos.up,
+    down: migration_20261209_090000_group_page_photos.down,
+    name: '20261209_090000_group_page_photos'
+  },
+  {
+    up: migration_20261210_090000_group_page_facts.up,
+    down: migration_20261210_090000_group_page_facts.down,
+    name: '20261210_090000_group_page_facts'
+  },
+  {
+    up: migration_20261211_090000_shorter_venue_titles.up,
+    down: migration_20261211_090000_shorter_venue_titles.down,
+    name: '20261211_090000_shorter_venue_titles'
+  },
+  {
+    up: migration_20261212_090000_nashville_waiver.up,
+    down: migration_20261212_090000_nashville_waiver.down,
+    name: '20261212_090000_nashville_waiver'
+  },
+  {
+    up: migration_20261213_090000_dallas_booking_domain.up,
+    down: migration_20261213_090000_dallas_booking_domain.down,
+    name: '20261213_090000_dallas_booking_domain'
   },
   {
     up: migration_20261209_090000_seo_landing_pages.up,

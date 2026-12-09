@@ -114,3 +114,19 @@ export function pageTrackingProblems(html, { gtmId }) {
 function short(sha) {
   return String(sha || '').slice(0, 7) || '(none)';
 }
+
+/**
+ * Venue records a release would publish with unreviewed venue manager changes.
+ * Reads the CMS's public location-details response (published records only).
+ * Returns the venue slugs, or null when the CMS does not have the review flag
+ * yet (it predates the venue manager migration, so nothing can be pending).
+ */
+export function unreviewedVenues({ status, body }) {
+  if (status === 400 && /needsReview|cannot be queried/i.test(JSON.stringify(body ?? ''))) return null;
+  // A CMS released before this collection existed has nothing to review.
+  if (status === 404) return null;
+  if (status !== 200 || !Array.isArray(body?.docs)) {
+    throw new Error(`CMS review check returned ${status}`);
+  }
+  return body.docs.map((doc) => String(doc.key || doc.locationSlug || doc.id));
+}

@@ -29,11 +29,13 @@
     }
 
     function closeBookingFrame() {
-        if (!bookingFrame) return;
+        if (!bookingFrame || bookingFrame.overlay.hidden) return;
         bookingFrame.overlay.classList.remove('active');
         bookingFrame.overlay.hidden = true;
         bookingFrame.iframe.src = 'about:blank';
-        document.body.style.overflow = '';
+        bookingFrame.restoreBackground();
+        document.body.style.overflow = bookingFrame.previousOverflow;
+        bookingFrame.opener?.focus({ preventScroll: true });
     }
 
     function ensureBookingFrame() {
@@ -98,8 +100,10 @@
             if (event.target === overlay) closeBookingFrame();
         });
         close.addEventListener('click', closeBookingFrame);
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && !overlay.hidden) closeBookingFrame();
+        overlay.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            event.preventDefault();
+            closeBookingFrame();
         });
 
         bookingFrame = {
@@ -122,6 +126,11 @@
     function showBookingFrame(loc, href) {
         if (!isExternalHttpUrl(href)) return false;
         var frame = ensureBookingFrame();
+        if (frame.overlay.hidden) {
+            frame.opener = document.activeElement;
+            frame.previousOverflow = document.body.style.overflow;
+            frame.restoreBackground = window.TMA11y.inertOutside(frame.overlay);
+        }
         var name = localizedLocationName(loc);
         frame.locationName = name;
         frame.title.textContent = translate(

@@ -73,7 +73,7 @@
   },
   "/leaderboard": {
     "title": "Leaderboard | Time Mission",
-    "description": "See the top Time Mission teams this week, this month and of all time. Play more missions, climb the board.",
+    "description": "Explore the top 100 scores across US Time Mission venues, or choose a location to view its leaderboard.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
@@ -138,7 +138,7 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/philadelphia": {
-    "title": "Time Mission Philadelphia, PA – 25+ Interactive Mission Rooms",
+    "title": "Time Mission Philadelphia, PA in Center City – 25+ Mission Rooms",
     "description": "Time Mission Philadelphia is now open in Philadelphia, PA. Book 25+ immersive mission rooms for teams of 2–5, birthdays, and group events.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
@@ -150,7 +150,7 @@
     "twitterImage": "/assets/photos/promos/houston-educators-control-room-1200.webp"
   },
   "/houston": {
-    "title": "Time Mission Houston, TX – 25+ Interactive Mission Rooms",
+    "title": "Time Mission Houston, TX at Marq'E – 25+ Mission Rooms",
     "description": "Time Mission Houston is now open in Houston, TX. Book 25+ immersive mission rooms for teams of 2–5, birthdays, and group events.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
@@ -168,7 +168,7 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/mount-prospect": {
-    "title": "Time Mission Mount Prospect, IL – 25+ Interactive Mission Rooms",
+    "title": "Time Mission Mount Prospect, IL at Randhurst – 25+ Mission Rooms",
     "description": "Time Mission Mount Prospect, 25+ challenge rooms for groups of 2–5. Book your mission today.",
     "ogImage": "/assets/photos/experiences/Time-Mission-Magma-Mayhem-1.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission-Magma-Mayhem-1.jpg"
@@ -180,13 +180,13 @@
     "twitterImage": "/assets/photos/promos/houston-educators-control-room-1200.webp"
   },
   "/west-nyack": {
-    "title": "Time Mission West Nyack, NY – 25+ Interactive Mission Rooms",
+    "title": "Time Mission West Nyack, NY at Palisades Center – 25+ Mission Rooms",
     "description": "Time Mission West Nyack at Palisades Center, 25+ immersive challenges for teams of 2–5. Book your mission today.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/lincoln": {
-    "title": "Time Mission Lincoln, RI – 25+ Interactive Mission Rooms",
+    "title": "Time Mission Lincoln, RI at R1 Indoor Karting – 25+ Mission Rooms",
     "description": "Time Mission Lincoln, 25+ immersive challenge rooms for groups of 2–4. Book your mission today.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
@@ -210,7 +210,7 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/orland-park": {
-    "title": "Time Mission Orland Park, IL – 25+ Interactive Mission Rooms",
+    "title": "Time Mission Orland Park, IL at Orland Square – 25+ Mission Rooms",
     "description": "Time Mission Orland Park is now open in Orland Park, IL. Book 25+ immersive mission rooms for teams of 2-5, birthdays, and group events.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
@@ -228,8 +228,8 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/dallas": {
-    "title": "Time Mission Dallas, TX | Coming Soon",
-    "description": "Time Mission Dallas is coming soon in Dallas, TX. Contact the location team for launch timing and opening updates.",
+    "title": "Time Mission Dallas, TX at Mockingbird Station – 25+ Mission Rooms",
+    "description": "Time Mission Dallas is now open at 5321 E. Mockingbird Ln in Dallas, TX. Book your mission now.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
@@ -252,7 +252,7 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/edison": {
-    "title": "Time Mission Edison, NJ – 25+ Interactive Mission Rooms",
+    "title": "Time Mission Edison, NJ at Supercharged – 25+ Mission Rooms",
     "description": "Time Mission Edison is now open at Supercharged Entertainment New Jersey, 987 US-1, Edison, NJ 08817. Book your mission today.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
@@ -325,15 +325,9 @@
   },
   "/dallas/educators": {
     "title": "Dallas Educator Offers: Be the First to Know | Time Mission",
-    "description": "Time Mission Dallas opens November 2026. Sign up for first access to an exclusive teacher and educator offer.",
+    "description": "Time Mission Dallas is now open. Sign up for first access to an exclusive teacher and educator offer.",
     "ogImage": "/assets/photos/promos/houston-educators-control-room-1200.webp",
     "twitterImage": "/assets/photos/promos/houston-educators-control-room-1200.webp"
-  },
-  "/dallas/signup": {
-    "title": "Dallas Ticket Sign-Up | Time Mission",
-    "description": "Sign up to hear first when tickets go on sale at Time Mission Dallas, opening soon at 5307 E. Mockingbird Ln.",
-    "ogImage": "/assets/photos/TM-Groups-1200.webp",
-    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
   },
   "/creators": {
     "title": "Time Mission Creator Program",
@@ -383,6 +377,12 @@
     "ogImage": "/assets/photos/promos/creators-filming-1200.webp",
     "twitterImage": "/assets/photos/promos/creators-filming-1200.webp"
   },
+  "/nashville/signup": {
+    "title": "Nashville Free Ticket Sign-Up | Time Mission",
+    "description": "Sign up for free opening day tickets at Time Mission Nashville, coming soon to 209 10th Avenue South. We'll send your code before tickets drop.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
   "/west-nyack/creators": {
     "title": "Creator Program | Time Mission West Nyack",
     "description": "Apply to the Time Mission Creator Program at Time Mission West Nyack. Tell us about you and your audience, and our team will reach out about collab opportunities.",
@@ -430,6 +430,42 @@
     "description": "Every Thursday to Saturday from 6 PM, get 90 minutes across 25+ interactive mission rooms plus a robot-made cocktail for €31.99 per person.",
     "ogImage": "/assets/photos/promos/brussels-late-night-1200.webp",
     "twitterImage": "/assets/photos/promos/brussels-late-night-1200.webp"
+  },
+  "/philadelphia/signup": {
+    "title": "Sign Up | Time Mission Philadelphia",
+    "description": "Sign up for emails and texts from Time Mission Philadelphia about new missions, events and offers.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/houston/signup": {
+    "title": "Sign Up | Time Mission Houston",
+    "description": "Sign up for emails and texts from Time Mission Houston about new missions, events and offers.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/manassas/signup": {
+    "title": "Sign Up | Time Mission Manassas",
+    "description": "Sign up for emails and texts from Time Mission Manassas about new missions, events and offers.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/mount-prospect/signup": {
+    "title": "Sign Up | Time Mission Mount Prospect",
+    "description": "Sign up for emails and texts from Time Mission Mount Prospect about new missions, events and offers.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/orland-park/signup": {
+    "title": "Sign Up | Time Mission Orland Park",
+    "description": "Sign up for emails and texts from Time Mission Orland Park about new missions, events and offers.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/dallas/signup": {
+    "title": "Sign Up | Time Mission Dallas",
+    "description": "Sign up for emails and texts from Time Mission Dallas about new missions, events and offers.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
   },
   "/time-mission-vs-escape-rooms": {
     "title": "Escape Room Near Me? Time Mission vs. Escape Rooms Compared",
@@ -584,6 +620,24 @@
   "/edison/birthday-parties": {
     "title": "Birthday Party Places in Edison, NJ | Time Mission",
     "description": "Looking for birthday party places in Edison? Celebrate at Time Mission Edison with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/dallas/things-to-do": {
+    "title": "Things to Do in Dallas, TX: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in Dallas? Time Mission Dallas has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/dallas/kids-and-family": {
+    "title": "Indoor Activities for Kids in Dallas, TX | Time Mission",
+    "description": "Indoor activities for kids in Dallas: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/dallas/birthday-parties": {
+    "title": "Birthday Party Places in Dallas, TX | Time Mission",
+    "description": "Looking for birthday party places in Dallas? Celebrate at Time Mission Dallas with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   }

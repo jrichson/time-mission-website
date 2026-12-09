@@ -118,13 +118,13 @@ export const Landings = {
       name: 'published',
       type: 'checkbox',
       defaultValue: false,
-      label: 'Published in CMS',
+      label: 'Approved',
       admin: {
         position: 'sidebar',
         components: {
           Cell: '/components/AdminListCells.tsx#PublishedStatusCell',
         },
-        description: 'Published in CMS means approved. It is Live after deploy when the static public site rebuilds.',
+        description: 'Approved changes go live at the next deploy, when the public site rebuilds.',
       },
     },
     {

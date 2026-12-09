@@ -1,0 +1,51 @@
+{
+  "_note": "Labels and questions around a venue's local facts (CMS collection local-facts). {name} is the venue name, e.g. Time Mission Manassas. The facts themselves are translated in the CMS.",
+  "en": {
+    "heading": "Visiting {name}",
+    "intro": "What to know before you go.",
+    "where": "Where",
+    "parking": "Parking",
+    "transit": "Getting here",
+    "goodFor": "Who comes",
+    "localTip": "Local tip",
+    "directions": "Get directions",
+    "parkingQuestion": "Is there parking at {name}?",
+    "transitQuestion": "How do I get to {name}?"
+  },
+  "es": {
+    "heading": "Cómo visitar {name}",
+    "intro": "Lo que debes saber antes de venir.",
+    "where": "Dónde",
+    "parking": "Estacionamiento",
+    "transit": "Cómo llegar",
+    "goodFor": "Quién nos visita",
+    "localTip": "Consejo local",
+    "directions": "Cómo llegar en mapa",
+    "parkingQuestion": "¿Hay estacionamiento en {name}?",
+    "transitQuestion": "¿Cómo llego a {name}?"
+  },
+  "nl": {
+    "heading": "{name} bezoeken",
+    "intro": "Goed om te weten voor je komt.",
+    "where": "Waar",
+    "parking": "Parkeren",
+    "transit": "Bereikbaarheid",
+    "goodFor": "Wie komt er",
+    "localTip": "Lokale tip",
+    "directions": "Routebeschrijving",
+    "parkingQuestion": "Kan ik parkeren bij {name}?",
+    "transitQuestion": "Hoe kom ik bij {name}?"
+  },
+  "fr": {
+    "heading": "Visiter {name}",
+    "intro": "Bon à savoir avant de venir.",
+    "where": "Où",
+    "parking": "Stationnement",
+    "transit": "Accès",
+    "goodFor": "Qui vient",
+    "localTip": "Conseil local",
+    "directions": "Itinéraire",
+    "parkingQuestion": "Y a-t-il un parking à {name} ?",
+    "transitQuestion": "Comment se rendre à {name} ?"
+  }
+}

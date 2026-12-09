@@ -136,17 +136,97 @@
     transition: color var(--motion-standard) ease, transform var(--motion-standard) ease;
 }
 
+.ugc-follow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.ugc-followers {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.95rem;
+}
+
+.ugc-followers strong {
+    color: var(--white, #FFFFFF);
+    font-weight: 700;
+}
+
+.ugc-follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 44px;
+    padding: 0.55rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    color: var(--white, #FFFFFF);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color var(--motion-standard) ease, background-color var(--motion-standard) ease;
+}
+
+.ugc-follow-btn:hover,
+.ugc-follow-btn:focus-visible {
+    border-color: var(--orange);
+    background: rgba(255, 255, 255, 0.06);
+}
+
 .ugc-photos {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    grid-template-rows: repeat(2, 1fr);
     gap: 4px;
 }
 
 .ugc-photos a {
+    position: relative;
     display: block;
     overflow: hidden;
     aspect-ratio: 1;
+}
+
+.ugc-reel-icon {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    z-index: 2;
+    display: inline-flex;
+    color: #FFFFFF;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+    pointer-events: none;
+}
+
+.ugc-caption {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 1;
+    padding: 2.5rem 0.75rem 0.75rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+    color: #FFFFFF;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+}
+
+.ugc-caption-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.ugc-photos a:hover .ugc-caption,
+.ugc-photos a:focus-visible .ugc-caption {
+    opacity: 1;
+    transform: none;
 }
 
 .ugc-photos img {
@@ -175,8 +255,7 @@
     }
 
     .ugc-photos {
-        grid-template-columns: repeat(4, 1fr);
-        grid-template-rows: repeat(3, 1fr);
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 

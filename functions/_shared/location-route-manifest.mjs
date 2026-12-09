@@ -309,7 +309,7 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   ],
   [
     "/team-building",
-    "/groups/private-events"
+    "/groups/corporate"
   ],
   [
     "/school-field-trips",
@@ -321,23 +321,23 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   ],
   [
     "/youth-group-camp",
-    "/groups/private-events"
+    "/groups"
   ],
   [
     "/youth-group",
-    "/groups/private-events"
+    "/groups"
   ],
   [
     "/family-gathering",
-    "/groups/holidays"
+    "/groups"
   ],
   [
     "/bus-tour",
-    "/groups/private-events"
+    "/groups"
   ],
   [
     "/bus-tours",
-    "/groups/private-events"
+    "/groups"
   ],
   [
     "/house-rules",
@@ -375,4 +375,64 @@ export const PREFIXABLE_ROUTE_ALIASES = [
     "/locations/",
     "/locations"
   ]
+];
+export const LOCATION_OWNED_PATHS = [
+  "/philadelphia/educators",
+  "/houston/educators",
+  "/houston/spinandscore/rules",
+  "/mount-prospect/educators",
+  "/manassas/educators",
+  "/orland-park/educators",
+  "/brussels/back-to-school-sale",
+  "/brussels/late-night-special",
+  "/nashville/educators",
+  "/dallas/educators",
+  "/philadelphia/creators",
+  "/houston/creators",
+  "/dallas/creators",
+  "/orland-park/creators",
+  "/mount-prospect/creators",
+  "/manassas/creators",
+  "/nashville/creators",
+  "/nashville/signup",
+  "/west-nyack/creators",
+  "/lincoln/creators",
+  "/philadelphia/holiday-party",
+  "/houston/holiday-party",
+  "/orland-park/holiday-party",
+  "/mount-prospect/holiday-party",
+  "/manassas/holiday-party",
+  "/philadelphia/signup",
+  "/houston/signup",
+  "/manassas/signup",
+  "/mount-prospect/signup",
+  "/orland-park/signup",
+  "/dallas/signup",
+  "/mount-prospect/things-to-do",
+  "/mount-prospect/kids-and-family",
+  "/mount-prospect/birthday-parties",
+  "/philadelphia/things-to-do",
+  "/philadelphia/kids-and-family",
+  "/philadelphia/birthday-parties",
+  "/west-nyack/things-to-do",
+  "/west-nyack/kids-and-family",
+  "/west-nyack/birthday-parties",
+  "/lincoln/things-to-do",
+  "/lincoln/kids-and-family",
+  "/lincoln/birthday-parties",
+  "/manassas/things-to-do",
+  "/manassas/kids-and-family",
+  "/manassas/birthday-parties",
+  "/houston/things-to-do",
+  "/houston/kids-and-family",
+  "/houston/birthday-parties",
+  "/orland-park/things-to-do",
+  "/orland-park/kids-and-family",
+  "/orland-park/birthday-parties",
+  "/edison/things-to-do",
+  "/edison/kids-and-family",
+  "/edison/birthday-parties",
+  "/dallas/things-to-do",
+  "/dallas/kids-and-family",
+  "/dallas/birthday-parties"
 ];

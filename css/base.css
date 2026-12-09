@@ -6,14 +6,14 @@
 /* Monument Extended — single canonical source (removed from nav.css) */
 @font-face {
     font-family: 'Monument Extended';
-    src: url('../assets/fonts/MonumentExtended-Regular.otf') format('opentype');
+    src: url('../assets/fonts/MonumentExtended-Regular.woff2') format('woff2'), url('../assets/fonts/MonumentExtended-Regular.otf') format('opentype');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
     font-family: 'Monument Extended';
-    src: url('../assets/fonts/MonumentExtended-Ultrabold.otf') format('opentype');
+    src: url('../assets/fonts/MonumentExtended-Ultrabold.woff2') format('woff2'), url('../assets/fonts/MonumentExtended-Ultrabold.otf') format('opentype');
     font-weight: 800;
     font-style: normal;
     font-display: swap;
@@ -56,7 +56,38 @@
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--tm-ticker-height) + 5rem + env(safe-area-inset-top, 0px));
     overflow-x: clip;
+}
+
+.motion-paused main *,
+.motion-paused main *::before,
+.motion-paused main *::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+}
+
+.motion-paused :is(.hero-eyebrow, .hero-badge, .hero-title, .hero-subtitle, .hero-cta, .hero-scroll) {
+    animation: none !important;
+}
+
+@media (forced-colors: active) {
+    .hero-h1-seo.visually-hidden {
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        clip: auto !important;
+        clip-path: none !important;
+        white-space: normal !important;
+    }
+
+    .hero-title:has(.hero-h1-seo) :is(.line-1, .line-2) {
+        display: none !important;
+    }
+
+    :is(.highlight, .testimonial-rating, .gift-card-location-text) {
+        -webkit-text-fill-color: currentColor !important;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -315,4 +346,49 @@ body {
 
 #cc-main .pm {
     width: min(43rem, calc(100vw - 1rem)) !important;
+}
+
+/* Background-motion pause/play: small, low-key button in the hero's bottom-right corner */
+.motion-toggle {
+    position: absolute;
+    right: max(1rem, env(safe-area-inset-right, 0px));
+    bottom: 1rem;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--target-min, 44px);
+    height: var(--target-min, 44px);
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    background: rgba(13, 13, 13, 0.35);
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.motion-toggle svg {
+    width: 14px;
+    height: 14px;
+}
+
+.motion-toggle:hover,
+.motion-toggle:focus-visible {
+    opacity: 1;
+    color: #FFFFFF;
+    background: rgba(13, 13, 13, 0.6);
+}
+
+.motion-toggle:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    /* Keep clear of the fixed bottom Book Now bar */
+    .motion-toggle {
+        bottom: 5.5rem;
+    }
 }

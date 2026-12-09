@@ -26,6 +26,18 @@
         return fallback;
     }
 
+    // Holiday names and hours text come from the CMS; js/hours-copy-i18n.js translates the
+    // recognized formats and leaves anything else in English.
+    function hoursCopy(value) {
+        var HoursCopy = window.TMHoursCopy;
+        var language = window.TMI18n && typeof window.TMI18n.getLanguage === 'function'
+            ? window.TMI18n.getLanguage()
+            : '';
+        return HoursCopy && typeof HoursCopy.display === 'function'
+            ? HoursCopy.display(value, language)
+            : value;
+    }
+
     function signupFormIdForLocation(loc) {
         if (!loc || BookingJourney.getExternalLocationUrl(loc)) return '';
         var formId = String(loc.signupFormId || '').trim();
@@ -66,7 +78,9 @@
 
     function comingSoonLabelForLocation(loc) {
         var openingLabel = openingLabelForLocation(loc);
-        if (openingLabel && openingLabel.toLowerCase() !== 'coming soon') return openingLabel;
+        if (openingLabel && openingLabel.toLowerCase() !== 'coming soon') {
+            return translate('location.opening.' + normalizeLocation(loc.slug || loc.id), openingLabel);
+        }
         return translate('location.comingSoon', openingLabel || 'Coming Soon');
     }
 
@@ -165,12 +179,12 @@
             thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday'
         };
         upcomingSpecialHours(specialHours, timeZone, now).forEach(function (special) {
-            appendHoursRow(container, special.name, special.label, 'footer-hours-row footer-hours-row--special');
+            appendHoursRow(container, hoursCopy(special.name), hoursCopy(special.label), 'footer-hours-row footer-hours-row--special');
             rendered = true;
         });
         dayOrder.forEach(function (day) {
             if (!hours[day] || !hours[day].label) return;
-            appendHoursRow(container, translate('footer.day.' + day, dayLabels[day]), hours[day].label);
+            appendHoursRow(container, translate('footer.day.' + day, dayLabels[day]), hoursCopy(hours[day].label));
             rendered = true;
         });
         if (!rendered && fallback) {
@@ -333,10 +347,17 @@
             };
         }
         var cta = BookingJourney.resolveCtaView(loc, options || {});
-        if (kind === 'tickets' && cta && !cta.label && BookingJourney.isLeadOnlyComingSoon(loc)
-            && BookingJourney.resolveSignupUrl(loc)) {
-            cta.label = translate('location.ticketSignUp', 'Ticket Sign-Up');
-            cta.labelKey = 'location.ticketSignUp';
+        if (kind === 'tickets' && cta && !cta.label && loc) {
+            var view = getLocationView(loc);
+            var labelKey = view.externalUrl
+                ? (loc.region === 'europe' ? 'location.visitEuSite' : 'location.visitLocationSite')
+                : view.comingSoon
+                ? (BookingJourney.resolveSignupUrl(loc) ? 'location.ticketSignUp' : 'location.contactUs')
+                : opts.restoreNavLabel ? 'nav.bookNow' : '';
+            if (labelKey) {
+                cta.label = translate(labelKey, view.bookLabel);
+                cta.labelKey = labelKey;
+            }
         }
         return cta;
     }
@@ -384,9 +405,10 @@
 
     function applyBookingCtaView(el, cta) {
         BookingJourney.applyCtaView(el, cta);
+        // Parent text translation replaces icons; location language updates already translate these labels.
+        if (cta && cta.labelKey && (!el.children || !el.children.length)) el.setAttribute('data-i18n', cta.labelKey);
         if (cta && cta.klaviyoFormId) {
             el.setAttribute('data-tm-klaviyo-form-trigger', cta.klaviyoFormId);
-            if (cta.labelKey) el.setAttribute('data-i18n', cta.labelKey);
         } else {
             el.removeAttribute('data-tm-klaviyo-form-trigger');
         }

@@ -5,7 +5,9 @@
     "/api/newsletter",
     "/api/klaviyo-signup",
     "/api/monitor-status",
-    "/api/social-feed"
+    "/api/social-feed",
+    "/api/leaderboard",
+    "/.well-known/search"
   ],
   "exclude": []
 }

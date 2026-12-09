@@ -211,8 +211,7 @@
 }
 
 
-/* ==========================================
-   TICKER REDESIGN: bold brand orange bar
+/* ===================================   TICKER REDESIGN: bold brand orange bar
    Orange is the start color of the TM26 / Book Now gradient (#FAAE17).
    Black text on #FAAE17 is about 11:1 contrast (passes WCAG AA and AAA).
    ========================================== */
@@ -339,4 +338,17 @@ body:has(.ticker-bar) {
     .ticker-track {
         will-change: auto;
     }
+=======
+.ticker-bar:focus-within .ticker-track,
+.motion-paused .ticker-track {
+    animation: none;
+    justify-content: safe center;
+    min-width: 0;
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ticker-bar:focus-within .ticker-item:not(:first-child),
+.motion-paused .ticker-item:not(:first-child) {
+    display: none;
 }

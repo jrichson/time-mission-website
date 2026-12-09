@@ -1,4 +1,10 @@
 (function () {
+
+    // Adds the cross-domain linker's _gl (see TMBookingJourney.decorateOutboundUrl).
+    function decorateOutbound(url) {
+        var journey = window.TMBookingJourney;
+        return journey && typeof journey.decorateOutboundUrl === 'function' ? journey.decorateOutboundUrl(url) : url;
+    }
     var revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
     if ('IntersectionObserver' in window) {
         var revealObserver = new IntersectionObserver(function (entries) {
@@ -169,15 +175,6 @@
         return true;
     }
 
-    function openLocationOverlay() {
-        var overlay = document.getElementById('locationDropdown');
-        var navEl = document.getElementById('nav');
-        if (!overlay) return;
-        overlay.classList.add('open');
-        if (navEl) navEl.classList.add('location-open');
-        document.body.style.overflow = 'hidden';
-    }
-
     buttons.forEach(function (button) {
         button.addEventListener('click', function (event) {
             var href = button.getAttribute('href');
@@ -188,7 +185,7 @@
 
             if (!href || href === '#') {
                 event.preventDefault();
-                openLocationOverlay();
+                document.dispatchEvent(new CustomEvent('tm:location-picker:open', { detail: { trigger: button } }));
                 return;
             }
 
@@ -199,7 +196,7 @@
             }
 
             event.preventDefault();
-            window.open(href, '_blank', 'noopener');
+            window.open(decorateOutbound(href), '_blank', 'noopener');
         });
     });
 

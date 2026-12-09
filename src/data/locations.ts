@@ -29,6 +29,45 @@ export interface LocationRecord {
     name: string;
     shortName: string;
     venueName: string | null;
+    /** Verified, venue-specific visitor facts. Only venues with this record get local group pages. */
+    localFacts?: {
+        area: string;
+        summary: string;
+        items: Array<{ label: string; text: string }>;
+        /** Places the venue draws guests from, for schema.org areaServed. */
+        areaServed?: string[];
+        /** The mall or complex the venue is inside, for schema.org containedInPlace. */
+        containedIn?: string;
+        /** Public rating line. Re-check the source and update ratingCheckedOn when editing. */
+        rating?: string;
+        ratingCheckedOn?: string;
+    };
+    /** The mall or complex the venue is inside, for schema.org containedInPlace. Use this when the venue has no localFacts record. */
+    containedIn?: string;
+    /** Places the venue draws guests from (CMS local facts), for schema.org areaServed. */
+    areaServed?: string[];
+    /**
+     * Visitor facts from the CMS local-facts collection (or derived from localFacts when the
+     * CMS can't be read): English text per fact, plus optional translations by locale.
+     */
+    venueFacts?: {
+        facts: Partial<
+            Record<'where' | 'parking' | 'transit' | 'goodFor' | 'localTip' | 'largestGroup' | 'foodAndCake' | 'eventSpace', string>
+        >;
+        translations?: Partial<Record<string, Partial<Record<string, string>>>>;
+    };
+    /** The mall, centre or neighbourhood people know the venue by. Used in the AI files. */
+    landmark?: string;
+    /** The venue page's H1 text. Without it the page keeps the partial's default H1. */
+    pageH1?: string;
+    /** The local paragraph that opens the venue page, 40 to 60 words. */
+    pageIntro?: string;
+    /** When the venue first opened: YYYY-MM-DD, or YYYY-MM when only the month is known. Shown on the About page. */
+    openedOn?: string;
+    /** The name the venue opened under, when it opened as something other than Time Mission. */
+    openedAsName?: string;
+    /** The venue's Google Business Profile, for schema.org sameAs. */
+    googleMapsUrl?: string;
     region: string;
     status: 'open' | 'coming-soon' | 'temporarily-closed';
     temporaryClosure?: {

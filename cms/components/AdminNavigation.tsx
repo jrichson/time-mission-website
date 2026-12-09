@@ -5,7 +5,7 @@ export default function AdminNavigation() {
   return (
     <nav className="tm-admin-shortcuts" aria-label="CMS shortcuts">
       <Link className="tm-admin-shortcuts__link tm-admin-shortcuts__link--primary" href="/">
-        <strong>Mission Control</strong>
+        <strong>CMS home</strong>
         <span>Start with a task</span>
       </Link>
       <Link className="tm-admin-shortcuts__link" href="/deploy">

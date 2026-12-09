@@ -3,9 +3,14 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import { definePage } from '../lib/define-page';
 import aboutMain from '../partials/about-main.frag.txt?raw';
 import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
+import { allLocations } from '../data/locations';
+import { venueAboutSectionsHtml, venueOpeningsSectionHtml } from '../lib/venue-openings';
 
 const ld = serializeGraph(buildSimpleGraph());
 const page = definePage({ canonicalPath: '/about' });
+const aboutHtml = aboutMain
+    .replace('{{VENUE_ABOUT}}', venueAboutSectionsHtml(allLocations))
+    .replace('{{VENUE_OPENINGS}}', venueOpeningsSectionHtml(allLocations));
 ---
 
 <SiteLayout
@@ -15,19 +20,20 @@ const page = definePage({ canonicalPath: '/about' });
         <link
             rel="preload"
             as="image"
-            href="/assets/photos/venue/_Time-Mission_0078-480.webp"
-            imagesrcset="/assets/photos/venue/_Time-Mission_0078-480.webp 480w, /assets/photos/venue/_Time-Mission_0078-800.webp 800w, /assets/photos/venue/_Time-Mission_0078-1200.webp 1200w, /assets/photos/venue/_Time-Mission_0078.webp 1920w"
+            href="/assets/photos/groups/group-orbital-relay-480.webp"
+            imagesrcset="/assets/photos/groups/group-orbital-relay-480.webp 480w, /assets/photos/groups/group-orbital-relay-800.webp 800w, /assets/photos/groups/group-orbital-relay-1200.webp 1200w, /assets/photos/groups/group-orbital-relay.jpg 1920w"
             imagesizes="100vw"
             type="image/webp"
             fetchpriority="high"
         />
-        <link rel="stylesheet" href="/css/page-about.css?v=6" />
+        <link rel="stylesheet" href="/css/page-about.css?v=8" />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={ld}></script>
     </Fragment>
-    <div set:html={aboutMain} />
+    <div set:html={aboutHtml} />
     <Fragment slot="after-site-scripts">
-        <script is:inline defer src="/js/page-about-after.js?v=1"></script>
+        <script is:inline defer src="/js/page-about-after.js?v=2"></script>
+        <script is:inline defer src="/js/venue-about.js?v=1"></script>
     </Fragment>
 </SiteLayout>

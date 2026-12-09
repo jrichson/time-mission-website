@@ -10,7 +10,6 @@ import {
     landingDocLooksRenderable,
     landingHeadForDoc,
     landingLaunchStateForDoc,
-    landingTemplateLabel,
     type PayloadLandingDoc,
 } from '../../lib/payload/load';
 
@@ -32,7 +31,6 @@ const content = doc.content!;
 const cta = landingCtaForDoc(doc);
 const template = landingArchetypeForDoc(doc);
 const launchState = landingLaunchStateForDoc(doc);
-const templateLabel = landingTemplateLabel(template);
 const heroImage = doc.seo?.ogImage || '/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg';
 
 const bullets = Array.isArray(content.bullets)
@@ -50,18 +48,20 @@ const groupEvent = doc.groupEvent || {};
 const headline = content.headline || doc.title || landingHead.metaTitle;
 const subheadline = content.subheadline || landingHead.metaDescription;
 const sourcePromise = brief.sourcePromise || paidSocial.sourcePromise || subheadline;
-const visitorIntent = brief.visitorIntent || 'Visitors are deciding whether Time Mission fits this occasion.';
-const paidFriction = paidSocial.frictionReducer || visitorIntent;
+const paidFriction = paidSocial.frictionReducer || 'Pick a time, bring your crew, and start playing.';
 const locationName = strategy.locationOrCity || brief.sourceName || doc.title || 'your city';
-const cityProof = localVenue.cityProof || strategy.proofAngle || topProof[0] || 'Local visitors get a real Time Mission venue experience.';
+// Visitors see where the page is about, never the internal template name.
+const heroEyebrow =
+    template === 'local_venue_city' ? locationName : template === 'group_event' ? 'Groups & Events' : 'Time Mission';
+const cityProof = localVenue.cityProof || strategy.proofAngle || topProof[0] || 'A full Time Mission venue, close to home.';
 const venueConfidence =
-    localVenue.venueConfidence || topProof[1] || 'Real venue photography, clear booking paths, and proven mission rooms build confidence.';
+    localVenue.venueConfidence || topProof[1] || 'Real mission rooms, team scoring and an easy way to book.';
 const openingNote =
     localVenue.openingNote || 'Join updates now, then come back when this location is ready for missions.';
 const eventType = strategy.eventType || strategy.offerType || 'group event';
 const groupSize = groupEvent.groupSize || strategy.audience || 'Small crews, birthday groups, school groups, and full-venue buyouts';
 const plannerReassurance =
-    groupEvent.plannerReassurance || visitorIntent || 'A planner can quickly see what the group gets and what Time Mission handles.';
+    groupEvent.plannerReassurance || "Tell us about your group and we'll handle the missions, scoring and timing.";
 const logisticsNote =
     groupEvent.logisticsNote || 'Bring the crew. Time Mission handles the missions, scoring, and momentum.';
 const localFinalCopy = launchState === 'coming_soon' ? openingNote : sourcePromise;
@@ -151,9 +151,7 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
             .tm-landing-main--group_event .tm-landing-hero-copy {
                 width: min(100%, 53rem);
             }
-            .tm-landing-kicker,
-            .tm-landing-proof-number,
-            .tm-landing-micro-label {
+            .tm-landing-kicker {
                 color: var(--tm-landing-accent);
                 font-family: var(--tech, 'Orbitron', sans-serif);
                 font-size: 0.75rem;
@@ -277,12 +275,8 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
                 background: rgba(255, 255, 255, 0.045);
             }
             .tm-landing-proof-card {
-                min-height: 10.5rem;
+                min-height: 6rem;
                 padding: 1.25rem;
-            }
-            .tm-landing-proof-number {
-                display: block;
-                margin-bottom: 1rem;
             }
             .tm-landing-proof-card h3,
             .tm-landing-place-card h3,
@@ -360,11 +354,10 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
             }
             .tm-landing-place-card,
             .tm-landing-planner-card {
-                min-height: 13rem;
+                min-height: 8rem;
                 padding: 1.25rem;
             }
             .tm-landing-place-card--lead {
-                min-height: 18rem;
                 background: rgba(255, 107, 44, 0.1);
             }
             .tm-landing-split {
@@ -444,9 +437,7 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
             </div>
             <div class="tm-landing-shell">
                 <div class="tm-landing-hero-copy">
-                    <p class="tm-landing-kicker">
-                        {template === 'local_venue_city' ? locationName : templateLabel}
-                    </p>
+                    <p class="tm-landing-kicker">{heroEyebrow}</p>
                     <h1 class="tm-landing-headline">{headline}</h1>
                     <p class="tm-landing-sub">{subheadline}</p>
                     <div class="tm-landing-actions">
@@ -499,14 +490,12 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
                     <section class="tm-landing-proof tm-landing-campaign-proof" data-landing-section="paid-social-proof">
                         <div class="tm-landing-shell">
                             <div class="tm-landing-section-head">
-                                <p class="tm-landing-kicker">Campaign Match</p>
                                 <h2>Make the first click count</h2>
                                 <p>{sourcePromise}</p>
                             </div>
                             <div class="tm-landing-proof-grid">
-                                {topProof.map((item, index) => (
+                                {topProof.map((item) => (
                                     <article class="tm-landing-proof-card">
-                                        <span class="tm-landing-proof-number">Proof {String(index + 1).padStart(2, '0')}</span>
                                         <h3>{item}</h3>
                                     </article>
                                 ))}
@@ -517,7 +506,6 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
                     <section class="tm-landing-proof tm-landing-friction" data-landing-section="paid-friction-reducer">
                         <div class="tm-landing-shell tm-landing-friction-grid">
                             <div class="tm-landing-friction-panel">
-                                <p class="tm-landing-micro-label">Friction reducer</p>
                                 <h2>Focused, fast, and easy to act on</h2>
                                 <p>{paidFriction}</p>
                                 <ul class="tm-landing-checklist">
@@ -536,17 +524,14 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
                         <div class="tm-landing-shell">
                             <div class="tm-landing-place-grid">
                                 <article class="tm-landing-place-card tm-landing-place-card--lead">
-                                    <span class="tm-landing-micro-label">Local signal</span>
                                     <h2>{locationName}</h2>
                                     <p>{cityProof}</p>
                                 </article>
                                 <article class="tm-landing-place-card">
-                                    <span class="tm-landing-micro-label">Venue confidence</span>
                                     <h3>Feels real before they book</h3>
                                     <p>{venueConfidence}</p>
                                 </article>
                                 <article class="tm-landing-place-card">
-                                    <span class="tm-landing-micro-label">{launchState === 'coming_soon' ? 'Opening state' : 'Next step'}</span>
                                     <h3>{launchState === 'coming_soon' ? 'Get updates first' : 'Book this location'}</h3>
                                     <p>{launchState === 'coming_soon' ? openingNote : sourcePromise}</p>
                                 </article>
@@ -560,7 +545,6 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
                                 <img src={heroImage} alt="" width="1400" height="1050" loading="lazy" decoding="async" />
                             </div>
                             <div class="tm-landing-split-copy">
-                                <p class="tm-landing-kicker">Venue Confidence</p>
                                 <h2>{launchState === 'coming_soon' ? 'Get ready before the doors open' : 'A local reason to book the mission'}</h2>
                                 <p>{venueConfidence}</p>
                                 <ul class="tm-landing-bullets">
@@ -576,17 +560,14 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
                         <div class="tm-landing-shell">
                             <div class="tm-landing-planner-grid">
                                 <article class="tm-landing-planner-card tm-landing-planner-card--lead">
-                                    <span class="tm-landing-micro-label">Planner promise</span>
                                     <h2>{eventType}</h2>
                                     <p>{plannerReassurance}</p>
                                 </article>
                                 <article class="tm-landing-planner-card">
-                                    <span class="tm-landing-micro-label">Group size</span>
                                     <h3>Built for the crew you are bringing</h3>
                                     <p>{groupSize}</p>
                                 </article>
                                 <article class="tm-landing-planner-card">
-                                    <span class="tm-landing-micro-label">Logistics</span>
                                     <h3>Make planning feel handled</h3>
                                     <p>{logisticsNote}</p>
                                 </article>
@@ -597,14 +578,12 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
                     <section class="tm-landing-proof" data-landing-section="group-proof">
                         <div class="tm-landing-shell">
                             <div class="tm-landing-section-head">
-                                <p class="tm-landing-kicker">Group Confidence</p>
                                 <h2>Built for groups that want more than a reservation</h2>
                                 <p>{strategy.proofAngle || plannerReassurance}</p>
                             </div>
                             <div class="tm-landing-proof-grid">
-                                {topProof.map((item, index) => (
+                                {topProof.map((item) => (
                                     <article class="tm-landing-proof-card">
-                                        <span class="tm-landing-proof-number">Reason {String(index + 1).padStart(2, '0')}</span>
                                         <h3>{item}</h3>
                                     </article>
                                 ))}
@@ -617,9 +596,6 @@ const jsonLdEmbed = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 
         <section class="tm-landing-final" data-landing-section={`${template}-final-cta`}>
             <div class="tm-landing-shell">
-                <p class="tm-landing-kicker">
-                    {launchState === 'coming_soon' ? 'Opening Updates' : template === 'group_event' ? 'Event Next Step' : 'Ready'}
-                </p>
                 <h2>
                     {launchState === 'coming_soon'
                         ? 'Want opening updates?'

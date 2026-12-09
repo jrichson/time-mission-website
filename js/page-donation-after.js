@@ -1,4 +1,10 @@
 (function () {
+
+    // Adds the cross-domain linker's _gl (see TMBookingJourney.decorateOutboundUrl).
+    function decorateOutbound(url) {
+        var journey = window.TMBookingJourney;
+        return journey && typeof journey.decorateOutboundUrl === 'function' ? journey.decorateOutboundUrl(url) : url;
+    }
     var buttons = Array.prototype.slice.call(document.querySelectorAll('.btn-donation, [data-donation="1"]'));
     var hint = document.getElementById('donationLocationHint');
     var formSection = document.querySelector('[data-donation-form-section]');
@@ -163,7 +169,7 @@
                 return;
             }
             event.preventDefault();
-            window.open(href, '_blank', 'noopener');
+            window.open(decorateOutbound(href), '_blank', 'noopener');
         });
     });
 

@@ -13,7 +13,10 @@ import {
     landingCanonicalPath,
     landingShouldAppearInSitemap,
 } from '../lib/payload/load';
+import { localGroupPageEntries } from '../lib/local-venue-pages';
 import { compilePublicUrlSurface, type PublicUrlRegistry } from '../lib/public-url-surface';
+import robots from '../data/site/seo-robots.json';
+import { resolveRobotsForRoute, type RobotsRule } from '../lib/seo/route-patterns';
 import { activeSiteProfile, isInternalLocation, localizedPath, routeServesProfile } from '../lib/site-profile';
 
 export const prerender = true;
@@ -47,8 +50,17 @@ export const GET: APIRoute = async () => {
             ? isInternalLocation(location, activeSiteProfile)
             : route.sitemap === true;
         if (!shouldInclude || !routeServesProfile(route, activeSiteProfile)) continue;
+        // Noindex pages (e.g. the unlisted staff QR sign-up pages) never belong in the sitemap.
+        if (resolveRobotsForRoute(canonicalPath, robots as { rules: RobotsRule[] }).startsWith('noindex')) continue;
 
         addLocalizedUrls(canonicalPath);
+    }
+
+    // Venue group pages that are their own page for Google. The rest name the national page as canonical.
+    for (const entry of localGroupPageEntries()) {
+        if (!entry.indexable) continue;
+        const location = allLocations.find(({ slug }) => slug === entry.slug);
+        if (location && isInternalLocation(location, activeSiteProfile)) addLocalizedUrls(entry.path);
     }
 
     try {

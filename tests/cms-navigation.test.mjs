@@ -12,22 +12,21 @@ function read(rel) {
 
 describe('CMS navigation', () => {
   it('keeps Mission Control reachable from custom workflow pages and Payload chrome', () => {
-    expect(read('cms/components/TimeMissionLogo.tsx')).toContain('href="/" aria-label="Mission Control"');
-    expect(read('cms/app/page.tsx')).toContain('Mission Control');
+    expect(read('cms/components/TimeMissionLogo.tsx')).toContain('href="/" aria-label="CMS home"');
+    expect(read('cms/app/page.tsx')).toContain('<CmsTopbar current="home"');
     expect(read('cms/app/page.tsx')).toContain('What do you need to update?');
-    expect(read('cms/app/page.tsx')).toContain('Common jobs');
-    expect(read('cms/app/page.tsx')).toContain('Use the shortest path');
-    expect(read('cms/components/LandingWizardDashboard.tsx')).toContain('Back to Mission Control');
+    expect(read('cms/app/page.tsx')).toContain('Edit the website');
+    expect(read('cms/app/page.tsx')).toContain('How changes go live');
+    expect(read('cms/components/LandingWizardDashboard.tsx')).toContain('Back to CMS home');
     expect(read('cms/components/LandingWizardDashboard.tsx')).toContain('Use this bridge only for landing-page work.');
     expect(read('cms/components/LandingWizardDashboard.tsx')).not.toContain('Payload shortcuts');
-    expect(read('cms/app/deploy/page.tsx')).toContain('<Link href="/">Back to Mission Control</Link>');
-    expect(read('cms/app/deploy/page.tsx')).toContain('aria-label="Breadcrumb"');
+    expect(read('cms/app/deploy/page.tsx')).toContain("<CmsTopbar crumbs={[{ label: 'Deploy' }]}");
+    expect(read('cms/components/CmsChrome.tsx')).toContain('aria-label="Breadcrumb"');
     expect(read('cms/app/deploy/page.tsx')).toContain('Deploy request sent');
     expect(read('cms/app/deploy/page.tsx')).toContain('Open public site');
-    expect(read('cms/app/landings/new/page.tsx')).toContain('<Link href="/">Back to Mission Control</Link>');
-    expect(read('cms/app/landings/new/page.tsx')).toContain('aria-label="Breadcrumb"');
-    expect(read('cms/app/preview/landings/[id]/page.tsx')).toContain('Back to Mission Control');
-    expect(read('cms/app/preview/landings/[id]/page.tsx')).toContain('Open public URL');
+    expect(read('cms/app/landings/new/page.tsx')).toContain("<CmsTopbar crumbs={[{ href: '/landings', label: 'Landing pages' }");
+    expect(read('cms/app/preview/landings/[id]/page.tsx')).toContain('CMS home');
+    expect(read('cms/app/preview/landings/[id]/page.tsx')).toContain('Open live page');
     expect(read('cms/app/preview/landings/[id]/page.tsx')).toContain('Draft saved');
   });
 

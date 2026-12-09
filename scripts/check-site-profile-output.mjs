@@ -59,6 +59,9 @@ function checkArtifactIdentity() {
       errors.push(`site-profile marker ${key} must be ${JSON.stringify(expected)}`);
     }
   }
+  if (marker.contentAsOf !== null && !(typeof marker.contentAsOf === 'string' && Number.isFinite(Date.parse(marker.contentAsOf)))) {
+    errors.push('site-profile marker contentAsOf must be null or an ISO timestamp');
+  }
   const expectedDeploymentReady = /^(1|true)$/i.test(String(process.env.TM_DEPLOYMENT_BUILD || ''));
   if (marker.deploymentReady !== expectedDeploymentReady) {
     errors.push(`site-profile marker deploymentReady must be ${expectedDeploymentReady}`);

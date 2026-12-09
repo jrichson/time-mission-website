@@ -1,3 +1,6 @@
+import { LOCATION_DETAIL_OPTIONS } from '../lib/location-details-options.js';
+import { isVenueManager, managedVenues } from '../lib/venue-scope.js';
+
 export const USER_COLLECTION = 'users';
 const isProduction = process.env.NODE_ENV === 'production';
 const INVITE_TOKEN_EXPIRATION_MS = 1000 * 60 * 60 * 24;
@@ -31,7 +34,7 @@ function isCMSUser(user) {
 function canAccessAdmin({ req: { user } }) {
   if (!isCMSUser(user)) return false;
 
-  return isAdminOrEditor(user);
+  return isAdminOrEditor(user) || isVenueManager(user);
 }
 
 async function firstCmsUserId(req) {
@@ -73,11 +76,15 @@ export async function isOwner({ req }) {
   return normalizeEmail(user.email) === configuredOwnerEmail;
 }
 
+// Deploy access is owner-granted per person. Admins and venue managers can
+// hold it; editors cannot. A venue manager also needs at least one venue.
 export async function canTriggerCmsDeploy(args) {
   const user = args?.req?.user;
   if (!isCMSUser(user)) return false;
   if (await isOwner(args)) return true;
-  return isAdmin(user) && user.canDeploy === true;
+  if (user.canDeploy !== true) return false;
+  if (isAdmin(user)) return true;
+  return isVenueManager(user) && managedVenues(user).length > 0;
 }
 
 function isSelf({ req: { user }, id }) {
@@ -138,6 +145,47 @@ function generatePasswordEmailSubject() {
   return 'Set your Time Mission CMS password';
 }
 
+// What each venue manager may change. Only the owner sets these. They have no
+// effect on admins or editors.
+const VENUE_MANAGER_SWITCHES = [
+  {
+    name: 'canEditHours',
+    defaultValue: true,
+    label: 'Can edit hours',
+    description: 'Weekly and holiday hours for their venues.',
+  },
+  {
+    name: 'canEditAnnouncements',
+    defaultValue: true,
+    label: 'Can edit announcements',
+    description: 'Banners shown only on their venues.',
+  },
+  {
+    name: 'canEditBlog',
+    defaultValue: true,
+    label: 'Can edit blog posts',
+    description: 'Blog posts for their venues, and the images in them.',
+  },
+  {
+    name: 'canEditBookingLinks',
+    defaultValue: false,
+    label: 'Can edit booking & waiver links',
+    description: 'Ticket booking, checkout, gift card, waiver and external page links for their venues. Group inquiry links stay admin-only.',
+  },
+  {
+    name: 'canEditLocalFacts',
+    defaultValue: false,
+    label: 'Can edit local facts',
+    description: 'Where the venue is, parking, getting there, nearby towns and local tips, shown on the venue page.',
+  },
+  {
+    name: 'canEditGroupPages',
+    defaultValue: false,
+    label: 'Can edit group pages',
+    description: 'The intro, reasons to pick the venue and local questions on their group pages.',
+  },
+];
+
 export const Users = {
   slug: USER_COLLECTION,
   labels: {
@@ -179,6 +227,7 @@ export const Users = {
       options: [
         { label: 'Admin', value: 'admin' },
         { label: 'Editor', value: 'editor' },
+        { label: 'Venue manager', value: 'venue_manager' },
       ],
       access: {
         read: isOwner,
@@ -186,7 +235,8 @@ export const Users = {
       },
       admin: {
         position: 'sidebar',
-        description: 'Only the CMS owner can assign roles. Editors manage website content.',
+        description:
+          'Only the CMS owner can assign roles. Editors manage website content. Venue managers change only what the owner allows, for their venues only, and never page copy.',
       },
     },
     {
@@ -199,10 +249,42 @@ export const Users = {
       },
       admin: {
         position: 'sidebar',
+        condition: (data) => data?.role === 'admin' || data?.role === 'venue_manager',
         description:
-          'Owner-granted permission to publish approved CMS changes to the public site. Roles alone do not grant deploy access.',
+          'Owner-granted permission to publish approved CMS changes to both public sites. Works for admins and venue managers, never editors. A deploy rebuilds the code that is already live, waits while venue changes need review, and is logged under Site deploys.',
       },
       label: 'Can trigger site deploy',
     },
+    {
+      name: 'venues',
+      type: 'select',
+      hasMany: true,
+      options: LOCATION_DETAIL_OPTIONS,
+      access: {
+        read: isOwner,
+        update: isOwner,
+      },
+      admin: {
+        position: 'sidebar',
+        condition: (data) => data?.role === 'venue_manager',
+        description: 'Venue managers can change only these venues. With none selected they can change nothing.',
+      },
+      label: 'Managed venues',
+    },
+    ...VENUE_MANAGER_SWITCHES.map(({ defaultValue, description, label, name }) => ({
+      name,
+      type: 'checkbox',
+      defaultValue,
+      access: {
+        read: isOwner,
+        update: isOwner,
+      },
+      admin: {
+        position: 'sidebar',
+        condition: (data) => data?.role === 'venue_manager',
+        description,
+      },
+      label,
+    })),
   ],
 };

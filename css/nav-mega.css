@@ -8,7 +8,7 @@
     display: none;
 }
 
-@media (min-width: 1025px) and (hover: hover) {
+@media (min-width: 1025px) {
     /* Panel spans the glass nav; .nav (fixed) is its containing block */
     .mega-panel {
         display: grid;
@@ -20,7 +20,7 @@
         right: 0;
         padding: 1.5rem;
         border-radius: 28px;
-        background: rgba(18, 18, 24, 0.86);
+        background: #121218;
         backdrop-filter: blur(24px) saturate(160%);
         -webkit-backdrop-filter: blur(24px) saturate(160%);
         border: 1px solid rgba(255, 255, 255, 0.1);
@@ -45,8 +45,9 @@
         height: 16px;
     }
 
-    .has-mega:hover > .mega-panel,
-    .has-mega:focus-within > .mega-panel {
+    .has-mega:not(.is-dismissed):hover > .mega-panel,
+    .has-mega:not(.is-dismissed):focus-within > .mega-panel,
+    .has-mega.is-open > .mega-panel {
         opacity: 1;
         visibility: visible;
         transform: translateY(0);
@@ -165,6 +166,84 @@
         background: rgba(255, 255, 255, 0.08);
         color: var(--white);
         outline: none;
+    }
+}
+
+@media (min-width: 1025px) {
+    /* FAQ: a compact question list anchored under its nav item */
+    .has-mega--faq {
+        position: relative;
+    }
+
+    .mega-panel.mega-panel--faq {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        left: 50%;
+        right: auto;
+        width: min(440px, 90vw);
+        margin-left: -220px;
+        padding: 1rem;
+        border-radius: 22px;
+    }
+
+    .mega-faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .mega-faq-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        padding: 0.7rem 0.85rem;
+        border-radius: 12px;
+        color: var(--white);
+        text-decoration: none;
+        background: none;
+        transition: background var(--motion-fast) ease;
+    }
+
+    .mega-faq-item:hover,
+    .mega-faq-item:focus-visible {
+        background: rgba(255, 255, 255, 0.08);
+        outline: none;
+    }
+
+    .mega-faq-q {
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .mega-faq-preview {
+        color: var(--gray-light);
+        font-size: 0.82rem;
+        line-height: 1.4;
+    }
+
+    .mega-faq-all {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.75rem 0.85rem 0.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--white);
+        font-family: var(--tech);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+        background: none;
+    }
+
+    .mega-faq-all:hover,
+    .mega-faq-all:focus-visible {
+        color: var(--orange);
     }
 }
 

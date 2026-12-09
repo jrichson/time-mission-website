@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { resetCmsPassword } from './actions';
 import styles from '../../login/page.module.css';
 
@@ -27,16 +29,16 @@ export default async function ResetPasswordPage({ params, searchParams }: PagePr
           <strong>CMS</strong>
         </div>
         <div className={styles.heading}>
-          <p>Account setup</p>
+          <p>Your password</p>
           <h1 id="reset-title">Set your CMS password.</h1>
-          <span>Use at least 12 characters. You will enter Mission Control after saving it.</span>
+          <span>Use at least 12 characters. You will be signed in after you save it.</span>
         </div>
 
         {query.error ? (
           <p className={styles.error} role="alert">
             {query.error === 'password'
               ? 'Passwords must match and contain at least 12 characters.'
-              : 'This setup link is invalid or has expired. Ask the CMS owner for a new one.'}
+              : 'This link is invalid or has expired. Request a new one below.'}
           </p>
         ) : null}
 
@@ -58,6 +60,11 @@ export default async function ResetPasswordPage({ params, searchParams }: PagePr
           </label>
           <button type="submit">Set password and continue</button>
         </form>
+        {query.error === 'token' ? (
+          <p className={styles.note}>
+            <Link href="/forgot">Email me a new link</Link>
+          </p>
+        ) : null}
       </section>
     </main>
   );

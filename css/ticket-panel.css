@@ -6,7 +6,7 @@
     opacity: 0;
     visibility: hidden;
     transition: opacity var(--motion-standard) ease, visibility var(--motion-standard) ease;
-    z-index: 9998;
+    z-index: 10002;
 }
 
 .ticket-overlay.active {
@@ -28,13 +28,14 @@
         visibility var(--motion-slow) var(--ease-standard);
     border-left: 1px solid rgba(255, 107, 44, 0.3);
     padding: 0;
-    z-index: 9999;
+    z-index: 10003;
     overflow-y: auto;
 }
 
 .ticket-panel.active {
     visibility: visible;
     transform: translateX(0);
+    transition-property: transform;
 }
 
 .ticket-panel-header {
@@ -43,6 +44,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
     position: sticky;
     top: 0;
     background: var(--dark);
@@ -62,6 +64,7 @@
 .ticket-panel-close {
     width: var(--icon-button-size);
     height: var(--icon-button-size);
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -111,7 +114,7 @@
 
 .ticket-location-select select {
     width: 100%;
-    padding: 1rem 1.25rem;
+    padding: 1rem 2rem 1rem 1rem;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
@@ -119,10 +122,11 @@
     font-size: 1rem;
     font-family: var(--body);
     cursor: pointer;
+    text-overflow: ellipsis;
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238A8A8A' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 1rem center;
+    background-position: right 0.5rem center;
     transition:
         background-color var(--motion-standard) ease,
         border-color var(--motion-standard) ease,
@@ -153,7 +157,7 @@
     padding: var(--button-padding-y) var(--button-padding-x);
     background: var(--gradient-primary);
     background-origin: border-box;
-    color: var(--white);
+    color: var(--black);
     text-decoration: none;
     font-family: var(--display);
     text-transform: var(--display-case, none);
@@ -162,7 +166,9 @@
     font-size: 1.3rem;
     letter-spacing: var(--display-tracking, 0.02em);
     border-radius: var(--button-radius-pill);
-    white-space: nowrap;
+    text-align: center;
+    overflow-wrap: anywhere;
+    padding-inline: min(var(--button-padding-x), 5vw);
     transition:
         transform var(--motion-standard) ease,
         box-shadow var(--motion-standard) ease;
@@ -312,6 +318,7 @@
     color: var(--gray);
     font-size: 0.9rem;
     line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .ticket-info-item svg {
@@ -346,9 +353,10 @@
     outline: 2px solid var(--orange);
     outline-offset: 3px;
 }
-        @media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
     .ticket-overlay,
-    .ticket-panel {
+    .ticket-panel,
+    .ticket-panel.active {
         transition: none;
     }
 
