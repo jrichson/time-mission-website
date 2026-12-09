@@ -1,5 +1,5 @@
     <!-- Hero Section -->
-    <section class="hero">
+    <section class="hero hero--mobile-stack">
         <div class="hero-video-container">
 <video id="heroVideo" autoplay muted loop playsinline webkit-playsinline poster="/assets/photos/experiences/light-floor-hero-poster-1200.webp" preload="none">
                 <source data-src="{{TM_MEDIA_BASE}}/assets/video/TM-Hero-bg-mobile-hero.mp4" data-media="(max-width: 768px)" type="video/mp4">
@@ -13,6 +13,7 @@
                 <span class="line-1" aria-hidden="true">STEP INTO THE</span>
                 <span class="line-2" aria-hidden="true" role="presentation"></span>
             </h1>
+            {{HERO_TAGLINE_HTML}}
             <p class="hero-subtitle">Teams of 2-5 compete through 25+ immersive missions. Test your speed, strength, skill, and&nbsp;smarts.</p>
             <div class="hero-cta">
                 <a href="#" class="btn-primary btn-tickets" data-tm-booking-trigger data-tm-booking-kind="tickets" data-tm-location="mount-prospect" data-tm-booking-url="https://book.mountprospect.timemission.com/timemissionmountprospect/onlinecheckout/en-us/home">

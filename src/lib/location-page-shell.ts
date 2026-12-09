@@ -69,6 +69,19 @@ function locationPrimaryCtaAttrs(location: LocationRecord): string {
     return `data-tm-booking-trigger="" data-tm-booking-kind="tickets" data-tm-location="${escapeHtml(location.slug)}" data-tm-booking-url="${escapeHtml(checkoutUrl)}"`;
 }
 
+/**
+ * One-line hero tagline shown on phones in place of the subtitle (css/hero-mobile.css).
+ * US pages only: EU pages have no approved translations for it yet, so they keep the subtitle.
+ */
+export function heroTaglineText(location: LocationRecord): string {
+    return `${location.shortName}'s Real-Life Video Game`;
+}
+
+function heroTaglineHtml(location: LocationRecord): string {
+    if (location.region !== 'us') return '';
+    return `<p class="hero-tagline">${escapeHtml(heroTaglineText(location))}</p>`;
+}
+
 function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): string {
     if (!mainRaw.includes('{{')) return mainRaw;
 
@@ -108,6 +121,7 @@ function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): 
     resolved = replaceRawToken(resolved, 'LOCATION_POLICY_FAQ_ITEM', locationPurchaseTermsFaqItemHtml(location));
     resolved = replaceToken(resolved, 'FINAL_CTA_TITLE', finalCtaTitle);
     resolved = replaceToken(resolved, 'FINAL_CTA_TEXT', finalCtaText);
+    resolved = replaceRawToken(resolved, 'HERO_TAGLINE_HTML', heroTaglineHtml(location));
     return resolved;
 }
 

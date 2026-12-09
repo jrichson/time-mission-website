@@ -451,3 +451,49 @@ body:has(.nav.scrolled) .utility-bar {
         height: 18px;
     }
 }
+
+/* ---- Phones and tablets: compact language dropdown on the same row as the location ---- */
+@media (max-width: 1024px) {
+    .utility-bar .utility-right .language-switcher.language-switcher--desktop {
+        display: inline-flex;
+        align-items: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .utility-bar .utility-right {
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .utility-bar .utility-left {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .utility-bar .utility-right .language-switcher {
+        min-height: 26px;
+        gap: 0.25rem;
+        font-size: 0.72rem;
+    }
+
+    .utility-bar .utility-right .language-switcher-icon svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    .utility-bar .language-menu-btn {
+        height: 26px;
+        gap: 0.2rem;
+    }
+
+    .utility-bar .language-menu-list {
+        right: -2.25rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .utility-bar .utility-right .language-switcher-icon {
+        display: none;
+    }
+}
