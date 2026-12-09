@@ -73,7 +73,7 @@ const pageLocation = bodyDataLocation
     ? allLocations.find((loc) => loc.id === bodyDataLocation || loc.slug === bodyDataLocation)
     : null;
 // The US site hides the ticker except on these locations' pages and subpages.
-const usTickerLocationSlugs = new Set(['dallas']);
+const usTickerLocationSlugs = new Set(['dallas', 'nashville']);
 const pathLocationSlug = canonicalPath.split('/')[1] || '';
 const usTickerLocation = activeSiteProfile.id === 'us'
     ? [pageLocation?.slug, pathLocationSlug]

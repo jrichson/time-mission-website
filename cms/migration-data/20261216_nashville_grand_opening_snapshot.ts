@@ -10,3 +10,12 @@ export const NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT = [
     twitterImage: '/assets/photos/promos/nashville-grand-opening-1200.webp',
   },
 ] as const;
+
+// The Nashville ticker promotes the grand opening offer and links to its page.
+export const NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT = {
+  slug: 'nashville',
+  previousTicker: 'NASHVILLE COMING SOON',
+  ticker: 'OPENING OFFER: 50% OFF TICKETS',
+  linkLabel: 'Learn more',
+  linkUrl: '/nashville/grand-opening',
+} as const;

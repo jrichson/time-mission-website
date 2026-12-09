@@ -232,6 +232,22 @@ test('Dallas pages show the now-open ticker on the US site', async ({ page }) =>
   await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('DALLAS YA ESTÁ ABIERTO');
 });
 
+test('Nashville pages show the opening offer ticker', async ({ page }) => {
+  for (const path of ['/nashville', '/nashville/grand-opening']) {
+    await page.goto(path);
+    await page.evaluate(async () => {
+      await window.TM.ready;
+      window.TMTickerSchedule?.refresh(new Date('2026-12-10T00:00:00Z'));
+    });
+    // The link to the offer page comes from the CMS banner, which the release migration updates.
+    const item = page.locator('.ticker-bar .ticker-item').first();
+    await expect(item).toHaveText('OPENING OFFER: 50% OFF TICKETS');
+    await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
+  }
+  await page.goto('/es/nashville');
+  await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('OFERTA DE APERTURA: 50% DE DESCUENTO EN ENTRADAS');
+});
+
 test('desktop location selector hands Brussels off to the EU site', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop-only overlay path');
 
