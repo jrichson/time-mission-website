@@ -400,7 +400,10 @@
       "location.state.ri": "Rhode Island",
       "location.state.tn": "Tennessee",
       "location.state.tx": "Texas",
-      "location.state.va": "Virginia"
+      "location.state.va": "Virginia",
+      "home.hero.subItem1": "Immersive Time Travel",
+      "home.hero.subItem2": "25+ Missions",
+      "home.hero.subItem3": "Teams of 2-5"
     },
     "es": {
       "language.label": "Idioma",
@@ -770,7 +773,10 @@
       "location.state.ri": "Rhode Island",
       "location.state.tn": "Tennessee",
       "location.state.tx": "Texas",
-      "location.state.va": "Virginia"
+      "location.state.va": "Virginia",
+      "home.hero.subItem1": "Viaje inmersivo en el tiempo",
+      "home.hero.subItem2": "Más de 25 misiones",
+      "home.hero.subItem3": "Equipos de 2 a 5"
     },
     "nl": {
       "language.label": "Taal",
@@ -1140,7 +1146,10 @@
       "location.state.ri": "Rhode Island",
       "location.state.tn": "Tennessee",
       "location.state.tx": "Texas",
-      "location.state.va": "Virginia"
+      "location.state.va": "Virginia",
+      "home.hero.subItem1": "Meeslepende tijdreis",
+      "home.hero.subItem2": "25+ missies",
+      "home.hero.subItem3": "Teams van 2-5"
     },
     "fr": {
       "language.label": "Langue",
@@ -1510,7 +1519,10 @@
       "location.state.ri": "Rhode Island",
       "location.state.tn": "Tennessee",
       "location.state.tx": "Texas",
-      "location.state.va": "Virginie"
+      "location.state.va": "Virginie",
+      "home.hero.subItem1": "Voyage immersif dans le temps",
+      "home.hero.subItem2": "25+ missions",
+      "home.hero.subItem3": "Équipes de 2 à 5"
     }
   }
 }

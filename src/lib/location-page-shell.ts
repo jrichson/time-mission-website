@@ -84,15 +84,17 @@ export function heroTaglineText(location: LocationRecord): string {
 }
 
 /**
- * Two-line hero subtext, the same as the homepage (css/hero-subtext.css). US pages only.
+ * One-line hero subtext, the same as the homepage (css/hero-subtext.css). US pages only.
  * Line 2 carries the venue's own team size (Lincoln is 2-4), so it skips the homepage i18n key.
  */
 function heroTaglineHtml(location: LocationRecord): string {
     if (location.region !== 'us') return '';
     const teamSize = locationTeamSize(location);
     return '<div class="hero-subtext">'
-        + '<p class="hero-subtext-line1" data-i18n="home.hero.subLine1">Immersive Time Travel Experience</p>'
-        + `<p class="hero-subtext-line2"><span>25+ MISSIONS • TEAMS OF ${escapeHtml(String(teamSize.min))}-${escapeHtml(String(teamSize.max))}</span></p>`
+        + '<p class="hero-subtext-row">'
+        + '<span data-i18n="home.hero.subItem1">Immersive Time Travel</span><i class="hero-subtext-dot" aria-hidden="true"></i>'
+        + '<span data-i18n="home.hero.subItem2">25+ Missions</span><i class="hero-subtext-dot" aria-hidden="true"></i>'
+        + `<span>Teams of ${escapeHtml(String(teamSize.min))}-${escapeHtml(String(teamSize.max))}</span></p>`
         + '</div>';
 }
 

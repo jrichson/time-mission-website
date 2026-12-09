@@ -14,8 +14,7 @@
                 <span class="line-2" aria-hidden="true" role="presentation"></span>
             </h1>
             <div class="hero-subtext">
-                <p class="hero-subtext-line1" data-i18n="home.hero.subLine1">Immersive Time Travel Experience</p>
-                <p class="hero-subtext-line2"><span data-i18n="home.hero.subLine2">25+ MISSIONS • TEAMS OF 2-5</span></p>
+                <p class="hero-subtext-row"><span data-i18n="home.hero.subItem1">Immersive Time Travel</span><i class="hero-subtext-dot" aria-hidden="true"></i><span data-i18n="home.hero.subItem2">25+ Missions</span><i class="hero-subtext-dot" aria-hidden="true"></i><span data-i18n="home.hero.subItem3">Teams of 2-5</span></p>
             </div>
             <div class="hero-cta">
                 <a href="#" class="btn-primary btn-tickets" data-tm-booking-trigger>

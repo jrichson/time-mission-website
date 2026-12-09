@@ -127,3 +127,47 @@
     :lang(es) .hero-subtext-line1 { font-size: min(3.4cqi, 1.75rem); }
     :lang(fr) .hero-subtext-line1 { font-size: min(3.3cqi, 1.75rem); }
 }
+
+/* ---- One-line subtext: Immersive Time Travel • 25+ Missions • Teams of 2-5 ----
+   No pill behind it; a soft shadow keeps it readable over the video. */
+.hero-subtext-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9em;
+    margin: 0;
+    font-family: var(--tech);
+    font-size: clamp(0.8rem, 1.15vw, 1.05rem);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--white);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+.hero-subtext-dot {
+    flex: none;
+    width: 0.45em;
+    height: 0.45em;
+    border-radius: 50%;
+    background: var(--gradient-tm26);
+    box-shadow: 0 0 10px rgba(255, 27, 206, 0.55);
+}
+
+:lang(es) .hero-subtext-row,
+:lang(fr) .hero-subtext-row { letter-spacing: 0.1em; }
+
+/* Phones: "Immersive Time Travel" on its own line, the two facts under it */
+@media (max-width: 600px) {
+    .hero-subtext-row {
+        flex-wrap: wrap;
+        row-gap: 0.55em;
+        font-size: clamp(0.66rem, 3.3vw, 0.85rem);
+        letter-spacing: 0.12em;
+    }
+    .hero-subtext-row > span:first-child { flex-basis: 100%; }
+    .hero-subtext-row > span:first-child + .hero-subtext-dot { display: none; }
+}

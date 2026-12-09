@@ -1508,7 +1508,11 @@
       "@timemission": "@timemission",
       "The Real-Life Video Game": "De real-life videogame",
       "Immersive Time Travel Experience": "Meeslepende tijdreiservaring",
-      "25+ MISSIONS • TEAMS OF 2-5": "25+ MISSIES • TEAMS VAN 2-5"
+      "25+ MISSIONS • TEAMS OF 2-5": "25+ MISSIES • TEAMS VAN 2-5",
+      "Immersive Time Travel": "Meeslepende tijdreis",
+      "25+ Missions": "25+ missies",
+      "Teams of 2-5": "Teams van 2-5",
+      "Teams of 2-4": "Teams van 2-4"
     },
     "fr": {
       "Players inside a Time Mission mission room.": "Des joueurs dans une salle de mission Time Mission.",
@@ -2803,7 +2807,11 @@
       "@timemission": "@timemission",
       "The Real-Life Video Game": "Le jeu vidéo grandeur nature",
       "Immersive Time Travel Experience": "Expérience immersive de voyage dans le temps",
-      "25+ MISSIONS • TEAMS OF 2-5": "25+ MISSIONS • ÉQUIPES DE 2 À 5"
+      "25+ MISSIONS • TEAMS OF 2-5": "25+ MISSIONS • ÉQUIPES DE 2 À 5",
+      "Immersive Time Travel": "Voyage immersif dans le temps",
+      "25+ Missions": "25+ missions",
+      "Teams of 2-5": "Équipes de 2 à 5",
+      "Teams of 2-4": "Équipes de 2 à 4"
     },
     "es": {
       "April 13, 2026": "13 de abril de 2026",
@@ -4098,7 +4106,11 @@
       "@timemission": "@timemission",
       "The Real-Life Video Game": "El videojuego de la vida real",
       "Immersive Time Travel Experience": "Experiencia inmersiva de viaje en el tiempo",
-      "25+ MISSIONS • TEAMS OF 2-5": "MÁS DE 25 MISIONES • EQUIPOS DE 2 A 5"
+      "25+ MISSIONS • TEAMS OF 2-5": "MÁS DE 25 MISIONES • EQUIPOS DE 2 A 5",
+      "Immersive Time Travel": "Viaje inmersivo en el tiempo",
+      "25+ Missions": "Más de 25 misiones",
+      "Teams of 2-5": "Equipos de 2 a 5",
+      "Teams of 2-4": "Equipos de 2 a 4"
     }
   },
   "_profiles": {
@@ -5058,7 +5070,11 @@
           "Students playing a Time Mission room on a field trip in Manassas": "Estudiantes jugando una sala de Time Mission en una excursión escolar en Manassas",
           "Students playing a Time Mission room on a field trip in Mount Prospect": "Estudiantes jugando una sala de Time Mission en una excursión escolar en Mount Prospect",
           "Students playing a Time Mission room on a field trip in Orland Park": "Estudiantes jugando una sala de Time Mission en una excursión escolar en Orland Park",
-          "Students playing a Time Mission room on a field trip in Philadelphia": "Estudiantes jugando una sala de Time Mission en una excursión escolar en Philadelphia"
+          "Students playing a Time Mission room on a field trip in Philadelphia": "Estudiantes jugando una sala de Time Mission en una excursión escolar en Philadelphia",
+          "Immersive Time Travel": "Viaje inmersivo en el tiempo",
+          "25+ Missions": "Más de 25 misiones",
+          "Teams of 2-5": "Equipos de 2 a 5",
+          "Teams of 2-4": "Equipos de 2 a 4"
         }
       },
       "preservedSourceTerms": {
