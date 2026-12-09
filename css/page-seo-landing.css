@@ -306,3 +306,107 @@
         transform: none;
     }
 }
+
+/* ----- Gallery: auto-scrolling photo marquee (no scrollbar) ----- */
+.tm-seo-landing-page .seo-gallery-marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.tm-seo-landing-page .seo-gallery-track {
+    width: max-content;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+    animation: seo-gallery-marquee 55s linear infinite;
+}
+
+.tm-seo-landing-page .seo-gallery-marquee:hover .seo-gallery-track,
+.tm-seo-landing-page .seo-gallery-marquee:focus-within .seo-gallery-track {
+    animation-play-state: paused;
+}
+
+.tm-seo-landing-page .seo-gallery-item {
+    flex: 0 0 clamp(200px, 22vw, 320px);
+}
+
+.tm-seo-landing-page .seo-gallery-item picture {
+    border-radius: 18px;
+}
+
+@keyframes seo-gallery-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-50% - 0.5rem)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tm-seo-landing-page .seo-gallery-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .tm-seo-landing-page .seo-gallery-track { animation: none; }
+    .tm-seo-landing-page .seo-gallery-item--copy { display: none; }
+}
+
+/* ----- Link cards (replace the plain underlined link lists) ----- */
+.tm-seo-landing-page .seo-link-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tm-seo-landing-page .seo-split-body .seo-link-cards {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.tm-seo-landing-page .seo-link-card {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    color: var(--white);
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.tm-seo-landing-page .seo-link-card svg {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+    border-radius: 50%;
+    background: var(--gradient-tm26);
+    color: var(--white);
+    transition: transform 180ms ease;
+}
+
+.tm-seo-landing-page .seo-link-card:hover,
+.tm-seo-landing-page .seo-link-card:focus-visible {
+    border-color: rgba(255, 107, 44, 0.7);
+    box-shadow: 0 0.75rem 2rem rgba(240, 26, 46, 0.18);
+    transform: translateY(-2px);
+}
+
+.tm-seo-landing-page .seo-link-card:hover svg,
+.tm-seo-landing-page .seo-link-card:focus-visible svg {
+    transform: translateX(3px);
+}
+
+.tm-seo-landing-page .seo-link-card:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tm-seo-landing-page .seo-link-card,
+    .tm-seo-landing-page .seo-link-card svg { transition: none; }
+}

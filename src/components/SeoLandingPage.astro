@@ -85,7 +85,7 @@ const finalCtas = (model.cta.ctas as Cta[]).map(ctaView);
         <link rel="preload" as="image" href={heroSrcsetFirst} imagesrcset={heroSrcset} imagesizes="100vw" type="image/webp" fetchpriority="high" />
         <link rel="stylesheet" href="/css/faq.css?v=5" />
         <link rel="stylesheet" href="/css/page-group-event.css?v=3" />
-        <link rel="stylesheet" href="/css/page-seo-landing.css?v=2" />
+        <link rel="stylesheet" href="/css/page-seo-landing.css?v=3" />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={ld}></script>
@@ -127,13 +127,20 @@ const finalCtas = (model.cta.ctas as Cta[]).map(ctaView);
         if (section.type === 'gallery') {
             return section.photos.length > 0 && (
                 <section class="seo-gallery" aria-label={section.label.en}>
-                    <ul class="seo-gallery-track">
-                        {section.photos.map((photo: any) => (
-                            <li class="seo-gallery-item">
-                                <SeoPhoto photo={photo} sizes="(max-width: 700px) 78vw, 380px" />
-                            </li>
-                        ))}
-                    </ul>
+                    <div class="seo-gallery-marquee">
+                        <ul class="seo-gallery-track">
+                            {section.photos.map((photo: any) => (
+                                <li class="seo-gallery-item">
+                                    <SeoPhoto photo={photo} sizes="(max-width: 700px) 60vw, 320px" />
+                                </li>
+                            ))}
+                            {section.photos.map((photo: any) => (
+                                <li class="seo-gallery-item seo-gallery-item--copy" aria-hidden="true">
+                                    <SeoPhoto photo={{ ...photo, alt: { en: '' } }} sizes="(max-width: 700px) 60vw, 320px" />
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 </section>
             );
         }
@@ -237,7 +244,7 @@ const finalCtas = (model.cta.ctas as Cta[]).map(ctaView);
                                             </ul>
                                             <ul class="event-page-includes">
                                                 <li><a href={loc.pageLink.href}>{loc.pageLink.label.en}</a></li>
-                                                {loc.subLinks.map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
+                                                {loc.subLinks.map((link: any) => <li><a class="seo-link-card" href={link.href}><span>{link.label.en}</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>)}
                                             </ul>
                                             <div class="event-page-cta-buttons">
                                                 <a href={cta.href} class="btn-primary btn-tickets" {...cta.attrs}>{cta.label}</a>
@@ -253,17 +260,17 @@ const finalCtas = (model.cta.ctas as Cta[]).map(ctaView);
                         <div class:list={['seo-split', { 'seo-split--reverse': reversed }]}>
                             <SeoPhoto photo={section.photo} sizes={SPLIT_SIZES} class="seo-split-media reveal" />
                             <div class="seo-split-body reveal">
-                                <ul class="event-page-includes seo-link-columns">
-                                    {section.links.map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
-                                    {(section.moreLinks || []).map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
+                                <ul class="seo-link-cards">
+                                    {section.links.map((link: any) => <li><a class="seo-link-card" href={link.href}><span>{link.label.en}</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>)}
+                                    {(section.moreLinks || []).map((link: any) => <li><a class="seo-link-card" href={link.href}><span>{link.label.en}</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>)}
                                 </ul>
                             </div>
                         </div>
                     )}
 
                     {section.type === 'links' && (
-                        <ul class="event-page-includes seo-link-columns reveal">
-                            {section.links.map((link: any) => <li><a href={link.href}>{link.label.en}</a></li>)}
+                        <ul class="seo-link-cards reveal">
+                            {section.links.map((link: any) => <li><a class="seo-link-card" href={link.href}><span>{link.label.en}</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>)}
                         </ul>
                     )}
                 </div>
