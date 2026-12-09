@@ -392,3 +392,8 @@ body {
         bottom: 5.5rem;
     }
 }
+
+/* Headlines wrap into even lines so no single word is left alone on a line */
+h1, h2, h3, .section-title, .hero-title {
+    text-wrap: balance;
+}
