@@ -209,3 +209,134 @@
 .ticker-track.ticker-track--static .ticker-item::before {
     display: none;
 }
+
+
+/* ==========================================
+   TICKER REDESIGN: bold brand orange bar
+   Orange is the start color of the TM26 / Book Now gradient (#FAAE17).
+   Black text on #FAAE17 is about 11:1 contrast (passes WCAG AA and AAA).
+   ========================================== */
+:root {
+    --tm-ticker-bg: #FAAE17;
+    --tm-ticker-ink: #0A0A0A;
+}
+
+body:has(.ticker-bar) {
+    --tm-ticker-height: 42px;
+}
+
+@media (max-width: 768px) {
+    body:has(.ticker-bar) {
+        --tm-ticker-height: 44px;
+    }
+}
+
+.ticker-bar,
+.ticker-bar.ticker-bar {
+    background: var(--tm-ticker-bg);
+    border-bottom: 2px solid var(--tm-ticker-ink);
+}
+
+.ticker-bar .ticker-item {
+    gap: 0.6rem;
+    padding: 0 2.25rem;
+    font-family: var(--tech);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--tm-ticker-ink);
+    text-shadow: none;
+}
+
+/* Bold black diamond between repeats */
+.ticker-bar .ticker-item + .ticker-item::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: var(--tm-ticker-ink);
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.ticker-bar .ticker-separator {
+    color: var(--tm-ticker-ink);
+    font-weight: 800;
+}
+
+.ticker-bar .ticker-separator--arrow {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1.45em;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0;
+    transform: translateY(-0.04em);
+}
+
+.ticker-bar .ticker-date {
+    color: var(--tm-ticker-ink);
+    font-weight: 900;
+    text-shadow: none;
+}
+
+/* "Learn more" as a small black pill */
+.ticker-bar .ticker-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    background: var(--tm-ticker-ink);
+    color: var(--tm-ticker-bg);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ticker-bar .ticker-link:hover {
+    background: #FFFFFF;
+    color: var(--tm-ticker-ink);
+}
+
+.ticker-bar .ticker-link:focus-visible {
+    outline: 2px solid var(--tm-ticker-ink);
+    outline-offset: 2px;
+}
+
+/* Smooth scroll that pauses while hovered or focused */
+.ticker-track {
+    will-change: transform;
+}
+
+.ticker-bar:hover .ticker-track,
+.ticker-bar:focus-within .ticker-track {
+    animation-play-state: paused;
+}
+
+@media (max-width: 768px) {
+    .ticker-bar .ticker-item {
+        padding: 0 1.6rem;
+        font-size: 0.76rem;
+        letter-spacing: 0.07em;
+        color: var(--tm-ticker-ink);
+        text-shadow: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .ticker-bar .ticker-item {
+        padding: 0 1.35rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+    }
+
+    .ticker-bar .ticker-link {
+        padding: 0.28rem 0.6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+        will-change: auto;
+    }
+}

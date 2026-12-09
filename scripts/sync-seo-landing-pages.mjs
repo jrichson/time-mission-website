@@ -84,6 +84,8 @@ for (const page of pages) {
         outputFile: `${page.canonicalPath.slice(1)}.html`,
         sitemap: true,
         status: 301,
+        // US-only content: the EU site drops these pages and US pages list no EU hreflang alternate.
+        siteProfiles: ['us'],
     };
     const index = registry.routes.findIndex((route) => route.canonicalPath === page.canonicalPath);
     if (index === -1) registry.routes.push(row);

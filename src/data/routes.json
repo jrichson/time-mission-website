@@ -792,7 +792,10 @@
       ],
       "outputFile": "time-mission-vs-escape-rooms.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "chicago",
@@ -802,7 +805,10 @@
       ],
       "outputFile": "chicago.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "mount-prospect-things-to-do",
@@ -812,7 +818,10 @@
       ],
       "outputFile": "mount-prospect/things-to-do.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "mount-prospect-kids-and-family",
@@ -822,7 +831,10 @@
       ],
       "outputFile": "mount-prospect/kids-and-family.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "mount-prospect-birthday-parties",
@@ -832,7 +844,10 @@
       ],
       "outputFile": "mount-prospect/birthday-parties.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "philadelphia-things-to-do",
@@ -842,7 +857,10 @@
       ],
       "outputFile": "philadelphia/things-to-do.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "philadelphia-kids-and-family",
@@ -852,7 +870,10 @@
       ],
       "outputFile": "philadelphia/kids-and-family.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "philadelphia-birthday-parties",
@@ -862,7 +883,10 @@
       ],
       "outputFile": "philadelphia/birthday-parties.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "west-nyack-things-to-do",
@@ -872,7 +896,10 @@
       ],
       "outputFile": "west-nyack/things-to-do.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "west-nyack-kids-and-family",
@@ -882,7 +909,10 @@
       ],
       "outputFile": "west-nyack/kids-and-family.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "west-nyack-birthday-parties",
@@ -892,7 +922,10 @@
       ],
       "outputFile": "west-nyack/birthday-parties.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "lincoln-things-to-do",
@@ -902,7 +935,10 @@
       ],
       "outputFile": "lincoln/things-to-do.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "lincoln-kids-and-family",
@@ -912,7 +948,10 @@
       ],
       "outputFile": "lincoln/kids-and-family.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "lincoln-birthday-parties",
@@ -922,7 +961,10 @@
       ],
       "outputFile": "lincoln/birthday-parties.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "manassas-things-to-do",
@@ -932,7 +974,10 @@
       ],
       "outputFile": "manassas/things-to-do.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "manassas-kids-and-family",
@@ -942,7 +987,10 @@
       ],
       "outputFile": "manassas/kids-and-family.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "manassas-birthday-parties",
@@ -952,7 +1000,10 @@
       ],
       "outputFile": "manassas/birthday-parties.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "houston-things-to-do",
@@ -962,7 +1013,10 @@
       ],
       "outputFile": "houston/things-to-do.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "houston-kids-and-family",
@@ -972,7 +1026,10 @@
       ],
       "outputFile": "houston/kids-and-family.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "houston-birthday-parties",
@@ -982,7 +1039,10 @@
       ],
       "outputFile": "houston/birthday-parties.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "orland-park-things-to-do",
@@ -992,7 +1052,10 @@
       ],
       "outputFile": "orland-park/things-to-do.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "orland-park-kids-and-family",
@@ -1002,7 +1065,10 @@
       ],
       "outputFile": "orland-park/kids-and-family.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "orland-park-birthday-parties",
@@ -1012,7 +1078,10 @@
       ],
       "outputFile": "orland-park/birthday-parties.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "edison-things-to-do",
@@ -1022,7 +1091,10 @@
       ],
       "outputFile": "edison/things-to-do.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "edison-kids-and-family",
@@ -1032,7 +1104,10 @@
       ],
       "outputFile": "edison/kids-and-family.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     },
     {
       "id": "edison-birthday-parties",
@@ -1042,7 +1117,10 @@
       ],
       "outputFile": "edison/birthday-parties.html",
       "sitemap": true,
-      "status": 301
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     }
   ],
   "aliases": [

@@ -151,7 +151,7 @@ import { megaMenus } from '../lib/mega-menus';
                             <span data-i18n={m.textI18n}>{m.text}</span>
                             {m.href && (
                                 <>
-                                    <span class="ticker-separator" aria-hidden="true">-</span>
+                                    <span class="ticker-separator ticker-separator--arrow" aria-hidden="true">→</span>
                                     <a class="ticker-link" href={m.href} data-i18n={m.linkLabelI18n} {...externalLinkAttrs(m.href)}>{m.linkLabel || 'Learn more'}</a>
                                 </>
                             )}
