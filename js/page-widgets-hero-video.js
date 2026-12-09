@@ -104,7 +104,7 @@
             heroVideoEl.addEventListener('playing', revealHeroVideo, { once: true });
             heroVideoEl.preload = 'auto';
             heroVideoEl.load();
-            kickHeroPlayback();
+            if (!widgets.motionIsPaused()) kickHeroPlayback();
         });
     }
 
