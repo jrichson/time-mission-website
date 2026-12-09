@@ -1,0 +1,115 @@
+---
+/**
+ * Campaign / promo page: a full-width designed header image (supplied per campaign),
+ * a short offer bar with the Book button, then a photo + "how it works" section. Data-driven so every promo can reuse it.
+ * Copy objects are { en, es } pairs; the page renders English and the /es build swaps
+ * strings from page-i18n.json.
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SeoPhoto from './SeoPhoto.astro';
+import { definePage } from '../lib/define-page';
+import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
+import { seoLandingPhoto } from '../lib/seo-landing/photos.mjs';
+
+type Pair = { en: string; es: string };
+interface Props {
+    locationSlug: string;
+    locationName: string;
+    pageSlug: string;
+    bookingUrl: string;
+    ctaId: string;
+    /** Designed header artwork. Desktop image required; optional phone crop. Empty slot until supplied. */
+    heroArt?: { desktop: string; mobile?: string; width: number; height: number; alt: Pair };
+    copy: {
+        campaignLabel: Pair;
+        dates: Pair;
+        heading: Pair;
+        subhead: Pair;
+        ctaLabel: Pair;
+        detail: { photo: string; eyebrow: Pair; heading: Pair; steps: Pair[]; body: Pair };
+        disclosure: Pair;
+    };
+}
+
+const { locationSlug, locationName, pageSlug, bookingUrl, ctaId, heroArt, copy } = Astro.props;
+const page = definePage({ canonicalPath: `/${locationSlug}/${pageSlug}` });
+const ld = serializeGraph(buildSimpleGraph([
+    { label: 'Home', href: '/' },
+    { label: locationName, href: `/${locationSlug}` },
+    { label: copy.campaignLabel.en, href: page.canonicalPath },
+]));
+const detailPhoto = seoLandingPhoto(copy.detail.photo);
+const booking = {
+    href: bookingUrl,
+    'data-tm-booking-kind': 'tickets',
+    'data-tm-booking-presentation': 'roller',
+    'data-tm-booking-trigger': '',
+    'data-tm-booking-url': bookingUrl,
+    'data-tm-location': locationSlug,
+};
+---
+
+<SiteLayout canonicalPath={page.canonicalPath} bodyClass="has-noise tm-campaign-page" bodyDataLocation={locationSlug}>
+    <Fragment slot="head-extra">
+        <link rel="stylesheet" href="/css/page-campaign.css?v=3" />
+    </Fragment>
+    <Fragment slot="json-ld">
+        <script type="application/ld+json" is:inline set:html={ld}></script>
+    </Fragment>
+
+    <section class="tm-campaign-hero" aria-labelledby="campaign-title">
+        <h1 id="campaign-title" class="visually-hidden">{copy.heading.en}</h1>
+        <figure class:list={['tm-campaign-art', { 'is-placeholder': !heroArt }]}>
+            {heroArt ? (
+                <picture>
+                    {heroArt.mobile && <source media="(max-width: 767px)" srcset={heroArt.mobile} />}
+                    <img
+                        src={heroArt.desktop}
+                        alt={heroArt.alt.en}
+                        width={heroArt.width}
+                        height={heroArt.height}
+                        fetchpriority="high"
+                        decoding="async"
+                    />
+                </picture>
+            ) : (
+                <div class="tm-campaign-art__slot" aria-hidden="true"></div>
+            )}
+        </figure>
+        <div class="tm-campaign-hero__bar">
+            <a class="tm-campaign-hero__back" href={`/${locationSlug}`}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+                {locationName}
+            </a>
+            <p class="tm-campaign-hero__dates">{copy.dates.en}</p>
+            <p class="tm-campaign-hero__subhead">{copy.subhead.en}</p>
+            <a class="tm-campaign-hero__cta" {...booking} data-tm-promo-cta={ctaId}>
+                {copy.ctaLabel.en}
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </a>
+        </div>
+    </section>
+
+    <section class="tm-campaign-detail" aria-labelledby="campaign-detail-title">
+        <div class="tm-campaign-detail__inner">
+            <figure class="tm-campaign-detail__media"><SeoPhoto photo={detailPhoto} sizes="(max-width: 900px) 100vw, 45vw" /></figure>
+            <div class="tm-campaign-detail__copy">
+                <p class="tm-campaign-detail__eyebrow">{copy.detail.eyebrow.en}</p>
+                <h2 id="campaign-detail-title" class="tm-campaign-detail__title">{copy.detail.heading.en}</h2>
+                <ol class="tm-campaign-steps">
+                    {copy.detail.steps.map((step) => <li>{step.en}</li>)}
+                </ol>
+                <p class="tm-campaign-detail__body">{copy.detail.body.en}</p>
+                <a class="tm-campaign-hero__cta" {...booking} data-tm-promo-cta={`${ctaId}_detail`}>
+                    {copy.ctaLabel.en}
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                </a>
+                <p class="tm-campaign-detail__terms">{copy.disclosure.en}</p>
+            </div>
+        </div>
+    </section>
+
+    <Fragment slot="after-site-scripts">
+        <script is:inline defer src="/js/page-houston-promo-after.js?v=5"></script>
+    </Fragment>
+</SiteLayout>

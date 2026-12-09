@@ -1,0 +1,63 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import locationsData from '../../data/locations.json';
+import { definePage } from '../lib/define-page';
+import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
+import { PROMO_HUB_SLUG, cityOf, promoHubCopy, promoHubOffers } from '../lib/location-promos.mjs';
+
+interface Props { locationSlug: string }
+const { locationSlug } = Astro.props;
+const location = (locationsData as any).locations.find((loc: any) => loc.slug === locationSlug);
+if (!location) throw new Error(`Unknown location ${locationSlug}`);
+const city = cityOf(location);
+const copy = promoHubCopy(location);
+const today = new Date().toISOString().slice(0, 10);
+const offers = promoHubOffers(location, today);
+const page = definePage({ canonicalPath: `/${location.slug}/${PROMO_HUB_SLUG}` });
+const ld = serializeGraph(buildSimpleGraph([
+    { label: 'Home', href: '/' },
+    { label: city, href: `/${location.slug}` },
+    { label: copy.label.en, href: page.canonicalPath },
+]));
+---
+
+<SiteLayout canonicalPath={page.canonicalPath} bodyClass="has-noise tm-promos-page" bodyDataLocation={location.slug}>
+    <Fragment slot="head-extra">
+        <link rel="stylesheet" href="/css/page-promos-hub.css?v=1" />
+    </Fragment>
+    <Fragment slot="json-ld">
+        <script type="application/ld+json" is:inline set:html={ld}></script>
+    </Fragment>
+
+    <section class="tm-promos-hub" aria-labelledby="promos-title">
+        <a class="tm-promos-hub__back" href={`/${location.slug}`}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+            {city}
+        </a>
+        <p class="tm-promos-hub__eyebrow">{copy.eyebrow.en}</p>
+        <h1 id="promos-title" class="tm-promos-hub__title">{copy.heading.en}</h1>
+        <p class="tm-promos-hub__intro">{copy.intro.en}</p>
+
+        <ul class="tm-promos-hub__grid">
+            {offers.map((offer) => (
+                <li class={`tm-promos-hub__card tm-promos-hub__card--${offer.id}`}>
+                    <p class="tm-promos-hub__dates">{offer.dates.en}</p>
+                    <h2 class="tm-promos-hub__card-title">{offer.title.en}</h2>
+                    <p class="tm-promos-hub__body">{offer.body.en}</p>
+                    <a class="tm-promos-hub__link" href={offer.href}>{offer.cta.en}</a>
+                </li>
+            ))}
+        </ul>
+
+        <a
+            class="tm-promos-hub__cta"
+            href={location.bookingUrl}
+            data-tm-booking-kind="tickets"
+            data-tm-booking-presentation="roller"
+            data-tm-booking-trigger=""
+            data-tm-booking-url={location.bookingUrl}
+            data-tm-location={location.slug}
+            data-tm-promo-cta="promos_hub_book_now"
+        >{copy.bookLabel.en}</a>
+    </section>
+</SiteLayout>

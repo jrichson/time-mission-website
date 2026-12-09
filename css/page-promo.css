@@ -126,7 +126,8 @@
 }
 
 .tm-promo-landing__back {
-    display: inline-flex;
+    display: flex;
+    width: max-content;
     align-items: center;
     gap: 0.55rem;
     min-height: var(--target-min);

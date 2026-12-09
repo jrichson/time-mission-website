@@ -176,6 +176,8 @@ const LOCAL_SUBPAGE_LABELS: Record<string, string> = {
     'things-to-do': SEO_LANDING_SUBPAGE_LABELS['things-to-do'].en,
     'kids-and-family': SEO_LANDING_SUBPAGE_LABELS['kids-and-family'].en,
     'birthday-parties': SEO_LANDING_SUBPAGE_LABELS['birthday-parties'].en,
+    'bonus-offer': '$15 Bonus Offer',
+    promos: 'Offers',
 };
 
 interface LocalSubpage {

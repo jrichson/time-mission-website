@@ -1,0 +1,20 @@
+---
+import CampaignPage from './CampaignPage.astro';
+import locationsData from '../../data/locations.json';
+import { BONUS_OFFER, bonusOfferCopy, cityOf } from '../lib/location-promos.mjs';
+
+interface Props { locationSlug: string }
+const { locationSlug } = Astro.props;
+const location = (locationsData as any).locations.find((loc: any) => loc.slug === locationSlug);
+if (!location) throw new Error(`Unknown location ${locationSlug}`);
+---
+
+<CampaignPage
+    locationSlug={location.slug}
+    locationName={cityOf(location)}
+    pageSlug={BONUS_OFFER.slug}
+    bookingUrl={location.bookingUrl}
+    ctaId="bonus_offer_book_now"
+    heroArt={BONUS_OFFER.heroArt ?? undefined}
+    copy={bonusOfferCopy(location)}
+/>

@@ -640,5 +640,77 @@
     "description": "Looking for birthday party places in Dallas? Celebrate at Time Mission Dallas with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/philadelphia/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Philadelphia",
+    "description": "Book Time Mission Philadelphia online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/houston/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Houston",
+    "description": "Book Time Mission Houston online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/dallas/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Dallas",
+    "description": "Book Time Mission Dallas online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/orland-park/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Orland Park",
+    "description": "Book Time Mission Orland Park online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/manassas/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Manassas",
+    "description": "Book Time Mission Manassas online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/mount-prospect/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Mount Prospect",
+    "description": "Book Time Mission Mount Prospect online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/philadelphia/promos": {
+    "title": "Time Mission Philadelphia Promos & Offers | Official",
+    "description": "Current official Time Mission Philadelphia offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/houston/promos": {
+    "title": "Time Mission Houston Promos & Offers | Official",
+    "description": "Current official Time Mission Houston offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/dallas/promos": {
+    "title": "Time Mission Dallas Promos & Offers | Official",
+    "description": "Current official Time Mission Dallas offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/orland-park/promos": {
+    "title": "Time Mission Orland Park Promos & Offers | Official",
+    "description": "Current official Time Mission Orland Park offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/manassas/promos": {
+    "title": "Time Mission Manassas Promos & Offers | Official",
+    "description": "Current official Time Mission Manassas offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/mount-prospect/promos": {
+    "title": "Time Mission Mount Prospect Promos & Offers | Official",
+    "description": "Current official Time Mission Mount Prospect offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
   }
 }

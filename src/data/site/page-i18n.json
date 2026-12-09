@@ -5014,7 +5014,9 @@
           "At Time Mission Dallas": "En Time Mission Dallas",
           "Immersive Time Travel Experience": "Experiencia inmersiva de viaje en el tiempo",
           "25+ MISSIONS • TEAMS OF 2-5": "MÁS DE 25 MISIONES • EQUIPOS DE 2 A 5",
-          "25+ MISSIONS • TEAMS OF 2-4": "MÁS DE 25 MISIONES • EQUIPOS DE 2 A 4"
+          "25+ MISSIONS • TEAMS OF 2-4": "MÁS DE 25 MISIONES • EQUIPOS DE 2 A 4",
+          "$15 Bonus Offer": "Oferta de $15 de bono",
+          "Offers": "Ofertas"
         }
       },
       "preservedSourceTerms": {
@@ -5099,7 +5101,9 @@
           "Time Mission Philadelphia, PA",
           "Time Mission West Nyack, NY",
           "5321 E. Mockingbird Ln, Suite 210, Dallas, TX 75206",
-          "Time Mission Dallas, TX"
+          "Time Mission Dallas, TX",
+          "Time Mission Dallas",
+          "Time Mission Houston"
         ]
       }
     },
@@ -8972,6 +8976,266 @@
         "Whether it is a 7-year-old's first big party or a 40th milestone, Time Mission Dallas puts the whole crew inside 25+ interactive mission rooms, racing the clock, racking up points, and giving the guest of honor center stage.": "Ya sea la primera gran fiesta de un niño de 7 años o un cumpleaños número 40, Time Mission Dallas pone a todo el grupo dentro de más de 25 salas de misión interactivas, contra el reloj, sumando puntos y con el cumpleañero como protagonista.",
         "Why Time Mission": "Por qué Time Mission",
         "Young player aiming a cannon on the deck of the Pirates Attack room": "Joven jugador apuntando un cañón en la cubierta de la sala Pirates Attack"
+      }
+    },
+    "/philadelphia/bonus-offer": {
+      "es": {
+        "$15 Bonus Offer": "Oferta de $15 de bono",
+        "$15 Bonus Offer | Time Mission Philadelphia": "Oferta de $15 de bono | Time Mission Philadelphia",
+        "Book Now": "Reservar ahora",
+        "Book online December 10 to 31 and get a $15 bonus credit for your next visit.": "Reserva en línea del 10 al 31 de diciembre y recibe $15 de crédito de bono para tu próxima visita.",
+        "Book tickets online between December 10 and 31.": "Reserva entradas en línea entre el 10 y el 31 de diciembre.",
+        "Book Time Mission Philadelphia online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.": "Reserva Time Mission Philadelphia en línea del 10 al 31 de dic. y recibe $15 de crédito para tu próxima visita. Más de 25 salas, equipos de 2 a 5.",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Get a $15 bonus credit at Time Mission Philadelphia": "Llévate $15 de crédito de bono en Time Mission Philadelphia",
+        "How it works": "Cómo funciona",
+        "Philadelphia": "Philadelphia",
+        "Take on 25+ interactive mission rooms in teams of 2 to 5. Every room tests a different skill, from speed and strength to logic and teamwork.": "Enfréntate a más de 25 salas de misiones interactivas en equipos de 2 a 5. Cada sala pone a prueba una habilidad distinta, desde la velocidad y la fuerza hasta la lógica y el trabajo en equipo.",
+        "Three players hitting targets on a galaxy wall in the Big Bang mission room": "Tres jugadores golpeando objetivos en una pared galáctica en la sala de misión Big Bang",
+        "Use your credit on your next visit.": "Usa tu crédito en tu próxima visita.",
+        "Valid on online ticket bookings at Time Mission Philadelphia made December 10 to 31, 2026. See checkout for full terms.": "Válido para reservas de entradas en línea en Time Mission Philadelphia realizadas del 10 al 31 de diciembre de 2026. Consulta los términos completos al pagar.",
+        "Your $15 bonus at Time Mission Philadelphia": "Tu bono de $15 en Time Mission Philadelphia",
+        "Your $15 bonus credit is added automatically. No code needed.": "Tu crédito de bono de $15 se añade automáticamente. No necesitas código."
+      }
+    },
+    "/houston/bonus-offer": {
+      "es": {
+        "$15 Bonus Offer": "Oferta de $15 de bono",
+        "$15 Bonus Offer | Time Mission Houston": "Oferta de $15 de bono | Time Mission Houston",
+        "Book Now": "Reservar ahora",
+        "Book online December 10 to 31 and get a $15 bonus credit for your next visit.": "Reserva en línea del 10 al 31 de diciembre y recibe $15 de crédito de bono para tu próxima visita.",
+        "Book tickets online between December 10 and 31.": "Reserva entradas en línea entre el 10 y el 31 de diciembre.",
+        "Book Time Mission Houston online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.": "Reserva Time Mission Houston en línea del 10 al 31 de dic. y recibe $15 de crédito para tu próxima visita. Más de 25 salas, equipos de 2 a 5.",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Get a $15 bonus credit at Time Mission Houston": "Llévate $15 de crédito de bono en Time Mission Houston",
+        "Houston": "Houston",
+        "How it works": "Cómo funciona",
+        "Take on 25+ interactive mission rooms in teams of 2 to 5. Every room tests a different skill, from speed and strength to logic and teamwork.": "Enfréntate a más de 25 salas de misiones interactivas en equipos de 2 a 5. Cada sala pone a prueba una habilidad distinta, desde la velocidad y la fuerza hasta la lógica y el trabajo en equipo.",
+        "Three players hitting targets on a galaxy wall in the Big Bang mission room": "Tres jugadores golpeando objetivos en una pared galáctica en la sala de misión Big Bang",
+        "Use your credit on your next visit.": "Usa tu crédito en tu próxima visita.",
+        "Valid on online ticket bookings at Time Mission Houston made December 10 to 31, 2026. See checkout for full terms.": "Válido para reservas de entradas en línea en Time Mission Houston realizadas del 10 al 31 de diciembre de 2026. Consulta los términos completos al pagar.",
+        "Your $15 bonus at Time Mission Houston": "Tu bono de $15 en Time Mission Houston",
+        "Your $15 bonus credit is added automatically. No code needed.": "Tu crédito de bono de $15 se añade automáticamente. No necesitas código."
+      }
+    },
+    "/dallas/bonus-offer": {
+      "es": {
+        "$15 Bonus Offer": "Oferta de $15 de bono",
+        "$15 Bonus Offer | Time Mission Dallas": "Oferta de $15 de bono | Time Mission Dallas",
+        "Book Now": "Reservar ahora",
+        "Book online December 10 to 31 and get a $15 bonus credit for your next visit.": "Reserva en línea del 10 al 31 de diciembre y recibe $15 de crédito de bono para tu próxima visita.",
+        "Book tickets online between December 10 and 31.": "Reserva entradas en línea entre el 10 y el 31 de diciembre.",
+        "Book Time Mission Dallas online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.": "Reserva Time Mission Dallas en línea del 10 al 31 de dic. y recibe $15 de crédito para tu próxima visita. Más de 25 salas, equipos de 2 a 5.",
+        "Dallas": "Dallas",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Get a $15 bonus credit at Time Mission Dallas": "Llévate $15 de crédito de bono en Time Mission Dallas",
+        "How it works": "Cómo funciona",
+        "Take on 25+ interactive mission rooms in teams of 2 to 5. Every room tests a different skill, from speed and strength to logic and teamwork.": "Enfréntate a más de 25 salas de misiones interactivas en equipos de 2 a 5. Cada sala pone a prueba una habilidad distinta, desde la velocidad y la fuerza hasta la lógica y el trabajo en equipo.",
+        "Three players hitting targets on a galaxy wall in the Big Bang mission room": "Tres jugadores golpeando objetivos en una pared galáctica en la sala de misión Big Bang",
+        "Use your credit on your next visit.": "Usa tu crédito en tu próxima visita.",
+        "Valid on online ticket bookings at Time Mission Dallas made December 10 to 31, 2026. See checkout for full terms.": "Válido para reservas de entradas en línea en Time Mission Dallas realizadas del 10 al 31 de diciembre de 2026. Consulta los términos completos al pagar.",
+        "Your $15 bonus at Time Mission Dallas": "Tu bono de $15 en Time Mission Dallas",
+        "Your $15 bonus credit is added automatically. No code needed.": "Tu crédito de bono de $15 se añade automáticamente. No necesitas código."
+      }
+    },
+    "/orland-park/bonus-offer": {
+      "es": {
+        "$15 Bonus Offer": "Oferta de $15 de bono",
+        "$15 Bonus Offer | Time Mission Orland Park": "Oferta de $15 de bono | Time Mission Orland Park",
+        "Book Now": "Reservar ahora",
+        "Book online December 10 to 31 and get a $15 bonus credit for your next visit.": "Reserva en línea del 10 al 31 de diciembre y recibe $15 de crédito de bono para tu próxima visita.",
+        "Book tickets online between December 10 and 31.": "Reserva entradas en línea entre el 10 y el 31 de diciembre.",
+        "Book Time Mission Orland Park online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.": "Reserva Time Mission Orland Park en línea del 10 al 31 de dic. y recibe $15 de crédito para tu próxima visita. Más de 25 salas, equipos de 2 a 5.",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Get a $15 bonus credit at Time Mission Orland Park": "Llévate $15 de crédito de bono en Time Mission Orland Park",
+        "How it works": "Cómo funciona",
+        "Orland Park": "Orland Park",
+        "Take on 25+ interactive mission rooms in teams of 2 to 5. Every room tests a different skill, from speed and strength to logic and teamwork.": "Enfréntate a más de 25 salas de misiones interactivas en equipos de 2 a 5. Cada sala pone a prueba una habilidad distinta, desde la velocidad y la fuerza hasta la lógica y el trabajo en equipo.",
+        "Three players hitting targets on a galaxy wall in the Big Bang mission room": "Tres jugadores golpeando objetivos en una pared galáctica en la sala de misión Big Bang",
+        "Use your credit on your next visit.": "Usa tu crédito en tu próxima visita.",
+        "Valid on online ticket bookings at Time Mission Orland Park made December 10 to 31, 2026. See checkout for full terms.": "Válido para reservas de entradas en línea en Time Mission Orland Park realizadas del 10 al 31 de diciembre de 2026. Consulta los términos completos al pagar.",
+        "Your $15 bonus at Time Mission Orland Park": "Tu bono de $15 en Time Mission Orland Park",
+        "Your $15 bonus credit is added automatically. No code needed.": "Tu crédito de bono de $15 se añade automáticamente. No necesitas código."
+      }
+    },
+    "/manassas/bonus-offer": {
+      "es": {
+        "$15 Bonus Offer": "Oferta de $15 de bono",
+        "$15 Bonus Offer | Time Mission Manassas": "Oferta de $15 de bono | Time Mission Manassas",
+        "Book Now": "Reservar ahora",
+        "Book online December 10 to 31 and get a $15 bonus credit for your next visit.": "Reserva en línea del 10 al 31 de diciembre y recibe $15 de crédito de bono para tu próxima visita.",
+        "Book tickets online between December 10 and 31.": "Reserva entradas en línea entre el 10 y el 31 de diciembre.",
+        "Book Time Mission Manassas online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.": "Reserva Time Mission Manassas en línea del 10 al 31 de dic. y recibe $15 de crédito para tu próxima visita. Más de 25 salas, equipos de 2 a 5.",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Get a $15 bonus credit at Time Mission Manassas": "Llévate $15 de crédito de bono en Time Mission Manassas",
+        "How it works": "Cómo funciona",
+        "Manassas": "Manassas",
+        "Take on 25+ interactive mission rooms in teams of 2 to 5. Every room tests a different skill, from speed and strength to logic and teamwork.": "Enfréntate a más de 25 salas de misiones interactivas en equipos de 2 a 5. Cada sala pone a prueba una habilidad distinta, desde la velocidad y la fuerza hasta la lógica y el trabajo en equipo.",
+        "Three players hitting targets on a galaxy wall in the Big Bang mission room": "Tres jugadores golpeando objetivos en una pared galáctica en la sala de misión Big Bang",
+        "Use your credit on your next visit.": "Usa tu crédito en tu próxima visita.",
+        "Valid on online ticket bookings at Time Mission Manassas made December 10 to 31, 2026. See checkout for full terms.": "Válido para reservas de entradas en línea en Time Mission Manassas realizadas del 10 al 31 de diciembre de 2026. Consulta los términos completos al pagar.",
+        "Your $15 bonus at Time Mission Manassas": "Tu bono de $15 en Time Mission Manassas",
+        "Your $15 bonus credit is added automatically. No code needed.": "Tu crédito de bono de $15 se añade automáticamente. No necesitas código."
+      }
+    },
+    "/mount-prospect/bonus-offer": {
+      "es": {
+        "$15 Bonus Offer": "Oferta de $15 de bono",
+        "$15 Bonus Offer | Time Mission Mount Prospect": "Oferta de $15 de bono | Time Mission Mount Prospect",
+        "Book Now": "Reservar ahora",
+        "Book online December 10 to 31 and get a $15 bonus credit for your next visit.": "Reserva en línea del 10 al 31 de diciembre y recibe $15 de crédito de bono para tu próxima visita.",
+        "Book tickets online between December 10 and 31.": "Reserva entradas en línea entre el 10 y el 31 de diciembre.",
+        "Book Time Mission Mount Prospect online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.": "Reserva Time Mission Mount Prospect en línea del 10 al 31 de dic. y recibe $15 de crédito para tu próxima visita. Más de 25 salas, equipos de 2 a 5.",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Get a $15 bonus credit at Time Mission Mount Prospect": "Llévate $15 de crédito de bono en Time Mission Mount Prospect",
+        "How it works": "Cómo funciona",
+        "Mount Prospect": "Mount Prospect",
+        "Take on 25+ interactive mission rooms in teams of 2 to 5. Every room tests a different skill, from speed and strength to logic and teamwork.": "Enfréntate a más de 25 salas de misiones interactivas en equipos de 2 a 5. Cada sala pone a prueba una habilidad distinta, desde la velocidad y la fuerza hasta la lógica y el trabajo en equipo.",
+        "Three players hitting targets on a galaxy wall in the Big Bang mission room": "Tres jugadores golpeando objetivos en una pared galáctica en la sala de misión Big Bang",
+        "Use your credit on your next visit.": "Usa tu crédito en tu próxima visita.",
+        "Valid on online ticket bookings at Time Mission Mount Prospect made December 10 to 31, 2026. See checkout for full terms.": "Válido para reservas de entradas en línea en Time Mission Mount Prospect realizadas del 10 al 31 de diciembre de 2026. Consulta los términos completos al pagar.",
+        "Your $15 bonus at Time Mission Mount Prospect": "Tu bono de $15 en Time Mission Mount Prospect",
+        "Your $15 bonus credit is added automatically. No code needed.": "Tu crédito de bono de $15 se añade automáticamente. No necesitas código."
+      }
+    },
+    "/philadelphia/promos": {
+      "es": {
+        "$15 Bonus Credit": "$15 de crédito de bono",
+        "10% off with a valid military ID. Walk-in only, because we check the ID in person.": "10% de descuento con identificación militar válida. Solo sin reserva, porque verificamos la identificación en persona.",
+        "Book Now": "Reservar ahora",
+        "Book tickets online and get a $15 bonus credit for your next visit. Added automatically, no code needed.": "Reserva entradas en línea y recibe $15 de crédito para tu próxima visita. Se añade automáticamente, sin código.",
+        "Current official Time Mission Philadelphia offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.": "Ofertas oficiales vigentes de Time Mission Philadelphia, incluido el crédito de bono de $15 hasta el 31 de dic. Reserva más de 25 salas en línea.",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Educator details": "Detalles para educadores",
+        "Educators Play Free": "Educadores juegan gratis",
+        "Every day": "Todos los días",
+        "Every educator gets a free mission. Sign up for your promo code and show your school ID at check-in.": "Cada educador recibe una misión gratis. Regístrate para recibir tu código promocional y muestra tu identificación escolar al registrarte.",
+        "Military Discount": "Descuento militar",
+        "Offers": "Ofertas",
+        "Official offers": "Ofertas oficiales",
+        "Philadelphia": "Philadelphia",
+        "See the offer": "Ver la oferta",
+        "These are the current official offers for Time Mission Philadelphia. Codes on coupon sites are not from us and may not work at checkout.": "Estas son las ofertas oficiales vigentes de Time Mission Philadelphia. Los códigos de sitios de cupones no son nuestros y puede que no funcionen al pagar.",
+        "Through December 31": "Hasta el 31 de diciembre",
+        "Time Mission Philadelphia Offers": "Ofertas de Time Mission Philadelphia",
+        "Time Mission Philadelphia Promos & Offers | Official": "Promociones y ofertas de Time Mission Philadelphia | Oficial",
+        "Visit Time Mission Philadelphia": "Visitar Time Mission Philadelphia"
+      }
+    },
+    "/houston/promos": {
+      "es": {
+        "$15 Bonus Credit": "$15 de crédito de bono",
+        "10% off with a valid military ID. Walk-in only, because we check the ID in person.": "10% de descuento con identificación militar válida. Solo sin reserva, porque verificamos la identificación en persona.",
+        "Book Now": "Reservar ahora",
+        "Book tickets online and get a $15 bonus credit for your next visit. Added automatically, no code needed.": "Reserva entradas en línea y recibe $15 de crédito para tu próxima visita. Se añade automáticamente, sin código.",
+        "Current official Time Mission Houston offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.": "Ofertas oficiales vigentes de Time Mission Houston, incluido el crédito de bono de $15 hasta el 31 de dic. Reserva más de 25 salas en línea.",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Educator details": "Detalles para educadores",
+        "Educators Play Free": "Educadores juegan gratis",
+        "Every day": "Todos los días",
+        "Every educator gets a free mission. Sign up for your promo code and show your school ID at check-in.": "Cada educador recibe una misión gratis. Regístrate para recibir tu código promocional y muestra tu identificación escolar al registrarte.",
+        "Houston": "Houston",
+        "Military Discount": "Descuento militar",
+        "Offers": "Ofertas",
+        "Official offers": "Ofertas oficiales",
+        "See the offer": "Ver la oferta",
+        "These are the current official offers for Time Mission Houston. Codes on coupon sites are not from us and may not work at checkout.": "Estas son las ofertas oficiales vigentes de Time Mission Houston. Los códigos de sitios de cupones no son nuestros y puede que no funcionen al pagar.",
+        "Through December 31": "Hasta el 31 de diciembre",
+        "Time Mission Houston Offers": "Ofertas de Time Mission Houston",
+        "Time Mission Houston Promos & Offers | Official": "Promociones y ofertas de Time Mission Houston | Oficial",
+        "Visit Time Mission Houston": "Visitar Time Mission Houston"
+      }
+    },
+    "/dallas/promos": {
+      "es": {
+        "$15 Bonus Credit": "$15 de crédito de bono",
+        "10% off with a valid military ID. Walk-in only, because we check the ID in person.": "10% de descuento con identificación militar válida. Solo sin reserva, porque verificamos la identificación en persona.",
+        "Book Now": "Reservar ahora",
+        "Book tickets online and get a $15 bonus credit for your next visit. Added automatically, no code needed.": "Reserva entradas en línea y recibe $15 de crédito para tu próxima visita. Se añade automáticamente, sin código.",
+        "Current official Time Mission Dallas offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.": "Ofertas oficiales vigentes de Time Mission Dallas, incluido el crédito de bono de $15 hasta el 31 de dic. Reserva más de 25 salas en línea.",
+        "Dallas": "Dallas",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Every day": "Todos los días",
+        "Military Discount": "Descuento militar",
+        "Offers": "Ofertas",
+        "Official offers": "Ofertas oficiales",
+        "See the offer": "Ver la oferta",
+        "These are the current official offers for Time Mission Dallas. Codes on coupon sites are not from us and may not work at checkout.": "Estas son las ofertas oficiales vigentes de Time Mission Dallas. Los códigos de sitios de cupones no son nuestros y puede que no funcionen al pagar.",
+        "Time Mission Dallas Offers": "Ofertas de Time Mission Dallas",
+        "Time Mission Dallas Promos & Offers | Official": "Promociones y ofertas de Time Mission Dallas | Oficial",
+        "Visit Time Mission Dallas": "Visitar Time Mission Dallas"
+      }
+    },
+    "/orland-park/promos": {
+      "es": {
+        "$15 Bonus Credit": "$15 de crédito de bono",
+        "10% off with a valid military ID. Walk-in only, because we check the ID in person.": "10% de descuento con identificación militar válida. Solo sin reserva, porque verificamos la identificación en persona.",
+        "Book Now": "Reservar ahora",
+        "Book tickets online and get a $15 bonus credit for your next visit. Added automatically, no code needed.": "Reserva entradas en línea y recibe $15 de crédito para tu próxima visita. Se añade automáticamente, sin código.",
+        "Current official Time Mission Orland Park offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.": "Ofertas oficiales vigentes de Time Mission Orland Park, incluido el crédito de bono de $15 hasta el 31 de dic. Reserva más de 25 salas en línea.",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Educator details": "Detalles para educadores",
+        "Educators Play Free": "Educadores juegan gratis",
+        "Every day": "Todos los días",
+        "Every educator gets a free mission. Sign up for your promo code and show your school ID at check-in.": "Cada educador recibe una misión gratis. Regístrate para recibir tu código promocional y muestra tu identificación escolar al registrarte.",
+        "Military Discount": "Descuento militar",
+        "Offers": "Ofertas",
+        "Official offers": "Ofertas oficiales",
+        "Orland Park": "Orland Park",
+        "See the offer": "Ver la oferta",
+        "These are the current official offers for Time Mission Orland Park. Codes on coupon sites are not from us and may not work at checkout.": "Estas son las ofertas oficiales vigentes de Time Mission Orland Park. Los códigos de sitios de cupones no son nuestros y puede que no funcionen al pagar.",
+        "Through December 31": "Hasta el 31 de diciembre",
+        "Time Mission Orland Park Offers": "Ofertas de Time Mission Orland Park",
+        "Time Mission Orland Park Promos & Offers | Official": "Promociones y ofertas de Time Mission Orland Park | Oficial",
+        "Visit Time Mission Orland Park": "Visitar Time Mission Orland Park"
+      }
+    },
+    "/manassas/promos": {
+      "es": {
+        "$15 Bonus Credit": "$15 de crédito de bono",
+        "10% off with a valid military ID. Walk-in only, because we check the ID in person.": "10% de descuento con identificación militar válida. Solo sin reserva, porque verificamos la identificación en persona.",
+        "Book Now": "Reservar ahora",
+        "Book tickets online and get a $15 bonus credit for your next visit. Added automatically, no code needed.": "Reserva entradas en línea y recibe $15 de crédito para tu próxima visita. Se añade automáticamente, sin código.",
+        "Current official Time Mission Manassas offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.": "Ofertas oficiales vigentes de Time Mission Manassas, incluido el crédito de bono de $15 hasta el 31 de dic. Reserva más de 25 salas en línea.",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Educator details": "Detalles para educadores",
+        "Educators Play Free": "Educadores juegan gratis",
+        "Every day": "Todos los días",
+        "Every educator gets a free mission. Sign up for your promo code and show your school ID at check-in.": "Cada educador recibe una misión gratis. Regístrate para recibir tu código promocional y muestra tu identificación escolar al registrarte.",
+        "Manassas": "Manassas",
+        "Military Discount": "Descuento militar",
+        "Offers": "Ofertas",
+        "Official offers": "Ofertas oficiales",
+        "See the offer": "Ver la oferta",
+        "These are the current official offers for Time Mission Manassas. Codes on coupon sites are not from us and may not work at checkout.": "Estas son las ofertas oficiales vigentes de Time Mission Manassas. Los códigos de sitios de cupones no son nuestros y puede que no funcionen al pagar.",
+        "Through December 31": "Hasta el 31 de diciembre",
+        "Time Mission Manassas Offers": "Ofertas de Time Mission Manassas",
+        "Time Mission Manassas Promos & Offers | Official": "Promociones y ofertas de Time Mission Manassas | Oficial",
+        "Visit Time Mission Manassas": "Visitar Time Mission Manassas"
+      }
+    },
+    "/mount-prospect/promos": {
+      "es": {
+        "$15 Bonus Credit": "$15 de crédito de bono",
+        "10% off with a valid military ID. Walk-in only, because we check the ID in person.": "10% de descuento con identificación militar válida. Solo sin reserva, porque verificamos la identificación en persona.",
+        "Book Now": "Reservar ahora",
+        "Book tickets online and get a $15 bonus credit for your next visit. Added automatically, no code needed.": "Reserva entradas en línea y recibe $15 de crédito para tu próxima visita. Se añade automáticamente, sin código.",
+        "Current official Time Mission Mount Prospect offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.": "Ofertas oficiales vigentes de Time Mission Mount Prospect, incluido el crédito de bono de $15 hasta el 31 de dic. Reserva más de 25 salas en línea.",
+        "December 10 to 31": "Del 10 al 31 de diciembre",
+        "Educator details": "Detalles para educadores",
+        "Educators Play Free": "Educadores juegan gratis",
+        "Every day": "Todos los días",
+        "Every educator gets a free mission. Sign up for your promo code and show your school ID at check-in.": "Cada educador recibe una misión gratis. Regístrate para recibir tu código promocional y muestra tu identificación escolar al registrarte.",
+        "Military Discount": "Descuento militar",
+        "Mount Prospect": "Mount Prospect",
+        "Offers": "Ofertas",
+        "Official offers": "Ofertas oficiales",
+        "See the offer": "Ver la oferta",
+        "These are the current official offers for Time Mission Mount Prospect. Codes on coupon sites are not from us and may not work at checkout.": "Estas son las ofertas oficiales vigentes de Time Mission Mount Prospect. Los códigos de sitios de cupones no son nuestros y puede que no funcionen al pagar.",
+        "Through December 31": "Hasta el 31 de diciembre",
+        "Time Mission Mount Prospect Offers": "Ofertas de Time Mission Mount Prospect",
+        "Time Mission Mount Prospect Promos & Offers | Official": "Promociones y ofertas de Time Mission Mount Prospect | Oficial",
+        "Visit Time Mission Mount Prospect": "Visitar Time Mission Mount Prospect"
       }
     }
   }

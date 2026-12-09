@@ -434,5 +434,17 @@ export const LOCATION_OWNED_PATHS = [
   "/edison/birthday-parties",
   "/dallas/things-to-do",
   "/dallas/kids-and-family",
-  "/dallas/birthday-parties"
+  "/dallas/birthday-parties",
+  "/philadelphia/bonus-offer",
+  "/houston/bonus-offer",
+  "/dallas/bonus-offer",
+  "/orland-park/bonus-offer",
+  "/manassas/bonus-offer",
+  "/mount-prospect/bonus-offer",
+  "/philadelphia/promos",
+  "/houston/promos",
+  "/dallas/promos",
+  "/orland-park/promos",
+  "/manassas/promos",
+  "/mount-prospect/promos"
 ];

@@ -1220,6 +1220,162 @@
       "siteProfiles": [
         "us"
       ]
+    },
+    {
+      "id": "philadelphia-bonus-offer",
+      "canonicalPath": "/philadelphia/bonus-offer",
+      "redirectSources": [
+        "/philadelphia/bonus-offer.html"
+      ],
+      "outputFile": "philadelphia/bonus-offer.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "houston-bonus-offer",
+      "canonicalPath": "/houston/bonus-offer",
+      "redirectSources": [
+        "/houston/bonus-offer.html"
+      ],
+      "outputFile": "houston/bonus-offer.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "dallas-bonus-offer",
+      "canonicalPath": "/dallas/bonus-offer",
+      "redirectSources": [
+        "/dallas/bonus-offer.html"
+      ],
+      "outputFile": "dallas/bonus-offer.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "orland-park-bonus-offer",
+      "canonicalPath": "/orland-park/bonus-offer",
+      "redirectSources": [
+        "/orland-park/bonus-offer.html"
+      ],
+      "outputFile": "orland-park/bonus-offer.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "manassas-bonus-offer",
+      "canonicalPath": "/manassas/bonus-offer",
+      "redirectSources": [
+        "/manassas/bonus-offer.html"
+      ],
+      "outputFile": "manassas/bonus-offer.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "mount-prospect-bonus-offer",
+      "canonicalPath": "/mount-prospect/bonus-offer",
+      "redirectSources": [
+        "/mount-prospect/bonus-offer.html"
+      ],
+      "outputFile": "mount-prospect/bonus-offer.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "philadelphia-promos",
+      "canonicalPath": "/philadelphia/promos",
+      "redirectSources": [
+        "/philadelphia/promos.html"
+      ],
+      "outputFile": "philadelphia/promos.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "houston-promos",
+      "canonicalPath": "/houston/promos",
+      "redirectSources": [
+        "/houston/promos.html"
+      ],
+      "outputFile": "houston/promos.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "dallas-promos",
+      "canonicalPath": "/dallas/promos",
+      "redirectSources": [
+        "/dallas/promos.html"
+      ],
+      "outputFile": "dallas/promos.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "orland-park-promos",
+      "canonicalPath": "/orland-park/promos",
+      "redirectSources": [
+        "/orland-park/promos.html"
+      ],
+      "outputFile": "orland-park/promos.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "manassas-promos",
+      "canonicalPath": "/manassas/promos",
+      "redirectSources": [
+        "/manassas/promos.html"
+      ],
+      "outputFile": "manassas/promos.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "mount-prospect-promos",
+      "canonicalPath": "/mount-prospect/promos",
+      "redirectSources": [
+        "/mount-prospect/promos.html"
+      ],
+      "outputFile": "mount-prospect/promos.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     }
   ],
   "aliases": [

@@ -3,6 +3,7 @@ import { LEADERBOARD_PAGE_SNAPSHOT } from '../cms/migration-data/20261025_leader
 import { DALLAS_GROUP_FORM_SNAPSHOT } from '../cms/migration-data/20261104_dallas_group_form_snapshot';
 import { DALLAS_SIGNUP_RETIREMENT_SNAPSHOT } from '../cms/migration-data/20261104_dallas_signup_retirement_snapshot';
 import { SEO_LANDING_PAGES_SNAPSHOT } from '../cms/migration-data/20261209_seo_landing_pages_snapshot';
+import { LOCATION_OFFER_PAGES_SNAPSHOT } from '../cms/migration-data/20261210_location_offer_pages_snapshot';
 import { EINDHOVEN_DIRECT_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20261010_eindhoven_direct_checkout_snapshot';
 import { EINDHOVEN_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261016_eindhoven_now_open_snapshot';
 import { EDISON_HOURS_SNAPSHOT } from '../cms/migration-data/20261019_edison_hours_snapshot';
@@ -301,6 +302,7 @@ describe('live-site-to-CMS sync snapshot', () => {
                 DALLAS_NOW_OPEN_SNAPSHOT.page,
                 DALLAS_NOW_OPEN_SNAPSHOT.educatorsPage,
                 ...SEO_LANDING_PAGES_SNAPSHOT,
+                ...LOCATION_OFFER_PAGES_SNAPSHOT,
             ]
                 .map((page) => [page.path, page]),
         );
