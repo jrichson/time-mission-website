@@ -67,15 +67,24 @@ Built from `jefferson/website-v2-scoreboard` at commit ad7002d.
 - Title: "Time Mission Promo Codes & Offers | Official".
 - Not built until you OK it.
 
-## 4. Facts I need (TODO)
-1. Price per person (per city, or one range).
-2. Parking per city.
-3. Food and drink policy.
-4. What to wear (closed-toe shoes? dress code?).
-5. Session length to quote (60 minutes everywhere?).
-6. Whether booking in advance is required or walk-ins are welcome.
-7. The old V1 URL list (Search Console export) for the redirect map.
-8. Current official promo codes, if you want /offers.
+## 4. Facts (from the FAQ page) and what is still TODO
+Facts I'll use, taken from `/faq`:
+- **Session length:** 60, 90 or 120 minutes. Most groups play 15 to 20 missions in 90 minutes.
+- **Missions:** 25 to 30 depending on location, each 1 to 5 minutes, any order, replayable.
+- **Ages:** 6 to 106. Ages 6 to 13 need an adult in the group, and 14+ can play alone.
+- **Teams:** 2 to 5 players. Bigger groups split into teams that compete.
+- **Booking:** booking ahead is recommended, especially on weekends, and walk-ins are welcome when there's space.
+- **Parking:** available at most locations, except Philadelphia (transit, rideshare, paid garages or street parking).
+- **What to wear:** closed-toe shoes (no sandals), sneakers and flexible clothing.
+- **Food:** varies by location. Most have seating for cake and snacks, and some are mission-only.
+- **Lockers:** free small lockers. **Waiver:** required for everyone, signed by a parent or guardian for players under 18.
+- **Military:** 10% off with ID, walk-in only.
+
+Still TODO (not on the site anywhere):
+1. Price per person. Needed for "how much is Time Mission" and priceRange in the schema.
+2. Food and drink policy for each city, if you want city-specific answers instead of "varies by location."
+3. Old V1 URL export from Search Console, for the redirect map.
+4. Current official promo codes, if you want /offers.
 
 ## 5. Not changing
 - Hero headline, hero subtext, design, layout and booking flow.
