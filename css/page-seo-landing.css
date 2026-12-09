@@ -1,0 +1,16 @@
+/* SEO landing pages (src/components/SeoLandingPage.astro) only. */
+.tm-seo-landing-page .event-page-includes a,
+.tm-seo-landing-page .event-page-feature-card h3 a {
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: var(--orange);
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
+}
+
+.tm-seo-landing-page .event-page-includes a:hover,
+.tm-seo-landing-page .event-page-includes a:focus-visible,
+.tm-seo-landing-page .event-page-feature-card h3 a:hover,
+.tm-seo-landing-page .event-page-feature-card h3 a:focus-visible {
+    color: var(--orange);
+}
