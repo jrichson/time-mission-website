@@ -139,6 +139,13 @@
     color: var(--gray);
     line-height: 1.5;
     margin-bottom: 1rem;
+    /* Always two lines so every card in the slider lines up. */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-height: 3em;
 }
 
 .experience-tags {

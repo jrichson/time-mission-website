@@ -83,9 +83,15 @@ export function heroTaglineText(location: LocationRecord): string {
     return `${location.shortName}'s Real-Life Video Game`;
 }
 
+/** Two-line hero subtext, the same as the homepage (css/hero-subtext.css). US pages only. */
+const HERO_SUBTEXT_HTML = '<div class="hero-subtext">'
+    + '<p class="hero-subtext-line1" data-i18n="home.hero.subLine1">Immersive Time Travel Experience</p>'
+    + '<p class="hero-subtext-line2"><span data-i18n="home.hero.subLine2">25+ MISSIONS • TEAMS OF 2-5</span></p>'
+    + '</div>';
+
 function heroTaglineHtml(location: LocationRecord): string {
     if (location.region !== 'us') return '';
-    return `<p class="hero-tagline">${escapeHtml(heroTaglineText(location))}</p>`;
+    return HERO_SUBTEXT_HTML;
 }
 
 function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): { html: string; faqItems: LocationFaqItem[] } {
@@ -120,6 +126,8 @@ function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): 
     resolved = replaceToken(resolved, 'FINAL_CTA_TITLE', finalCtaTitle);
     resolved = replaceToken(resolved, 'FINAL_CTA_TEXT', finalCtaText);
     resolved = replaceRawToken(resolved, 'HERO_TAGLINE_HTML', heroTaglineHtml(location));
+    // The two-line subtext replaces the hero paragraph on US venue pages, as on the homepage.
+    if (location.region === 'us') resolved = resolved.replace(/<p class="hero-subtitle">[\s\S]*?<\/p>\s*/, '');
     return { html: resolved, faqItems: pageCopy.faqItems };
 }
 

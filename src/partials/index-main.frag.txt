@@ -14,7 +14,7 @@
                 <span class="line-2" aria-hidden="true" role="presentation"></span>
             </h1>
             <div class="hero-subtext">
-                <p class="hero-subtext-line1" data-i18n="home.hero.subLine1">IMMERSIVE TIME TRAVEL EXPERIENCE</p>
+                <p class="hero-subtext-line1" data-i18n="home.hero.subLine1">Immersive Time Travel Experience</p>
                 <p class="hero-subtext-line2"><span data-i18n="home.hero.subLine2">25+ MISSIONS • TEAMS OF 2-5</span></p>
             </div>
             <div class="hero-cta">
