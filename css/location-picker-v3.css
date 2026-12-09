@@ -347,52 +347,6 @@
     flex: 0 1 auto;
 }
 
-/* ---- Desktop: every state at once, grouped under its name (room for the hover preview) ---- */
-@media (min-width: 769px) {
-    .location-overlay-left .location-browse,
-    .location-overlay-left .location-browse-all {
-        display: none !important;
-    }
-
-    .location-overlay-left .location-group,
-    .location-overlay-left[data-location-view] .location-group:not(.has-active-area) {
-        display: flex !important;
-        flex-direction: column;
-    }
-
-    .location-overlay-left .location-group[hidden],
-    .location-overlay-left .location-area[hidden] {
-        display: none !important;
-    }
-
-    .location-overlay-left[data-location-view] .location-group-title {
-        display: block;
-        order: -1;
-    }
-
-    .location-overlay-left:not([data-location-view="flat"]) .location-area,
-    .location-overlay-left[data-location-view="area"] .location-area:not(.is-active) {
-        display: block !important;
-        margin-bottom: 0.75rem;
-    }
-
-    .location-overlay-left:not([data-location-view="flat"]) .location-area-head {
-        display: block;
-        margin: 0.25rem 0 0.5rem;
-    }
-
-    .location-overlay-left .location-area-back,
-    .location-overlay-left .location-area-crumb {
-        display: none;
-    }
-
-    .location-overlay-left:not([data-location-view="flat"]) .location-area-title {
-        padding: 0 0.25rem;
-        font-size: 0.95rem;
-        letter-spacing: 0.08em;
-    }
-}
-
 /* Phones hide the picker's Book Now (the bottom TICKETS bar covers it), but the inline
    card under a venue needs its actions: Book Now and View location page. */
 @media (max-width: 768px) {

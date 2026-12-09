@@ -102,9 +102,9 @@ describe('footer hours in the browser', () => {
     );
     const rows = container.children.map((row) => row.children.map((cell) => cell.textContent));
     expect(rows).toEqual([
+      ['Lunes', '12 p. m. - 9 p. m.'],
       ['Nochebuena, 24 dic.', '11 a. m. - 8 p. m.'],
       ['Staff Party', 'Private event'],
-      ['Lunes', '12 p. m. - 9 p. m.'],
     ]);
   });
 });

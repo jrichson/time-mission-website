@@ -144,12 +144,25 @@
         return localCalendarDate(date);
     }
 
+    // Only holidays (named entries, not "Mon, Dec 21" overrides) within the next 20 days.
+    var SPECIAL_HOURS_WINDOW_DAYS = 20;
+    var WEEKDAY_NAME = /^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i;
+
+    function addDaysIso(isoDate, days) {
+        var date = new Date(isoDate + 'T12:00:00Z');
+        date.setUTCDate(date.getUTCDate() + days);
+        return date.toISOString().slice(0, 10);
+    }
+
     function upcomingSpecialHours(specialHours, timeZone, now) {
         var today = calendarDateInTimeZone(now || new Date(), timeZone);
+        var lastDay = addDaysIso(today, SPECIAL_HOURS_WINDOW_DAYS);
         return (Array.isArray(specialHours) ? specialHours : [])
             .filter(function (hours) {
                 return /^\d{4}-\d{2}-\d{2}$/.test(hours.date)
                     && hours.date >= today
+                    && hours.date <= lastDay
+                    && !WEEKDAY_NAME.test(String(hours.name || '').trim())
                     && String(hours.name || '').trim()
                     && String(hours.label || '').trim();
             })
@@ -178,13 +191,13 @@
             mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday',
             thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday'
         };
-        upcomingSpecialHours(specialHours, timeZone, now).forEach(function (special) {
-            appendHoursRow(container, hoursCopy(special.name), hoursCopy(special.label), 'footer-hours-row footer-hours-row--special');
-            rendered = true;
-        });
         dayOrder.forEach(function (day) {
             if (!hours[day] || !hours[day].label) return;
             appendHoursRow(container, translate('footer.day.' + day, dayLabels[day]), hoursCopy(hours[day].label));
+            rendered = true;
+        });
+        upcomingSpecialHours(specialHours, timeZone, now).forEach(function (special) {
+            appendHoursRow(container, hoursCopy(special.name), hoursCopy(special.label), 'footer-hours-row footer-hours-row--special');
             rendered = true;
         });
         if (!rendered && fallback) {
@@ -220,13 +233,13 @@
             return loc && loc.status === 'coming-soon' ? comingSoonLabelForLocation(loc) : '';
         }
         var lines = [];
-        upcomingSpecialHours(loc.specialHours, loc.timeZone, now).forEach(function (special) {
-            lines.push(special.name + ': ' + special.label);
-        });
         dayOrder.forEach(function (day) {
             if (loc.hours[day] && loc.hours[day].label) {
                 lines.push(shortDayLabels[day] + ': ' + loc.hours[day].label);
             }
+        });
+        upcomingSpecialHours(loc.specialHours, loc.timeZone, now).forEach(function (special) {
+            lines.push(special.name + ': ' + special.label);
         });
         return lines.join('\n')
             || (loc.status === 'coming-soon' ? comingSoonLabelForLocation(loc) : '');

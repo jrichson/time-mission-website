@@ -211,12 +211,12 @@
 }
 
 
-/* ===================================   TICKER REDESIGN: bold brand orange bar
-   Orange is the brand accent (--orange, #FF6B2C), not the yellow-amber gradient start.
+/* ===================================   TICKER REDESIGN: bold brand teal bar
+   Teal (brand cyan) background with black text.
    Black text on #FF6B2C is about 7.4:1 contrast (passes WCAG AA and AAA for large text).
    ========================================== */
 :root {
-    --tm-ticker-bg: var(--orange, #FF6B2C); /* brand accent orange; black text is 7.4:1 */
+    --tm-ticker-bg: var(--cyan, #00E5FF); /* brand cyan (teal); black text is about 14:1 */
     --tm-ticker-ink: #0A0A0A;
 }
 

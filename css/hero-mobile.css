@@ -100,6 +100,11 @@
         margin: 0;
     }
 
+    /* Phones: the sticky TICKETS bar is the one action; Explore Missions would be a third button. */
+    body .hero--mobile-stack .hero-cta .btn-secondary {
+        display: none !important;
+    }
+
     /* SWIPE cue: a single compact row in the gap above the sticky TICKETS bar. */
     .hero--mobile-stack .hero-scroll {
         bottom: calc(var(--tm-hero-sticky-clearance) + 0.75rem);

@@ -64,7 +64,41 @@
             }
 
             var halfWidth = getHalfWidth();
-            window.addEventListener('resize', function () { halfWidth = getHalfWidth(); });
+
+            // The loop needs one full set beyond the viewport, or wide screens run out of
+            // cards and show a blank strip. Add extra hidden copies of the set as needed.
+            function ensureLoopCoverage() {
+                if (halfWidth <= 0) return;
+                var needed = halfWidth + window.innerWidth;
+                var guard = 0;
+                while (scrollEl.scrollWidth < needed && guard < 6) {
+                    originalCards.forEach(function (card) {
+                        var copy = card.cloneNode(true);
+                        copy.setAttribute('aria-hidden', 'true');
+                        copy.setAttribute('data-loop-copy', '');
+                        copy.querySelectorAll('a, button, [tabindex]').forEach(function (el) {
+                            el.setAttribute('tabindex', '-1');
+                        });
+                        copy.querySelectorAll('img').forEach(function (img) {
+                            img.setAttribute('loading', 'lazy');
+                            img.removeAttribute('fetchpriority');
+                        });
+                        scrollEl.appendChild(copy);
+                    });
+                    guard += 1;
+                }
+            }
+
+            ensureLoopCoverage();
+            window.addEventListener('resize', function () {
+                halfWidth = getHalfWidth();
+                ensureLoopCoverage();
+            });
+            // Card widths can change once fonts and images settle; re-measure then.
+            window.addEventListener('load', function () {
+                halfWidth = getHalfWidth();
+                ensureLoopCoverage();
+            });
 
             function wrapPos(pos) {
                 if (halfWidth <= 0) return pos;

@@ -151,7 +151,8 @@ export function locationHoursRows(
         const label = loc.hours?.[key]?.label;
         return label ? [{ day, label }] : [];
     });
-    return [...specialRows, ...recurringRows];
+    // Regular week first, then holiday hours coming up in the next few weeks.
+    return [...recurringRows, ...specialRows];
 }
 
 function locationOverlayAddressText(loc: Pick<LocationRecord, 'address'>): string {

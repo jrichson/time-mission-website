@@ -132,9 +132,10 @@ a.btn-secondary.welcome-learn-desktop {
     display: inline-flex !important;
 }
 
-/* Keep phone wordmarks static instead of repainting a masked gradient every frame. */
+/* Phone wordmarks animate like desktop, a little slower to keep repaints light.
+   Reduced-motion users still get a static wordmark (see page-index-hero.css). */
 @media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
     body .hero .hero-title .line-2 {
-        animation: none !important;
+        animation-duration: 7s;
     }
 }

@@ -1,6 +1,6 @@
 import type { LocationRecord } from '../../data/locations';
 import org from '../../data/site/seo-organization.json';
-import { upcomingLocationSpecialHours } from '../location-hours';
+import { allUpcomingLocationSpecialHours } from '../location-hours';
 import { activeSiteProfile } from '../site-profile';
 import { venuePrices } from '../venue-prices';
 
@@ -142,7 +142,7 @@ export function localBusinessNode(loc: LocationRecord, canonicalPath: string, no
             closes: schemaClockTime(h.close!),
         }));
     }
-    const specialHourEntries = upcomingLocationSpecialHours(loc, now).filter(
+    const specialHourEntries = allUpcomingLocationSpecialHours(loc, now).filter(
         (hours) => typeof hours.open === 'string' && typeof hours.close === 'string',
     );
     if (specialHourEntries.length > 0) {

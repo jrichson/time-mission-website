@@ -30,7 +30,7 @@ test('booking press feedback is brief and respects reduced motion', async ({ pag
   const button = page.locator('.mobile-book-bar .mobile-book-btn');
   await expect(button).toBeVisible();
   expect(await button.evaluate(element => getComputedStyle(element).animationName)).toBe('none');
-  expect(await page.locator('.hero-title .line-2').evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+  expect(await page.locator('.hero-title .line-2').evaluate(element => getComputedStyle(element).animationName)).toBe('gradient-shift');
   const box = await button.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
