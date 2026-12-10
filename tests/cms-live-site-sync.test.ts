@@ -30,6 +30,7 @@ import { EDISON_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20260918_edison_
 import { EDISON_BOOKING_SNAPSHOT } from '../cms/migration-data/20260918_edison_booking_snapshot';
 import { NASHVILLE_WAIVER_SNAPSHOT } from '../cms/migration-data/20261212_nashville_waiver_snapshot';
 import { DALLAS_BOOKING_DOMAIN_SNAPSHOT } from '../cms/migration-data/20261213_dallas_booking_domain_snapshot';
+import { NASHVILLE_BOOKING_SNAPSHOT } from '../cms/migration-data/20261215_nashville_booking_snapshot';
 import { NASHVILLE_EDUCATORS_DEADLINE_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_deadline_snapshot';
 import { DALLAS_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_dallas_educators_opening_snapshot';
 import { NASHVILLE_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_opening_snapshot';
@@ -221,7 +222,12 @@ describe('live-site-to-CMS sync snapshot', () => {
             if (location.slug === NASHVILLE_WAIVER_SNAPSHOT.slug) {
                 return {
                     ...groupFormLocation,
-                    externalLinks: { ...groupFormLocation.externalLinks, waiverUrl: NASHVILLE_WAIVER_SNAPSHOT.waiverUrl },
+                    externalLinks: {
+                        ...groupFormLocation.externalLinks,
+                        waiverUrl: NASHVILLE_WAIVER_SNAPSHOT.waiverUrl,
+                        bookingUrl: NASHVILLE_BOOKING_SNAPSHOT.bookingUrl,
+                        rollerCheckoutUrl: NASHVILLE_BOOKING_SNAPSHOT.rollerCheckoutUrl,
+                    },
                 };
             }
             if (location.slug === EDISON_BOOKING_SNAPSHOT.slug) {
@@ -267,6 +273,7 @@ describe('live-site-to-CMS sync snapshot', () => {
             robots:
                 routePath === '/404' || routePath === '/contact-thank-you'
                     || STAFF_SIGNUP_PAGES_SNAPSHOT.some((page) => page.path === routePath)
+                    || routePath === NASHVILLE_BOOKING_SNAPSHOT.signupPage.path
                     ? 'noindex,follow'
                     : 'index,follow',
             ogImage: seo.ogImage,
@@ -327,6 +334,10 @@ describe('live-site-to-CMS sync snapshot', () => {
                     metaTitle: pressSeo.metaTitle,
                     metaDescription: pressSeo.metaDescription,
                 };
+            }
+            if (page?.path === NASHVILLE_BOOKING_SNAPSHOT.signupPage.path) {
+                const { title, metaTitle, metaDescription, robots } = NASHVILLE_BOOKING_SNAPSHOT.signupPage;
+                return { ...page, title, metaTitle, metaDescription, robots };
             }
             if (page?.path === EINDHOVEN_NOW_OPEN_SNAPSHOT.page.path) {
                 return { ...page, ...EINDHOVEN_NOW_OPEN_SNAPSHOT.page };

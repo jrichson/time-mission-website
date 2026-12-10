@@ -21,6 +21,7 @@ import { Media } from './collections/Media.js';
 import { SitePages } from './collections/SitePages.js';
 import { UserInvites } from './collections/UserInvites.js';
 import { Users } from './collections/Users.js';
+import { yextHoursSyncEndpoint } from './lib/yext-sync';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -181,6 +182,7 @@ export default buildConfig({
   cors: allowedOrigins,
   csrf: allowedOrigins,
   defaultDepth: 0,
+  endpoints: [yextHoursSyncEndpoint],
   ...(emailAdapter ? { email: emailAdapter } : {}),
   editor: lexicalEditor(),
   graphQL: {

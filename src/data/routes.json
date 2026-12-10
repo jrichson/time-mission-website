@@ -711,7 +711,7 @@
         "/nashville/signup.html"
       ],
       "outputFile": "nashville/signup.html",
-      "sitemap": true,
+      "sitemap": false,
       "status": 301
     },
     {

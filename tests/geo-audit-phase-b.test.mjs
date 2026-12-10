@@ -118,7 +118,7 @@ describe('venue FAQ block', () => {
         expect(questions('houston')).toEqual(['How long is a session?', 'What ages can play?', 'Can I book now?']);
         expect(questions('orland-park')).toEqual(['How long is a session?', 'What ages can play?', 'Can I book now?', terms]);
         expect(questions('boston')).toEqual(['How long is a session?', 'What ages can play?', 'When can I book?']);
-        expect(locationPageFaqItems(bySlug('nashville'))[2].a).toContain('Use Ticket Sign-Up');
+        expect(locationPageFaqItems(bySlug('nashville'))[2].a).toContain('Online booking is available');
     });
 
     it('marks up exactly the questions the page shows and ties them to the venue', () => {

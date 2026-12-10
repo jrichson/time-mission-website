@@ -117,14 +117,15 @@ test('Dallas ?book=1 opens the book.dallas checkout on the page', async ({ page 
   );
 });
 
-test('Nashville header books on Roller while the page keeps the free-ticket sign-up', async ({ page }) => {
+test('Nashville books on Roller and no longer links to the free-ticket sign-up', async ({ page }) => {
   await page.goto('/nashville');
   await page.evaluate(async () => { await window.TM.ready; });
 
   const cta = page.locator('.nav .btn-tickets').first();
   await expect(cta).toHaveAttribute('data-tm-roller-checkout', /book\.nashville\.timemission\.com\/timemissionnashville\//);
   await expect(cta).toContainText('Book Now');
-  await expect(page.locator('main a[href*="/nashville/signup"]').first()).toBeVisible();
+  await expect(page.locator('a[href*="/nashville/signup"]')).toHaveCount(0);
+  await expect(page.locator('main [data-tm-booking-trigger][data-tm-location="nashville"]').first()).toBeVisible();
 });
 
 test('Scottsdale is coming soon and location lists mark upcoming venues', async ({ page }) => {
@@ -438,6 +439,23 @@ test('location pages render footer contact details with accordion hours', async 
   }
 });
 
+// Holiday dates come from the CMS, and for some venues from Yext, so their
+// number changes. Check that the dated rows come first, Labor Day leads at
+// this fixed clock, and the seven weekdays follow.
+async function expectFooterHoursRows(hours) {
+  const rows = hours.locator('.footer-hours-row');
+  const special = hours.locator('.footer-hours-row--special');
+  const specialCount = await special.count();
+  expect(specialCount).toBeGreaterThanOrEqual(1);
+  await expect(rows).toHaveCount(specialCount + 7);
+  await expect(special.first()).toContainText('Labor Day');
+  await expect(special.first()).toContainText('10am - 10pm');
+  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  for (const [index, day] of weekdays.entries()) {
+    await expect(rows.nth(specialCount + index)).toContainText(day);
+  }
+}
+
 test('Houston location page renders launch footer contact hours from location data', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-08-21T12:00:00.000Z'));
   await page.goto('/houston');
@@ -452,10 +470,7 @@ test('Houston location page renders launch footer contact hours from location da
   await expect(hours).not.toHaveAttribute('open', '');
   await hours.locator('.footer-loc-hours-summary').click();
   await expect(hours).toHaveAttribute('open', '');
-  await expect(hours.locator('.footer-hours-row')).toHaveCount(8);
-  await expect(hours.locator('.footer-hours-row').first()).toContainText('Labor Day');
-  await expect(hours.locator('.footer-hours-row').first()).toContainText('10am - 10pm');
-  await expect(hours.locator('.footer-hours-row').nth(1)).toContainText('Monday');
+  await expectFooterHoursRows(hours);
 });
 
 test('selected location updates shared footer contact panel', async ({ page }) => {
@@ -478,10 +493,7 @@ test('selected location updates shared footer contact panel', async ({ page }) =
   const hours = footer.locator('.footer-loc-hours-details');
   await expect(hours).not.toHaveAttribute('open', '');
   await hours.locator('.footer-loc-hours-summary').click();
-  await expect(hours.locator('.footer-hours-row')).toHaveCount(8);
-  await expect(hours.locator('.footer-hours-row').first()).toContainText('Labor Day');
-  await expect(hours.locator('.footer-hours-row').first()).toContainText('10am - 10pm');
-  await expect(hours.locator('.footer-hours-row').nth(1)).toContainText('Monday');
+  await expectFooterHoursRows(hours);
 
   await page.evaluate(() => window.TM.select('mount-prospect'));
   await expect(footer.locator('.footer-locations-title')).toHaveText('Mount Prospect');

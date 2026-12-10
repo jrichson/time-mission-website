@@ -8,6 +8,7 @@
     { "match": "exact", "path": "/mount-prospect/signup", "robots": "noindex,follow" },
     { "match": "exact", "path": "/orland-park/signup", "robots": "noindex,follow" },
     { "match": "exact", "path": "/dallas/signup", "robots": "noindex,follow" },
+    { "match": "exact", "path": "/nashville/signup", "robots": "noindex,follow" },
     { "match": "default", "robots": "index,follow" }
   ]
 }
