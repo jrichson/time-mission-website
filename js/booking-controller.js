@@ -674,8 +674,10 @@
         if (locSelect) {
             locSelect.addEventListener('change', function () {
                 selectSiteLocation(locSelect.value, 'ticket_panel_dropdown');
-                if (redirectExternalTicketSelection()) return;
+                // Always make the button a working link first: phone browsers block the new tab
+                // below when it is opened from a menu change, and the visitor then taps the button.
                 syncCtaHref();
+                redirectExternalTicketSelection();
             });
         }
 

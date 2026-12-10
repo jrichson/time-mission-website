@@ -54,7 +54,7 @@ export const publicRuntimeScripts: RuntimeScript[] = [
     { id: 'tickerSchedule', src: '/js/ticker-schedule.js', version: 2 },
     { id: 'locations', src: '/js/locations.js', version: 32 },
     { id: 'nav', src: '/js/nav.js', version: 39 },
-    { id: 'bookingController', src: '/js/booking-controller.js', version: 26 },
+    { id: 'bookingController', src: '/js/booking-controller.js', version: 27 },
     { id: 'ticketPanel', src: '/js/ticket-panel.js', version: 13 },
     { id: 'a11y', src: '/js/a11y.js', version: 4 },
 ];
