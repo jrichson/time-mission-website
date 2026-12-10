@@ -852,7 +852,44 @@
     const utilityChoose = document.getElementById('utilityChoose');
     const utilityChange = document.getElementById('utilityChange');
 
+    // Mobile menu location bar: venue name + today's hours, tap to change (like the utility bar).
+    const mobileMenuLocation = document.getElementById('mobileMenuLocation');
+    function renderMobileMenuLocation(loc) {
+        if (!mobileMenuLocation) return;
+        const nameEl = document.getElementById('mobileMenuLocationName');
+        const hoursEl = document.getElementById('mobileMenuLocationHours');
+        const hasLoc = !!(loc && (loc.shortName || loc.name));
+        if (nameEl) {
+            if (hasLoc) {
+                nameEl.removeAttribute('data-i18n');
+                nameEl.textContent = loc.shortName || loc.name;
+            } else {
+                nameEl.setAttribute('data-i18n', 'utility.chooseLocation');
+                nameEl.textContent = translate('utility.chooseLocation', 'Choose your location');
+            }
+        }
+        if (!hoursEl) return;
+        let text = '';
+        if (hasLoc) {
+            const today = window.TM && typeof window.TM.getTodayHours === 'function' ? window.TM.getTodayHours() : null;
+            if (loc.status === 'coming-soon') text = translate('location.comingSoon', 'Coming Soon');
+            else if (loc.status === 'temporarily-closed') text = window.TMLocationViews
+                ? window.TMLocationViews.temporaryClosureLabelForLocation(loc)
+                : (loc.temporaryClosure && loc.temporaryClosure.label) || 'Temporarily Closed';
+            else if (today && today.label) text = translateHoursText(today.label);
+        }
+        hoursEl.textContent = text;
+        hoursEl.hidden = !text;
+    }
+    if (mobileMenuLocation) {
+        mobileMenuLocation.addEventListener('click', function () {
+            if (menuBtn && mobileMenu && mobileMenu.classList.contains('open')) menuBtn.click();
+            document.dispatchEvent(new CustomEvent('tm:location-picker:open', { detail: { trigger: menuBtn || mobileMenuLocation } }));
+        });
+    }
+
     function renderUtilityLocation(loc) {
+        renderMobileMenuLocation(loc);
         if (!utilityName) return;
         const hasLoc = !!(loc && (loc.shortName || loc.name));
         utilityName.hidden = !hasLoc;

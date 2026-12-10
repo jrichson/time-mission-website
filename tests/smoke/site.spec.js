@@ -168,7 +168,7 @@ test('explicit US language URLs override the saved preference', async ({ page })
   await expect.poll(() => page.evaluate(() => localStorage.getItem('tm_language'))).toBe('en');
 });
 
-test('selected US language persists across location and FAQ navigation', async ({ page }) => {
+test('selected US language persists across location and FAQ navigation', async ({ page, isMobile }) => {
   await page.goto('/philadelphia');
   await waitForLanguageRuntime(page, true);
 
@@ -183,9 +183,18 @@ test('selected US language persists across location and FAQ navigation', async (
   await expect.poll(() => page.evaluate(() => localStorage.getItem('tm_language'))).toBe('es');
 
   await page.locator('#utilityLocationName').click();
+  // The picker drills country > state > venue: open Virginia, then pick Manassas.
+  const virginia = page.locator('#locationDropdown [data-location-area-target="us-va"]');
+  if (await virginia.isVisible()) await virginia.click();
+  else {
+    const back = page.locator('#locationDropdown .location-area-back:visible').first();
+    if (await back.count()) { await back.click(); await virginia.click(); }
+  }
   const manassas = page.locator('#locationDropdown a[data-tm-location-slug="manassas"]');
   await expect(manassas).toHaveAttribute('href', '/es/manassas');
   await manassas.click();
+  // Phones open the venue card first; its VISIT PAGE button goes to the city page.
+  if (isMobile) await page.locator('#locationDropdown a.location-info-view:visible').first().click();
   await expect(page).toHaveURL(/\/es\/manassas\/?$/);
   await waitForLanguageRuntime(page);
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');

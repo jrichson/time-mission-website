@@ -91,8 +91,8 @@ test.describe('booking labels before hydration', () => {
   test.use({ javaScriptEnabled: false });
 
   for (const [path, label, href] of [
-    ['/dallas', 'Book Now', 'https://ecom.roller.app/TimeMissiondallas/onlinecheckout/en-US/products'],
-    ['/nashville', 'Contact Us', '/contact#location=nashville&type=updates'],
+    ['/dallas', 'Book Now', 'https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products'],
+    ['/nashville', 'Book Now', 'https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home'],
   ]) {
     test(`preserves ${label} on every shell CTA at ${path}`, async ({ page }) => {
       await page.goto(path);

@@ -407,7 +407,9 @@
       "home.hero.subItem3": "Teams of 2-5",
       "ticker.location.nashville.lead": "GRAND OPENING SPECIAL!",
       "ticker.location.nashville.body": "50% off when you book before Dec 16.",
-      "ticker.bookNow": "Book Now"
+      "ticker.bookNow": "Book Now",
+      "nav.groupsParties": "Groups & Parties",
+      "nav.allMissions": "All 25+ Missions"
     },
     "es": {
       "language.label": "Idioma",
@@ -784,7 +786,9 @@
       "home.hero.subItem3": "Equipos de 2 a 5",
       "ticker.location.nashville.lead": "¡ESPECIAL DE GRAN APERTURA!",
       "ticker.location.nashville.body": "50% de descuento si reservas antes del 16 de dic.",
-      "ticker.bookNow": "Reservar"
+      "ticker.bookNow": "Reservar",
+      "nav.groupsParties": "Grupos y fiestas",
+      "nav.allMissions": "Las 25+ misiones"
     },
     "nl": {
       "language.label": "Taal",
@@ -1161,7 +1165,9 @@
       "home.hero.subItem3": "Teams van 2-5",
       "ticker.location.nashville.lead": "GRAND OPENING SPECIAL!",
       "ticker.location.nashville.body": "50% korting als je boekt vóór 16 dec.",
-      "ticker.bookNow": "Boek nu"
+      "ticker.bookNow": "Boek nu",
+      "nav.groupsParties": "Groepen & feesten",
+      "nav.allMissions": "Alle 25+ missies"
     },
     "fr": {
       "language.label": "Langue",
@@ -1538,7 +1544,9 @@
       "home.hero.subItem3": "Équipes de 2 à 5",
       "ticker.location.nashville.lead": "OFFRE SPÉCIALE D’OUVERTURE !",
       "ticker.location.nashville.body": "50 % de réduction si vous réservez avant le 16 déc.",
-      "ticker.bookNow": "Réserver"
+      "ticker.bookNow": "Réserver",
+      "nav.groupsParties": "Groupes & fêtes",
+      "nav.allMissions": "Les 25+ missions"
     }
   }
 }

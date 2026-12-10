@@ -31,8 +31,11 @@ const bookingCtaAttrs = {
     } : {}),
 };
 
-// Top level mirrors the desktop nav; everything else lives inside the expandable sections.
-const mobileTopLevel = ['/about', '/missions', '/groups', '/faq'];
+// Big centered section titles, like the reference: tap one to open a 2-column grid of photo cards.
+const mobileTopLevel = ['/missions', '/groups', '/about', '/faq'];
+const mobileTitleOverride: Record<string, { label: string; i18n: string }> = {
+    '/groups': { label: 'Groups & Parties', i18n: 'nav.groupsParties' },
+};
 
 const navTranslationKeys: Record<string, string> = {
     '/': 'nav.home',
@@ -44,13 +47,28 @@ const navTranslationKeys: Record<string, string> = {
     '/locations': 'nav.locations',
     '/contact': 'nav.contact',
 };
+const orderedTopLevel = mobileTopLevel
+    .map((href) => nav.primary.find((item) => item.href === href))
+    .filter((item): item is { label: string; href: string } => Boolean(item));
 ---
 
 <!-- Full-Screen Mobile Menu -->
-<div class="mobile-menu" id="mobileMenu" inert>
+<div class="mobile-menu mobile-menu--v2" id="mobileMenu" inert>
+    <div class="mobile-menu-cta">
+        <a href={bookingCtaRollerCheckout?.url || bookingCtaHref} class="btn-tickets" {...bookingCtaAttrs}>{bookingCtaLabel}</a>
+    </div>
+    <button type="button" class="mobile-menu-location" id="mobileMenuLocation" aria-haspopup="dialog">
+        <svg class="mobile-menu-location-pin" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"></path></svg>
+        <span class="mobile-menu-location-name" id="mobileMenuLocationName" data-i18n="utility.chooseLocation">Choose your location</span>
+        <span class="mobile-menu-location-hours" id="mobileMenuLocationHours" hidden></span>
+        <svg class="mobile-menu-location-chevron" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6,9 12,15 18,9"></polyline></svg>
+    </button>
     <ul class="mobile-menu-links">
-        {nav.primary.filter((item) => mobileTopLevel.includes(item.href)).map((item) => {
+        {orderedTopLevel.map((item) => {
             const mega = megaMenus[item.href];
+            const title = mobileTitleOverride[item.href];
+            const label = title?.label || item.label;
+            const i18n = title?.i18n || navTranslationKeys[item.href];
             if (!mega) {
                 return (
                     <li>
@@ -62,27 +80,23 @@ const navTranslationKeys: Record<string, string> = {
                 <li class="mobile-menu-group">
                     <details name="mobile-menu-section">
                         <summary>
-                            <span data-i18n={navTranslationKeys[item.href]}>{item.label}</span>
-                            <svg class="mobile-menu-chevron" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"></polyline></svg>
+                            <span data-i18n={i18n}>{label}</span>
+                            <svg class="mobile-menu-chevron" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6,9 12,15 18,9"></polyline></svg>
                         </summary>
                         <div class="mobile-mega">
                             <div class="mobile-mega-cards" data-mega-random={mega.viewAll ? '3' : undefined}>
                                 {mega.cards.map((card, index) => (
                                     <a class="mobile-mega-card" href={card.href} hidden={mega.viewAll && index >= 3 ? true : undefined}>
                                         <img src={card.img} alt="" width="480" height="320" loading="lazy" decoding="async" />
-                                        <span class="mobile-mega-card-copy">
-                                            <span class="mobile-mega-card-title" data-i18n={card.i18n}>{card.title}</span>
-                                            <span class="mobile-mega-card-text">{card.text}</span>
-                                        </span>
+                                        <span class="mobile-mega-card-title" data-i18n={card.i18n}>{card.title}</span>
+                                        <span class="mobile-mega-card-go" aria-hidden="true"></span>
                                     </a>
                                 ))}
                                 {mega.viewAll && (
                                     <a class="mobile-mega-card mobile-mega-card--all" href={mega.viewAll.href}>
-                                        <span class="mobile-mega-all-thumb" aria-hidden="true">25+</span>
-                                        <span class="mobile-mega-card-copy">
-                                            <span class="mobile-mega-card-title">{mega.viewAll.title} →</span>
-                                            <span class="mobile-mega-card-text">{mega.viewAll.text}</span>
-                                        </span>
+                                        <img src={mega.viewAll.img} alt="" width="480" height="320" loading="lazy" decoding="async" />
+                                        <span class="mobile-mega-card-title" data-i18n="nav.allMissions">All 25+ Missions</span>
+                                        <span class="mobile-mega-card-go" aria-hidden="true"></span>
                                     </a>
                                 )}
                             </div>
@@ -97,6 +111,11 @@ const navTranslationKeys: Record<string, string> = {
             );
         })}
     </ul>
+    <ul class="mobile-menu-quick">
+        <li><a href="/gift-cards" data-i18n="nav.giftCards">Gift Cards</a></li>
+        <li><a href="/locations" data-i18n="nav.locations">Locations</a></li>
+        <li><a href="/contact" data-i18n="nav.contact">Contact</a></li>
+    </ul>
     <div class="mobile-menu-socials">
         <a href="https://www.instagram.com/timemission/" target="_blank" rel="noopener" aria-label="Instagram">
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
@@ -107,8 +126,5 @@ const navTranslationKeys: Record<string, string> = {
         <a href="https://www.facebook.com/TimeMissionHQ/" target="_blank" rel="noopener" aria-label="Facebook">
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
         </a>
-    </div>
-    <div class="mobile-menu-cta">
-        <a href={bookingCtaRollerCheckout?.url || bookingCtaHref} class="btn-tickets" {...bookingCtaAttrs}>{bookingCtaLabel}</a>
     </div>
 </div>
