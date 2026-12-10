@@ -142,22 +142,18 @@ test('Dutch review copy survives reload and Eindhoven content fixes remain visib
   await expect(page.locator('.faq-question').filter({ hasText: /militair|military/i })).toHaveCount(0);
 });
 
-test('short laptop viewports keep scroll cues below the hero buttons', async ({ page }) => {
+test('short laptop viewports keep the hero buttons inside the hero', async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 600 }, { width: 1366, height: 650 }]) {
     await page.setViewportSize(viewport);
     for (const route of ['/nl', '/nl/eindhoven', '/nl/antwerp']) {
       await page.goto(route);
       await waitForLanguageRuntime(page, true);
-      const cue = page.locator('.hero > .hero-scroll');
-      await expect(cue).toBeVisible();
-      await expect.poll(async () => {
-        const buttons = await page.locator('.hero-cta').boundingBox();
-        const indicator = await cue.boundingBox();
-        return indicator.y - (buttons.y + buttons.height);
-      }, { message: `${route} at ${viewport.width}x${viewport.height}` }).toBeGreaterThanOrEqual(24);
+      // The redesign shows no scroll cue; the hero buttons must still sit inside the hero.
+      await expect(page.locator('.hero .hero-scroll')).toBeHidden();
       const hero = await page.locator('.hero').boundingBox();
-      const indicator = await cue.boundingBox();
-      expect(indicator.y + indicator.height).toBeLessThanOrEqual(hero.y + hero.height);
+      const buttons = await page.locator('.hero-cta').boundingBox();
+      expect(buttons.y + buttons.height, `${route} at ${viewport.width}x${viewport.height}`)
+        .toBeLessThanOrEqual(hero.y + hero.height);
     }
   }
 });
@@ -486,7 +482,17 @@ test('selected EU language persists across location and FAQ navigation', async (
     await page.locator('#utilityLocationName').click();
     const brussels = page.locator('#locationDropdown a[data-tm-location-slug="brussels"]');
     await expect(brussels).toHaveAttribute('href', `/${locale}/brussels/faq`);
+    // The picker opens on the list of countries and states: open Brussels' area first.
+    if (!(await brussels.isVisible())) {
+      const area = await brussels.evaluate((el) => el.closest('[data-location-area]')?.getAttribute('data-location-area'));
+      await page.locator(`#locationDropdown [data-location-area-target="${area}"]`).click();
+    }
     await brussels.click();
+    if (isMobile) {
+      // Phones: the first tap opens the venue's details under its row, the second selects it.
+      await expect(brussels).toHaveClass(/is-expanded/);
+      await brussels.click();
+    }
 
     await expect(page).toHaveURL(new RegExp(`/${locale}/brussels/faq/?$`));
     await waitForLanguageRuntime(page, true);
@@ -693,8 +699,13 @@ test('EU navigation lists Europe before the United States', async ({ page }) => 
   await expect(europeGroup.locator('a[data-tm-location-slug="eindhoven"] .coming-soon-tag'))
     .toHaveText('NOW OPEN');
   await expect(europeGroup.locator('a[data-tm-location-slug="eindhoven"]')).toHaveClass(/location-open-now/);
-  await expect(usGroup.locator('.coming-soon-tag')).toHaveCount(4);
-  for (const slug of ['dallas', 'nashville', 'boston', 'scottsdale']) {
+  // Dallas is open now, so it carries no tag, the same as on the US site.
+  const dallas = usGroup.locator('a[data-tm-location-slug="dallas"]');
+  await expect(dallas.locator('.coming-soon-tag')).toHaveCount(0);
+  await expect(dallas).toHaveClass(/location-open-now/);
+  await expect(dallas).toHaveAttribute('href', 'https://www.timemission.com/dallas');
+  await expect(usGroup.locator('.coming-soon-tag')).toHaveCount(3);
+  for (const slug of ['nashville', 'boston', 'scottsdale']) {
     const location = usGroup.locator(`a[data-tm-location-slug="${slug}"]`);
     await expect(location.locator('.coming-soon-tag')).toHaveText('Coming Soon');
     await expect(location).toHaveAttribute('href', `https://www.timemission.com/${slug}`);
