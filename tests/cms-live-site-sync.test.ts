@@ -30,6 +30,7 @@ import { EDISON_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20260918_edison_
 import { EDISON_BOOKING_SNAPSHOT } from '../cms/migration-data/20260918_edison_booking_snapshot';
 import { NASHVILLE_WAIVER_SNAPSHOT } from '../cms/migration-data/20261212_nashville_waiver_snapshot';
 import { DALLAS_BOOKING_DOMAIN_SNAPSHOT } from '../cms/migration-data/20261213_dallas_booking_domain_snapshot';
+import { DALLAS_GIFT_CARDS_SNAPSHOT } from '../cms/migration-data/20261218_dallas_gift_cards_snapshot';
 import { NASHVILLE_BOOKING_SNAPSHOT } from '../cms/migration-data/20261215_nashville_booking_snapshot';
 import { NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT, NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT } from '../cms/migration-data/20261216_nashville_grand_opening_snapshot';
 import { NASHVILLE_TICKER_SPECIAL_SNAPSHOT } from '../cms/migration-data/20261217_nashville_ticker_special_snapshot';
@@ -209,6 +210,7 @@ describe('live-site-to-CMS sync snapshot', () => {
                         ...groupFormLocation.externalLinks,
                         bookingUrl: DALLAS_BOOKING_DOMAIN_SNAPSHOT.bookingUrl,
                         rollerCheckoutUrl: DALLAS_BOOKING_DOMAIN_SNAPSHOT.rollerCheckoutUrl,
+                        giftCardUrl: DALLAS_GIFT_CARDS_SNAPSHOT.giftCardUrl,
                     },
                 };
             }
