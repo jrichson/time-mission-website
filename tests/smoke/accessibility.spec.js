@@ -72,10 +72,14 @@ test('mobile menu location bar opens the picker and returns focus to the menu bu
   await expect(page.locator('main')).not.toHaveAttribute('inert', '');
 });
 
-test('booking restores focus and fits at 200 percent text size', async ({ page }) => {
+test('booking restores focus and fits at 200 percent text size', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const trigger = page.locator('.hero-cta [data-tm-booking-trigger]').first();
+  // Phones hide the hero button and book from the fixed bar at the bottom of the screen.
+  const trigger = page.locator(isMobile
+    ? '.mobile-book-bar [data-tm-booking-trigger]'
+    : '.hero-cta [data-tm-booking-trigger]').first();
+  await expect(trigger).toBeVisible();
   await trigger.press('Enter');
   const close = page.locator('#ticketClose');
   const panel = page.locator('#ticketPanel');

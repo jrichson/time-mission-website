@@ -59,6 +59,9 @@
     font-size: 1.5rem;
     letter-spacing: var(--display-tracking, 0.02em);
     margin: 0;
+    /* At 200% text size a single word is wider than the panel: let the title shrink and wrap. */
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .ticket-panel-close {
