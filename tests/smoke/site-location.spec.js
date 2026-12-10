@@ -448,19 +448,23 @@ test('location pages render footer contact details with accordion hours', async 
   await expect(hours).not.toHaveAttribute('open', '');
   await hours.locator('.footer-loc-hours-summary').click();
   await expect(hours).toHaveAttribute('open', '');
-  // Upcoming holiday rows (if any) sit above the seven weekday rows.
+  // The seven weekday rows come first; upcoming special-date rows (if any) follow them.
   const rows = hours.locator('.footer-hours-row');
   const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const count = await rows.count();
   expect(count).toBeGreaterThanOrEqual(7);
   for (const [index, day] of weekdays.entries()) {
-    await expect(rows.nth(count - 7 + index)).toContainText(day);
+    await expect(rows.nth(index)).toContainText(day);
+    await expect(rows.nth(index)).not.toHaveClass(/footer-hours-row--special/);
+  }
+  for (let index = 7; index < count; index += 1) {
+    await expect(rows.nth(index)).toHaveClass(/footer-hours-row--special/);
   }
 });
 
 // Holiday dates come from the CMS, and for some venues from Yext, so their
-// number changes. Check that the dated rows come first, Labor Day leads at
-// this fixed clock, and the seven weekdays follow.
+// number changes. Check that the seven weekdays come first, the dated rows
+// follow, and Labor Day leads the dated rows at this fixed clock.
 async function expectFooterHoursRows(hours) {
   const rows = hours.locator('.footer-hours-row');
   const special = hours.locator('.footer-hours-row--special');
@@ -471,7 +475,12 @@ async function expectFooterHoursRows(hours) {
   await expect(special.first()).toContainText('10am - 10pm');
   const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   for (const [index, day] of weekdays.entries()) {
-    await expect(rows.nth(specialCount + index)).toContainText(day);
+    await expect(rows.nth(index)).toContainText(day);
+    await expect(rows.nth(index)).not.toHaveClass(/footer-hours-row--special/);
+  }
+  await expect(rows.nth(7)).toContainText('Labor Day');
+  for (let index = 7; index < specialCount + 7; index += 1) {
+    await expect(rows.nth(index)).toHaveClass(/footer-hours-row--special/);
   }
 }
 

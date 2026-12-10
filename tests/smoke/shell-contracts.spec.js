@@ -75,16 +75,28 @@ test('special-date hours stay separate from the recurring weekday schedule', asy
   await expect.poll(() => page.evaluate(() => window.TM?.current?.slug)).toBe('philadelphia');
   await page.evaluate(() => {
     const location = window.TM.current;
-    location.specialHours = [{ date: '2099-12-25', name: 'Holiday', label: '12pm - 9pm' }];
+    // Special hours are listed for the next 20 days only, so date them from today.
+    const daysAhead = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+    location.specialHours = [
+      { date: daysAhead(5), name: 'Holiday', label: '12pm - 9pm' },
+      // A one-off override the hours sync names by weekday; same hours as the weekly rows.
+      { date: daysAhead(3), name: 'Wed, Dec 16', label: '12pm - 9pm' },
+      { date: '2099-12-25', name: 'Far Future Holiday', label: '12pm - 9pm' },
+    ];
     location.hours = { mon: { label: '12pm - 9pm' }, tue: { label: '12pm - 9pm' } };
     window.TM.select(location.id);
   });
   await page.locator('#utilityLocationName').click();
+  // Weekly schedule first, then the dated rows in date order; nothing merges into the weekday range.
   const rows = page.locator('#locationInfo .location-hours-row');
-  await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toContainText('Holiday');
-  await expect(rows.first()).not.toContainText('Mon');
-  await expect(rows.last()).toContainText('Mon – Tue');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText('Mon – Tue');
+  await expect(rows.first()).not.toContainText('Holiday');
+  await expect(rows.nth(1)).toContainText('Wed, Dec 16');
+  await expect(rows.nth(1)).toContainText('12pm – 9pm');
+  await expect(rows.last()).toContainText('Holiday');
+  await expect(rows.last()).not.toContainText('Mon');
+  await expect(page.locator('#locationInfo')).not.toContainText('Far Future Holiday');
 });
 
 test.describe('booking labels before hydration', () => {
