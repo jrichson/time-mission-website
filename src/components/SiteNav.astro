@@ -273,13 +273,13 @@ import { faqAnchorId } from '../lib/faq-anchor';
                                     {faqMenu.questions.map((entry) => (
                                         <li>
                                             <a class="mega-faq-item" href={`/faq#${faqAnchorId(entry.section, entry.source)}`}>
-                                                <span class="mega-faq-q">{entry.q}</span>
-                                                <span class="mega-faq-preview">{entry.preview}</span>
+                                                <span class="mega-faq-q" data-i18n={entry.qI18n}>{entry.q}</span>
+                                                <span class="mega-faq-preview" data-i18n={entry.previewI18n}>{entry.preview}</span>
                                             </a>
                                         </li>
                                     ))}
                                 </ul>
-                                <a class="mega-faq-all" href={faqMenu.seeAll.href}>{faqMenu.seeAll.label} <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                                <a class="mega-faq-all" href={faqMenu.seeAll.href}><span data-i18n={faqMenu.seeAll.i18n}>{faqMenu.seeAll.label}</span> <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                             </div>
                         </li>
                     );
@@ -294,14 +294,14 @@ import { faqAnchorId } from '../lib/faq-anchor';
                                         <a class="mega-card" href={card.href} hidden={mega.viewAll && index >= 3 ? true : undefined}>
                                             <span class="mega-card-media"><img src={card.img} alt="" width="480" height="320" loading="lazy" decoding="async" /></span>
                                             <span class="mega-card-title" data-i18n={card.i18n}>{card.title}</span>
-                                            <span class="mega-card-text">{card.text}</span>
+                                            <span class="mega-card-text" data-i18n={card.textI18n}>{card.text}</span>
                                         </a>
                                     ))}
                                     {mega.viewAll && (
                                         <a class="mega-card mega-card--all" href={mega.viewAll.href}>
                                             <span class="mega-card-media mega-card-all-media"><span class="mega-card-all-count">All Missions</span><span class="mega-card-all-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-                                            <span class="mega-card-title">{mega.viewAll.title}</span>
-                                            <span class="mega-card-text">{mega.viewAll.text}</span>
+                                            <span class="mega-card-title" data-i18n={mega.viewAll.i18n}>{mega.viewAll.title}</span>
+                                            <span class="mega-card-text" data-i18n={mega.viewAll.textI18n}>{mega.viewAll.text}</span>
                                         </a>
                                     )}
                                 </div>
