@@ -213,7 +213,7 @@
             return {
                 title: translate('booking.signup.title', 'Ticket Sign-Up'),
                 intro: translate('booking.signup.intro', 'Sign up to hear first when tickets for this location go on sale.'),
-                cta: translate('location.ticketSignUp', 'Ticket Sign-Up'),
+                cta: translate('location.signUp', 'Sign Up'),
             };
         }
         if ((kind === 'tickets' || kind === 'groups') && BookingJourney.isLeadOnlyComingSoon(loc)) {
@@ -674,8 +674,10 @@
         if (locSelect) {
             locSelect.addEventListener('change', function () {
                 selectSiteLocation(locSelect.value, 'ticket_panel_dropdown');
-                if (redirectExternalTicketSelection()) return;
+                // Always make the button a working link first: phone browsers block the new tab
+                // below when it is opened from a menu change, and the visitor then taps the button.
                 syncCtaHref();
+                redirectExternalTicketSelection();
             });
         }
 

@@ -1,4 +1,6 @@
 ---
+import { faqAnchorId } from '../lib/faq-anchor';
+
 interface FaqItem {
     q: string;
     a: string;
@@ -7,8 +9,11 @@ interface Props {
     items: FaqItem[];
     heading?: string;
     startExpanded?: number;
+    /** When set, each item gets a linkable id: `${anchorPrefix}-${question slug}`. */
+    anchorPrefix?: string;
 }
-const { items, heading, startExpanded } = Astro.props;
+const { items, heading, startExpanded, anchorPrefix } = Astro.props;
+const anchorId = (q: string) => (anchorPrefix ? faqAnchorId(anchorPrefix, q) : undefined);
 const openIndex = startExpanded ?? -1;
 ---
 
@@ -16,7 +21,7 @@ const openIndex = startExpanded ?? -1;
 <div class="faq-list">
     {
         items.map((item, i) => (
-            <div class:list={['faq-item', { active: i === openIndex }]}>
+            <div class:list={['faq-item', { active: i === openIndex }]} id={anchorId(item.q)}>
                 <button class="faq-question" role="button" aria-expanded={i === openIndex ? 'true' : 'false'} type="button">
                     <span>{item.q}</span>
                     <span class="faq-icon">

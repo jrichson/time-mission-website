@@ -14,6 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const ROOT_FOR_PREVIEW_STOP = require('node:path').resolve(__dirname, '..');
 const net = require('node:net');
 
 const { chromium } = require('playwright');
@@ -141,6 +142,11 @@ async function main() {
         } else {
           process.kill(-serverChild.pid, 'SIGTERM');
         }
+      } catch (_) {}
+      // `astro preview` keeps serving in the background after its launcher is killed, and the
+      // browser tests that run next would reuse it in place of the release-style server.
+      try {
+        spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['astro', 'preview', 'stop'], { cwd: ROOT_FOR_PREVIEW_STOP, stdio: 'ignore' });
       } catch (_) {}
     }
   }

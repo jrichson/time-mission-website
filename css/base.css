@@ -18,6 +18,49 @@
     font-style: normal;
     font-display: swap;
 }
+/* Termina: display and tech type, self-hosted (licensed) */
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Demi.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Heavy.woff2') format('woff2');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Black.woff2') format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
 @font-face {
     font-family: 'Bebas Neue';
     src: url('../assets/fonts/BebasNeue-Regular.woff2') format('woff2');
@@ -151,23 +194,18 @@ html {
 
 @media (max-width: 768px) {
     body .hero .hero-video-container {
-        background-image: url('/assets/photos/experiences/magma-mayhem-hero-poster-1200.webp');
+        background-image: url('/assets/photos/experiences/light-floor-hero-poster-1200.webp');
     }
 
     body .hero .hero-video-container.is-video-fallback {
-        background-image: url('/assets/photos/experiences/magma-mayhem-hero-poster-1200.webp');
+        background-image: url('/assets/photos/experiences/light-floor-hero-poster-1200.webp');
     }
 
     body .hero .hero-eyebrow,
     body .hero .hero-title,
-    body .hero .hero-title .line-2,
     body .hero .hero-subtitle,
     body .hero .hero-cta {
         animation: none;
-    }
-
-    body .hero .hero-title .line-2 {
-        background-position: 0% 50%;
     }
 }
 
@@ -220,8 +258,11 @@ body {
 
 .section-title--display {
     font-family: var(--display);
+    font-weight: var(--display-weight, 400);
+    text-transform: var(--display-case, none);
+    line-height: var(--display-leading, normal);
     font-size: clamp(2.5rem, 5vw, 4rem);
-    letter-spacing: 0;
+    letter-spacing: var(--display-tracking, 0.02em);
 }
 
 .gtm-noscript-frame {
@@ -401,4 +442,16 @@ body {
 
 #cc-main .pm {
     width: min(43rem, calc(100vw - 1rem)) !important;
+}
+
+@media (max-width: 768px) {
+    /* Keep the hero pause control clear of the fixed bottom Book Now bar */
+    .motion-toggle:not(.motion-toggle--ticker) {
+        inset-block-end: 5.5rem;
+    }
+}
+
+/* Headlines wrap into even lines so no single word is left alone on a line */
+h1, h2, h3, .section-title, .hero-title {
+    text-wrap: balance;
 }

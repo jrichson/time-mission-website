@@ -74,6 +74,7 @@
     "deploy:pages": "node scripts/deploy-pages-profile.mjs us --build",
     "deploy:pages:us": "node scripts/deploy-pages-profile.mjs us --build",
     "deploy:pages:eu": "node scripts/deploy-pages-profile.mjs eu --build",
+    "deploy:pages:us:preview": "node scripts/deploy-pages-profile.mjs us --build --preview",
     "deploy:pages:eu:preview": "node scripts/deploy-pages-profile.mjs eu --build --preview",
     "migrate:d1:eu": "node scripts/migrate-eu-d1.mjs",
     "preview:astro": "astro preview",
@@ -96,7 +97,7 @@
   "homepage": "https://github.com/jrichson/time-mission-website#readme",
   "overrides": {
     "yaml": "2.8.3",
-    "ws": "8.20.1"
+    "ws": "8.22.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",

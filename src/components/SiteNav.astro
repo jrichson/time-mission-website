@@ -22,6 +22,9 @@ interface Props {
     bookingCtaRollerCheckout?: { url: string; locationSlug: string } | null;
     locationTicker?: string;
     locationTickerI18n?: string;
+    locationTickerHref?: string;
+    locationTickerLinkLabel?: string;
+    locationTickerLinkLabelI18n?: string;
     tickerEnabled?: boolean;
 }
 
@@ -36,6 +39,9 @@ const {
     bookingCtaRollerCheckout = null,
     locationTicker = '',
     locationTickerI18n = '',
+    locationTickerHref = '',
+    locationTickerLinkLabel = '',
+    locationTickerLinkLabelI18n = '',
     tickerEnabled = true,
 } = Astro.props;
 const bookingCtaAttrs = {
@@ -61,8 +67,17 @@ const tickerBaseMessages: TickerMessage[] = activeSiteProfile.id === 'eu'
     : [];
 const tickerCycles = 8;
 
+// "LEAD! the rest" shows the lead in bold, like a promo bar (e.g. GRAND OPENING SPECIAL! 50% off ...).
+const TICKER_LEAD_RE = /^([^!]{3,40}!)\s+(.+)$/;
+
+function tickerLeadParts(text: string): { lead: string; rest: string } | null {
+    const match = text.trim().match(TICKER_LEAD_RE);
+    return match ? { lead: match[1], rest: match[2] } : null;
+}
+
 function tickerMessageFromText(text: string, textI18n = ''): TickerMessage | null {
     const value = text.trim();
+    if (tickerLeadParts(value)) return { text: value, textI18n };
     if (value.includes('|')) {
         const [label, ...rest] = value.split('|').map((part) => part.trim()).filter(Boolean);
         if (label && rest.length) return { label, date: rest.join(' | '), separator: '|' };
@@ -73,6 +88,7 @@ function tickerMessageFromText(text: string, textI18n = ''): TickerMessage | nul
 }
 
 function tickerMessageCanBeStatic(message: TickerMessage | null): boolean {
+    if (message && 'text' in message && tickerLeadParts(message.text)) return true;
     return Boolean(message && 'text' in message && !message.href && message.text.length <= 28);
 }
 
@@ -81,7 +97,10 @@ function tickerBehavior(value: string | null | undefined): TickerBehavior {
     return 'auto';
 }
 
-const locationTickerMessage = tickerMessageFromText(locationTicker, locationTickerI18n);
+const locationTickerBase = tickerMessageFromText(locationTicker, locationTickerI18n);
+const locationTickerMessage: TickerMessage | null = locationTickerBase && 'text' in locationTickerBase && locationTickerHref
+    ? { ...locationTickerBase, href: locationTickerHref, linkLabel: locationTickerLinkLabel || null, linkLabelI18n: locationTickerLinkLabelI18n || undefined }
+    : locationTickerBase;
 const cmsAnnouncementMessage: TickerMessage | null = announcementBanner?.message
     ? {
         text: announcementBanner.message,
@@ -116,11 +135,21 @@ const fallbackTickerI18n = locationTickerI18n || (fallbackTickerMessage && 'text
 const fallbackTickerBehavior: TickerBehavior = locationTickerMessage ? 'auto' : 'animated';
 const fallbackTickerSource = locationTickerMessage ? 'location' : 'default';
 
+// Mission Rewards links go to the selected venue's Roller login (set in nav.js); with no venue they open the selector.
+const accountLinks = [
+    { label: 'Edit Account', i18n: 'utility.editAccount', href: '/locations', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>' },
+    { label: 'Manage Tickets', i18n: 'utility.manageTickets', href: '/locations', icon: '<path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M14 5v14" stroke-dasharray="2 2"/>' },
+    { label: 'Rewards', i18n: 'utility.rewards', href: '/locations', icon: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/>' },
+];
+
+
 function externalLinkAttrs(href: string | null | undefined) {
     return /^https?:\/\//i.test(String(href || '').trim())
         ? { target: '_blank', rel: 'noopener' }
         : {};
 }
+import { megaMenus, faqMenu } from '../lib/mega-menus';
+import { faqAnchorId } from '../lib/faq-anchor';
 ---
 
 <!-- Announcement Ticker -->
@@ -141,10 +170,17 @@ function externalLinkAttrs(href: string | null | undefined) {
                 <span class="ticker-item" aria-hidden={index > 0 ? 'true' : undefined}>
                     {'text' in m ? (
                         <>
-                            <span data-i18n={m.textI18n}>{m.text}</span>
+                            {tickerLeadParts(m.text) ? (
+                                <>
+                                    <strong class="ticker-lead" data-i18n={m.textI18n ? `${m.textI18n}.lead` : undefined}>{tickerLeadParts(m.text)!.lead}</strong>
+                                    <span class="ticker-body" data-i18n={m.textI18n ? `${m.textI18n}.body` : undefined}>{tickerLeadParts(m.text)!.rest}</span>
+                                </>
+                            ) : (
+                                <span data-i18n={m.textI18n}>{m.text}</span>
+                            )}
                             {m.href && (
                                 <>
-                                    <span class="ticker-separator" aria-hidden="true">-</span>
+                                    <span class="ticker-separator ticker-separator--arrow" aria-hidden="true">→</span>
                                     <a class="ticker-link" href={m.href} data-i18n={m.linkLabelI18n} tabindex={index > 0 ? -1 : undefined} {...externalLinkAttrs(m.href)}>{m.linkLabel || 'Learn more'}</a>
                                 </>
                             )}
@@ -161,6 +197,51 @@ function externalLinkAttrs(href: string | null | undefined) {
         </div>
     </div>
 )}
+
+<!-- Utility Bar: current location + hours (left), language, gift cards + account (right) -->
+<div class={`utility-bar${tickerMessages.length > 0 ? '' : ' utility-bar--no-ticker'}`} role="region" aria-label="Location and account" data-i18n-aria-label="utility.label">
+    <div class="utility-inner">
+        <div class="utility-left">
+            <svg class="utility-pin" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <a class="utility-location-name" id="utilityLocationName" href="/locations" hidden></a>
+            <button type="button" class="utility-choose" id="utilityChoose" data-utility-change-location data-i18n="utility.chooseLocation">Choose your location</button>
+            <span class="utility-hours" id="utilityHours" hidden></span>
+            <button type="button" class="utility-change" id="utilityChange" data-utility-change-location hidden><span class="utility-change-long" data-i18n="utility.changeLocation">Change location</span><span class="utility-change-short" data-i18n="utility.change">Change</span></button>
+        </div>
+        <div class="utility-right">
+            <LanguageSwitcher currentLang={currentLang} placement="desktop" />
+            <a class="utility-link" href="/gift-cards"><span class="bold-hover" data-i18n="utility.giftCards" data-label="Gift Cards">Gift Cards</span></a>
+            {/* Mission Rewards logins exist for US venues only, so the EU site leaves the menu out. */}
+            {activeSiteProfile.id !== 'eu' && (
+            <div class="utility-account">
+                <button type="button" class="utility-account-btn" id="utilityAccountBtn" aria-haspopup="true" aria-expanded="false" aria-controls="utilityAccountMenu" aria-label="Open Mission Rewards menu" data-i18n-aria-label="utility.accountMenu">
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"></path>
+                    </svg>
+                    <span class="utility-account-label bold-hover" data-i18n="utility.account" data-label="Mission Rewards">Mission Rewards</span>
+                    <svg class="utility-caret" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6,9 12,15 18,9"></polyline>
+                    </svg>
+                </button>
+                <ul class="utility-account-menu" id="utilityAccountMenu" hidden>
+                    {accountLinks.map((link) => (
+                        <li>
+                            <a href={link.href} data-tm-account-link data-tm-no-location-scope>
+                                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={link.icon}></svg>
+                                <span data-i18n={link.i18n}>{link.label}</span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+            )}
+        </div>
+    </div>
+</div>
 
 <!-- Navigation -->
 <nav class={`nav${tickerMessages.length > 0 ? '' : ' nav--no-ticker'}`} id="nav">
@@ -179,15 +260,68 @@ function externalLinkAttrs(href: string | null | undefined) {
 
     <div class="nav-center">
         <ul class="nav-links">
-            <li><a href="/about" data-i18n="nav.about">About</a></li>
-            <li><a href="/missions" data-i18n="nav.missions">Missions</a></li>
-            <li><a href="/groups" data-i18n="nav.groups">Groups</a></li>
-            <li><a href="/faq" data-i18n="nav.faq">FAQ</a></li>
+            {[
+                { href: '/about', i18n: 'nav.about', label: 'About' },
+                { href: '/missions', i18n: 'nav.missions', label: 'Missions' },
+                { href: '/groups', i18n: 'nav.groups', label: 'Groups' },
+                { href: '/faq', i18n: 'nav.faq', label: 'FAQ' },
+            ].map((item) => {
+                const mega = megaMenus[item.href];
+                if (item.href === '/faq') {
+                    return (
+                        <li class="has-mega has-mega--faq">
+                            <a href={item.href} data-i18n={item.i18n} data-label={item.label} aria-expanded="false" aria-controls="mega-faq">{item.label}</a>
+                            <div class="mega-panel mega-panel--faq" id="mega-faq">
+                                <ul class="mega-faq-list">
+                                    {faqMenu.questions.map((entry) => (
+                                        <li>
+                                            <a class="mega-faq-item" href={`/faq#${faqAnchorId(entry.section, entry.source)}`}>
+                                                <span class="mega-faq-q" data-i18n={entry.qI18n}>{entry.q}</span>
+                                                <span class="mega-faq-preview" data-i18n={entry.previewI18n}>{entry.preview}</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <a class="mega-faq-all" href={faqMenu.seeAll.href}><span data-i18n={faqMenu.seeAll.i18n}>{faqMenu.seeAll.label}</span> <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                            </div>
+                        </li>
+                    );
+                }
+                return (
+                    <li class={mega ? 'has-mega' : undefined}>
+                        <a href={item.href} data-i18n={item.i18n} data-label={item.label} aria-expanded={mega ? 'false' : undefined} aria-controls={mega ? `mega-${item.href.slice(1)}` : undefined}>{item.label}</a>
+                        {mega && (
+                            <div class="mega-panel" id={`mega-${item.href.slice(1)}`}>
+                                <div class="mega-cards" data-mega-random={mega.viewAll ? '3' : undefined}>
+                                    {mega.cards.map((card, index) => (
+                                        <a class="mega-card" href={card.href} hidden={mega.viewAll && index >= 3 ? true : undefined}>
+                                            <span class="mega-card-media"><img src={card.img} alt="" width="480" height="320" loading="lazy" decoding="async" /></span>
+                                            <span class="mega-card-title" data-i18n={card.i18n}>{card.title}</span>
+                                            <span class="mega-card-text" data-i18n={card.textI18n}>{card.text}</span>
+                                        </a>
+                                    ))}
+                                    {mega.viewAll && (
+                                        <a class="mega-card mega-card--all" href={mega.viewAll.href}>
+                                            <span class="mega-card-media mega-card-all-media"><span class="mega-card-all-count">All Missions</span><span class="mega-card-all-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+                                            <span class="mega-card-title" data-i18n={mega.viewAll.i18n}>{mega.viewAll.title}</span>
+                                            <span class="mega-card-text" data-i18n={mega.viewAll.textI18n}>{mega.viewAll.text}</span>
+                                        </a>
+                                    )}
+                                </div>
+                                <ul class="mega-links">
+                                    {mega.links.map((link) => (
+                                        <li><a href={link.href} data-i18n={link.i18n}>{link.label}</a></li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </li>
+                );
+            })}
         </ul>
     </div>
 
     <div class="nav-right">
-        <LanguageSwitcher currentLang={currentLang} placement="desktop" />
         <button type="button" class="location-btn" id="locationBtn" aria-label="Change location" data-i18n-aria-label="nav.changeLocation" aria-controls="locationDropdown" aria-haspopup="dialog">
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -201,3 +335,8 @@ function externalLinkAttrs(href: string | null | undefined) {
         <a href={bookingCtaRollerCheckout?.url || bookingCtaHref} class="btn-tickets" {...bookingCtaAttrs}>{bookingCtaLabel}</a>
     </div>
 </nav>
+
+<!-- Mobile: BOOK pinned across the bottom of the screen (the nav button hides on small screens) -->
+<div class="mobile-book-bar">
+    <a href={bookingCtaRollerCheckout?.url || bookingCtaHref} class="btn-tickets mobile-book-btn" {...bookingCtaAttrs}>{bookingCtaLabel}</a>
+</div>

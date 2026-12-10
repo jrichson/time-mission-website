@@ -101,7 +101,25 @@ async function readTaggingConsentProfile(page) {
   });
 }
 
+/**
+ * Picks a venue in the location picker. On phones the picker goes state > city, and the first
+ * tap on a city opens its details under the card, so this taps through to "View location page".
+ */
+async function chooseVenueInPicker(page, slug, { tap = false } = {}) {
+  const press = (locator) => (tap ? locator.tap() : locator.click());
+  const link = page.locator(`#locationDropdown a[data-tm-location-slug="${slug}"]`).first();
+  if (!(await link.isVisible())) {
+    const area = await link.evaluate((el) => el.closest('[data-location-area]')?.dataset.locationArea);
+    await press(page.locator(`#locationDropdown [data-location-area-target="${area}"]`));
+  }
+  await press(link);
+  if (await link.evaluate((el) => el.classList.contains('is-expanded')).catch(() => false)) {
+    await press(page.locator('#locationInfo.is-inline .location-info-view'));
+  }
+}
+
 module.exports = {
+  chooseVenueInPicker,
   REPO_ROOT,
   expectPopupUrl,
   fingerprintAnalyticsLabels,

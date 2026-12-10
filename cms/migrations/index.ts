@@ -1,3 +1,5 @@
+import * as migration_20261106_090000_leaderboard_description from './20261106_090000_leaderboard_description';
+import * as migration_20261025_090000_leaderboard_page from './20261025_090000_leaderboard_page';
 import * as migration_20261201_100000_press_coverage from './20261201_100000_press_coverage';
 import * as migration_20261202_090000_cms_deploy_log from './20261202_090000_cms_deploy_log';
 import * as migration_20261203_090000_cms_change_notices from './20261203_090000_cms_change_notices';
@@ -14,6 +16,7 @@ import * as migration_20261213_090000_dallas_booking_domain from './20261213_090
 import * as migration_20261214_090000_yext_hours_sync from './20261214_090000_yext_hours_sync';
 import * as migration_20261215_090000_nashville_booking from './20261215_090000_nashville_booking';
 import * as migration_20261216_090000_nashville_grand_opening from './20261216_090000_nashville_grand_opening';
+import * as migration_20261218_090000_dallas_gift_cards from './20261218_090000_dallas_gift_cards';
 import * as migration_20261125_090000_staff_signup_pages from './20261125_090000_staff_signup_pages';
 import * as migration_20261126_090000_holiday_hours_va_il from './20261126_090000_holiday_hours_va_il';
 import * as migration_20261201_090000_location_landmark_titles from './20261201_090000_location_landmark_titles';
@@ -27,6 +30,8 @@ import * as migration_20261113_090000_dallas_now_open from './20261113_090000_da
 import * as migration_20261110_090000_nashville_signup_page from './20261110_090000_nashville_signup_page';
 import * as migration_20261104_090000_dallas_group_form from './20261104_090000_dallas_group_form';
 import * as migration_20261104_090000_retire_dallas_signup from './20261104_090000_retire_dallas_signup';
+import * as migration_20261209_090000_seo_landing_pages from './20261209_090000_seo_landing_pages';
+import * as migration_20261210_090000_location_offer_pages from './20261210_090000_location_offer_pages';
 import * as migration_20261024_090000_location_search_titles from './20261024_090000_location_search_titles';
 import * as migration_20261102_090000_dallas_opening_ticker from './20261102_090000_dallas_opening_ticker';
 import * as migration_20261023_090000_home_link_preview from './20261023_090000_home_link_preview';
@@ -484,6 +489,16 @@ export const migrations = [
     name: '20261024_090000_location_search_titles'
   },
   {
+    up: migration_20261025_090000_leaderboard_page.up,
+    down: migration_20261025_090000_leaderboard_page.down,
+    name: '20261025_090000_leaderboard_page'
+  },
+  {
+    up: migration_20261106_090000_leaderboard_description.up,
+    down: migration_20261106_090000_leaderboard_description.down,
+    name: '20261106_090000_leaderboard_description'
+  },
+  {
     up: migration_20261102_090000_dallas_opening_ticker.up,
     down: migration_20261102_090000_dallas_opening_ticker.down,
     name: '20261102_090000_dallas_opening_ticker'
@@ -619,6 +634,16 @@ export const migrations = [
     name: '20261213_090000_dallas_booking_domain'
   },
   {
+    up: migration_20261209_090000_seo_landing_pages.up,
+    down: migration_20261209_090000_seo_landing_pages.down,
+    name: '20261209_090000_seo_landing_pages'
+  },
+  {
+    up: migration_20261210_090000_location_offer_pages.up,
+    down: migration_20261210_090000_location_offer_pages.down,
+    name: '20261210_090000_location_offer_pages'
+  },
+  {
     up: migration_20261214_090000_yext_hours_sync.up,
     down: migration_20261214_090000_yext_hours_sync.down,
     name: '20261214_090000_yext_hours_sync'
@@ -632,5 +657,10 @@ export const migrations = [
     up: migration_20261216_090000_nashville_grand_opening.up,
     down: migration_20261216_090000_nashville_grand_opening.down,
     name: '20261216_090000_nashville_grand_opening'
+  },
+  {
+    up: migration_20261218_090000_dallas_gift_cards.up,
+    down: migration_20261218_090000_dallas_gift_cards.down,
+    name: '20261218_090000_dallas_gift_cards'
   },
 ];

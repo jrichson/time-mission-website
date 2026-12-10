@@ -1,7 +1,7 @@
 /* Campaign pages — image-first mobile, split-screen desktop. */
 
 .tm-promo-page {
-    --promo-page-offset: calc(var(--tm-ticker-height) + 7rem + env(safe-area-inset-top, 0px));
+    --promo-page-offset: calc(var(--tm-ticker-height) + var(--tm-header-extra, 0px) + 7rem + env(safe-area-inset-top, 0px));
     background: var(--black);
 }
 
@@ -126,13 +126,14 @@
 }
 
 .tm-promo-landing__back {
-    display: inline-flex;
+    display: flex;
+    width: max-content;
     align-items: center;
     gap: 0.55rem;
     min-height: var(--target-min);
     margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
     color: var(--gray-light);
-    font-family: var(--tech);
+    font-family: var(--tech); font-weight: 600;
     font-size: 0.65rem;
     letter-spacing: 0.12em;
     text-decoration: none;
@@ -157,7 +158,7 @@
 .tm-promo-landing__eyebrow {
     margin: 0 0 0.85rem;
     color: var(--orange-light);
-    font-family: var(--tech);
+    font-family: var(--tech); font-weight: 600;
     font-size: 0.65rem;
     letter-spacing: 0.16em;
     line-height: 1.5;
@@ -168,9 +169,11 @@
     margin: 0;
     color: var(--white);
     font-family: var(--display);
+    text-transform: var(--display-case, none);
+    line-height: var(--display-leading, normal);
     font-size: clamp(4rem, 7vw, 7.75rem);
-    font-weight: 400;
-    letter-spacing: 0.01em;
+    font-weight: var(--display-weight, 400);
+    letter-spacing: var(--display-tracking, 0.02em);
     line-height: 0.84;
     text-transform: uppercase;
 }
@@ -233,7 +236,7 @@
 
 .tm-promo-landing__copy .tm-promo-landing__subhead {
     color: var(--white);
-    font-family: var(--tech);
+    font-family: var(--tech); font-weight: 600;
     font-size: clamp(0.85rem, 1.2vw, 1rem);
     letter-spacing: 0.06em;
     line-height: 1.5;
@@ -266,7 +269,7 @@
     color: var(--black);
     font-family: var(--tech);
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.1em;
     text-decoration: none;
     text-transform: uppercase;
@@ -433,8 +436,9 @@
     justify-self: stretch;
     border: none;
     background: var(--gradient-primary);
+    background-origin: border-box;
     color: var(--black);
-    font-family: var(--tech);
+    font-family: var(--tech); font-weight: 600;
     font-size: 0.85rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -464,7 +468,7 @@
 
 @media (max-width: 900px) {
     .tm-promo-page {
-        --promo-page-offset: calc(var(--tm-ticker-height) + 6.5rem + env(safe-area-inset-top, 0px));
+        --promo-page-offset: calc(var(--tm-ticker-height) + var(--tm-header-extra, 0px) + 6.5rem + env(safe-area-inset-top, 0px));
     }
 
     .tm-promo-landing__split {
@@ -489,8 +493,9 @@
         padding: clamp(2.5rem, 9vw, 5rem) var(--space-page-inline) clamp(4rem, 11vw, 6rem);
     }
 
+    /* Termina is far wider than Bebas Neue: keep a seven-letter word inside a phone screen. */
     .tm-promo-landing__title {
-        font-size: clamp(3.8rem, 15vw, 7rem);
+        font-size: clamp(2.4rem, 11.5vw, 5rem);
     }
 
     .tm-holiday-party-page .tm-promo-landing__media {
@@ -520,12 +525,17 @@
     }
 
     .tm-promo-landing__title {
-        font-size: clamp(3.45rem, 17vw, 5.75rem);
+        font-size: clamp(2.2rem, 11.5vw, 4rem);
     }
 
     .tm-promo-landing__title--educators,
     .tm-promo-landing__title--creators {
-        font-size: clamp(2.85rem, 13vw, 4.75rem);
+        font-size: clamp(1.9rem, 9vw, 3.4rem);
+    }
+
+    /* Long lines wrap on phones instead of running off the screen. */
+    .tm-promo-landing__title--educators span {
+        white-space: normal;
     }
 
     .tm-promo-landing__cta {

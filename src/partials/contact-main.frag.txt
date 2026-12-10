@@ -1,5 +1,6 @@
 <!-- Page Header -->
-    <header class="page-header">
+    <header class="page-header has-hero-photo">
+        <div class="page-hero-photo" aria-hidden="true"><picture><source srcset="/assets/photos/groups/bachelor-bachelorette-480.webp 480w, /assets/photos/groups/bachelor-bachelorette-800.webp 800w, /assets/photos/groups/bachelor-bachelorette-1200.webp 1200w, /assets/photos/groups/bachelor-bachelorette-1600.webp 1600w" sizes="100vw" type="image/webp"><img src="/assets/photos/groups/bachelor-bachelorette-1200.webp" alt="" width="1200" height="801" loading="eager" fetchpriority="high" decoding="async"></picture></div>
         <div class="section-badge">Get In Touch</div>
         <h1 class="section-title">CONTACT US</h1>
         <p class="page-subtitle">Have questions or need assistance? We're here to help make your Time Mission experience unforgettable.</p>

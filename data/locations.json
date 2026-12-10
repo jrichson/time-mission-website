@@ -602,16 +602,38 @@
       "localFacts": {
         "area": "Manassas, VA",
         "summary": "Time Mission Manassas is inside Manassas Mall on Sudley Road in Northern Virginia, with free parking at the mall.",
-        "areaServed": ["Manassas", "Manassas Park", "Prince William County", "Fairfax County", "Loudoun County", "Northern Virginia"],
+        "areaServed": [
+          "Manassas",
+          "Manassas Park",
+          "Prince William County",
+          "Fairfax County",
+          "Loudoun County",
+          "Northern Virginia"
+        ],
         "containedIn": "Manassas Mall",
         "rating": "Rated 5.0 stars on Google by more than 3,000 guests.",
         "ratingCheckedOn": "2026-11-13",
         "items": [
-          { "label": "Where", "text": "Inside Manassas Mall, 8300 Sudley Rd, Suite A2, Manassas, VA 20109." },
-          { "label": "Parking", "text": "Parking is free in the Manassas Mall lots." },
-          { "label": "Buses", "text": "The mall has bus parking and easy drop-off for school and tour buses." },
-          { "label": "Getting here", "text": "The mall is on Sudley Road, close to I-66, Route 28 and the Prince William Parkway." },
-          { "label": "Who comes", "text": "Guests come from across Northern Virginia: Prince William County and nearby Fairfax and Loudoun, including Manassas Park, Gainesville, Bristow, Centreville, Haymarket and Woodbridge." }
+          {
+            "label": "Where",
+            "text": "Inside Manassas Mall, 8300 Sudley Rd, Suite A2, Manassas, VA 20109."
+          },
+          {
+            "label": "Parking",
+            "text": "Parking is free in the Manassas Mall lots."
+          },
+          {
+            "label": "Buses",
+            "text": "The mall has bus parking and easy drop-off for school and tour buses."
+          },
+          {
+            "label": "Getting here",
+            "text": "The mall is on Sudley Road, close to I-66, Route 28 and the Prince William Parkway."
+          },
+          {
+            "label": "Who comes",
+            "text": "Guests come from across Northern Virginia: Prince William County and nearby Fairfax and Loudoun, including Manassas Park, Gainesville, Bristow, Centreville, Haymarket and Woodbridge."
+          }
         ]
       },
       "region": "us",
@@ -1531,7 +1553,7 @@
       "mapUrl": "https://maps.google.com/?q=5321+E.+Mockingbird+Ln+Suite+210+Dallas+TX+75206",
       "faqs": [],
       "ticker": "DALLAS NOW OPEN",
-      "giftCardUrl": "",
+      "giftCardUrl": "https://book.dallas.timemission.com/giftcards/en-us/home",
       "countryCode": "US",
       "locale": null,
       "timeZone": "America/Chicago",
@@ -1602,6 +1624,10 @@
         "zip": "02109",
         "country": "United States"
       },
+      "geo": {
+        "latitude": 42.3596,
+        "longitude": -71.0527
+      },
       "contact": {
         "phone": "",
         "email": ""
@@ -1619,7 +1645,8 @@
       "currency": null,
       "phoneE164": null,
       "hreflang": null,
-      "localBusinessSchemaEligible": false
+      "localBusinessSchemaEligible": false,
+      "signupUrl": "/boston/signup"
     },
     {
       "id": "edison",
@@ -1639,6 +1666,10 @@
         "state": "NJ",
         "zip": "08817",
         "country": "United States"
+      },
+      "geo": {
+        "latitude": 40.5203484,
+        "longitude": -74.3702525
       },
       "contact": {
         "phone": "(908) 624-8242",
@@ -1695,10 +1726,6 @@
       "currency": null,
       "phoneE164": "+19086248242",
       "hreflang": null,
-      "geo": {
-        "latitude": 40.5203484,
-        "longitude": -74.3702525
-      },
       "containedIn": "Supercharged Entertainment",
       "localBusinessSchemaEligible": true
     },
@@ -1717,6 +1744,10 @@
         "zip": "85260",
         "country": "United States"
       },
+      "geo": {
+        "latitude": 33.628,
+        "longitude": -111.907
+      },
       "contact": {
         "phone": "",
         "email": ""
@@ -1734,7 +1765,8 @@
       "currency": null,
       "phoneE164": null,
       "hreflang": null,
-      "localBusinessSchemaEligible": false
+      "localBusinessSchemaEligible": false,
+      "signupUrl": "/scottsdale/signup"
     }
   ]
 }

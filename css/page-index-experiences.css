@@ -126,8 +126,11 @@
 
 .experience-title {
     font-family: var(--display);
+    font-weight: var(--display-weight, 400);
+    text-transform: var(--display-case, none);
+    line-height: var(--display-leading, normal);
     font-size: 2rem;
-    letter-spacing: 0.02em;
+    letter-spacing: var(--display-tracking, 0.02em);
     margin-bottom: 0.5rem;
 }
 
@@ -136,6 +139,13 @@
     color: var(--gray);
     line-height: 1.5;
     margin-bottom: 1rem;
+    /* Always two lines so every card in the slider lines up. */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-height: 3em;
 }
 
 .experience-tags {
@@ -174,8 +184,9 @@
 
 .nav-arrow:hover {
     background: var(--gradient-primary);
+    background-origin: border-box;
     border-color: transparent;
-    box-shadow: 0 4px 20px rgba(239, 75, 35, 0.5);
+    box-shadow: 0 4px 20px var(--tm26-glow);
 }
 
 .nav-arrow svg {
@@ -204,5 +215,52 @@
     .experience-card {
         flex: 0 0 300px;
         height: 400px;
+    }
+}
+
+/* Homepage ticker (data-marquee="continuous"): keep every card and the glide on
+   narrow phones too; the shared small-viewport rules otherwise show one static card. */
+@media (max-width: 400px) {
+    .experiences-scroll[data-marquee="continuous"] {
+        width: max-content !important;
+        max-width: none !important;
+        overflow-x: visible !important;
+        scroll-snap-type: none;
+    }
+
+    .experiences-scroll[data-marquee="continuous"] .experience-card,
+    .experiences-scroll[data-marquee="continuous"] .experience-card[aria-hidden='true'] {
+        display: block !important;
+    }
+}
+
+/* Mission cards on phones and small tablets: perfect squares (1:1), photo cropped to fill */
+@media (max-width: 767px) {
+    .experiences-scroll[data-marquee="continuous"] .experience-card {
+        flex: 0 0 clamp(260px, 78vw, 340px) !important;
+        width: clamp(260px, 78vw, 340px) !important;
+        min-width: clamp(260px, 78vw, 340px) !important;
+        max-width: clamp(260px, 78vw, 340px) !important;
+        height: auto !important;
+        aspect-ratio: 1 / 1;
+    }
+
+    .experiences-scroll[data-marquee="continuous"] .experience-card picture,
+    .experiences-scroll[data-marquee="continuous"] .experience-card img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .experiences-scroll[data-marquee="continuous"] .experience-overlay {
+        padding: 1.25rem;
+    }
+}
+
+/* Reduced motion: no glide; the row stays swipeable by hand */
+@media (prefers-reduced-motion: reduce) {
+    .experiences-scroll[data-marquee="continuous"] {
+        transition: none !important;
     }
 }

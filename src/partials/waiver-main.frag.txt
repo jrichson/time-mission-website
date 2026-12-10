@@ -1,5 +1,6 @@
     <!-- Page Header -->
-    <section class="page-header">
+    <section class="page-header has-hero-photo">
+        <div class="page-hero-photo" aria-hidden="true"><picture><source srcset="/assets/photos/groups/birthday-kids-ball-pit-480.webp 480w, /assets/photos/groups/birthday-kids-ball-pit-800.webp 800w, /assets/photos/groups/birthday-kids-ball-pit-1200.webp 1200w" sizes="100vw" type="image/webp"><img src="/assets/photos/groups/birthday-kids-ball-pit-1200.webp" alt="" width="1200" height="960" loading="eager" fetchpriority="high" decoding="async"></picture></div>
         <div class="reveal">
             <h1 class="section-title section-title--display">WAIVER</h1>
         </div>

@@ -1,0 +1,472 @@
+/* ==========================================
+   LOCATION PICKER: country > state > venue
+   Sits on top of location-overlay-v2.css.
+   Views (data-location-view on .location-overlay-left):
+   - browse: country headings with a row per state
+   - area:   one state's venues with a back button and breadcrumb
+   - flat:   search results / nearest-first list of every venue
+   ========================================== */
+
+/* ---- View switching ---- */
+.location-overlay-left[data-location-view="browse"] .location-group,
+.location-overlay-left[data-location-view="area"] .location-browse,
+.location-overlay-left[data-location-view="flat"] .location-browse {
+    display: none !important;
+}
+
+.location-overlay-left[data-location-view="area"] .location-group:not(.has-active-area),
+.location-overlay-left[data-location-view="area"] .location-area:not(.is-active) {
+    display: none !important;
+}
+
+.location-overlay-left[data-location-view="area"] .location-group-title {
+    display: none;
+}
+
+.location-browse-all[hidden],
+.location-area[hidden] {
+    display: none !important;
+}
+
+/* Flat view: one list per country, venue rows sortable by distance with CSS order */
+.location-overlay-left[data-location-view="flat"] {
+    display: flex;
+    flex-direction: column;
+}
+
+.location-overlay-left[data-location-view="flat"] .location-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.location-overlay-left[data-location-view="flat"] .location-group-title {
+    order: -1;
+}
+
+.location-overlay-left[data-location-view="flat"] .location-area {
+    display: contents;
+}
+
+.location-overlay-left[data-location-view="flat"] .location-area-head {
+    display: none;
+}
+
+.location-overlay-left[data-location-view="flat"] .location-search-empty {
+    order: 99;
+}
+
+/* State and city rows show just the city; the state code returns in the flat list */
+.location-overlay-left:not([data-location-view="flat"]) .location-link-region {
+    display: none;
+}
+
+/* ---- Country heading (UNITED STATES / EUROPE) ---- */
+.location-browse-region + .location-browse-region {
+    margin-top: 1.75rem;
+}
+
+.location-browse-title {
+    margin: 0 0 0.85rem;
+    padding: 0 0.25rem;
+    font-family: var(--display);
+    font-size: clamp(0.95rem, 2.6vw, 1.1rem);
+    font-weight: var(--display-weight, 400);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--gradient-brand, linear-gradient(90deg, #FAAE17, #EE0132 55%, #FF1BCE));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.location-area-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ---- State row ---- */
+.location-area-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.85rem 1.1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--white-soft);
+    font-family: var(--body);
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--motion-fast, 0.15s) ease, border-color var(--motion-fast, 0.15s) ease;
+}
+
+.location-area-btn::after,
+.location-browse-all::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    flex-shrink: 0;
+    border-right: 2px solid currentColor;
+    border-top: 2px solid currentColor;
+    transform: rotate(45deg);
+    opacity: 0.55;
+    transition: opacity var(--motion-fast, 0.15s) ease, transform var(--motion-fast, 0.15s) ease;
+}
+
+.location-area-btn:hover,
+.location-area-btn:focus-visible {
+    border-color: rgba(250, 174, 23, 0.35);
+    background: linear-gradient(90deg, rgba(250, 174, 23, 0.16), rgba(238, 1, 50, 0.08));
+    color: var(--white);
+    outline: none;
+}
+
+.location-area-btn:hover::after,
+.location-area-btn:focus-visible::after {
+    opacity: 1;
+    transform: translateX(2px) rotate(45deg);
+}
+
+.location-area-note {
+    margin-left: auto;
+    color: var(--gray);
+    font-family: var(--tech);
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.location-area-note + * {
+    margin-left: 0;
+}
+
+.location-area-btn:has(.location-area-note)::after {
+    margin-left: 0.25rem;
+}
+
+/* ---- State view header: back, breadcrumb, state name ---- */
+.location-area-head {
+    margin: 0 0 1rem;
+}
+
+.location-area-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0 0 0.75rem -0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--white);
+    cursor: pointer;
+}
+
+.location-area-back svg {
+    width: 22px;
+    height: 22px;
+}
+
+.location-area-back:hover,
+.location-area-back:focus-visible {
+    background: rgba(255, 255, 255, 0.08);
+    outline: none;
+}
+
+.location-area-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 0.6rem;
+    color: var(--gray);
+    font-size: 0.85rem;
+}
+
+.location-area-crumb-current {
+    color: var(--white-soft);
+}
+
+.location-area-title {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(1.6rem, 6vw, 2.1rem);
+    font-weight: var(--display-weight, 400);
+    letter-spacing: var(--display-tracking, 0.02em);
+    line-height: 1.1;
+    text-transform: uppercase;
+    background: var(--gradient-brand, linear-gradient(90deg, #FAAE17, #EE0132 55%, #FF1BCE));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* NOW OPEN venue rows get a soft green card, like the mock */
+.location-overlay-left .location-group a[data-tm-location-slug].location-open-now {
+    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(34, 197, 94, 0.22);
+}
+
+.location-overlay-left .location-group a[data-tm-location-slug].location-open-now .coming-soon-tag {
+    margin-left: 0.75rem;
+    margin-right: auto;
+    background: rgba(34, 197, 94, 0.18);
+    color: #4ade80;
+}
+
+/* ---- Back to the state list after a search or "Use my location" ---- */
+.location-browse-all {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--gray-light);
+    font-family: var(--tech);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.location-browse-all::after {
+    margin-left: 0;
+}
+
+.location-browse-all:hover,
+.location-browse-all:focus-visible {
+    color: var(--white);
+    outline: none;
+}
+
+/* ---- Phones: details open right under the tapped venue ---- */
+.location-overlay-right.is-inline {
+    display: flex !important;
+    flex-direction: column;
+    gap: 1rem;
+    margin: -0.25rem 0 0.75rem;
+    padding: 1rem;
+    border-radius: 0 0 16px 16px;
+    animation: tmLocationInfoDrop 0.22s ease both;
+}
+
+.location-overlay-right.is-inline .location-info-content {
+    order: -1;
+}
+
+.location-overlay-right.is-inline .location-map,
+.location-overlay-right.is-inline .location-map iframe {
+    min-height: 180px;
+}
+
+.location-overlay-left .location-group a[data-tm-location-slug].is-expanded {
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.location-overlay-left .location-group a[data-tm-location-slug].is-expanded::after {
+    transform: rotate(135deg);
+    opacity: 1;
+}
+
+.location-dropdown a.location-info-view {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 0.5rem;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: var(--white);
+    font-family: var(--tech);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.location-dropdown a.location-info-view:hover,
+.location-dropdown a.location-info-view:focus-visible {
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Desktop keeps the hover preview on the right, so the extra link is phone-only */
+@media (min-width: 769px) {
+    .location-dropdown a.location-info-view {
+        display: none;
+    }
+}
+
+/* Phones never show the right-hand panel except inline under a venue */
+@media (max-width: 768px) {
+    .location-overlay-body > .location-overlay-right {
+        display: none !important;
+    }
+
+    .location-info-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+}
+
+@keyframes tmLocationInfoDrop {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .location-overlay-right.is-inline {
+        animation: none;
+    }
+}
+
+/* Venue label: "IL – Orland Park" reads as one run of text */
+.location-overlay-left .location-group a[data-tm-location-slug] > .location-link-label {
+    display: inline;
+}
+
+/* NOW OPEN sits right after the city name, as in the mock */
+.location-overlay-left .location-group a[data-tm-location-slug].location-open-now > .location-link-label {
+    flex: 0 1 auto;
+}
+
+/* Phones hide the picker's Book Now (the bottom TICKETS bar covers it), but the inline
+   card under a venue needs its actions: Book Now and View location page. */
+@media (max-width: 768px) {
+    .location-dropdown .location-overlay-right.is-inline .location-info-actions {
+        display: flex !important;
+    }
+}
+
+/* Inside a state: hide the big title and "Use my location" so the venues sit near the top,
+   and put the back button on the same row as the state name. */
+@media (max-width: 768px) {
+    .location-dropdown:has(.location-overlay-left[data-location-view="area"]) .location-dropdown-title,
+    .location-dropdown:has(.location-overlay-left[data-location-view="area"]) .location-geo {
+        display: none;
+    }
+}
+
+.location-overlay-left[data-location-view="area"] .location-area-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "back crumb" "back title";
+    column-gap: 0.75rem;
+    align-items: center;
+    margin: 0 0 0.85rem;
+}
+
+.location-overlay-left[data-location-view="area"] .location-area-back {
+    grid-area: back;
+    margin: 0;
+    width: 44px;
+    height: 44px;
+}
+
+.location-overlay-left[data-location-view="area"] .location-area-crumb {
+    grid-area: crumb;
+    margin: 0;
+    font-size: 0.78rem;
+}
+
+.location-overlay-left[data-location-view="area"] .location-area-title {
+    grid-area: title;
+    font-size: clamp(1.4rem, 5.5vw, 1.9rem);
+}
+
+/* Phones: the details card hangs flush under the tapped venue (no overlap or seam),
+   and VISIT PAGE is a full-width button the same size as Book Now. */
+@media (max-width: 768px) {
+    .location-overlay-right.is-inline {
+        margin-top: 0;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-top: 0;
+        box-shadow: none;
+    }
+
+    .location-overlay-left .location-group a[data-tm-location-slug].is-expanded {
+        border-bottom-color: transparent;
+        box-shadow: none;
+    }
+
+    .location-dropdown .location-overlay-right.is-inline .location-info-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+    }
+
+    .location-dropdown .location-overlay-right.is-inline .location-info-actions > * {
+        width: 100%;
+    }
+
+    .location-dropdown .location-overlay-right.is-inline a.location-info-view {
+        min-height: 50px;
+        margin-top: 0;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+    }
+}
+
+/* State title never clips: long names (Massachusetts, Pennsylvania) scale down and get room for
+   the last letter, which the gradient text-clip would otherwise cut off. */
+.location-overlay-left[data-location-view="area"] .location-area-head {
+    min-width: 0;
+}
+.location-overlay-left[data-location-view="area"] .location-area-title {
+    min-width: 0;
+    max-width: 100%;
+    padding-right: 0.12em;
+    font-size: clamp(1.15rem, 4.6vw, 1.75rem);
+    overflow-wrap: anywhere;
+}
+.location-overlay-left[data-location-view="area"] .location-area-title[data-long] {
+    font-size: clamp(1rem, 4vw, 1.45rem);
+}
+
+/* Coming Soon: a quiet glass chip instead of the amber text */
+body .location-dropdown a.location-coming-soon .coming-soon-tag,
+body .location-overlay-left .location-group a[data-tm-location-slug].location-coming-soon .coming-soon-tag {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: rgba(255, 255, 255, 0.82) !important;
+    -webkit-text-fill-color: currentColor;
+    font-weight: 700;
+}
+
+/* "Select a location to view details": centered in the whole panel */
+.location-overlay-right:has(.location-info-details[hidden]) .location-info-content {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+.location-overlay-right .location-info-empty {
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Desktop: inside a state the details card lines up with the first venue row
+   (the title stays, so the search bar sits below the language menu and close button). */
+@media (min-width: 769px) {
+    .location-overlay-body:has(.location-overlay-left[data-location-view="area"]) {
+        --location-group-title-offset: 62px;
+    }
+}

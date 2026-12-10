@@ -200,7 +200,7 @@ test('group page Book Now CTAs use group checkout when available', async ({ page
   await page.evaluate(() => window.TM.select('manassas'));
 
   const expectedHref = groupCheckoutUrl('manassas');
-  await page.locator('main .btn-primary.btn-tickets[data-tm-booking-kind="group-tickets"]').first().click();
+  await page.locator('main .btn-primary.btn-tickets[data-tm-booking-kind="group-tickets"]:visible').first().click();
   await page.waitForFunction(() => window.__rollerCheckoutShown === true);
   await expect(page.locator('#roller-checkout')).toHaveAttribute('data-checkout', expectedHref);
   await expect(page).toHaveURL(/\/groups\/corporate$/);
@@ -376,7 +376,14 @@ test('gift card page reflects enabled, paused, and unavailable locations', async
   await expect(page.locator('#giftCardLocationHint')).toContainText('Purchasing for Houston');
   await expect(redemptionAnswer).toContainText('Gift cards purchased through Houston');
 
-  for (const locationId of ['dallas', 'west-nyack']) {
+  // Dallas sells gift cards through its own Roller checkout now.
+  await page.evaluate(() => window.TM.select('dallas'));
+  await expect(page.locator('#giftCardBuyBtn')).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('#giftCardBuyBtn')).toHaveAttribute('href', locationById.get('dallas').giftCardUrl);
+  await expect(page.locator('#giftCardLocationHint')).toContainText('Purchasing for Dallas');
+
+  for (const locationId of ['west-nyack', 'edison']) {
+    expect(locationById.get(locationId).giftCardUrl || '').toBe('');
     await page.evaluate((id) => window.TM.select(id), locationId);
     await expect(page.locator('#giftCardBuyBtn')).toHaveAttribute('aria-disabled', 'true');
     await expect(page.locator('#giftCardLocationHint')).toContainText('not available');

@@ -128,6 +128,9 @@ export interface LocationRecord {
     mapUrl: string;
     faqs: unknown[];
     ticker: string;
+    /** Optional link at the end of the ticker (e.g. Book Now). */
+    tickerLinkUrl?: string;
+    tickerLinkLabel?: string;
     giftCardUrl: string;
     waiverUrl?: string;
     countryCode: string | null;

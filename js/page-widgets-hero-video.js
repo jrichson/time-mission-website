@@ -34,6 +34,7 @@
             });
         }
 
+        // Data saver, slow connections and reduced motion keep the poster only.
         if (shouldLimitAutoplayMedia()) {
             heroVideoEl.removeAttribute('autoplay');
             heroVideoEl.removeAttribute('loop');
@@ -43,8 +44,18 @@
             return;
         }
 
-        heroVideoEl.autoplay = true;
-        heroVideoEl.setAttribute('autoplay', '');
+        // Phones show the poster first; the lighter mobile video starts on the first touch (see below).
+        var phoneAtStart = window.matchMedia('(max-width: 768px)').matches;
+        if (phoneAtStart) {
+            // The markup ships with autoplay; without this the video would start by itself
+            // as soon as its source is attached, even with motion paused.
+            heroVideoEl.autoplay = false;
+            heroVideoEl.removeAttribute('autoplay');
+            revealHeroFallback();
+        } else {
+            heroVideoEl.autoplay = true;
+            heroVideoEl.setAttribute('autoplay', '');
+        }
         heroVideoEl.muted = true;
         heroVideoEl.defaultMuted = true;
         heroVideoEl.setAttribute('muted', '');

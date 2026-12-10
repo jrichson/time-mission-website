@@ -47,9 +47,12 @@ const siteAuthor = 'Ari Simon';
 const siteDesigner = 'Jefferson Richardson';
 const siteDeveloper = 'Compatible Dev';
 const siteCoreCss = siteCssAssets.core;
-// Animated link preview: iMessage plays og:video inline; other apps fall back to og:image.
+// Animated link preview on every page: iMessage plays og:video inline; other apps fall back to og:image.
 // Served from R2 because iMessage needs byte-range (206) responses, which Pages does not send.
-const homeOgVideo = canonicalPath === '/' ? `${tmMediaBase() || activeSiteProfile.origin}/assets/social/time-mission-preview.mp4` : null;
+// noindex pages (thank-you, 404) keep a still image.
+const homeOgVideo = robotsValue && /noindex/i.test(robotsValue)
+    ? null
+    : `${tmMediaBase() || activeSiteProfile.origin}/assets/social/time-mission-preview.mp4`;
 
 const defaultGtmContainerId = activeSiteProfile.id === 'us' ? 'GTM-WQPWRNJB' : '';
 const gtmContainerId = String(import.meta.env.PUBLIC_GTM_CONTAINER_ID || defaultGtmContainerId).trim();
@@ -204,6 +207,6 @@ const agentSearchDocumentation = `${activeSiteProfile.origin}/llms.txt`;
 <link rel="icon" type="image/png" href="/assets/logo/TM_Favicon.png" />
 <link rel="preload" as="font" href="/assets/fonts/BebasNeue-Regular.woff2" type="font/woff2" crossorigin />
 <link rel="preload" as="font" href="/assets/fonts/DMSans-Normal.woff2" type="font/woff2" crossorigin />
-<link rel="preload" as="font" href="/assets/fonts/MonumentExtended-Regular.woff2" type="font/woff2" crossorigin />
-<link rel="preload" as="font" href="/assets/fonts/MonumentExtended-Ultrabold.woff2" type="font/woff2" crossorigin />
+<!-- Termina (self-hosted) is the display type; preload the heading weight -->
+<link rel="preload" as="font" href="/assets/fonts/Termina-Bold.woff2" type="font/woff2" crossorigin />
 {siteCoreCss.map((href) => <link rel="stylesheet" href={href} />)}

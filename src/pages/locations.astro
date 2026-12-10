@@ -5,7 +5,6 @@ import { definePage } from '../lib/define-page';
 import { allLocations } from '../data/locations';
 import {
     locationsForRegion,
-    locationListLabel,
     orderedLocationRegions,
 } from '../lib/location-list';
 import {
@@ -14,12 +13,12 @@ import {
     locationHref,
     locationHrefIsExternal,
     locationStateBadge,
-    locationStatusBadge,
     locationHeadlineStatus,
 } from '../lib/location-view';
 import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
 import { locationsAnswerBlock } from '../lib/geo-answer-blocks';
 import { activeSiteProfile } from '../lib/site-profile';
+import { locationAreas, locationCityName } from '../lib/location-browse';
 
 const regionMetadata = {
     us: { i18n: 'location.unitedStates', label: 'United States' },
@@ -28,8 +27,15 @@ const regionMetadata = {
 const locationGroups = orderedLocationRegions(activeSiteProfile.internalRegion).map((region) => ({
     ...regionMetadata[region],
     locations: locationsForRegion(allLocations, region),
+    // Grouped by US state or European country; open venues before coming-soon ones.
+    areas: locationAreas(allLocations, region).map((area) => ({
+        ...area,
+        locations: [...area.locations].sort((a, b) => Number(locationShowsComingSoon(a)) - Number(locationShowsComingSoon(b))),
+    })),
     region,
 }));
+// The state heading already says the country, so cards drop the trailing ", United States".
+const shortAddress = (text: string) => text.replace(/,\s*United States$/, '');
 const locationsAnswer = locationsAnswerBlock();
 
 const ld = serializeGraph(
@@ -46,20 +52,87 @@ const page = definePage({ canonicalPath: '/locations' });
     bodyClass="has-noise"
 >
     <Fragment slot="head-extra">
-        <link rel="stylesheet" href="/css/page-locations.css?v=2" />
+        <link rel="stylesheet" href="/css/page-locations.css?v=5" />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={ld}></script>
     </Fragment>
 
     <div class="locations-page-main">
-        <section class="hero">
+        <section class="hero locations-hero">
+            <div class="locations-hero-map" aria-hidden="true">
+                <picture><source srcset="/assets/photos/promos/brussels-late-night-480.webp 480w, /assets/photos/promos/brussels-late-night-800.webp 800w, /assets/photos/promos/brussels-late-night-1200.webp 1200w, /assets/photos/promos/brussels-late-night-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 55vw" type="image/webp"><img src="/assets/photos/promos/brussels-late-night-1200.webp" alt="" width="1200" height="800" loading="eager" fetchpriority="high" decoding="async"></picture>
+            </div>
             <div class="hero-content reveal">
                 <div class="section-badge">Find Us</div>
                 <h1 class="hero-title">OUR <span>LOCATIONS</span></h1>
                 <p class="hero-subtitle">
                     Time Mission is expanding across the globe. Find a location near you and start your adventure.
                 </p>
+            </div>
+        </section>
+
+        <section class="locations-grid">
+            <div class="locations-list">
+                {locationGroups.map((group) => (
+                    <div class="loc-group" data-location-region={group.region}>
+                        <div class="loc-group-head">
+                            <h2 class="loc-group-title" data-i18n={group.i18n}>{group.label}</h2>
+                            {group.areas.length > 1 && (
+                                <nav class="loc-jump" aria-label={`${group.label} by area`}>
+                                    {group.areas.map((area) => (
+                                        <a class="loc-jump-chip" href={`#area-${area.id}`}>
+                                            <span data-i18n={area.i18n}>{area.name}</span>
+                                            <span class="loc-jump-count">{area.locations.length}</span>
+                                        </a>
+                                    ))}
+                                </nav>
+                            )}
+                        </div>
+                        <div class="loc-areas">
+                            {group.areas.map((area) => (
+                                <section class="loc-area" id={`area-${area.id}`} aria-labelledby={`area-title-${area.id}`}>
+                                    <h3 class="loc-area-title" id={`area-title-${area.id}`}>
+                                        <span data-i18n={area.i18n}>{area.name}</span>
+                                    </h3>
+                                    {area.locations.map((loc) => {
+                                        const contactItems = locationContactItems(loc);
+                                        const comingSoon = locationShowsComingSoon(loc);
+                                        return (
+                                            <a
+                                                href={locationHref(loc)}
+                                                target={locationHrefIsExternal(loc) ? '_blank' : undefined}
+                                                rel={locationHrefIsExternal(loc) ? 'noopener' : undefined}
+                                                class:list={[
+                                                    'loc-row',
+                                                    { 'is-coming-soon': comingSoon },
+                                                    { 'is-temporarily-closed': loc.status === 'temporarily-closed' },
+                                                ]}
+                                            >
+                                                <span class="loc-state visually-hidden">{locationStateBadge(loc)}</span>
+                                                <div class="loc-body">
+                                                    <div class="loc-name"><span>{locationCityName(loc)}</span></div>
+                                                    <div class="loc-status">{locationHeadlineStatus(loc)}</div>
+                                                    <div class="loc-address">{shortAddress(locationAddressText(loc))}</div>
+                                                    {contactItems.length > 0 && (
+                                                        <div class="loc-contact">
+                                                            {contactItems.map((item) => (
+                                                                <span class:list={['loc-contact-item', `is-${item.kind}`]}>{item.label}</span>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <svg class="loc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                                </svg>
+                                            </a>
+                                        );
+                                    })}
+                                </section>
+                            ))}
+                        </div>
+                    </div>
+                ))}
             </div>
         </section>
 
@@ -72,65 +145,6 @@ const page = definePage({ canonicalPath: '/locations' });
                     <summary>Read the full location guidance</summary>
                     <p data-i18n-html={activeSiteProfile.id === 'eu' ? 'locations.fullGuidance' : undefined} set:html={locationsAnswer.textHtml ?? locationsAnswer.text}></p>
                 </details>
-            </div>
-        </section>
-
-        <section class="locations-grid">
-            <div class="locations-list">
-                {locationGroups.map((group) => (
-                    <div class="loc-group" data-location-region={group.region}>
-                        <div class="loc-group-title" data-i18n={group.i18n}>{group.label}</div>
-                        {group.locations.map((loc) => {
-                            const contactItems = locationContactItems(loc);
-                            return (
-                                <a
-                                    href={locationHref(loc)}
-                                    target={locationHrefIsExternal(loc) ? '_blank' : undefined}
-                                    rel={locationHrefIsExternal(loc) ? 'noopener' : undefined}
-                                    class:list={[
-                                        'loc-row',
-                                        'reveal',
-                                        { 'is-coming-soon': locationShowsComingSoon(loc) },
-                                        { 'is-temporarily-closed': loc.status === 'temporarily-closed' },
-                                    ]}
-                                >
-                                    <span class="loc-state">{locationStateBadge(loc)}</span>
-                                    <div class="loc-body">
-                                        <div class="loc-name">
-                                            <span>{locationListLabel(loc)}</span>{locationShowsComingSoon(loc) && '*'}
-                                            {!locationShowsComingSoon(loc) && locationStatusBadge(loc) ? (
-                                                <span class="loc-coming-soon-tag">{locationStatusBadge(loc)}</span>
-                                            ) : null}
-                                        </div>
-                                        <div class="loc-status">{locationHeadlineStatus(loc)}</div>
-                                        <div class="loc-address">{locationAddressText(loc)}</div>
-                                        <div class="loc-contact">
-                                            {contactItems.length ? (
-                                                    contactItems.map((item) => (
-                                                        <span class:list={['loc-contact-item', `is-${item.kind}`]}>
-                                                            {item.label}
-                                                        </span>
-                                                    ))
-                                                ) : (
-                                                    <span class="loc-contact-muted">Contact details coming soon</span>
-                                                )}
-                                        </div>
-                                    </div>
-                                    <svg
-                                        class="loc-arrow"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        aria-hidden="true"
-                                    >
-                                        <path d="M5 12h14M12 5l7 7-7 7" />
-                                    </svg>
-                                </a>
-                            );
-                        })}
-                    </div>
-                ))}
             </div>
         </section>
 

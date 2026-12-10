@@ -499,7 +499,8 @@
     function navSurfaceFromEl(el) {
         if (!el) return 'body';
         if (el.closest && el.closest('#mobileMenu')) return 'mobile_menu';
-        if (el.closest && el.closest('#nav')) return 'primary_nav';
+        // The utility bar holds links that used to sit in #nav (Gift Cards, account, language).
+        if (el.closest && (el.closest('#nav') || el.closest('.utility-bar'))) return 'primary_nav';
         return 'other';
     }
 
@@ -512,7 +513,7 @@
 
                 if (a && a.getAttribute) {
                     var href = a.getAttribute('href') || '';
-                    var inNav = a.closest('#nav') || a.closest('#mobileMenu');
+                    var inNav = a.closest('#nav') || a.closest('.utility-bar') || a.closest('#mobileMenu');
                     var path = safeDestination(href) || href;
 
                     if (href.indexOf('tel:') === 0) {

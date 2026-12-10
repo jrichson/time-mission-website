@@ -1,0 +1,218 @@
+/* Campaign / promo pages: designed header artwork + offer bar, then photo + steps. */
+
+.tm-campaign-hero {
+    padding: clamp(7.5rem, 11vw, 9rem) 0 clamp(2.5rem, 5vw, 4rem);
+}
+
+/* Designed header artwork, supplied per campaign */
+.tm-campaign-art {
+    width: min(1320px, calc(100% - 2.5rem));
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 24px;
+}
+
+.tm-campaign-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Empty slot until the artwork arrives: same shape as a 1320x560 header */
+.tm-campaign-art__slot {
+    aspect-ratio: 1320 / 560;
+    background:
+        radial-gradient(60% 80% at 80% 20%, rgba(255, 27, 206, 0.25), transparent 70%),
+        radial-gradient(55% 75% at 15% 85%, rgba(250, 174, 23, 0.2), transparent 70%),
+        #14081f;
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 24px;
+}
+
+@media (max-width: 767px) {
+    .tm-campaign-art__slot { aspect-ratio: 4 / 5; }
+}
+
+/* Offer bar under the artwork */
+.tm-campaign-hero__bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(760px, calc(100% - 2.5rem));
+    margin: clamp(1.5rem, 3vw, 2.25rem) auto 0;
+    text-align: center;
+}
+
+.tm-campaign-hero__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    color: rgba(255, 255, 255, 0.65);
+    font-family: var(--tech);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.tm-campaign-hero__back:hover { color: var(--orange, #FF6B2C); }
+.tm-campaign-hero__back svg { width: 1rem; height: 1rem; }
+
+.tm-campaign-hero__dates {
+    margin: 0;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    font-family: var(--tech);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.tm-campaign-hero__subhead {
+    max-width: 44ch;
+    margin: 1rem 0 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    line-height: 1.5;
+}
+
+.tm-campaign-hero__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+    padding: 0.95rem 2rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FAAE17, #FF1B6B 55%, #FF1BCE);
+    color: #fff;
+    font-family: var(--tech);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 0 12px 40px -12px rgba(255, 107, 44, 0.7);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tm-campaign-hero__cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 48px -12px rgba(255, 27, 206, 0.8);
+}
+
+.tm-campaign-hero__cta svg { width: 1rem; height: 1rem; }
+
+/* Detail: photo + how it works */
+.tm-campaign-detail {
+    padding: clamp(4rem, 8vw, 7rem) 0;
+}
+
+.tm-campaign-detail__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    width: min(1180px, calc(100% - 2.5rem));
+    margin: 0 auto;
+}
+
+.tm-campaign-detail__media {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 20px;
+    aspect-ratio: 4 / 3;
+    box-shadow: 0 40px 80px -40px rgba(255, 27, 206, 0.45);
+}
+
+.tm-campaign-detail__media picture,
+.tm-campaign-detail__media img { display: block; width: 100%; height: 100%; }
+.tm-campaign-detail__media img { object-fit: cover; }
+
+.tm-campaign-detail__eyebrow {
+    margin: 0 0 0.75rem;
+    font-family: var(--tech);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--orange, #FF6B2C);
+}
+
+.tm-campaign-detail__title {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+    line-height: 1;
+    text-wrap: balance;
+    text-transform: uppercase;
+}
+
+.tm-campaign-steps {
+    display: grid;
+    gap: 0.9rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.tm-campaign-steps li {
+    position: relative;
+    padding-left: 3.1rem;
+    min-height: 2.2rem;
+    display: flex;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.45;
+    counter-increment: step;
+}
+
+.tm-campaign-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FAAE17, #FF1BCE);
+    color: #0b0b10;
+    font-family: var(--tech);
+    font-weight: 800;
+    transform: translateY(-50%);
+}
+
+.tm-campaign-detail__body {
+    margin: 1.5rem 0 0;
+    color: rgba(255, 255, 255, 0.72);
+    line-height: 1.6;
+}
+
+.tm-campaign-detail__terms {
+    margin: 1.25rem 0 0;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+    .tm-campaign-detail__inner {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* No header artwork: "How it works" is the first section, clear of the fixed nav */
+.tm-campaign-detail.is-first {
+    padding-top: calc(150px + var(--tm-header-extra, 0px));
+}
+@media (max-width: 900px) {
+    .tm-campaign-detail.is-first {
+        padding-top: calc(118px + var(--tm-header-extra, 0px));
+    }
+}
