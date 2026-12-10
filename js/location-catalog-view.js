@@ -168,6 +168,10 @@
             .sort(function (left, right) { return left.date.localeCompare(right.date); });
     }
 
+    function prettyHours(value) {
+        return String(value || '').replace(/\s+-\s+/g, ' – ');
+    }
+
     function appendHoursRow(container, label, hours, className) {
         var row = document.createElement('div');
         row.className = className || 'footer-hours-row';
@@ -189,13 +193,32 @@
             mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday',
             thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday'
         };
-        dayOrder.forEach(function (day) {
+        // Consecutive days with the same hours collapse into one row ("Mon – Thu").
+        var groups = [];
+        dayOrder.forEach(function (day, index) {
             if (!hours[day] || !hours[day].label) return;
-            appendHoursRow(container, translate('footer.day.' + day, dayLabels[day]), hoursCopy(hours[day].label));
+            var last = groups[groups.length - 1];
+            if (last && last.label === hours[day].label && last.end === index - 1) {
+                last.to = day;
+                last.end = index;
+            } else {
+                groups.push({ from: day, to: '', end: index, label: hours[day].label });
+            }
+        });
+        groups.forEach(function (group) {
+            var from = translate('location.day.' + group.from, shortDayLabels[group.from]);
+            var label = group.to ? from + ' – ' + translate('location.day.' + group.to, shortDayLabels[group.to]) : from;
+            appendHoursRow(container, label, prettyHours(hoursCopy(group.label)));
             rendered = true;
         });
-        upcomingSpecialHours(specialHours, timeZone, now).forEach(function (special) {
-            appendHoursRow(container, hoursCopy(special.name), hoursCopy(special.label), 'footer-hours-row footer-hours-row--special');
+        upcomingSpecialHours(specialHours, timeZone, now).forEach(function (special, index) {
+            if (index === 0) {
+                var heading = document.createElement('p');
+                heading.className = 'footer-hours-heading';
+                heading.textContent = translate('location.specialHours', 'Special hours');
+                container.appendChild(heading);
+            }
+            appendHoursRow(container, hoursCopy(special.name), prettyHours(hoursCopy(special.label)), 'footer-hours-row footer-hours-row--special');
             rendered = true;
         });
         if (!rendered && fallback) {

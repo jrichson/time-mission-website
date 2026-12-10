@@ -88,6 +88,22 @@ const footerHoursRows = locationHoursRows(pageLocation);
 // Weekday rows use the footer.day.* keys; holiday names and all hours text are marked
 // data-i18n-hours and translated by scripts/finalize-site-profile.mjs.
 const footerWeekdays = new Set(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
+// Consecutive weekdays with the same hours collapse into one row ("Mon – Thu"), like the location card.
+const footerDayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const footerDayShort: Record<string, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+type FooterHoursGroup = { from: string; to: string; label: string; special: boolean; day: string };
+const footerHoursGroups: FooterHoursGroup[] = [];
+for (const row of footerHoursRows) {
+    const key = !row.special && footerWeekdays.has(row.day) ? row.day.slice(0, 3).toLowerCase() : '';
+    const last = footerHoursGroups[footerHoursGroups.length - 1];
+    const lastKey = last && !last.special ? (last.to || last.from) : '';
+    if (key && lastKey && last.label === row.label && footerDayKeys.indexOf(key) === footerDayKeys.indexOf(lastKey) + 1) {
+        last.to = key;
+    } else {
+        footerHoursGroups.push({ from: key, to: '', label: row.label, special: Boolean(row.special) || !key, day: row.day });
+    }
+}
+const footerPrettyHours = (label: string) => label.replace(/\s+-\s+/g, ' – ');
 const footerHoursFallback = hoursFallbackForLocation(pageLocation);
 const footerHoursFallbackI18n = hoursFallbackI18nForLocation(pageLocation);
 const footerLocationNameI18n = euFooterI18nKey(pageLocation, 'footer.city');
@@ -253,14 +269,21 @@ const hasPageLocation = Boolean(pageLocation);
                         </svg>
                     </summary>
                     <div class="footer-loc-hours">
-                        {footerHoursRows.length ? (
-                            footerHoursRows.map((row) => (
-                                <div class="footer-hours-row">
-                                    {row.special || !footerWeekdays.has(row.day)
+                        {footerHoursGroups.length ? (
+                            footerHoursGroups.map((row, index) => (
+                                <>
+                                {row.special && !footerHoursGroups[index - 1]?.special && (
+                                    <p class="footer-hours-heading" data-i18n="location.specialHours">Special hours</p>
+                                )}
+                                <div class={row.special ? 'footer-hours-row footer-hours-row--special' : 'footer-hours-row'}>
+                                    {row.special
                                         ? <span data-i18n-hours>{row.day}</span>
-                                        : <span data-i18n={`footer.day.${row.day.slice(0, 3).toLowerCase()}`}>{row.day}</span>}
-                                    <span data-i18n-hours>{row.label}</span>
+                                        : row.to
+                                            ? <span><span data-i18n={`location.day.${row.from}`}>{footerDayShort[row.from]}</span> – <span data-i18n={`location.day.${row.to}`}>{footerDayShort[row.to]}</span></span>
+                                            : <span data-i18n={`location.day.${row.from}`}>{footerDayShort[row.from]}</span>}
+                                    <span data-i18n-hours>{footerPrettyHours(row.label)}</span>
                                 </div>
+                                </>
                             ))
                         ) : (
                             <div class="footer-hours-row footer-hours-row--note">
