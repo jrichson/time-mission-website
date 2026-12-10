@@ -160,14 +160,10 @@
 :lang(es) .hero-subtext-row,
 :lang(fr) .hero-subtext-row { letter-spacing: 0.1em; }
 
-/* Phones: "Immersive Time Travel" on its own line, the two facts under it */
+/* Phones: slightly smaller so both facts stay on one line */
 @media (max-width: 600px) {
     .hero-subtext-row {
-        flex-wrap: wrap;
-        row-gap: 0.55em;
-        font-size: clamp(0.66rem, 3.3vw, 0.85rem);
+        font-size: clamp(0.7rem, 3.5vw, 0.9rem);
         letter-spacing: 0.12em;
     }
-    .hero-subtext-row > span:first-child { flex-basis: 100%; }
-    .hero-subtext-row > span:first-child + .hero-subtext-dot { display: none; }
 }

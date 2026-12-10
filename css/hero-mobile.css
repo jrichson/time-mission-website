@@ -139,3 +139,17 @@
         padding-bottom: calc(var(--tm-hero-sticky-clearance) + var(--tm-hero-swipe-height) + 3.5rem);
     }
 }
+
+/* Phones: center the headline block between the bottom of the nav and the sticky Book Now bar.
+   The bottom padding also leaves room for the SWIPE cue so the two never touch. */
+@media (max-width: 768px) {
+    .hero.hero--mobile-stack {
+        align-items: center;
+    }
+
+    .hero--mobile-stack .hero-content,
+    .hero--mobile-stack .hero-content {
+        padding-top: 147px; /* nav bottom + the empty CTA row below the text */
+        padding-bottom: var(--tm-hero-sticky-clearance);
+    }
+}

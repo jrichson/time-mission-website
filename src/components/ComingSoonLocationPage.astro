@@ -4,6 +4,7 @@ import { hasTicketBooking, locationDisplayStatus, locationOpeningDateText, locat
 import { locationContactHref, locationCtaView, locationSignupFormId, locationSignupUrl } from '../lib/location-view';
 import { applyLocationPageCopy } from '../lib/location-page-copy';
 import { applyTmMediaBase } from '../lib/tm-media';
+import { withLiveSocialFeed } from '../lib/location-page-shell';
 import comingSoonMainRaw from '../partials/houston-main.frag.txt?raw';
 
 interface Props {
@@ -81,7 +82,7 @@ const finalCtaText = isBookable
     ? `Sign up to hear first when ${location.shortName} tickets go on sale.`
     : `Reach out about ${location.shortName} and we will route your message to the right team.`;
 
-let comingSoonMain = applyTmMediaBase(comingSoonMainRaw);
+let comingSoonMain = applyTmMediaBase(withLiveSocialFeed(comingSoonMainRaw));
 if (slug === 'eindhoven') {
     // A venue that has not opened cannot have location-specific guest reviews.
     comingSoonMain = comingSoonMain

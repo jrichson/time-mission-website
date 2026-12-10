@@ -10,6 +10,7 @@ import { locationTeamSize } from './location-team-size';
 import { applyTmMediaBase } from './tm-media';
 import { LOCAL_GROUP_TYPES, hasLocalGroupPage, localGroupPath } from './local-venue-pages';
 import routes from '../data/routes.json';
+import indexMainRaw from '../partials/index-main.frag.txt?raw';
 import { activeSiteProfile, routeServesProfile } from './site-profile';
 import { SEO_LANDING_SUBPAGE_LABELS } from './seo-landing/pages.mjs';
 
@@ -92,7 +93,6 @@ function heroTaglineHtml(location: LocationRecord): string {
     const teamSize = locationTeamSize(location);
     return '<div class="hero-subtext">'
         + '<p class="hero-subtext-row">'
-        + '<span data-i18n="home.hero.subItem1">Immersive Time Travel</span><i class="hero-subtext-dot" aria-hidden="true"></i>'
         + '<span data-i18n="home.hero.subItem2">25+ Missions</span><i class="hero-subtext-dot" aria-hidden="true"></i>'
         + `<span>Teams of ${escapeHtml(String(teamSize.min))}-${escapeHtml(String(teamSize.max))}</span></p>`
         + '</div>';
@@ -254,6 +254,15 @@ function withLocalGroupLinks(mainRaw: string, location: LocationRecord): string 
     return html;
 }
 
+// City pages show the same live Instagram grid as the homepage (js/social-feed.js fills it).
+const UGC_SECTION_RE = /<section class="ugc-grid">[\s\S]*?<\/section>/;
+const HOME_UGC_SECTION = (indexMainRaw.match(UGC_SECTION_RE) || [''])[0];
+
+export function withLiveSocialFeed(html: string): string {
+    if (!HOME_UGC_SECTION || !UGC_SECTION_RE.test(html)) return html;
+    return html.replace(UGC_SECTION_RE, () => HOME_UGC_SECTION);
+}
+
 export function buildOpenLocationPage({
     mainRaw,
     slug,
@@ -268,7 +277,7 @@ export function buildOpenLocationPage({
         canonicalPath,
         ld: locationJsonLd(location, main.faqItems),
         location,
-        mainHtml: applyTmMediaBase(withLocalGroupLinks(withLocalSubpageLinks(withTemporaryClosureStrip(main.html, location), location), location)),
+        mainHtml: applyTmMediaBase(withLiveSocialFeed(withLocalGroupLinks(withLocalSubpageLinks(withTemporaryClosureStrip(main.html, location), location), location))),
         page: definePage({ canonicalPath }),
         pageInit: cityPageInit(location, locationPageTaglines(slug)),
     };
