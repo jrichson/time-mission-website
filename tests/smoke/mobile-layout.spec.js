@@ -125,11 +125,17 @@ test.describe('small mobile (375x667)', () => {
       measured.push({ url, ...dimensions });
     }
 
-    const [baseline] = measured;
+    // The homepage runs the missions as a gliding strip of square tiles; venue pages keep
+    // the swipe carousel and must match each other.
+    const [home, baseline] = measured;
+    expect(Math.abs(home.width - home.height), 'homepage tile is square').toBeLessThanOrEqual(1);
+    expect(home.width, 'homepage tile fits the screen').toBeLessThan(home.viewportWidth);
     for (const item of measured) {
       expect(item.display, `${item.url} carousel display`).toBe('flex');
-      expect(item.width, `${item.url} card width`).toBe(baseline.width);
-      expect(item.height, `${item.url} card height`).toBe(baseline.height);
+      if (item !== home) {
+        expect(item.width, `${item.url} card width`).toBe(baseline.width);
+        expect(item.height, `${item.url} card height`).toBe(baseline.height);
+      }
       expect(item.pageScrollWidth, `${item.url} horizontal overflow`).toBeLessThanOrEqual(item.viewportWidth + 1);
     }
   });
