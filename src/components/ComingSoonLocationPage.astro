@@ -4,7 +4,7 @@ import { hasTicketBooking, locationDisplayStatus, locationOpeningDateText, locat
 import { locationContactHref, locationCtaView, locationSignupFormId, locationSignupUrl } from '../lib/location-view';
 import { applyLocationPageCopy } from '../lib/location-page-copy';
 import { applyTmMediaBase } from '../lib/tm-media';
-import { withLiveSocialFeed } from '../lib/location-page-shell';
+import { heroTaglineHtml, withLiveSocialFeed } from '../lib/location-page-shell';
 import comingSoonMainRaw from '../partials/houston-main.frag.txt?raw';
 
 interface Props {
@@ -101,7 +101,9 @@ comingSoonMain = replaceToken(comingSoonMain, 'HERO_CTA_LABEL', primaryCtaLabel 
 comingSoonMain = replaceToken(comingSoonMain, 'PRIMARY_CTA_HREF', primaryCtaHref);
 comingSoonMain = replaceToken(comingSoonMain, 'PRIMARY_CTA_CLASS', primaryCtaClass);
 comingSoonMain = replaceRawToken(comingSoonMain, 'PRIMARY_CTA_ATTRS', primaryCtaAttrs);
-comingSoonMain = replaceRawToken(comingSoonMain, 'HERO_TAGLINE_HTML', '');
+comingSoonMain = replaceRawToken(comingSoonMain, 'HERO_TAGLINE_HTML', heroTaglineHtml(location));
+// Same one-line subtext as the homepage and open city pages (US only).
+if (location.region === 'us') comingSoonMain = comingSoonMain.replace(/<p class="hero-subtitle">[\s\S]*?<\/p>\s*/, '');
 comingSoonMain = replaceToken(comingSoonMain, 'FINAL_CTA_TITLE', finalCtaTitle);
 comingSoonMain = replaceToken(comingSoonMain, 'FINAL_CTA_TEXT', finalCtaText);
 ---

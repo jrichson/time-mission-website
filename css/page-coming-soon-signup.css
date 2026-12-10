@@ -123,3 +123,21 @@
     .tm-cs-signup__media picture,
     .tm-cs-signup__media img { aspect-ratio: 16 / 10; }
 }
+
+/* Back link sits on its own line above the eyebrow, never beside it */
+.tm-cs-signup__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+.tm-cs-signup__card > * { max-width: 100%; }
+.tm-cs-signup__card .tm-cs-signup__back {
+    display: flex;
+    margin: 0 0 0.25rem -0.15rem;
+}
+.tm-cs-signup__card .tm-cs-signup__eyebrow {
+    display: block;
+    margin-top: 0.5rem;
+}
+.tm-cs-signup__card .tm-cs-signup__formwrap { width: 100%; }

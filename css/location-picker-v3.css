@@ -448,3 +448,15 @@ body .location-overlay-left .location-group a[data-tm-location-slug].location-co
     -webkit-text-fill-color: currentColor;
     font-weight: 700;
 }
+
+/* "Select a location to view details": centered in the whole panel */
+.location-overlay-right:has(.location-info-details[hidden]) .location-info-content {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+.location-overlay-right .location-info-empty {
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}

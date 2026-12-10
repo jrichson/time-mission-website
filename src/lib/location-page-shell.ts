@@ -88,7 +88,7 @@ export function heroTaglineText(location: LocationRecord): string {
  * One-line hero subtext, the same as the homepage (css/hero-subtext.css). US pages only.
  * Line 2 carries the venue's own team size (Lincoln is 2-4), so it skips the homepage i18n key.
  */
-function heroTaglineHtml(location: LocationRecord): string {
+export function heroTaglineHtml(location: LocationRecord): string {
     if (location.region !== 'us') return '';
     const teamSize = locationTeamSize(location);
     return '<div class="hero-subtext">'
