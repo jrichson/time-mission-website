@@ -190,7 +190,7 @@
       "ticker.location.antwerp": "TIME MISSION ANTWERP",
       "ticker.location.brussels": "LATE NIGHT SPECIAL 🍸 – THU - SAT",
       "ticker.location.eindhoven": "EINDHOVEN NOW OPEN!",
-      "ticker.location.nashville": "GRAND OPENING SPECIAL! 50% off when you book before Dec 16.",
+      "ticker.location.nashville": "OPENING OFFER: 50% OFF TICKETS",
       "ticker.backToSchool20": "20% OFF BACK TO SCHOOL",
       "ticker.learnMore": "Learn more",
       "home.taglines": [
@@ -407,8 +407,6 @@
       "home.hero.subItem1": "Immersive Time Travel",
       "home.hero.subItem2": "25+ Missions",
       "home.hero.subItem3": "Teams of 2-5",
-      "ticker.location.nashville.lead": "GRAND OPENING SPECIAL!",
-      "ticker.location.nashville.body": "50% off when you book before Dec 16.",
       "ticker.bookNow": "Book Now",
       "nav.groupsParties": "Groups & Parties",
       "nav.allMissions": "All 25+ Missions"
@@ -571,7 +569,7 @@
       "ticker.location.antwerp": "TIME MISSION AMBERES",
       "ticker.location.brussels": "ESPECIAL NOCTURNO 🍸 – JUE - SÁB",
       "ticker.location.eindhoven": "¡EINDHOVEN YA ESTÁ ABIERTO!",
-      "ticker.location.nashville": "¡ESPECIAL DE GRAN APERTURA! 50% de descuento si reservas antes del 16 de dic.",
+      "ticker.location.nashville": "OFERTA DE APERTURA: 50% DE DESCUENTO EN ENTRADAS",
       "ticker.backToSchool20": "20 % DE DESCUENTO POR LA VUELTA AL COLE",
       "ticker.learnMore": "Más información",
       "home.taglines": [
@@ -788,8 +786,6 @@
       "home.hero.subItem1": "Viaje inmersivo en el tiempo",
       "home.hero.subItem2": "Más de 25 misiones",
       "home.hero.subItem3": "Equipos de 2 a 5",
-      "ticker.location.nashville.lead": "¡ESPECIAL DE GRAN APERTURA!",
-      "ticker.location.nashville.body": "50% de descuento si reservas antes del 16 de dic.",
       "ticker.bookNow": "Reservar",
       "nav.groupsParties": "Grupos y fiestas",
       "nav.allMissions": "Las 25+ misiones"
@@ -1035,7 +1031,7 @@
       "ticker.location.antwerp": "TIME MISSION ANTWERPEN",
       "ticker.location.brussels": "LATE NIGHT SPECIAL 🍸 – DO - ZA",
       "ticker.location.eindhoven": "EINDHOVEN NU OPEN!",
-      "ticker.location.nashville": "GRAND OPENING SPECIAL! 50% korting als je boekt vóór 16 dec.",
+      "ticker.location.nashville": "OPENINGSAANBIEDING: 50% KORTING OP TICKETS",
       "ticker.backToSchool20": "BACK TO SCHOOL: 20% KORTING",
       "ticker.learnMore": "Meer info",
       "a11y.skipToMain": "Ga naar de hoofdinhoud",
@@ -1169,8 +1165,6 @@
       "home.hero.subItem1": "Meeslepende tijdreis",
       "home.hero.subItem2": "25+ missies",
       "home.hero.subItem3": "Teams van 2-5",
-      "ticker.location.nashville.lead": "GRAND OPENING SPECIAL!",
-      "ticker.location.nashville.body": "50% korting als je boekt vóór 16 dec.",
       "ticker.bookNow": "Boek nu",
       "nav.groupsParties": "Groepen & feesten",
       "nav.allMissions": "Alle 25+ missies"
@@ -1416,7 +1410,7 @@
       "ticker.location.antwerp": "TIME MISSION ANVERS",
       "ticker.location.brussels": "SPÉCIAL SOIRÉE 🍸 – JEU - SAM",
       "ticker.location.eindhoven": "EINDHOVEN EST OUVERT !",
-      "ticker.location.nashville": "OFFRE SPÉCIALE D’OUVERTURE ! 50 % de réduction si vous réservez avant le 16 déc.",
+      "ticker.location.nashville": "OFFRE D’OUVERTURE : 50 % DE RÉDUCTION SUR LES BILLETS",
       "ticker.backToSchool20": "20 % DE RÉDUCTION POUR LA RENTRÉE",
       "ticker.learnMore": "En savoir plus",
       "a11y.skipToMain": "Aller au contenu principal",
@@ -1550,8 +1544,6 @@
       "home.hero.subItem1": "Voyage immersif dans le temps",
       "home.hero.subItem2": "25+ missions",
       "home.hero.subItem3": "Équipes de 2 à 5",
-      "ticker.location.nashville.lead": "OFFRE SPÉCIALE D’OUVERTURE !",
-      "ticker.location.nashville.body": "50 % de réduction si vous réservez avant le 16 déc.",
       "ticker.bookNow": "Réserver",
       "nav.groupsParties": "Groupes & fêtes",
       "nav.allMissions": "Les 25+ missions"

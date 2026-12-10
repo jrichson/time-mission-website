@@ -16,7 +16,6 @@ import * as migration_20261213_090000_dallas_booking_domain from './20261213_090
 import * as migration_20261214_090000_yext_hours_sync from './20261214_090000_yext_hours_sync';
 import * as migration_20261215_090000_nashville_booking from './20261215_090000_nashville_booking';
 import * as migration_20261216_090000_nashville_grand_opening from './20261216_090000_nashville_grand_opening';
-import * as migration_20261217_090000_nashville_ticker_special from './20261217_090000_nashville_ticker_special';
 import * as migration_20261218_090000_dallas_gift_cards from './20261218_090000_dallas_gift_cards';
 import * as migration_20261125_090000_staff_signup_pages from './20261125_090000_staff_signup_pages';
 import * as migration_20261126_090000_holiday_hours_va_il from './20261126_090000_holiday_hours_va_il';
@@ -658,11 +657,6 @@ export const migrations = [
     up: migration_20261216_090000_nashville_grand_opening.up,
     down: migration_20261216_090000_nashville_grand_opening.down,
     name: '20261216_090000_nashville_grand_opening'
-  },
-  {
-    up: migration_20261217_090000_nashville_ticker_special.up,
-    down: migration_20261217_090000_nashville_ticker_special.down,
-    name: '20261217_090000_nashville_ticker_special'
   },
   {
     up: migration_20261218_090000_dallas_gift_cards.up,
