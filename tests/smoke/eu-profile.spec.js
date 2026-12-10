@@ -699,6 +699,9 @@ test('EU navigation lists Europe before the United States', async ({ page }) => 
   await expect(europeGroup.locator('a[data-tm-location-slug="eindhoven"] .coming-soon-tag'))
     .toHaveText('NOW OPEN');
   await expect(europeGroup.locator('a[data-tm-location-slug="eindhoven"]')).toHaveClass(/location-open-now/);
+  // Mission Rewards logins exist for US venues only, so the EU site has no account menu.
+  await expect(page.locator('#utilityAccountBtn')).toHaveCount(0);
+
   // Dallas is open now, so it carries no tag, the same as on the US site.
   const dallas = usGroup.locator('a[data-tm-location-slug="dallas"]');
   await expect(dallas.locator('.coming-soon-tag')).toHaveCount(0);
@@ -836,6 +839,45 @@ test('EU keeps the built-in photos and loads the Instagram feed only after marke
   await page.evaluate(() => window.TMConsent.update({ ad_storage: 'granted' }));
   await expect(grid).toHaveClass(/is-live/);
   expect(feedRequests).toHaveLength(1);
+});
+
+test('the cookie bar fits the screen in Dutch and gives way to the booking bar after a choice', async ({ page, isMobile }) => {
+  // The consent library hides its banner from automated browsers; look like a visitor.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+  });
+  await page.goto('/nl/eindhoven');
+  const bar = page.locator('#cc-main .cm');
+  await expect(bar).toBeVisible({ timeout: 15000 });
+
+  const viewport = page.viewportSize();
+  const accept = bar.locator('.cm__btn[data-role="all"]');
+  const reject = bar.locator('.cm__btn[data-role="necessary"]');
+  const settings = bar.locator('.cm__btn[data-role="show"]');
+  for (const button of [accept, reject, settings]) {
+    const box = await button.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  // Accept and Reject stay the same size, so neither choice is nudged.
+  const acceptBox = await accept.boundingBox();
+  const rejectBox = await reject.boundingBox();
+  expect(Math.abs(acceptBox.height - rejectBox.height)).toBeLessThanOrEqual(1);
+  if (isMobile) expect(Math.abs(acceptBox.width - rejectBox.width)).toBeLessThanOrEqual(2);
+  // The message must not run under the buttons.
+  const text = await bar.locator('.cm__desc').boundingBox();
+  const overlaps = text.x < acceptBox.x + acceptBox.width && acceptBox.x < text.x + text.width
+    && text.y < acceptBox.y + acceptBox.height && acceptBox.y < text.y + text.height;
+  expect(overlaps).toBe(false);
+
+  await reject.click();
+  await expect(bar).toBeHidden();
+  if (isMobile) {
+    const book = page.locator('.mobile-book-btn');
+    await expect(book).toBeVisible();
+    await book.click({ trial: true });
+  }
 });
 
 test('US venue HTML and form artifacts are absent from the EU package', async () => {

@@ -59,6 +59,7 @@
 #cc-main .cm--bar .cm__body {
     max-width: 1280px !important;
     width: 100% !important;
+    box-sizing: border-box;
     margin: 0 auto;
     display: flex;
     flex-direction: row;
@@ -68,7 +69,8 @@
 }
 
 #cc-main .cm--bar .cm__texts {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    min-width: 0;
     width: auto !important;
     max-width: none !important;
     padding: 0;
@@ -95,6 +97,8 @@
 
 #cc-main .cm--bar .cm__btns {
     flex: 0 0 auto;
+    width: auto !important;
+    max-width: none !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center;
@@ -104,6 +108,8 @@
 }
 
 #cc-main .cm--bar .cm__btn-group {
+    flex: 0 0 auto;
+    width: auto !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center;
@@ -188,5 +194,27 @@
 
     #cc-main .cm--bar .cm__btn {
         font-size: 0.8rem;
+    }
+}
+
+/* Phones: Accept and Reject share one row at equal size; the settings link sits centered below,
+   so longer languages (Dutch, French) never run off the screen. */
+@media (max-width: 560px) {
+    #cc-main .cm--bar .cm__btns {
+        flex-wrap: wrap;
+        justify-content: center;
+        row-gap: 0.25rem;
+    }
+
+    #cc-main .cm--bar .cm__btn-group:first-child {
+        flex: 1 1 100%;
+    }
+
+    #cc-main .cm--bar .cm__btn-group:first-child .cm__btn {
+        flex: 1 1 0 !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        white-space: normal;
+        line-height: 1.2;
     }
 }
