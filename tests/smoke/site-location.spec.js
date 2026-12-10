@@ -19,6 +19,22 @@ test.beforeEach(async ({ page }) => {
   await prepareSiteSmoke(page);
 });
 
+// The picker drills down country > state > venue, so a venue row is on screen only once its
+// state (or European country) is open. Opens that area and returns the venue's link.
+async function revealVenueInPicker(page, slug) {
+  const picker = page.locator('#locationDropdown');
+  const link = picker.locator(`a[data-tm-location-slug="${slug}"]`).first();
+  if (await link.isVisible()) return link;
+  const area = await link.evaluate((el) => el.closest('[data-location-area]')?.dataset.locationArea);
+  const back = picker.locator('[data-location-area].is-active [data-location-back]');
+  if (await back.isVisible()) await back.click();
+  const areaButton = picker.locator(`[data-location-area-target="${area}"]`);
+  await areaButton.click();
+  await expect(areaButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(link).toBeVisible();
+  return link;
+}
+
 test('homepage omits the retired Orland Park announcement ticker', async ({ page }) => {
   await page.goto('/');
 
@@ -38,6 +54,8 @@ test('desktop location selection keeps the current page context', async ({ page,
     'href',
     '/philadelphia/groups/corporate?utm_source=test#details'
   );
+  await expect(page.locator('#locationDropdown a[data-city="Philadelphia"]')).toBeHidden();
+  await revealVenueInPicker(page, 'philadelphia');
   await page.locator('#locationDropdown a[data-city="Philadelphia"]').click();
 
   await expect(page).toHaveURL(/\/philadelphia\/groups\/corporate\?utm_source=test#details$/);
@@ -59,6 +77,7 @@ test('desktop location selector previews Europe venues', async ({ page, isMobile
   await expect(antwerp).toHaveAttribute('data-tm-external-location', 'true');
   await expect(antwerp).toHaveAttribute('data-city', 'Antwerp');
   await expect(antwerp).toHaveAttribute('href', 'https://www.timemission.eu/antwerp?utm_source=paid&utm_campaign=eu');
+  await revealVenueInPicker(page, 'antwerp');
   await antwerp.hover();
   await expect(page.locator('#locationInfo .location-info-name')).toContainText('Antwerp');
   await expect(page.locator('#locationInfo .location-info-book')).toContainText('Visit EU Site');
@@ -73,6 +92,7 @@ test('desktop location selector previews Europe venues', async ({ page, isMobile
   await expect(houston.locator('.coming-soon-tag')).toHaveCount(0);
   await expect(orlandPark).toContainText('IL – Orland Park');
   await expect(orlandPark.locator('.coming-soon-tag')).toHaveCount(0);
+  await revealVenueInPicker(page, 'brussels');
   await brussels.hover();
   await expect(page.locator('#locationInfo .location-info-name')).toContainText('Brussels');
   await expect(page.locator('#locationInfo .location-info-book')).toContainText('Visit EU Site');
@@ -175,6 +195,7 @@ test('Edison has a local location page whose action links lead to Supercharged N
   await expect(edison).not.toHaveAttribute('data-tm-external-location', 'true');
   await expect(edison).toHaveAttribute('href', '/edison?utm_source=paid&utm_campaign=edison');
 
+  await revealVenueInPicker(page, 'edison');
   await edison.hover();
   await expect(page.locator('#locationInfo .location-info-name')).toContainText('Edison');
   await expect(page.locator('#locationInfo .location-info-book')).toContainText('Visit Location Site');
@@ -264,6 +285,7 @@ test('desktop location selector hands Brussels off to the EU site', async ({ pag
   await page.route('https://www.timemission.eu/**', async (route) => {
     await route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Time Mission EU</title>' });
   });
+  await revealVenueInPicker(page, 'brussels');
   await expectPopupUrl(
     page,
     () => brussels.click(),
@@ -319,6 +341,7 @@ test('desktop location hover renders address map preview before selection', asyn
   await expect(page.locator('#locationDropdown')).toHaveClass(/open/);
   await expect(page.locator('#locationDropdown .location-dropdown-title')).toHaveText(i18nCatalog.translations.es['location.title']);
 
+  await revealVenueInPicker(page, 'mount-prospect');
   await page.locator('#locationDropdown a[data-city="Mount Prospect"]').hover();
   const className = await page.locator('#locationDropdown').evaluate((el) => el.className || '');
   expect(className).toContain('open');
