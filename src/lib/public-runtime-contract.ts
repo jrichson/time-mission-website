@@ -56,7 +56,7 @@ export const publicRuntimeScripts: RuntimeScript[] = [
     { id: 'nav', src: '/js/nav.js', version: 37 },
     { id: 'bookingController', src: '/js/booking-controller.js', version: 25 },
     { id: 'ticketPanel', src: '/js/ticket-panel.js', version: 13 },
-    { id: 'a11y', src: '/js/a11y.js', version: 3 },
+    { id: 'a11y', src: '/js/a11y.js', version: 4 },
 ];
 
 export const lazyRuntimeScripts: LazyRuntimeScript[] = [

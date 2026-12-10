@@ -1,0 +1,47 @@
+---
+// A location's opening offer page: "<percent>% off tickets" with a promo code.
+// Create one with `npm run new:opening-offer` (scripts/new-opening-offer.mjs),
+// which also adds the route, SEO entry, Spanish copy, CMS page and ticker.
+import LocationPromotionPage from './LocationPromotionPage.astro';
+import { allLocations } from '../data/locations';
+import { openingOfferCopy, openingOfferImagePath, openingOfferImageWidths } from '../lib/opening-offer-copy.mjs';
+
+interface Props {
+    locationSlug: string;
+    promoCode: string;
+    bookingUrl: string;
+    percentOff?: number;
+    /** True when assets/photos/promos/<slug>-grand-opening-<width>.webp exist. */
+    hasImage?: boolean;
+}
+
+const { locationSlug, promoCode, bookingUrl, percentOff = 50, hasImage = false } = Astro.props;
+const location = allLocations.find((loc) => loc.slug === locationSlug);
+if (!location) throw new Error(`OpeningOfferPage: unknown location "${locationSlug}"`);
+const city = location.shortName;
+const copy = openingOfferCopy({ city, percent: percentOff, code: promoCode });
+const image = hasImage
+    ? {
+        alt: copy.imageAlt,
+        position: 'center' as const,
+        src: openingOfferImagePath(locationSlug, 1200),
+        srcSet: openingOfferImageWidths.map((width) => `${openingOfferImagePath(locationSlug, width)} ${width}w`).join(', '),
+    }
+    : undefined;
+---
+
+<LocationPromotionPage
+    bookingPresentation="direct"
+    bookingUrl={bookingUrl}
+    campaignLabel={copy.campaignLabel}
+    ctaId={`${locationSlug.replace(/-/g, '_')}_grand_opening_book_now`}
+    eyebrow={copy.eyebrow}
+    headlineLines={copy.headlineLines as [string, string]}
+    image={image}
+    locationName={city}
+    locationSlug={locationSlug}
+    offerCopy={copy.offerCopy}
+    pageSlug="grand-opening"
+    promoCode={promoCode}
+    disclosure={copy.disclosure}
+/>

@@ -60,6 +60,59 @@ html {
     overflow-x: clip;
 }
 
+/* Deliberately faint: a small icon in the corner, with no visible text. */
+.motion-toggle {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    inset-block-end: 0.75rem;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--white);
+    opacity: 0.3;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.motion-toggle:hover,
+.motion-toggle:focus-visible {
+    opacity: 0.85;
+}
+
+.motion-toggle:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+}
+
+.motion-toggle svg {
+    width: 10px;
+    height: 10px;
+}
+
+@media (max-width: 768px) {
+    .motion-toggle {
+        inset-inline-end: 0.5rem;
+        inset-block-end: 0.5rem;
+        opacity: 0.2;
+    }
+
+    .motion-toggle svg {
+        width: 8px;
+        height: 8px;
+    }
+}
+
+.motion-toggle[hidden] {
+    display: none;
+}
+
 .motion-paused main *,
 .motion-paused main *::before,
 .motion-paused main *::after {
@@ -348,48 +401,10 @@ body {
     width: min(43rem, calc(100vw - 1rem)) !important;
 }
 
-/* Background-motion pause/play: small, low-key button in the hero's bottom-right corner */
-.motion-toggle {
-    position: absolute;
-    right: max(1rem, env(safe-area-inset-right, 0px));
-    bottom: 1rem;
-    z-index: 5;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--target-min, 44px);
-    height: var(--target-min, 44px);
-    padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-    background: rgba(13, 13, 13, 0.35);
-    color: rgba(255, 255, 255, 0.7);
-    cursor: pointer;
-    opacity: 0.6;
-    transition: opacity 0.2s ease, color 0.2s ease, background 0.2s ease;
-}
-
-.motion-toggle svg {
-    width: 14px;
-    height: 14px;
-}
-
-.motion-toggle:hover,
-.motion-toggle:focus-visible {
-    opacity: 1;
-    color: #FFFFFF;
-    background: rgba(13, 13, 13, 0.6);
-}
-
-.motion-toggle:focus-visible {
-    outline: 2px solid #FFFFFF;
-    outline-offset: 2px;
-}
-
 @media (max-width: 768px) {
-    /* Keep clear of the fixed bottom Book Now bar */
-    .motion-toggle {
-        bottom: 5.5rem;
+    /* Keep the hero pause control clear of the fixed bottom Book Now bar */
+    .motion-toggle:not(.motion-toggle--ticker) {
+        inset-block-end: 5.5rem;
     }
 }
 

@@ -339,6 +339,28 @@ body:has(.ticker-bar) {
     }
 }
 
+/* Pause control hosted in the ticker bar (pages with a moving ticker and no hero video) */
+.ticker-bar > .motion-toggle--ticker {
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    width: var(--tm-ticker-height);
+    height: var(--tm-ticker-height);
+    border: 0;
+    border-radius: 0;
+    background: var(--tm-ticker-bg);
+    color: var(--tm-ticker-ink);
+    opacity: 1;
+}
+
+.ticker-bar > .motion-toggle--ticker svg {
+    width: 8px;
+    height: 8px;
+}
+
+.ticker-bar:has(> .motion-toggle--ticker:not([hidden])) {
+    padding-inline-end: var(--tm-ticker-height);
+}
+
 .ticker-bar:focus-within .ticker-track,
 .motion-paused .ticker-track {
     animation: none;

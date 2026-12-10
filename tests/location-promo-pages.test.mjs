@@ -186,22 +186,90 @@ describe('location campaign pages', () => {
 
   it('publishes the Nashville grand opening offer with the exact OPEN50 checkout', () => {
     const page = read('src/pages/nashville/grand-opening.astro');
-    const routes = JSON.parse(read('src/data/routes.json'));
-    const list = Array.isArray(routes) ? routes : routes.routes;
-    const seo = JSON.parse(read('src/data/site/seo-routes.json'));
-
-    expect(page).toContain('bookingPresentation="direct"');
+    expect(page).toContain('<OpeningOfferPage');
     expect(page).toContain('promoCode="OPEN50"');
     expect(page).toContain('https://ecom.roller.app/TimeMissionNashville/onlinecheckout/en-US/products?code=OPEN50');
-    expect(page).toContain('/assets/photos/promos/nashville-grand-opening-1200.webp');
-    expect(list.find((route) => route.id === 'nashville-grand-opening')).toMatchObject({
-      canonicalPath: '/nashville/grand-opening',
-      sitemap: true,
-    });
-    expect(seo['/nashville/grand-opening'].title).toBe('50% Off Tickets: Grand Opening | Time Mission Nashville');
-    for (const width of [480, 800, 1200, 1600]) {
-      expect(fs.existsSync(path.join(root, `assets/photos/promos/nashville-grand-opening-${width}.webp`))).toBe(true);
+    expect(page).toContain('hasImage');
+  });
+
+  it('wires every opening offer page into routes, SEO, Spanish copy, images and its ticker', async () => {
+    const { openingOfferCopy, openingOfferSpanish, openingOfferTicker, openingOfferImagePath, openingOfferImageWidths } =
+      await import('../src/lib/opening-offer-copy.mjs');
+    const routes = JSON.parse(read('src/data/routes.json')).routes;
+    const seo = JSON.parse(read('src/data/site/seo-routes.json'));
+    const outputs = JSON.parse(read('src/data/site/astro-rendered-output-files.json')).outputFiles;
+    const pageI18n = JSON.parse(read('src/data/site/page-i18n.json'));
+    const es = pageI18n._profiles.us.translations.es;
+    const i18n = JSON.parse(read('src/data/site/i18n.json')).translations;
+    const locationsDoc = JSON.parse(read('data/locations.json'));
+    const locations = Array.isArray(locationsDoc) ? locationsDoc : locationsDoc.locations;
+    const redirects = read('_redirects');
+    const layout = read('src/layouts/SiteLayout.astro');
+    const slugs = fs.readdirSync(path.join(root, 'src/pages'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(root, 'src/pages', entry.name, 'grand-opening.astro')))
+      .map((entry) => entry.name);
+    expect(slugs).toContain('nashville');
+
+    for (const slug of slugs) {
+      const page = read(`src/pages/${slug}/grand-opening.astro`);
+      const code = page.match(/promoCode="([^"]+)"/)?.[1];
+      const percent = Number(page.match(/percentOff=\{(\d+)\}/)?.[1] || 50);
+      const location = locations.find((loc) => loc.slug === slug);
+      const copy = openingOfferCopy({ city: location.shortName, percent, code });
+      const path_ = `/${slug}/grand-opening`;
+
+      expect(routes.find((route) => route.canonicalPath === path_), slug).toMatchObject({ sitemap: true });
+      expect(outputs, slug).toContain(`${slug}/grand-opening.html`);
+      expect(redirects, slug).toContain(`${path_}.html ${path_} 301`);
+      expect(seo[path_], slug).toMatchObject({ title: copy.seoTitle, description: copy.seoDescription });
+      for (const english of Object.keys(openingOfferSpanish({ city: location.shortName, percent, code }))) {
+        expect(es[english], `${slug}: ${english}`).toBeTruthy();
+      }
+      expect(pageI18n._policy.preservedSourceTerms.common, slug).toContain(code);
+      if (page.includes('hasImage')) {
+        for (const width of openingOfferImageWidths) {
+          expect(fs.existsSync(path.join(root, openingOfferImagePath(slug, width).slice(1))), `${slug} ${width}`).toBe(true);
+        }
+      }
+      const tickers = openingOfferTicker({ percent });
+      if (location.ticker === tickers.en) {
+        for (const lang of ['en', 'es']) expect(i18n[lang][`ticker.location.${slug}`], `${slug} ${lang}`).toBe(tickers[lang]);
+        expect(layout, slug).toMatch(new RegExp(`usTickerLocationSlugs = new Set\\(\\[[^\\]]*'${slug}'`));
+      }
     }
+  });
+
+  it('plans a new opening offer for a location without one', async () => {
+    const { planOpeningOffer } = await import('../scripts/new-opening-offer.mjs');
+    const locationsDoc = JSON.parse(read('data/locations.json'));
+    const locations = Array.isArray(locationsDoc) ? locationsDoc : locationsDoc.locations;
+    const target = locations.find((loc) => loc.region === 'us' && loc.ticker
+      && !fs.existsSync(path.join(root, `src/pages/${loc.slug}/grand-opening.astro`)));
+    const plan = planOpeningOffer(root, {
+      slug: target.slug,
+      code: 'TEST25',
+      bookingUrl: 'https://ecom.roller.app/Example/onlinecheckout/en-US/products?code=TEST25',
+      percent: 25,
+      ticker: true,
+      image: '',
+    }, { previousTicker: target.ticker, today: '2026-01-01' });
+
+    const page = plan.files.get(`src/pages/${target.slug}/grand-opening.astro`);
+    expect(page).toContain('promoCode="TEST25"');
+    expect(page).toContain('percentOff={25}');
+    expect(page).not.toContain('hasImage');
+    expect(JSON.parse(plan.files.get('src/data/site/seo-routes.json'))[`/${target.slug}/grand-opening`].title)
+      .toMatch(/^25% Off Tickets: Grand Opening \| Time Mission /);
+    expect(plan.files.get('data/locations.json')).toContain('"ticker": "OPENING OFFER: 25% OFF TICKETS"');
+    expect(plan.files.get('src/layouts/SiteLayout.astro')).toContain(`'${target.slug}'`);
+    const snapshot = [...plan.files.keys()].find((rel) => rel.endsWith('_opening_offer_snapshot.ts'));
+    expect(plan.files.get(snapshot)).toContain(`previousTicker: '${target.ticker}'`);
+    expect(plan.files.get('cms/migrations/index.ts')).toContain(`name: '${plan.migration}'`);
+    // The migration sorts after every existing one, even with an old date.
+    const last = fs.readdirSync(path.join(root, 'cms/migrations')).filter((n) => /^\d{8}_/.test(n)).sort().at(-1);
+    expect(plan.migration > last.replace(/\.ts$/, '')).toBe(true);
+    expect(() => planOpeningOffer(root, { slug: 'nashville', code: 'X1', bookingUrl: 'https://x.test', percent: 50, ticker: false, image: '' }))
+      .toThrow(/already exists/);
   });
 
   it('schedules the linked location tickers and restores the standing messages after each sale', () => {

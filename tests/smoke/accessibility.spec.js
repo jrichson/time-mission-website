@@ -109,30 +109,38 @@ test('mission filters announce results and descriptions open by keyboard', async
   await expect(page.getByRole('button', { name: /read less: glitch matrix/i })).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('motion keeps running and a small pause button controls it', async ({ page }) => {
+test('hero motion keeps looping and the icon pauses and resumes it', async ({ page }) => {
   await page.clock.install();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.evaluate(() => localStorage.removeItem('tm_motion_paused'));
-  const toggle = page.locator('.motion-toggle');
-  await expect(toggle).toHaveCount(1);
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-  await page.clock.fastForward(130000);
+  const video = page.locator('#heroVideo');
+  await expect(video).toHaveAttribute('loop', '');
+  // Nothing stops on its own any more.
+  await page.clock.fastForward(10000);
   await expect(page.locator('html')).not.toHaveClass(/motion-paused/);
 
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  const pause = page.getByRole('button', { name: 'Pause animations' });
+  await expect(pause).toBeVisible();
+  await pause.press('Enter');
   await expect(page.locator('html')).toHaveClass(/motion-paused/);
+  expect(await video.evaluate((element) => element.paused)).toBe(true);
 
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Play animations' }).press('Enter');
   await expect(page.locator('html')).not.toHaveClass(/motion-paused/);
+  await expect(page.getByRole('button', { name: 'Pause animations' })).toBeVisible();
+});
+
+test('Spanish pages label the motion icon in Spanish', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/es');
+  await expect(page.getByRole('button', { name: 'Pausar animaciones' })).toBeVisible();
 });
 
 test('hero respects reduced motion and forced colors', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/motion-paused/);
+  await expect(page.locator('.motion-toggle')).toBeHidden();
   expect(await page.locator('#heroVideo').evaluate((video) => video.paused)).toBe(true);
   expect(await page.locator('.hero-h1-seo').evaluate((heading) => heading.getBoundingClientRect().height)).toBeGreaterThan(1);
 });

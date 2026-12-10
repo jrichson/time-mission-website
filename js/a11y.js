@@ -121,97 +121,58 @@
         });
     }
 
-    // Background motion (hero video, tickers, counters) keeps playing. A small
-    // pause/play button in the hero's corner stops it all (WCAG 2.2.2), and the
-    // choice is remembered. Reduced-motion visitors start paused.
-    function limitAutomaticMotion() {
+    // Background video and the ticker loop. A small pause/play icon lets visitors
+    // stop them (WCAG 2.2.2); visitors who ask for reduced motion never get motion.
+    var PAUSE_ICON = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+    var PLAY_ICON = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"></path></svg>';
+
+    function initMotionControl() {
         var preference = window.matchMedia('(prefers-reduced-motion: reduce)');
         var video = document.querySelector('#heroVideo, video[data-background-video]');
-        var root = document.documentElement;
-        var storageKey = 'tm_motion_paused';
-        var userPaused = false;
-        try { userPaused = window.localStorage.getItem(storageKey) === '1'; } catch (e) { /* storage off */ }
-
-        function isPaused() {
-            return preference.matches || userPaused;
-        }
-
-        function heroInView() {
-            if (!video) return false;
-            var rect = video.getBoundingClientRect();
-            return rect.bottom > 0 && rect.top < window.innerHeight;
-        }
-
-        function resumeVideo() {
-            if (!video || isPaused() || document.hidden || !video.currentSrc || !heroInView()) return;
-            if (video.paused) {
-                var attempt = video.play();
-                if (attempt && typeof attempt.catch === 'function') attempt.catch(function () {});
-            }
-        }
-
+        var ticker = document.querySelector('.ticker-bar');
+        var tickerMoves = Boolean(ticker && ticker.querySelector('.ticker-track:not(.ticker-track--static)'));
+        var host = (video && video.closest('.hero, section')) || (tickerMoves ? ticker : null);
+        var paused = false;
         var button = null;
-        function syncButton() {
+
+        function updateButton() {
             if (!button) return;
-            var paused = isPaused();
-            var spanish = (root.lang || '').toLowerCase().indexOf('es') === 0;
             var label = paused
-                ? (spanish ? 'Reproducir movimiento de fondo' : 'Play background motion')
-                : (spanish ? 'Pausar movimiento de fondo' : 'Pause background motion');
+                ? translate('a11y.resumeMotion', 'Play animations')
+                : translate('a11y.pauseMotion', 'Pause animations');
             button.setAttribute('aria-label', label);
-            button.setAttribute('aria-pressed', paused ? 'true' : 'false');
-            button.innerHTML = paused
-                ? '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
-                : '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+            button.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
         }
 
-        function apply() {
-            if (isPaused()) {
-                root.classList.add('motion-paused');
-                if (video) {
-                    video.autoplay = false;
-                    video.pause();
-                }
-            } else {
-                root.classList.remove('motion-paused');
-                if (video) video.autoplay = true;
-                resumeVideo();
+        function syncMotion() {
+            var stopped = paused || preference.matches;
+            document.documentElement.classList.toggle('motion-paused', stopped);
+            if (button) button.hidden = preference.matches;
+            if (!video) return;
+            if (stopped) {
+                video.autoplay = false;
+                video.pause();
+            } else if (video.currentSrc || video.hasAttribute('data-background-video')) {
+                video.play().catch(function () {});
             }
-            syncButton();
         }
 
-        var hero = video && video.closest ? video.closest('section, .hero') : null;
-        if (hero) {
+        if (host) {
             button = document.createElement('button');
             button.type = 'button';
-            button.className = 'motion-toggle';
+            button.className = 'motion-toggle' + (host === ticker ? ' motion-toggle--ticker' : '');
             button.addEventListener('click', function () {
-                userPaused = !isPaused();
-                try { window.localStorage.setItem(storageKey, userPaused ? '1' : '0'); } catch (e) { /* storage off */ }
-                apply();
+                paused = !paused;
+                updateButton();
+                syncMotion();
             });
-            hero.appendChild(button);
+            host.appendChild(button);
+            document.addEventListener('tm:language-changed', updateButton);
+            updateButton();
         }
 
-        preference.addEventListener('change', apply);
-
-        if (video) {
-            // Browsers can pause off-screen or background-tab video; pick it back up when it returns.
-            if ('IntersectionObserver' in window) {
-                new IntersectionObserver(function (entries) {
-                    if (entries[0] && entries[0].isIntersecting) resumeVideo();
-                }).observe(video);
-            }
-            document.addEventListener('visibilitychange', resumeVideo);
-            window.addEventListener('pageshow', resumeVideo);
-            video.addEventListener('pause', function () {
-                // An unexpected pause while visible (not from the button): try again shortly.
-                window.setTimeout(resumeVideo, 1000);
-            });
-            if (video.hasAttribute('data-background-video') && !isPaused()) video.play().catch(function () {});
-        }
-
-        apply();
+        preference.addEventListener('change', syncMotion);
+        syncMotion();
     }
 
     function init() {
@@ -222,10 +183,10 @@
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
-        document.addEventListener('DOMContentLoaded', limitAutomaticMotion, { once: true });
+        document.addEventListener('DOMContentLoaded', initMotionControl, { once: true });
     } else {
         init();
-        limitAutomaticMotion();
+        initMotionControl();
     }
     document.addEventListener('tm:language-changed', init);
     if (window.TMI18n && window.TMI18n.ready && typeof window.TMI18n.ready.then === 'function') {

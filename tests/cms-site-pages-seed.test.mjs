@@ -36,6 +36,10 @@ describe('CMS existing-page seed migration', () => {
       'cms/migrations/20260908_090000_school_night_promotions.ts',
       'cms/migration-data/20260908_school_night_promotions_snapshot.ts',
     ];
+    // Opening offers made by scripts/new-opening-offer.mjs.
+    for (const name of fs.readdirSync(path.join(root, 'cms/migration-data'))) {
+      if (name.endsWith('_opening_offer_snapshot.ts')) migrationFiles.push(`cms/migration-data/${name}`);
+    }
     const migrations = migrationFiles
       .map((relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8'))
       .join('\n');

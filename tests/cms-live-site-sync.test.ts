@@ -33,7 +33,21 @@ import { DALLAS_BOOKING_DOMAIN_SNAPSHOT } from '../cms/migration-data/20261213_d
 import { DALLAS_GIFT_CARDS_SNAPSHOT } from '../cms/migration-data/20261218_dallas_gift_cards_snapshot';
 import { NASHVILLE_BOOKING_SNAPSHOT } from '../cms/migration-data/20261215_nashville_booking_snapshot';
 import { NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT, NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT } from '../cms/migration-data/20261216_nashville_grand_opening_snapshot';
-import { NASHVILLE_TICKER_SPECIAL_SNAPSHOT } from '../cms/migration-data/20261217_nashville_ticker_special_snapshot';
+
+// Opening offers made by scripts/new-opening-offer.mjs, picked up without editing this test.
+type OpeningOfferSnapshot = {
+    OPENING_OFFER_PAGE_SNAPSHOT: readonly { path: string; title: string; metaTitle: string; metaDescription: string; robots: string; ogImage: string; twitterImage: string }[];
+    OPENING_OFFER_TICKER_SNAPSHOT: { slug: string; ticker: string } | null;
+};
+const OPENING_OFFER_SNAPSHOTS = Object.values(
+    import.meta.glob<OpeningOfferSnapshot>('../cms/migration-data/*_opening_offer_snapshot.ts', { eager: true }),
+);
+const OPENING_OFFER_TICKERS = new Map(
+    OPENING_OFFER_SNAPSHOTS
+        .map((snapshot) => snapshot.OPENING_OFFER_TICKER_SNAPSHOT)
+        .filter((ticker): ticker is { slug: string; ticker: string } => Boolean(ticker))
+        .map((ticker) => [ticker.slug, ticker.ticker]),
+);
 import { NASHVILLE_EDUCATORS_DEADLINE_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_deadline_snapshot';
 import { DALLAS_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_dallas_educators_opening_snapshot';
 import { NASHVILLE_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_opening_snapshot';
@@ -153,7 +167,9 @@ describe('live-site-to-CMS sync snapshot', () => {
                 : location.slug === DALLAS_NOW_OPEN_SNAPSHOT.slug
                 ? { ...operationalLocation, ticker: DALLAS_NOW_OPEN_SNAPSHOT.ticker }
                 : location.slug === NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT.slug
-                ? { ...operationalLocation, ticker: NASHVILLE_TICKER_SPECIAL_SNAPSHOT.ticker }
+                ? { ...operationalLocation, ticker: NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT.ticker }
+                : OPENING_OFFER_TICKERS.has(location.slug)
+                ? { ...operationalLocation, ticker: OPENING_OFFER_TICKERS.get(location.slug)! }
                 : REMOVED_TICKER_LOCATIONS.some((slug) => slug === location.slug)
                 ? { ...operationalLocation, ticker: '' }
                 : operationalLocation;
@@ -304,6 +320,7 @@ describe('live-site-to-CMS sync snapshot', () => {
                 ...STAFF_SIGNUP_PAGES_SNAPSHOT,
                 ...HOLIDAY_PARTY_PAGES_SNAPSHOT,
                 ...NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT,
+                ...OPENING_OFFER_SNAPSHOTS.flatMap((snapshot) => snapshot.OPENING_OFFER_PAGE_SNAPSHOT),
                 ...MANASSAS_GROUP_PAGES_SNAPSHOT,
                 ...BRUSSELS_LATE_NIGHT_SPECIAL_PAGE_SNAPSHOT,
                 ...BRUSSELS_BACK_TO_SCHOOL_PAGE_SNAPSHOT,
