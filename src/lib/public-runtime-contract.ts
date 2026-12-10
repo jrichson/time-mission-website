@@ -43,7 +43,7 @@ export const publicRuntimeScripts: RuntimeScript[] = [
     { id: 'progressive', src: '/js/site-progressive.js', version: 2 },
     { id: 'language', src: '/js/language-switcher.js', version: 7 },
     { id: 'consent', src: '/js/consent-bridge.js', version: 1 },
-    { id: 'analytics', src: '/js/analytics.js', version: 2 },
+    { id: 'analytics', src: '/js/analytics.js', version: 3 },
     { id: 'formRegistrationTracking', src: '/js/form-registration-tracking.js', version: 4 },
     { id: 'bookingJourney', src: '/js/booking-journey.js', version: 17 },
     { id: 'bookingFrame', src: '/js/booking-frame.js', version: 2 },

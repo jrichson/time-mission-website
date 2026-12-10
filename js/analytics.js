@@ -575,7 +575,8 @@
                     }
                 }
 
-                if (!card || card.getAttribute('aria-hidden') === 'true') return;
+                // Loop copies of a card are on screen and clickable, so they count like the originals.
+                if (!card) return;
                 var titleEl = card.querySelector('.experience-title');
                 var title = titleEl ? String(titleEl.textContent || '').trim().slice(0, 120) : '';
                 if (title) {
