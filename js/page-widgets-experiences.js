@@ -45,6 +45,13 @@
             // Phones: the continuous row is a plain swipeable scroller (see the stylesheet), with no
             // automatic glide. Sliding one very wide layer by transform goes blank in iPhone Safari.
             var nativeScroll = continuous && window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+            if (nativeScroll) {
+                // A scrolling row must be reachable by keyboard and named for screen readers.
+                scrollEl.setAttribute('tabindex', '0');
+                scrollEl.setAttribute('role', 'group');
+                scrollEl.setAttribute('aria-label', 'Missions');
+                scrollEl.setAttribute('data-i18n-aria-label', 'nav.missions');
+            }
             // Phones (unless continuous): step one card at a time with a pause, so it reads as swipeable
             var stepMode = !continuous && window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
             var stepTimer = null;
