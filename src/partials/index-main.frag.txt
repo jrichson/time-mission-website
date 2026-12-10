@@ -51,7 +51,7 @@
         </div>
         <div class="intro-more">
             <details class="geo-disclosure welcome-geo-disclosure">
-                    <summary data-i18n="home.about.summary">Read the full Time Mission overview</summary>
+                    <summary data-i18n="home.about.summary">What is Time Mission?</summary>
                     <p class="welcome-text" data-i18n="home.about.short">
                     Time Mission is an indoor challenge-room attraction where teams of 2 to 5 players move through short physical, logic, skill, and coordination missions instead of one long escape-room scenario.
                     </p>
