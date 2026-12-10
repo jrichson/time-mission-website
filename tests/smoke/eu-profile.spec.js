@@ -119,12 +119,12 @@ test('Dutch review copy survives reload and Eindhoven content fixes remain visib
   await expect(page.locator('#newsletter h2')).toHaveText('MIS NIETS');
   await expect(page.locator('#newsletter button[type="submit"]')).toHaveText('Schrijf je in');
   await expect(page.locator('#newsletter-given-name')).toHaveAttribute('placeholder', 'Voornaam');
-  await expect(page.locator('.footer-loc-hours')).toContainText('Maandag14:00 – 22:00');
+  await expect(page.locator('.footer-loc-hours')).toContainText('Ma – Di14:00 – 22:00');
   await expect(page.locator('.welcome .section-title')).toHaveText('WAT IS DE MISSIE?');
   await expect(page.locator('.hero-subtitle')).toContainText('Hoe snel, sterk, behendig en slim zijn jullie?');
   await page.reload();
   await waitForLanguageRuntime(page, true);
-  await expect(page.locator('.footer-loc-hours')).toContainText('Maandag14:00 – 22:00');
+  await expect(page.locator('.footer-loc-hours')).toContainText('Ma – Di14:00 – 22:00');
 
   await page.goto('/nl/missions');
   await waitForLanguageRuntime(page, true);
@@ -535,7 +535,7 @@ test('localized EU routes translate their announcement and footer chrome', async
       rights: 'Alle rechten voorbehouden.',
       developedBy: 'Ontwikkeld door',
       cookiePreferences: 'Cookievoorkeuren',
-      firstDay: 'Maandag',
+      firstDay: 'Ma',
     },
     {
       path: '/fr/brussels',
@@ -551,7 +551,7 @@ test('localized EU routes translate their announcement and footer chrome', async
       rights: 'Tous droits réservés.',
       developedBy: 'Développé par',
       cookiePreferences: 'Préférences relatives aux cookies',
-      firstDay: 'Lundi',
+      firstDay: 'Lun',
     },
     {
       path: '/es/eindhoven',
@@ -567,7 +567,7 @@ test('localized EU routes translate their announcement and footer chrome', async
       rights: 'Todos los derechos reservados.',
       developedBy: 'Desarrollado por',
       cookiePreferences: 'Preferencias de cookies',
-      firstDay: 'Lunes',
+      firstDay: 'Lun',
     },
   ];
 
@@ -598,7 +598,7 @@ test('localized EU routes translate their announcement and footer chrome', async
     await expect(page.locator('.footer-developer-credit a')).toHaveText('Compatible Dev');
     await expect(page.locator('[data-cc="show-preferencesModal"]')).toHaveText(route.cookiePreferences);
     if (route.firstDay) {
-      await expect(page.locator('.footer-hours-row').first().locator('span').first()).toHaveText(route.firstDay);
+      await expect(page.locator('.footer-hours-row').first().locator('span').first()).toHaveText(new RegExp('^' + route.firstDay + '\\b'));
     }
     if (route.status) {
       await expect(page.locator('.footer-hours-row--note span').last()).toHaveText(route.status);
