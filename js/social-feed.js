@@ -95,10 +95,37 @@
         if (followers && followersEl) followersEl.textContent = followers;
     }
 
-    fetch(FEED_URL, { headers: { accept: 'application/json' } })
-        .then(function (res) { return res.ok ? res.json() : null; })
-        .then(function (data) {
-            if (data && typeof data === 'object') render(data);
-        })
-        .catch(function () { /* keep built-in photos */ });
+    var started = false;
+    function loadFeed() {
+        if (started) return;
+        started = true;
+        fetch(FEED_URL, { headers: { accept: 'application/json' } })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (data) {
+                if (data && typeof data === 'object') render(data);
+            })
+            .catch(function () { /* keep built-in photos */ });
+    }
+
+    // The feed and its images come from third parties (Behold, Instagram). Where a cookie
+    // choice is required, wait for marketing consent and keep the built-in photos until then.
+    function consentRequired() {
+        try {
+            return ((window.__TM_TAGGING_CONFIG__ || {}).consent_profile || 'global_strict') !== 'us_open';
+        } catch (e) {
+            return true;
+        }
+    }
+
+    function marketingGranted(state) {
+        return Boolean(state && state.ad_storage === 'granted');
+    }
+
+    if (!consentRequired() || marketingGranted(window.__TM_CONSENT_STATE__)) {
+        loadFeed();
+    } else {
+        window.addEventListener('tm:consent-updated', function (event) {
+            if (marketingGranted(event.detail)) loadFeed();
+        });
+    }
 })();

@@ -787,6 +787,46 @@ test('EU attribution is not persisted until consent is granted', async ({ page }
     .not.toBeNull();
 });
 
+test('EU keeps the built-in photos and loads the Instagram feed only after marketing consent', async ({ page }) => {
+  const feedRequests = [];
+  await page.route('https://feeds.behold.so/**', async (route) => {
+    feedRequests.push(route.request().url());
+    await route.fulfill({
+      json: {
+        followersCount: 12000,
+        posts: [{
+          permalink: 'https://www.instagram.com/p/consent-test/',
+          mediaType: 'IMAGE',
+          prunedCaption: 'Consent test post',
+          sizes: { medium: { mediaUrl: 'https://scontent.cdninstagram.com/consent-test.jpg', width: 640, height: 640 } },
+        }],
+      },
+    });
+  });
+  await page.route('https://scontent.cdninstagram.com/**', (route) => route.fulfill({ status: 204, body: '' }));
+
+  await page.goto('/');
+  await page.waitForFunction(() => typeof window.TMConsent === 'object');
+  const grid = page.locator('[data-social-feed]');
+  await expect(grid).toBeAttached();
+  await grid.scrollIntoViewIfNeeded();
+  // No cookie choice yet: no third-party feed request, and the built-in photos stay.
+  await page.waitForTimeout(500);
+  expect(feedRequests).toEqual([]);
+  await expect(grid).not.toHaveClass(/is-live/);
+  expect(await grid.locator('img').count()).toBeGreaterThan(0);
+
+  // Analytics consent alone is not enough.
+  await page.evaluate(() => window.TMConsent.update({ analytics_storage: 'granted' }));
+  await page.waitForTimeout(300);
+  expect(feedRequests).toEqual([]);
+
+  // Marketing consent loads the feed without a reload.
+  await page.evaluate(() => window.TMConsent.update({ ad_storage: 'granted' }));
+  await expect(grid).toHaveClass(/is-live/);
+  expect(feedRequests).toHaveLength(1);
+});
+
 test('US venue HTML and form artifacts are absent from the EU package', async () => {
   const missingPaths = [
     'houston.html',
