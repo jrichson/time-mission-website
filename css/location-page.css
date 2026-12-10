@@ -402,15 +402,6 @@
             color: var(--white);
         }
 
-/* Philadelphia: how Time Mission differs from an escape room. */
-.escape-alternative {
-            padding-bottom: 4.5rem;
-        }
-
-.escape-alternative .welcome-text + .welcome-text {
-            margin-top: 1.25rem;
-        }
-
 @media (max-width: 768px) {
             .welcome-learn-desktop { display: none !important; }
             .welcome-learn-mobile { display: inline-flex; }
