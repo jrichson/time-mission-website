@@ -131,7 +131,7 @@
         var video = document.querySelector('#heroVideo, video[data-background-video]');
         var ticker = document.querySelector('.ticker-bar');
         var tickerMoves = Boolean(ticker && ticker.querySelector('.ticker-track:not(.ticker-track--static)'));
-        var host = (video && video.closest('.hero')) || (tickerMoves ? ticker : null);
+        var host = (video && video.closest('.hero, section')) || (tickerMoves ? ticker : null);
         var paused = false;
         var button = null;
 

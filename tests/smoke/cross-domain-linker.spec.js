@@ -73,10 +73,11 @@ test('ticket panel Roller overlay gets the linker _gl and reopens without reload
   expect(loads.count).toBe(1);
 });
 
-test('full-page checkout opened from script carries the linker _gl', async ({ page }) => {
+test('full-page checkout opened from script carries the linker _gl', async ({ page, isMobile }) => {
   await installFakeLinker(page);
   await page.goto('/?utm_source=paid&utm_campaign=eu');
-  await page.locator('.hero-cta .btn-tickets').click();
+  // Phones hide the hero button and book from the fixed bar at the bottom of the screen.
+  await page.locator(isMobile ? '.mobile-book-bar .btn-tickets' : '.hero-cta .btn-tickets').click();
 
   await expectPopupUrl(
     page,

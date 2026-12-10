@@ -4,11 +4,11 @@ import { locationShowsComingSoon } from '../lib/location-status';
 import { allLocations } from '../data/locations';
 import {
     locationsForRegion,
-    locationListLabel,
     orderedLocationRegions,
 } from '../lib/location-list';
 import { locationHref, locationHrefIsExternal, locationStatusBadge } from '../lib/location-view';
 import { activeSiteProfile } from '../lib/site-profile';
+import { locationAreas, locationCityName } from '../lib/location-browse';
 
 interface Props {
     currentLang?: string;
@@ -22,6 +22,7 @@ const regionMetadata = {
 const locationGroups = orderedLocationRegions(activeSiteProfile.internalRegion).map((region) => ({
     ...regionMetadata[region],
     locations: locationsForRegion(allLocations, region),
+    areas: locationAreas(allLocations, region),
     region,
 }));
 
@@ -52,9 +53,10 @@ function statusClass(loc: (typeof allLocations)[number]) {
     return undefined;
 }
 
-function locationLabelI18n(loc: (typeof allLocations)[number]) {
-    return loc.region === 'europe' ? `footer.location.${loc.slug}` : undefined;
+function cityI18n(loc: (typeof allLocations)[number]) {
+    return loc.region === 'europe' ? `location.city.${loc.slug}` : undefined;
 }
+
 ---
 
 <!-- Full-screen Location Overlay -->
@@ -69,12 +71,67 @@ function locationLabelI18n(loc: (typeof allLocations)[number]) {
         </div>
     </div>
     <div class="location-dropdown-title" data-i18n="location.title">Select Your Location</div>
+    <div class="location-search-row">
+        <label class="location-search">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+            <span class="visually-hidden" data-i18n="location.searchLabel">Search locations</span>
+            <input type="search" id="locationSearch" autocomplete="off" placeholder="Search by city or state" data-i18n-placeholder="location.searchPlaceholder" />
+        </label>
+        <div class="location-geo">
+            <button type="button" class="location-use-mine" data-location-use-mine>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>
+                <span data-i18n="location.useMine">Use my location</span>
+            </button>
+            <p class="location-geo-status" data-location-geo-status hidden aria-live="polite"></p>
+        </div>
+    </div>
     <div class="location-overlay-body">
-        <div class="location-overlay-left">
+        <div class="location-overlay-left" data-location-view="browse">
+            <div class="location-browse" data-location-browse>
+                {locationGroups.map((group) => (
+                    <div class="location-browse-region" data-location-region={group.region}>
+                        <div class="location-browse-title" data-i18n={group.i18n}>{group.label}</div>
+                        <ul class="location-area-list">
+                            {group.areas.map((area) => {
+                                // Status lives on the venue rows inside the state, not on the state row.
+                                return (
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="location-area-btn"
+                                        data-location-area-target={area.id}
+                                        aria-controls={`location-area-${area.id}`}
+                                        aria-expanded="false"
+                                    >
+                                        <span class="location-area-name" data-i18n={area.i18n}>{area.name}</span>
+                                    </button>
+                                </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+            <button type="button" class="location-browse-all" data-location-browse-all hidden>
+                <span data-i18n="location.browseAll">Browse all locations</span>
+            </button>
             {locationGroups.map((group) => (
                 <div class="location-group" data-location-region={group.region}>
                     <div class="location-group-title" data-i18n={group.i18n}>{group.label}</div>
-                    {group.locations.map((loc) => {
+                    {group.areas.map((area) => (
+                    <section class="location-area" id={`location-area-${area.id}`} data-location-area={area.id} aria-labelledby={`location-area-title-${area.id}`}>
+                        <div class="location-area-head">
+                            <button type="button" class="location-area-back" data-location-back aria-label="Back to all locations" data-i18n-aria-label="location.back">
+                                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+                            </button>
+                            <p class="location-area-crumb">
+                                <span data-i18n={group.i18n}>{group.label}</span>
+                                <span aria-hidden="true">›</span>
+                                <span class="location-area-crumb-current" data-i18n={area.i18n}>{area.name}</span>
+                            </p>
+                            <h3 class="location-area-title" id={`location-area-title-${area.id}`} data-i18n={area.i18n} data-long={area.name.length > 10 ? "" : undefined}>{area.name}</h3>
+                        </div>
+                    {area.locations.map((loc) => {
                     const badge = selectorBadge(loc);
                     const externalLocationHref = locationHrefIsExternal(loc);
                     return (
@@ -83,26 +140,37 @@ function locationLabelI18n(loc: (typeof allLocations)[number]) {
                         data-city={loc.shortName}
                         data-tm-location-slug={loc.slug}
                         data-tm-external-location={externalLocationHref ? 'true' : undefined}
+                        data-search={`${area.name} ${area.code}`.toLowerCase()}
                         class={statusClass(loc)}
                         target={externalLocationHref ? '_blank' : undefined}
                         rel={externalLocationHref ? 'noopener' : undefined}
                     >
-                        <span><span data-i18n={locationLabelI18n(loc)}>{locationListLabel(loc)}</span>{locationShowsComingSoon(loc) && '*'}</span>
-                        {badge && (
+                        <span class="location-link-label"><span class="location-link-region"><span data-i18n={loc.region === 'europe' ? area.i18n : undefined}>{loc.region === 'europe' ? area.name : area.code}</span> – </span><span data-i18n={cityI18n(loc)}>{locationCityName(loc)}</span></span>
+                        {badge ? (
                             <span class="coming-soon-tag" data-i18n={selectorBadgeI18n(loc)}>
                                 {' '}{badge}
                             </span>
+                        ) : locationShowsComingSoon(loc) && (
+                            <span class="coming-soon-tag" data-i18n="location.comingSoon">Coming Soon</span>
                         )}
                     </a>
                     );
                     })}
+                    </section>
+                    ))}
                 </div>
             ))}
-            <p class="location-coming-soon-note">* <span data-i18n="location.comingSoon">Coming Soon</span></p>
+            <p class="location-search-empty" hidden data-i18n="location.searchEmpty">No locations match your search.</p>
         </div>
         <div class="location-overlay-divider"></div>
         <div class="location-overlay-right" id="locationInfo">
-            <div class="location-map" id="locationMap"></div>
+            <div class="location-info-media">
+                <div class="location-map" id="locationMap"></div>
+                <div class="location-info-section location-info-hours-section">
+                    <h4 data-i18n="location.hours">Hours</h4>
+                    <div class="location-info-hours"></div>
+                </div>
+            </div>
             <div class="location-info-content">
                 <div class="location-info-empty">
                     <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -114,10 +182,6 @@ function locationLabelI18n(loc: (typeof allLocations)[number]) {
                         <span class="location-info-directions" data-i18n="location.getDirections">Get Directions ↗</span>
                     </a>
                     <div class="location-info-phone"></div>
-                    <div class="location-info-section">
-                        <h4 data-i18n="location.hours">Hours</h4>
-                        <div class="location-info-hours"></div>
-                    </div>
                     <div class="location-info-actions">
                         <a href="#" class="location-info-book">Book Now</a>
                     </div>

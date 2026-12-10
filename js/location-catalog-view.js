@@ -144,12 +144,23 @@
         return localCalendarDate(date);
     }
 
+    // Named special hours within the next 20 days: holidays and one-off "Mon, Dec 21" overrides alike.
+    var SPECIAL_HOURS_WINDOW_DAYS = 20;
+
+    function addDaysIso(isoDate, days) {
+        var date = new Date(isoDate + 'T12:00:00Z');
+        date.setUTCDate(date.getUTCDate() + days);
+        return date.toISOString().slice(0, 10);
+    }
+
     function upcomingSpecialHours(specialHours, timeZone, now) {
         var today = calendarDateInTimeZone(now || new Date(), timeZone);
+        var lastDay = addDaysIso(today, SPECIAL_HOURS_WINDOW_DAYS);
         return (Array.isArray(specialHours) ? specialHours : [])
             .filter(function (hours) {
                 return /^\d{4}-\d{2}-\d{2}$/.test(hours.date)
                     && hours.date >= today
+                    && hours.date <= lastDay
                     && String(hours.name || '').trim()
                     && String(hours.label || '').trim();
             })
@@ -178,13 +189,13 @@
             mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday',
             thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday'
         };
-        upcomingSpecialHours(specialHours, timeZone, now).forEach(function (special) {
-            appendHoursRow(container, hoursCopy(special.name), hoursCopy(special.label), 'footer-hours-row footer-hours-row--special');
-            rendered = true;
-        });
         dayOrder.forEach(function (day) {
             if (!hours[day] || !hours[day].label) return;
             appendHoursRow(container, translate('footer.day.' + day, dayLabels[day]), hoursCopy(hours[day].label));
+            rendered = true;
+        });
+        upcomingSpecialHours(specialHours, timeZone, now).forEach(function (special) {
+            appendHoursRow(container, hoursCopy(special.name), hoursCopy(special.label), 'footer-hours-row footer-hours-row--special');
             rendered = true;
         });
         if (!rendered && fallback) {
@@ -220,13 +231,13 @@
             return loc && loc.status === 'coming-soon' ? comingSoonLabelForLocation(loc) : '';
         }
         var lines = [];
-        upcomingSpecialHours(loc.specialHours, loc.timeZone, now).forEach(function (special) {
-            lines.push(special.name + ': ' + special.label);
-        });
         dayOrder.forEach(function (day) {
             if (loc.hours[day] && loc.hours[day].label) {
                 lines.push(shortDayLabels[day] + ': ' + loc.hours[day].label);
             }
+        });
+        upcomingSpecialHours(loc.specialHours, loc.timeZone, now).forEach(function (special) {
+            lines.push(special.name + ': ' + special.label);
         });
         return lines.join('\n')
             || (loc.status === 'coming-soon' ? comingSoonLabelForLocation(loc) : '');
@@ -309,7 +320,7 @@
                 : signupFormId
                 ? 'Sign Up'
                 : comingSoon && !bookable && BookingJourney.resolveSignupUrl(loc)
-                ? 'Ticket Sign-Up'
+                ? 'Sign Up'
                 : (bookable || !comingSoon ? 'Book Now' : 'Contact Us'),
             mapQuery: mapQuery,
             mapDirectionsUrl: mapQuery ? 'https://www.google.com/maps/dir/?api=1&destination=' + mapQuery : '',
@@ -347,10 +358,17 @@
             };
         }
         var cta = BookingJourney.resolveCtaView(loc, options || {});
-        if (kind === 'tickets' && cta && !cta.label && BookingJourney.isLeadOnlyComingSoon(loc)
-            && BookingJourney.resolveSignupUrl(loc)) {
-            cta.label = translate('location.ticketSignUp', 'Ticket Sign-Up');
-            cta.labelKey = 'location.ticketSignUp';
+        if (kind === 'tickets' && cta && !cta.label && loc) {
+            var view = getLocationView(loc);
+            var labelKey = view.externalUrl
+                ? (loc.region === 'europe' ? 'location.visitEuSite' : 'location.visitLocationSite')
+                : view.comingSoon
+                ? (BookingJourney.resolveSignupUrl(loc) ? 'location.signUp' : 'location.contactUs')
+                : opts.restoreNavLabel ? 'nav.bookNow' : '';
+            if (labelKey) {
+                cta.label = translate(labelKey, view.bookLabel);
+                cta.labelKey = labelKey;
+            }
         }
         return cta;
     }
@@ -384,7 +402,7 @@
             : view.signupFormId
             ? 'location.signUp'
             : view.comingSoon && BookingJourney.resolveSignupUrl(loc)
-            ? 'location.ticketSignUp'
+            ? 'location.signUp'
             : view.comingSoon
             ? 'location.contactUs'
             : 'nav.bookNow';
@@ -398,9 +416,10 @@
 
     function applyBookingCtaView(el, cta) {
         BookingJourney.applyCtaView(el, cta);
+        // Parent text translation replaces icons; location language updates already translate these labels.
+        if (cta && cta.labelKey && (!el.children || !el.children.length)) el.setAttribute('data-i18n', cta.labelKey);
         if (cta && cta.klaviyoFormId) {
             el.setAttribute('data-tm-klaviyo-form-trigger', cta.klaviyoFormId);
-            if (cta.labelKey) el.setAttribute('data-i18n', cta.labelKey);
         } else {
             el.removeAttribute('data-tm-klaviyo-form-trigger');
         }

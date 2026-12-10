@@ -42,7 +42,7 @@
     padding: 0 3rem;
     font-family: var(--tech);
     font-size: 0.7rem;
-    font-weight: 400;
+    font-weight: 600;
     letter-spacing: 0.15em;
     text-transform: uppercase;
     color: var(--cyan);
@@ -210,6 +210,136 @@
     display: none;
 }
 
+
+/* ===================================   TICKER REDESIGN: bold brand teal bar
+   Teal (brand cyan) background with black text.
+   ========================================== */
+:root {
+    --tm-ticker-bg: var(--cyan, #00E5FF); /* brand cyan (teal); black text is about 14:1 */
+    --tm-ticker-ink: #0A0A0A;
+}
+
+body:has(.ticker-bar) {
+    --tm-ticker-height: 42px;
+}
+
+@media (max-width: 768px) {
+    body:has(.ticker-bar) {
+        --tm-ticker-height: 44px;
+    }
+}
+
+.ticker-bar,
+.ticker-bar.ticker-bar {
+    background: var(--tm-ticker-bg);
+    border-bottom: 2px solid var(--tm-ticker-ink);
+}
+
+.ticker-bar .ticker-item {
+    gap: 0.6rem;
+    padding: 0 2.25rem;
+    font-family: var(--tech);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--tm-ticker-ink);
+    text-shadow: none;
+}
+
+/* Bold black diamond between repeats */
+.ticker-bar .ticker-item + .ticker-item::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: var(--tm-ticker-ink);
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.ticker-bar .ticker-separator {
+    color: var(--tm-ticker-ink);
+    font-weight: 800;
+}
+
+.ticker-bar .ticker-separator--arrow {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1.45em;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0;
+    transform: translateY(-0.04em);
+}
+
+.ticker-bar .ticker-date {
+    color: var(--tm-ticker-ink);
+    font-weight: 900;
+    text-shadow: none;
+}
+
+/* "Learn more" as a small black pill */
+.ticker-bar .ticker-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    background: var(--tm-ticker-ink);
+    color: var(--tm-ticker-bg);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ticker-bar .ticker-link:hover {
+    background: #FFFFFF;
+    color: var(--tm-ticker-ink);
+}
+
+.ticker-bar .ticker-link:focus-visible {
+    outline: 2px solid var(--tm-ticker-ink);
+    outline-offset: 2px;
+}
+
+/* Smooth scroll that pauses while hovered or focused */
+.ticker-track {
+    will-change: transform;
+}
+
+.ticker-bar:hover .ticker-track,
+.ticker-bar:focus-within .ticker-track {
+    animation-play-state: paused;
+}
+
+@media (max-width: 768px) {
+    .ticker-bar .ticker-item {
+        padding: 0 1.6rem;
+        font-size: 0.76rem;
+        letter-spacing: 0.07em;
+        color: var(--tm-ticker-ink);
+        text-shadow: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .ticker-bar .ticker-item {
+        padding: 0 1.35rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+    }
+
+    .ticker-bar .ticker-link {
+        padding: 0.28rem 0.6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+        will-change: auto;
+    }
+}
+
+/* Pause control hosted in the ticker bar (pages with a moving ticker and no hero video) */
 .ticker-bar > .motion-toggle--ticker {
     inset-inline-end: 0;
     inset-block-end: 0;
@@ -217,7 +347,9 @@
     height: var(--tm-ticker-height);
     border: 0;
     border-radius: 0;
-    background: var(--dark);
+    background: var(--tm-ticker-bg);
+    color: var(--tm-ticker-ink);
+    opacity: 1;
 }
 
 .ticker-bar > .motion-toggle--ticker svg {
@@ -241,4 +373,68 @@
 .ticker-bar:focus-within .ticker-item:not(:first-child),
 .motion-paused .ticker-item:not(:first-child) {
     display: none;
+}
+
+/* Promo style: bold lead in caps, sentence-case offer, underlined link (e.g. Nashville grand opening). */
+.ticker-bar .ticker-lead {
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-right: 0.45em;
+}
+
+.ticker-bar .ticker-item:has(.ticker-lead) {
+    text-transform: none;
+    letter-spacing: 0.01em;
+}
+
+.ticker-bar .ticker-item:has(.ticker-lead) .ticker-body {
+    font-weight: 500;
+}
+
+.ticker-bar .ticker-item:has(.ticker-lead) .ticker-separator--arrow {
+    display: none;
+}
+
+.ticker-bar .ticker-item:has(.ticker-lead) .ticker-link {
+    display: inline;
+    margin-left: 0.6em;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--tm-ticker-ink);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.ticker-bar .ticker-item:has(.ticker-lead) .ticker-link:hover {
+    background: none;
+    color: var(--tm-ticker-ink);
+    text-decoration-thickness: 3px;
+}
+
+/* Phones: a long promo line wraps to two centered lines instead of running off the screen */
+@media (max-width: 700px) {
+    .ticker-bar .ticker-track--static .ticker-item:has(.ticker-lead) {
+        display: block;
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.3;
+        font-size: 0.68rem;
+        letter-spacing: 0;
+        padding: 0 0.75rem;
+        text-overflow: clip;
+    }
+
+    .ticker-bar .ticker-track--static .ticker-item:has(.ticker-lead) .ticker-lead {
+        margin-right: 0.3em;
+    }
+
+    .ticker-bar .ticker-track--static .ticker-item:has(.ticker-lead) .ticker-link {
+        margin-left: 0.35em;
+    }
 }

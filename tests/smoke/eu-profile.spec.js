@@ -33,6 +33,26 @@ test.beforeEach(async ({ page }) => {
   await prepareSiteSmoke(page);
 });
 
+test('EU leaderboard uses the US-wide default and keeps unavailable European venue context explicit', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/api/leaderboard?*', route => {
+    requests++;
+    return route.fulfill({ json: { location: 'global', page: 0, pageSize: 10, totalRecords: 1,
+      entries: [{ team: 'Global fixture crew', score: 100, rank: 1, location: 'philadelphia' }] } });
+  });
+  const board = page.locator('[data-leaderboard]');
+  await page.goto('/leaderboard');
+  await expect(board.locator('caption')).toContainText('Global · US venues');
+  await expect(board.locator('tbody')).toContainText('Global fixture crew');
+  await page.goto('/antwerp/leaderboard');
+  await expect(board.locator('[role=status]')).toContainText('not available for this venue');
+  await expect(board.locator('tbody tr')).toHaveCount(0);
+  await page.goto('/antwerp/leaderboard?location=global');
+  await expect(board.locator('[data-leaderboard-location]')).toHaveValue('global');
+  await expect(board.locator('tbody')).toContainText('Global fixture crew');
+  expect(requests).toBe(2);
+});
+
 test('round-two Dutch heading emphasis survives static rendering and language updates', async ({ page, request }) => {
   const response = await request.get('/nl/groups/birthdays');
   expect(await response.text()).toContain('<span class="highlight">VERJAARDAGSFEESTJES</span>');
@@ -100,7 +120,7 @@ test('Dutch review copy survives reload and Eindhoven content fixes remain visib
   await expect(page.locator('#newsletter button[type="submit"]')).toHaveText('Schrijf je in');
   await expect(page.locator('#newsletter-given-name')).toHaveAttribute('placeholder', 'Voornaam');
   await expect(page.locator('.footer-loc-hours')).toContainText('Maandag14:00 – 22:00');
-  await expect(page.locator('.welcome .section-title')).toHaveText('WAT IS TIME MISSION?');
+  await expect(page.locator('.welcome .section-title')).toHaveText('WAT IS DE MISSIE?');
   await expect(page.locator('.hero-subtitle')).toContainText('Hoe snel, sterk, behendig en slim zijn jullie?');
   await page.reload();
   await waitForLanguageRuntime(page, true);
@@ -108,11 +128,13 @@ test('Dutch review copy survives reload and Eindhoven content fixes remain visib
 
   await page.goto('/nl/missions');
   await waitForLanguageRuntime(page, true);
-  await expect(page.locator('.hero-title')).toHaveText('EINDELOOS VEEL MANIEREN OM TE SPELEN');
+  await expect(page.locator('.missions-title')).toHaveText('De missies 30');
   await expect(page.locator('.mission-availability-note')).toContainText('verschilt per locatie');
   await expect(page.locator('.filter-tab[data-filter="mental"]')).toContainText('Breinbrekers');
   await page.locator('.filter-tab[data-filter="mental"]').click();
   await expect(page.locator('.filter-tab[data-filter="mental"]')).toHaveClass(/active/);
+  await expect(page.locator('.portal-card[data-category~="mental"]:visible')).toHaveCount(12);
+  await expect(page.locator('.portal-card:not([data-category~="mental"]):visible')).toHaveCount(0);
   await expect(page.locator('.portal-card').filter({ has: page.locator('.portal-title', { hasText: 'LOOKING GLASS' }) }).locator('.portal-desc'))
     .toHaveText('Jullie zijn observatieagenten in een geheime bunker. Jullie doelwit heeft niets door. Speur de beelden af op zoek naar bewijs.');
 
@@ -120,22 +142,18 @@ test('Dutch review copy survives reload and Eindhoven content fixes remain visib
   await expect(page.locator('.faq-question').filter({ hasText: /militair|military/i })).toHaveCount(0);
 });
 
-test('short laptop viewports keep scroll cues below the hero buttons', async ({ page }) => {
+test('short laptop viewports keep the hero buttons inside the hero', async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 600 }, { width: 1366, height: 650 }]) {
     await page.setViewportSize(viewport);
     for (const route of ['/nl', '/nl/eindhoven', '/nl/antwerp']) {
       await page.goto(route);
       await waitForLanguageRuntime(page, true);
-      const cue = page.locator('.hero > .hero-scroll');
-      await expect(cue).toBeVisible();
-      await expect.poll(async () => {
-        const buttons = await page.locator('.hero-cta').boundingBox();
-        const indicator = await cue.boundingBox();
-        return indicator.y - (buttons.y + buttons.height);
-      }, { message: `${route} at ${viewport.width}x${viewport.height}` }).toBeGreaterThanOrEqual(24);
+      // The redesign shows no scroll cue; the hero buttons must still sit inside the hero.
+      await expect(page.locator('.hero .hero-scroll')).toBeHidden();
       const hero = await page.locator('.hero').boundingBox();
-      const indicator = await cue.boundingBox();
-      expect(indicator.y + indicator.height).toBeLessThanOrEqual(hero.y + hero.height);
+      const buttons = await page.locator('.hero-cta').boundingBox();
+      expect(buttons.y + buttons.height, `${route} at ${viewport.width}x${viewport.height}`)
+        .toBeLessThanOrEqual(hero.y + hero.height);
     }
   }
 });
@@ -379,7 +397,8 @@ test('every localized EU route renders in each enabled language', async ({ page 
     route.startsWith(`${venue}/`) && expectedRoutes.includes(route.slice(venue.length))
   ));
   const sharedRoutes = expectedRoutes.filter((route) => !isVenueCopy(route));
-  expect(sharedRoutes).toHaveLength(39);
+  expect(sharedRoutes).toHaveLength(40);
+  expect(sharedRoutes).toContain('/leaderboard');
   expect(expectedRoutes.length).toBeGreaterThan(sharedRoutes.length);
 
   for (const locale of ['nl', 'fr', 'es']) {
@@ -437,12 +456,10 @@ test('selected EU language persists across location and FAQ navigation', async (
     await page.goto('/eindhoven');
     await waitForLanguageRuntime(page, true);
 
-    if (isMobile) {
-      await page.locator('#locationBtn').click();
-      await page.locator('.language-switcher--overlay [data-language-select]').selectOption(locale);
-    } else {
-      await page.locator('.language-switcher--desktop [data-language-select]').selectOption(locale);
-    }
+    if (isMobile) await page.locator('#utilityLocationName').click();
+    const languageSwitcher = page.locator(isMobile ? '.language-switcher--overlay' : '.language-switcher--desktop');
+    await languageSwitcher.locator('.language-menu-btn').click();
+    await languageSwitcher.locator(`[data-language-option="${locale}"]`).click();
 
     await expect(page).toHaveURL(new RegExp(`/${locale}/eindhoven/?$`));
     await waitForLanguageRuntime(page, true);
@@ -452,9 +469,9 @@ test('selected EU language persists across location and FAQ navigation', async (
 
     if (isMobile) {
       await page.locator('.nav-menu-btn').click();
-      await page.locator('#mobileMenu a[data-i18n="nav.faq"]').click();
+      await page.locator('#mobileMenu > .mobile-menu-links > li > a[data-i18n="nav.faq"]').click();
     } else {
-      await page.locator('.nav-links a[data-i18n="nav.faq"]').click();
+      await page.locator('.nav-links > li > a[data-i18n="nav.faq"]').click();
     }
     await expect(page).toHaveURL(new RegExp(`/${locale}/eindhoven/faq/?$`));
     await page.reload();
@@ -462,10 +479,20 @@ test('selected EU language persists across location and FAQ navigation', async (
     await expect.poll(() => page.evaluate(() => window.TM.current?.slug)).toBe('eindhoven');
     await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${locale}(?:-|$)`, 'i'));
 
-    await page.locator('#locationBtn').click();
+    await page.locator('#utilityLocationName').click();
     const brussels = page.locator('#locationDropdown a[data-tm-location-slug="brussels"]');
     await expect(brussels).toHaveAttribute('href', `/${locale}/brussels/faq`);
+    // The picker opens on the list of countries and states: open Brussels' area first.
+    if (!(await brussels.isVisible())) {
+      const area = await brussels.evaluate((el) => el.closest('[data-location-area]')?.getAttribute('data-location-area'));
+      await page.locator(`#locationDropdown [data-location-area-target="${area}"]`).click();
+    }
     await brussels.click();
+    if (isMobile) {
+      // Phones: the first tap opens the venue's details under its row, the second selects it.
+      await expect(brussels).toHaveClass(/is-expanded/);
+      await brussels.click();
+    }
 
     await expect(page).toHaveURL(new RegExp(`/${locale}/brussels/faq/?$`));
     await waitForLanguageRuntime(page, true);
@@ -479,9 +506,9 @@ test('selected EU language persists across location and FAQ navigation', async (
 
     if (isMobile) {
       await page.locator('.nav-menu-btn').click();
-      await page.locator('#mobileMenu a[data-i18n="nav.faq"]').click();
+      await page.locator('#mobileMenu > .mobile-menu-links > li > a[data-i18n="nav.faq"]').click();
     } else {
-      await page.locator('.nav-links a[data-i18n="nav.faq"]').click();
+      await page.locator('.nav-links > li > a[data-i18n="nav.faq"]').click();
     }
 
     await expect(page).toHaveURL(new RegExp(`/${locale}/brussels/faq/?$`));
@@ -500,7 +527,7 @@ test('localized EU routes translate their announcement and footer chrome', async
       ticker: 'TIME MISSION ANTWERPEN',
       city: 'ANTWERPEN',
       tagline: 'Social gaming in het echt: teams strijden in immersive uitdagingen, dwars door tijd en ruimte.',
-      experience: 'ONTDEK',
+      explore: 'Ontdekken',
       address: 'Adres',
       hours: 'Openingstijden',
       directions: 'Routebeschrijving ↗',
@@ -516,7 +543,7 @@ test('localized EU routes translate their announcement and footer chrome', async
       ticker: 'SPÉCIAL SOIRÉE 🍸 – JEU - SAM',
       city: 'BRUXELLES',
       tagline: "Une aventure de jeu social où les équipes s'affrontent dans des défis immersifs à travers le temps et l'espace.",
-      experience: 'EXPÉRIENCE',
+      explore: 'Explorer',
       address: 'Adresse',
       hours: 'Horaires',
       directions: 'Itinéraire ↗',
@@ -532,7 +559,7 @@ test('localized EU routes translate their announcement and footer chrome', async
       ticker: '¡EINDHOVEN YA ESTÁ ABIERTO!',
       city: 'EINDHOVEN',
       tagline: 'Una aventura de juego social en la que los equipos compiten en desafíos inmersivos a través del tiempo y el espacio.',
-      experience: 'EXPERIENCIA',
+      explore: 'Explorar',
       address: 'Dirección',
       hours: 'Horarios',
       directions: 'Cómo llegar ↗',
@@ -559,7 +586,7 @@ test('localized EU routes translate their announcement and footer chrome', async
     }
     await expect(page.locator('.footer-locations-title')).toHaveText(route.city);
     await expect(page.locator('.footer-brand p')).toHaveText(route.tagline);
-    await expect(page.locator('.footer-title').first()).toHaveText(route.experience);
+    await expect(page.locator('.footer-title[data-i18n="footer.explore"]')).toHaveText(route.explore);
     await expect(page.locator('.footer-loc-label').first()).toHaveText(route.address);
     await expect(page.locator('.footer-loc-hours-summary')).toContainText(route.hours);
     await expect(page.locator('.footer-loc-map')).toHaveText(route.directions);
@@ -637,6 +664,14 @@ test('browser language produces a suggestion instead of a forced redirect', asyn
   expect(layout.card.right).toBeLessThanOrEqual(layout.viewportWidth);
   expect(layout.card.top).toBeGreaterThanOrEqual(0);
   expect(layout.card.bottom).toBeLessThanOrEqual(layout.viewportHeight);
+  if (layout.viewportWidth <= 768) {
+    const bookingButton = page.locator('.mobile-book-bar .mobile-book-btn');
+    await expect(bookingButton).toBeVisible();
+    const bookingBounds = await bookingButton.boundingBox();
+    expect(bookingBounds.width).toBeGreaterThanOrEqual(44);
+    expect(bookingBounds.height).toBeGreaterThanOrEqual(44);
+    expect(layout.card.bottom).toBeLessThanOrEqual(bookingBounds.y);
+  }
   if (layout.viewportWidth <= 480) {
     expect(layout.linkTop).toBeGreaterThanOrEqual(layout.copyBottom - 1);
   }
@@ -664,7 +699,21 @@ test('EU navigation lists Europe before the United States', async ({ page }) => 
   await expect(europeGroup.locator('a[data-tm-location-slug="eindhoven"] .coming-soon-tag'))
     .toHaveText('NOW OPEN');
   await expect(europeGroup.locator('a[data-tm-location-slug="eindhoven"]')).toHaveClass(/location-open-now/);
-  await expect(usGroup.locator('.coming-soon-tag')).toHaveCount(0);
+  // Mission Rewards logins exist for US venues only, so the EU site has no account menu.
+  await expect(page.locator('#utilityAccountBtn')).toHaveCount(0);
+
+  // Dallas is open now, so it carries no tag, the same as on the US site.
+  const dallas = usGroup.locator('a[data-tm-location-slug="dallas"]');
+  await expect(dallas.locator('.coming-soon-tag')).toHaveCount(0);
+  await expect(dallas).toHaveClass(/location-open-now/);
+  await expect(dallas).toHaveAttribute('href', 'https://www.timemission.com/dallas');
+  await expect(usGroup.locator('.coming-soon-tag')).toHaveCount(3);
+  for (const slug of ['nashville', 'boston', 'scottsdale']) {
+    const location = usGroup.locator(`a[data-tm-location-slug="${slug}"]`);
+    await expect(location.locator('.coming-soon-tag')).toHaveText('Coming Soon');
+    await expect(location).toHaveAttribute('href', `https://www.timemission.com/${slug}`);
+    await expect(location).toHaveAttribute('data-tm-external-location', 'true');
+  }
 
   await page.goto('/locations');
   await expect(page.locator('.locations-list .loc-group').first())
@@ -752,6 +801,85 @@ test('EU attribution is not persisted until consent is granted', async ({ page }
     .not.toBeNull();
 });
 
+test('EU keeps the built-in photos and loads the Instagram feed only after marketing consent', async ({ page }) => {
+  const feedRequests = [];
+  await page.route('https://feeds.behold.so/**', async (route) => {
+    feedRequests.push(route.request().url());
+    await route.fulfill({
+      json: {
+        followersCount: 12000,
+        posts: [{
+          permalink: 'https://www.instagram.com/p/consent-test/',
+          mediaType: 'IMAGE',
+          prunedCaption: 'Consent test post',
+          sizes: { medium: { mediaUrl: 'https://scontent.cdninstagram.com/consent-test.jpg', width: 640, height: 640 } },
+        }],
+      },
+    });
+  });
+  await page.route('https://scontent.cdninstagram.com/**', (route) => route.fulfill({ status: 204, body: '' }));
+
+  await page.goto('/');
+  await page.waitForFunction(() => typeof window.TMConsent === 'object');
+  const grid = page.locator('[data-social-feed]');
+  await expect(grid).toBeAttached();
+  await grid.scrollIntoViewIfNeeded();
+  // No cookie choice yet: no third-party feed request, and the built-in photos stay.
+  await page.waitForTimeout(500);
+  expect(feedRequests).toEqual([]);
+  await expect(grid).not.toHaveClass(/is-live/);
+  expect(await grid.locator('img').count()).toBeGreaterThan(0);
+
+  // Analytics consent alone is not enough.
+  await page.evaluate(() => window.TMConsent.update({ analytics_storage: 'granted' }));
+  await page.waitForTimeout(300);
+  expect(feedRequests).toEqual([]);
+
+  // Marketing consent loads the feed without a reload.
+  await page.evaluate(() => window.TMConsent.update({ ad_storage: 'granted' }));
+  await expect(grid).toHaveClass(/is-live/);
+  expect(feedRequests).toHaveLength(1);
+});
+
+test('the cookie bar fits the screen in Dutch and gives way to the booking bar after a choice', async ({ page, isMobile }) => {
+  // The consent library hides its banner from automated browsers; look like a visitor.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+  });
+  await page.goto('/nl/eindhoven');
+  const bar = page.locator('#cc-main .cm');
+  await expect(bar).toBeVisible({ timeout: 15000 });
+
+  const viewport = page.viewportSize();
+  const accept = bar.locator('.cm__btn[data-role="all"]');
+  const reject = bar.locator('.cm__btn[data-role="necessary"]');
+  const settings = bar.locator('.cm__btn[data-role="show"]');
+  for (const button of [accept, reject, settings]) {
+    const box = await button.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  // Accept and Reject stay the same size, so neither choice is nudged.
+  const acceptBox = await accept.boundingBox();
+  const rejectBox = await reject.boundingBox();
+  expect(Math.abs(acceptBox.height - rejectBox.height)).toBeLessThanOrEqual(1);
+  if (isMobile) expect(Math.abs(acceptBox.width - rejectBox.width)).toBeLessThanOrEqual(2);
+  // The message must not run under the buttons.
+  const text = await bar.locator('.cm__desc').boundingBox();
+  const overlaps = text.x < acceptBox.x + acceptBox.width && acceptBox.x < text.x + text.width
+    && text.y < acceptBox.y + acceptBox.height && acceptBox.y < text.y + text.height;
+  expect(overlaps).toBe(false);
+
+  await reject.click();
+  await expect(bar).toBeHidden();
+  if (isMobile) {
+    const book = page.locator('.mobile-book-btn');
+    await expect(book).toBeVisible();
+    await book.click({ trial: true });
+  }
+});
+
 test('US venue HTML and form artifacts are absent from the EU package', async () => {
   const missingPaths = [
     'houston.html',
@@ -799,21 +927,31 @@ for (const prefix of ['', '/nl', '/fr', '/es']) {
 
 for (const cta of ['.nav-right .btn-tickets', '.hero-cta a.btn-primary']) {
   // iDEAL payments fail inside the Roller overlay, so Book Now opens the checkout page itself.
-  test(`Eindhoven ${cta} opens the Roller checkout page`, async ({ page, context }) => {
+  test(`Eindhoven ${cta} opens the Roller checkout page`, async ({ page, context, isMobile }) => {
     const checkout = 'https://ecom.roller.app/timemissioneindhoven/onlinecheckout/en/products';
     await context.route('https://ecom.roller.app/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Roller</title>' }));
     await page.goto('/eindhoven?code=OPEN50');
     await page.evaluate(async () => { await window.TM.ready; });
     await expect(page).toHaveTitle('Time Mission Eindhoven | Now Open!');
     await expect(page.locator('.ticker-bar').first()).toContainText('EINDHOVEN NOW OPEN!');
-    await expect(page.locator('.hero-cta a.btn-primary')).toHaveText('Book Now');
+    await expect(page.locator('.nav-right .btn-tickets')).toHaveText('Book Now');
+    await expect(page.locator('.hero-cta a.btn-primary')).toHaveText('Tickets');
+    await expect(page.locator('.hero-cta a.btn-primary')).toHaveAttribute('href', `${checkout}?code=OPEN50`);
     await expect(page.locator('[data-tm-klaviyo-form-trigger], [data-tm-form-name="eindhoven_signup"]')).toHaveCount(0);
     await expect(page.locator('script[src*="guest-agent"]')).toHaveCount(0);
+    const languageSuggestion = page.locator('[data-language-suggestion]');
+    if (await languageSuggestion.isVisible()) {
+      await languageSuggestion.locator('[data-language-suggestion-dismiss]').click();
+    }
+    // Phones use the fixed booking bar in place of the hero action.
+    const checkoutCta = page.locator(isMobile && cta === '.hero-cta a.btn-primary'
+      ? '.mobile-book-bar .mobile-book-btn' : cta).first();
 
     const [popup] = await Promise.all([
       context.waitForEvent('page'),
-      page.locator(cta).first().click(),
+      checkoutCta.click(),
     ]);
+    await popup.waitForURL(`${checkout}?code=OPEN50`);
     await popup.waitForLoadState('domcontentloaded');
     const opened = new URL(popup.url());
     expect(opened.origin + opened.pathname).toBe(checkout);
@@ -821,18 +959,25 @@ for (const cta of ['.nav-right .btn-tickets', '.hero-cta a.btn-primary']) {
     await expect(page.locator('#roller-checkout[data-checkout]')).toHaveCount(0);
   });
 
-  test(`Dutch Eindhoven ${cta} opens the Dutch Roller checkout`, async ({ page, context }) => {
+  test(`Dutch Eindhoven ${cta} opens the Dutch Roller checkout`, async ({ page, context, isMobile }) => {
     await context.route('https://ecom.roller.app/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Roller</title>' }));
     await page.goto('/nl/eindhoven');
     await page.evaluate(async () => { await window.TM.ready; });
+    await expect(page.locator('.nav-right .btn-tickets')).toHaveText('Boek nu');
+    await expect(page.locator('.hero-cta a.btn-primary')).toHaveText('Tickets');
     // The link itself must point at the Dutch checkout so copying or opening it in a new tab works.
     await expect(page.locator(cta).first())
+      .toHaveAttribute('href', 'https://ecom.roller.app/timemissioneindhoven/onlinecheckout/nl/products');
+    const checkoutCta = page.locator(isMobile && cta === '.hero-cta a.btn-primary'
+      ? '.mobile-book-bar .mobile-book-btn' : cta).first();
+    await expect(checkoutCta)
       .toHaveAttribute('href', 'https://ecom.roller.app/timemissioneindhoven/onlinecheckout/nl/products');
 
     const [popup] = await Promise.all([
       context.waitForEvent('page'),
-      page.locator(cta).first().click(),
+      checkoutCta.click(),
     ]);
+    await popup.waitForURL('https://ecom.roller.app/timemissioneindhoven/onlinecheckout/nl/products');
     await popup.waitForLoadState('domcontentloaded');
     const opened = new URL(popup.url());
     expect(opened.origin + opened.pathname).toBe('https://ecom.roller.app/timemissioneindhoven/onlinecheckout/nl/products');

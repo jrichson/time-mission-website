@@ -47,7 +47,7 @@ body.has-noise::before {
 
 /* Shared page header (sub-pages) */
 .page-header {
-    padding: 10rem 2rem 4rem;
+    padding: calc(10rem + var(--tm-header-extra, 0px)) 2rem 4rem;
     text-align: center;
     background: linear-gradient(180deg, var(--black) 0%, var(--dark) 100%);
     position: relative;
@@ -108,13 +108,13 @@ body.has-noise::before {
 
 @media (max-width: 768px) {
     .page-header {
-        padding: 8rem 1.5rem 3rem;
+        padding: calc(8rem + var(--tm-header-extra, 0px)) 1.5rem 3rem;
     }
 }
 
 @media (max-width: 480px) {
     .page-header {
-        padding: 6.5rem 1rem 2rem;
+        padding: calc(7.5rem + var(--tm-header-extra, 0px)) 1rem 2rem;
     }
 
     .page-header::before {
@@ -127,4 +127,69 @@ body.has-noise::before {
         padding: 0.4rem 0.85rem;
         letter-spacing: 0.12em;
     }
+}
+
+/* Photo backdrop for page headers (About section pages): bright photo, light scrim for legibility */
+.has-hero-photo {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.page-hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.page-hero-photo picture,
+.page-hero-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.page-hero-photo img {
+    object-fit: cover;
+    object-position: center 40%;
+}
+
+.page-hero-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(13, 13, 13, 0.25) 0%, rgba(13, 13, 13, 0.15) 45%, rgba(13, 13, 13, 0.75) 100%);
+}
+
+/* Gift cards: copy sits on the right, so darken that side only */
+.gift-card-hero .page-hero-photo::after {
+    background: linear-gradient(90deg, rgba(13, 13, 13, 0.15) 0%, rgba(13, 13, 13, 0.55) 50%, rgba(13, 13, 13, 0.8) 100%);
+}
+
+@media (max-width: 900px) {
+    .gift-card-hero .page-hero-photo::after {
+        background: linear-gradient(180deg, rgba(13, 13, 13, 0.2) 0%, rgba(13, 13, 13, 0.7) 45%, rgba(13, 13, 13, 0.85) 100%);
+    }
+}
+
+.has-hero-photo :is(h1, h2, p, .section-title, .page-subtitle, .section-badge) {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), 0 2px 24px rgba(0, 0, 0, 0.7);
+}
+
+/* Gradient words have see-through letters, so a text-shadow shows through and muddies them.
+   Drop the text-shadow on those spans and use a drop-shadow on the painted shape instead. */
+.has-hero-photo :is(h1, h2, .section-title) span {
+    text-shadow: none;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+
+header.page-header.has-hero-photo,
+section.page-header.has-hero-photo {
+    min-height: clamp(360px, 52vh, 560px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }

@@ -173,6 +173,9 @@ const rendersGtmNoscript = activeSiteProfile.consentProfile === 'us_open' && Boo
                     bookingCtaRollerCheckout={bookingCtaRollerCheckout}
                     locationTicker={tickerLocation?.ticker}
                     locationTickerI18n={locationTickerI18n}
+                    locationTickerHref={tickerLocation?.tickerLinkUrl}
+                    locationTickerLinkLabel={tickerLocation?.tickerLinkLabel}
+                    locationTickerLinkLabelI18n={tickerLocation?.tickerLinkLabel ? 'ticker.bookNow' : undefined}
                     tickerEnabled={tickerEnabled}
                 />
                 <MobileMenu

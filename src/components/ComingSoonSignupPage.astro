@@ -1,0 +1,84 @@
+---
+/**
+ * /<slug>/signup for coming-soon locations: opening-news sign-up using the site newsletter form.
+ * The form posts to /api/newsletter with this page's location, so signups are tagged by city.
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SeoPhoto from './SeoPhoto.astro';
+import locationsData from '../../data/locations.json';
+import { definePage } from '../lib/define-page';
+import { buildSimpleGraph, serializeGraph } from '../lib/schema/graph';
+import { seoLandingPhoto } from '../lib/seo-landing/photos.mjs';
+import { COMING_SOON_SIGNUP, cityOf, comingSoonSignupCopy } from '../lib/location-promos.mjs';
+
+interface Props { locationSlug: string }
+const { locationSlug } = Astro.props;
+const location = (locationsData as any).locations.find((loc: any) => loc.slug === locationSlug);
+if (!location) throw new Error(`Unknown location ${locationSlug}`);
+const city = cityOf(location);
+const copy = comingSoonSignupCopy(location);
+const page = definePage({ canonicalPath: `/${location.slug}/${COMING_SOON_SIGNUP.slug}` });
+const photo = { ...seoLandingPhoto('bigBang'), alt: copy.photoAlt };
+const ld = serializeGraph(buildSimpleGraph([
+    { label: 'Home', href: '/' },
+    { label: city, href: `/${location.slug}` },
+    { label: copy.label.en, href: page.canonicalPath },
+]));
+---
+
+<SiteLayout canonicalPath={page.canonicalPath} bodyClass="has-noise tm-cs-signup-page" bodyDataLocation={location.slug}>
+    <Fragment slot="head-extra">
+        <link rel="stylesheet" href="/css/page-coming-soon-signup.css?v=2" />
+    </Fragment>
+    <Fragment slot="json-ld">
+        <script type="application/ld+json" is:inline set:html={ld}></script>
+    </Fragment>
+
+    <section class="tm-cs-signup" aria-labelledby="cs-signup-title">
+        <div class="tm-cs-signup__media">
+            <SeoPhoto photo={photo} sizes="(max-width: 900px) 92vw, 600px" eager />
+        </div>
+        <div class="tm-cs-signup__card">
+            <a class="tm-cs-signup__back" href={`/${location.slug}`}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+                {city}
+            </a>
+            <p class="tm-cs-signup__eyebrow">{copy.eyebrow.en}</p>
+            <h1 id="cs-signup-title" class="tm-cs-signup__title">{copy.heading.en}</h1>
+            <p class="tm-cs-signup__intro">{copy.intro.en}</p>
+            <ul class="tm-cs-signup__points">
+                {copy.points.map((point) => <li>{point.en}</li>)}
+            </ul>
+
+            <div class="newsletter-section tm-cs-signup__formwrap" data-tm-newsletter-visible>
+            <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter" class="tm-cs-signup__form">
+                <input type="hidden" name="form-name" value="newsletter" />
+                <input type="hidden" name="location" value={location.slug} data-tm-location-fixed />
+                <p class="visually-hidden" aria-hidden="true">
+                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+                </p>
+                <div class="newsletter-form">
+                    <label class="visually-hidden" for="cs-signup-given-name" data-i18n="home.newsletter.firstName">First name</label>
+                    <input type="text" id="cs-signup-given-name" name="given_name" placeholder="First Name" data-i18n-placeholder="home.newsletter.firstNamePlaceholder" autocomplete="given-name" required />
+                    <label class="visually-hidden" for="cs-signup-family-name" data-i18n="home.newsletter.lastName">Last name</label>
+                    <input type="text" id="cs-signup-family-name" name="family_name" placeholder="Last Name" data-i18n-placeholder="home.newsletter.lastNamePlaceholder" autocomplete="family-name" />
+                    <label class="visually-hidden" for="cs-signup-email" data-i18n="home.newsletter.email">Email</label>
+                    <input type="email" id="cs-signup-email" name="email" placeholder="Email" data-i18n-placeholder="home.newsletter.emailPlaceholder" class="full-width" autocomplete="email" required />
+                </div>
+                <label class="newsletter-consent">
+                    <input type="checkbox" name="marketing_opt_in" value="yes" required />
+                    <span data-i18n="home.newsletter.consent">I'd like to receive news, updates, and special offers from Time&nbsp;Mission.</span>
+                </label>
+                <div class="tm-turnstile" data-tm-turnstile></div>
+                <button type="submit" class="btn-subscribe" data-i18n="home.newsletter.submit">Sign Up</button>
+                <p class="newsletter-legal">
+                    <span data-i18n="home.newsletter.legalPrefix">By signing up, you agree to our</span>
+                    <a href="/terms" data-i18n="home.newsletter.terms">Terms of Service</a>
+                    <span data-i18n="home.newsletter.and">and</span>
+                    <a href="/privacy" data-i18n="home.newsletter.privacy">Privacy Policy</a>.
+                </p>
+            </form>
+            </div>
+        </div>
+    </section>
+</SiteLayout>

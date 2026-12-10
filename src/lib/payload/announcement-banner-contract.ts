@@ -56,6 +56,7 @@ const ANNOUNCEMENT_MESSAGE_I18N_KEYS = new Map([
 ]);
 const ANNOUNCEMENT_LINK_LABEL_I18N_KEYS = new Map([
     ['LEARN MORE', 'ticker.learnMore'],
+    ['BOOK NOW', 'ticker.bookNow'],
 ]);
 
 function cleanString(value: unknown): string {

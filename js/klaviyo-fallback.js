@@ -178,6 +178,8 @@
 
         // reason: 'blocked', 'no_response' or 'slow_render'.
         function showBackup(reason) {
+            // Shown once only: a late poll must not bring the form back after it was submitted.
+            if (root.getAttribute('data-tm-klaviyo-backup-shown') === '1') return;
             if (klaviyoRendered(embed) || !form.hidden) return;
             finishLoading();
             setField('backup_reason', reason);

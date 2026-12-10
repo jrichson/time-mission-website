@@ -116,6 +116,7 @@ export const PREFIXABLE_CANONICAL_PATHS = [
   "/groups/private-events",
   "/gift-cards",
   "/donation",
+  "/leaderboard",
   "/blog",
   "/faq",
   "/contact",
@@ -133,7 +134,9 @@ export const PREFIXABLE_CANONICAL_PATHS = [
   "/accessibility",
   "/licensing",
   "/waiver",
-  "/creators"
+  "/creators",
+  "/time-mission-vs-escape-rooms",
+  "/chicago"
 ];
 export const PREFIXABLE_ROUTE_ALIASES = [
   [
@@ -183,6 +186,10 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   [
     "/donation.html",
     "/donation"
+  ],
+  [
+    "/leaderboard.html",
+    "/leaderboard"
   ],
   [
     "/blog.html",
@@ -259,6 +266,14 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   [
     "/creators.html",
     "/creators"
+  ],
+  [
+    "/time-mission-vs-escape-rooms.html",
+    "/time-mission-vs-escape-rooms"
+  ],
+  [
+    "/chicago.html",
+    "/chicago"
   ],
   [
     "/adult-birthday-parties",
@@ -393,5 +408,46 @@ export const LOCATION_OWNED_PATHS = [
   "/manassas/signup",
   "/mount-prospect/signup",
   "/orland-park/signup",
-  "/dallas/signup"
+  "/dallas/signup",
+  "/mount-prospect/things-to-do",
+  "/mount-prospect/kids-and-family",
+  "/mount-prospect/birthday-parties",
+  "/philadelphia/things-to-do",
+  "/philadelphia/kids-and-family",
+  "/philadelphia/birthday-parties",
+  "/west-nyack/things-to-do",
+  "/west-nyack/kids-and-family",
+  "/west-nyack/birthday-parties",
+  "/lincoln/things-to-do",
+  "/lincoln/kids-and-family",
+  "/lincoln/birthday-parties",
+  "/manassas/things-to-do",
+  "/manassas/kids-and-family",
+  "/manassas/birthday-parties",
+  "/houston/things-to-do",
+  "/houston/kids-and-family",
+  "/houston/birthday-parties",
+  "/orland-park/things-to-do",
+  "/orland-park/kids-and-family",
+  "/orland-park/birthday-parties",
+  "/edison/things-to-do",
+  "/edison/kids-and-family",
+  "/edison/birthday-parties",
+  "/dallas/things-to-do",
+  "/dallas/kids-and-family",
+  "/dallas/birthday-parties",
+  "/philadelphia/bonus-offer",
+  "/houston/bonus-offer",
+  "/dallas/bonus-offer",
+  "/orland-park/bonus-offer",
+  "/manassas/bonus-offer",
+  "/mount-prospect/bonus-offer",
+  "/philadelphia/promos",
+  "/houston/promos",
+  "/dallas/promos",
+  "/orland-park/promos",
+  "/manassas/promos",
+  "/mount-prospect/promos",
+  "/scottsdale/signup",
+  "/boston/signup"
 ];

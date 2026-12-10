@@ -45,6 +45,8 @@
             input.name = 'location';
             form.insertBefore(input, form.firstElementChild || null);
         }
+        // A page that signs people up for one venue (coming-soon sign-up) keeps its own location.
+        if (input.hasAttribute('data-tm-location-fixed')) return;
         input.value = currentLocationSlug();
     }
 

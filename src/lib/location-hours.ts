@@ -31,15 +31,42 @@ function calendarDateInTimeZone(date: Date, timeZone: string | null | undefined)
     return localCalendarDate(date);
 }
 
-export function upcomingLocationSpecialHours(
+/** Special hours are listed only this many days ahead. */
+export const SPECIAL_HOURS_WINDOW_DAYS = 20;
+
+function addDaysIso(isoDate: string, days: number): string {
+    const date = new Date(`${isoDate}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+}
+
+/** Every future special-hours entry (holidays and ordinary-day overrides). Used for structured data. */
+export function allUpcomingLocationSpecialHours(
     loc: Pick<LocationRecord, 'specialHours' | 'timeZone'> | null | undefined,
     now = new Date(),
 ): LocationSpecialHours[] {
     const today = calendarDateInTimeZone(now, loc?.timeZone);
     return [...(loc?.specialHours ?? [])]
+        .filter((hours) => ISO_CALENDAR_DATE.test(hours.date) && hours.date >= today && Boolean(hours.label.trim()))
+        .sort((left, right) => left.date.localeCompare(right.date));
+}
+
+/**
+ * Special hours to show people: every named entry within the next SPECIAL_HOURS_WINDOW_DAYS days.
+ * That covers holidays ("Christmas Eve, Dec 24") and one-off overrides the Yext sync names by
+ * weekday ("Thu, Dec 24"), so a single closed or changed day is never hidden.
+ */
+export function upcomingLocationSpecialHours(
+    loc: Pick<LocationRecord, 'specialHours' | 'timeZone'> | null | undefined,
+    now = new Date(),
+): LocationSpecialHours[] {
+    const today = calendarDateInTimeZone(now, loc?.timeZone);
+    const lastDay = addDaysIso(today, SPECIAL_HOURS_WINDOW_DAYS);
+    return [...(loc?.specialHours ?? [])]
         .filter((hours) => (
             ISO_CALENDAR_DATE.test(hours.date)
             && hours.date >= today
+            && hours.date <= lastDay
             && Boolean(hours.name.trim())
             && Boolean(hours.label.trim())
         ))

@@ -49,6 +49,7 @@
 /groups/private-events.html /groups/private-events 301
 /gift-cards.html /gift-cards 301
 /donation.html /donation 301
+/leaderboard.html /leaderboard 301
 /blog.html /blog 301
 /faq.html /faq 301
 /contact.html /contact 301
@@ -392,3 +393,50 @@
 /orland-park/holiday-party.html /orland-park/holiday-party 301
 /mount-prospect/holiday-party.html /mount-prospect/holiday-party 301
 /manassas/holiday-party.html /manassas/holiday-party 301
+
+# SEO landing pages
+/time-mission-vs-escape-rooms.html /time-mission-vs-escape-rooms 301
+/chicago.html /chicago 301
+/mount-prospect/things-to-do.html /mount-prospect/things-to-do 301
+/mount-prospect/kids-and-family.html /mount-prospect/kids-and-family 301
+/mount-prospect/birthday-parties.html /mount-prospect/birthday-parties 301
+/philadelphia/things-to-do.html /philadelphia/things-to-do 301
+/philadelphia/kids-and-family.html /philadelphia/kids-and-family 301
+/philadelphia/birthday-parties.html /philadelphia/birthday-parties 301
+/west-nyack/things-to-do.html /west-nyack/things-to-do 301
+/west-nyack/kids-and-family.html /west-nyack/kids-and-family 301
+/west-nyack/birthday-parties.html /west-nyack/birthday-parties 301
+/lincoln/things-to-do.html /lincoln/things-to-do 301
+/lincoln/kids-and-family.html /lincoln/kids-and-family 301
+/lincoln/birthday-parties.html /lincoln/birthday-parties 301
+/manassas/things-to-do.html /manassas/things-to-do 301
+/manassas/kids-and-family.html /manassas/kids-and-family 301
+/manassas/birthday-parties.html /manassas/birthday-parties 301
+/houston/things-to-do.html /houston/things-to-do 301
+/houston/kids-and-family.html /houston/kids-and-family 301
+/houston/birthday-parties.html /houston/birthday-parties 301
+/orland-park/things-to-do.html /orland-park/things-to-do 301
+/orland-park/kids-and-family.html /orland-park/kids-and-family 301
+/orland-park/birthday-parties.html /orland-park/birthday-parties 301
+/edison/things-to-do.html /edison/things-to-do 301
+/edison/kids-and-family.html /edison/kids-and-family 301
+/edison/birthday-parties.html /edison/birthday-parties 301
+/dallas/things-to-do.html /dallas/things-to-do 301
+/dallas/kids-and-family.html /dallas/kids-and-family 301
+/dallas/birthday-parties.html /dallas/birthday-parties 301
+
+# Location offer pages
+/philadelphia/bonus-offer.html /philadelphia/bonus-offer 301
+/houston/bonus-offer.html /houston/bonus-offer 301
+/dallas/bonus-offer.html /dallas/bonus-offer 301
+/orland-park/bonus-offer.html /orland-park/bonus-offer 301
+/manassas/bonus-offer.html /manassas/bonus-offer 301
+/mount-prospect/bonus-offer.html /mount-prospect/bonus-offer 301
+/philadelphia/promos.html /philadelphia/promos 301
+/houston/promos.html /houston/promos 301
+/dallas/promos.html /dallas/promos 301
+/orland-park/promos.html /orland-park/promos 301
+/manassas/promos.html /manassas/promos 301
+/mount-prospect/promos.html /mount-prospect/promos 301
+/scottsdale/signup.html /scottsdale/signup 301
+/boston/signup.html /boston/signup 301

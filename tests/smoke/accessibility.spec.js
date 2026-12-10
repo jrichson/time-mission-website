@@ -34,32 +34,52 @@ test('skip link moves focus to the main content', async ({ page }) => {
   await expect(page.getByRole('main')).toBeFocused();
 });
 
-test('location picker contains and restores keyboard focus', async ({ page, isMobile }) => {
+test('location picker contains and restores keyboard focus', async ({ page }) => {
   await page.goto('/');
-  const menu = page.locator('.nav-menu-btn');
-  if (isMobile) {
-    await menu.press('Enter');
-    await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  }
-  const trigger = page.locator('#locationBtn');
+  // The utility bar opens the picker on every screen size; the old nav button is hidden.
+  const trigger = page.locator('#utilityChoose');
   await trigger.press('Enter');
+  const picker = page.locator('#locationDropdown');
+  await expect(picker).toHaveClass(/open/);
   await expect(page.locator('.location-dropdown-close')).toBeFocused();
   await expect(page.locator('main')).toHaveAttribute('inert', '');
+  await page.keyboard.press('Shift+Tab');
+  await expect.poll(() => picker.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+  await expect(page.locator('.location-dropdown-close')).not.toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.location-dropdown-close')).toBeFocused();
   await page.keyboard.press('Escape');
+  await expect(picker).not.toHaveClass(/open/);
   await expect(trigger).toBeFocused();
   await expect(page.locator('main')).not.toHaveAttribute('inert', '');
-  if (isMobile) {
-    await expect(menu).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Escape');
-    await expect(menu).toBeFocused();
-    await expect(menu).toHaveAttribute('aria-expanded', 'false');
-  }
 });
 
-test('booking restores focus and fits at 200 percent text size', async ({ page }) => {
+test('mobile menu location bar opens the picker and returns focus to the menu button', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile navigation');
+  await page.goto('/');
+  const menu = page.locator('.nav-menu-btn');
+  await menu.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#mobileMenuLocation').press('Enter');
+  await expect(page.locator('#locationDropdown')).toHaveClass(/open/);
+  await expect(page.locator('.location-dropdown-close')).toBeFocused();
+  await expect(page.locator('main')).toHaveAttribute('inert', '');
+  // The redesigned menu closes as the picker opens, so focus returns to the menu button.
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#locationDropdown')).not.toHaveClass(/open/);
+  await expect(menu).toBeFocused();
+  await expect(page.locator('main')).not.toHaveAttribute('inert', '');
+});
+
+test('booking restores focus and fits at 200 percent text size', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const trigger = page.locator('.hero-cta [data-tm-booking-trigger]').first();
+  // Phones hide the hero button and book from the fixed bar at the bottom of the screen.
+  const trigger = page.locator(isMobile
+    ? '.mobile-book-bar [data-tm-booking-trigger]'
+    : '.hero-cta [data-tm-booking-trigger]').first();
+  await expect(trigger).toBeVisible();
   await trigger.press('Enter');
   const close = page.locator('#ticketClose');
   const panel = page.locator('#ticketPanel');
@@ -73,7 +93,7 @@ test('booking restores focus and fits at 200 percent text size', async ({ page }
   await expect(trigger).toBeFocused();
 });
 
-test('embedded checkout fallback keeps focus in the active dialog', async ({ page }) => {
+test('embedded checkout fallback keeps focus in the active dialog', async ({ page, isMobile }) => {
   test.skip(isEu, 'Uses a US venue with the Roller fallback');
   await page.route('https://cdn.rollerdigital.com/scripts/widget/checkout_iframe.js', (route) => route.abort());
   await page.route('https://book.manassas.timemission.com/**', (route) => route.fulfill({
@@ -81,7 +101,8 @@ test('embedded checkout fallback keeps focus in the active dialog', async ({ pag
     body: '<title>Checkout</title><button>Checkout</button>',
   }));
   await page.goto('/');
-  const trigger = page.locator('.hero-cta [data-tm-booking-trigger]').first();
+  // Phones hide the hero buttons; the sticky Book Now bar is the booking trigger there.
+  const trigger = page.locator(isMobile ? '.mobile-book-btn' : '.hero-cta [data-tm-booking-trigger]').first();
   await trigger.press('Enter');
   await page.locator('#ticketLocation').selectOption('manassas');
   const continueBooking = page.locator('#ticketBookBtn');

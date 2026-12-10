@@ -1,0 +1,39 @@
+---
+/**
+ * One responsive photo from src/lib/seo-landing/photos.mjs: WebP srcset with a JPEG
+ * fallback, intrinsic size to avoid layout shift, lazy by default, and the photo's
+ * focal point as object-position so faces stay in frame when it is cropped.
+ */
+interface Photo {
+    sources: { src: string; width: number }[];
+    fallback: string;
+    width: number;
+    height: number;
+    focal: string;
+    alt: { en: string };
+}
+
+interface Props {
+    photo: Photo;
+    sizes: string;
+    eager?: boolean;
+    class?: string;
+}
+
+const { photo, sizes, eager = false, class: className } = Astro.props;
+const srcset = photo.sources.map((source) => `${source.src} ${source.width}w`).join(', ');
+---
+
+<picture class={className}>
+    <source srcset={srcset} sizes={sizes} type="image/webp" />
+    <img
+        src={photo.fallback}
+        alt={photo.alt.en}
+        width={photo.width}
+        height={photo.height}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'low'}
+        decoding="async"
+        style={`object-position: ${photo.focal}`}
+    />
+</picture>

@@ -58,5 +58,6 @@ const pageCss = locationPageCssHref(slug);
     <ComingSoonLocationPage slug={slug} />
     <Fragment slot="after-site-scripts">
         <PageWidgetsScripts pageInit={cityPage.pageInit} />
+        <script defer is:inline src="/js/social-feed.js?v=3"></script>
     </Fragment>
 </SiteLayout>

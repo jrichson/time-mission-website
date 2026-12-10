@@ -1,5 +1,9 @@
+import { LEADERBOARD_DESCRIPTION_SNAPSHOT } from '../cms/migration-data/20261106_leaderboard_description_snapshot';
+import { LEADERBOARD_PAGE_SNAPSHOT } from '../cms/migration-data/20261025_leaderboard_page_snapshot';
 import { DALLAS_GROUP_FORM_SNAPSHOT } from '../cms/migration-data/20261104_dallas_group_form_snapshot';
 import { DALLAS_SIGNUP_RETIREMENT_SNAPSHOT } from '../cms/migration-data/20261104_dallas_signup_retirement_snapshot';
+import { SEO_LANDING_PAGES_SNAPSHOT } from '../cms/migration-data/20261209_seo_landing_pages_snapshot';
+import { LOCATION_OFFER_PAGES_SNAPSHOT } from '../cms/migration-data/20261210_location_offer_pages_snapshot';
 import { EINDHOVEN_DIRECT_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20261010_eindhoven_direct_checkout_snapshot';
 import { EINDHOVEN_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261016_eindhoven_now_open_snapshot';
 import { EDISON_HOURS_SNAPSHOT } from '../cms/migration-data/20261019_edison_hours_snapshot';
@@ -26,6 +30,7 @@ import { EDISON_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20260918_edison_
 import { EDISON_BOOKING_SNAPSHOT } from '../cms/migration-data/20260918_edison_booking_snapshot';
 import { NASHVILLE_WAIVER_SNAPSHOT } from '../cms/migration-data/20261212_nashville_waiver_snapshot';
 import { DALLAS_BOOKING_DOMAIN_SNAPSHOT } from '../cms/migration-data/20261213_dallas_booking_domain_snapshot';
+import { DALLAS_GIFT_CARDS_SNAPSHOT } from '../cms/migration-data/20261218_dallas_gift_cards_snapshot';
 import { NASHVILLE_BOOKING_SNAPSHOT } from '../cms/migration-data/20261215_nashville_booking_snapshot';
 import { NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT, NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT } from '../cms/migration-data/20261216_nashville_grand_opening_snapshot';
 
@@ -221,6 +226,7 @@ describe('live-site-to-CMS sync snapshot', () => {
                         ...groupFormLocation.externalLinks,
                         bookingUrl: DALLAS_BOOKING_DOMAIN_SNAPSHOT.bookingUrl,
                         rollerCheckoutUrl: DALLAS_BOOKING_DOMAIN_SNAPSHOT.rollerCheckoutUrl,
+                        giftCardUrl: DALLAS_GIFT_CARDS_SNAPSHOT.giftCardUrl,
                     },
                 };
             }
@@ -322,8 +328,12 @@ describe('live-site-to-CMS sync snapshot', () => {
                 EINDHOVEN_SIGNUP_PAGE_SNAPSHOT,
                 HOME_LINK_PREVIEW_PAGE_SNAPSHOT,
                 ...LOCATION_SEARCH_TITLES_PAGE_SNAPSHOT,
+                LEADERBOARD_PAGE_SNAPSHOT,
+                LEADERBOARD_DESCRIPTION_SNAPSHOT,
                 DALLAS_NOW_OPEN_SNAPSHOT.page,
                 DALLAS_NOW_OPEN_SNAPSHOT.educatorsPage,
+                ...SEO_LANDING_PAGES_SNAPSHOT,
+                ...LOCATION_OFFER_PAGES_SNAPSHOT,
             ]
                 .map((page) => [page.path, page]),
         );

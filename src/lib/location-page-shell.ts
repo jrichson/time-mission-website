@@ -10,7 +10,9 @@ import { locationTeamSize } from './location-team-size';
 import { applyTmMediaBase } from './tm-media';
 import { LOCAL_GROUP_TYPES, hasLocalGroupPage, localGroupPath } from './local-venue-pages';
 import routes from '../data/routes.json';
+import indexMainRaw from '../partials/index-main.frag.txt?raw';
 import { activeSiteProfile, routeServesProfile } from './site-profile';
+import { SEO_LANDING_SUBPAGE_LABELS } from './seo-landing/pages.mjs';
 
 function locationBySlug(slug: string): LocationRecord {
     const location = allLocations.find((entry) => entry.slug === slug);
@@ -74,6 +76,28 @@ function locationPrimaryCtaAttrs(location: LocationRecord): string {
     return `data-tm-booking-trigger="" data-tm-booking-kind="tickets" data-tm-location="${escapeHtml(location.slug)}" data-tm-booking-url="${escapeHtml(checkoutUrl)}"`;
 }
 
+/**
+ * One-line hero tagline shown on phones in place of the subtitle (css/hero-mobile.css).
+ * US pages only: EU pages have no approved translations for it yet, so they keep the subtitle.
+ */
+export function heroTaglineText(location: LocationRecord): string {
+    return `${location.shortName}'s Real-Life Video Game`;
+}
+
+/**
+ * One-line hero subtext, the same as the homepage (css/hero-subtext.css). US pages only.
+ * Line 2 carries the venue's own team size (Lincoln is 2-4), so it skips the homepage i18n key.
+ */
+export function heroTaglineHtml(location: LocationRecord): string {
+    if (location.region !== 'us') return '';
+    const teamSize = locationTeamSize(location);
+    return '<div class="hero-subtext">'
+        + '<p class="hero-subtext-row">'
+        + '<span data-i18n="home.hero.subItem2">25+ Missions</span><i class="hero-subtext-dot" aria-hidden="true"></i>'
+        + `<span>Teams of ${escapeHtml(String(teamSize.min))}-${escapeHtml(String(teamSize.max))}</span></p>`
+        + '</div>';
+}
+
 function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): { html: string; faqItems: LocationFaqItem[] } {
     if (!mainRaw.includes('{{')) return { html: mainRaw, faqItems: [] };
 
@@ -98,11 +122,16 @@ function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): 
     resolved = replaceToken(resolved, 'TEAM_SIZE_MAX', teamSize.max);
     resolved = replaceToken(resolved, 'LOCATION_PAGE_STATUS_LABEL', locationPageStatusLabel(location));
     resolved = replaceToken(resolved, 'PRIMARY_CTA_LABEL', primaryCta.label);
+    // The hero's booking button reads "Tickets"; the nav says Book Now and the page-end CTA keeps its label.
+    resolved = replaceToken(resolved, 'HERO_CTA_LABEL', primaryCta.label === 'Book Now' ? 'Tickets' : primaryCta.label);
     resolved = replaceToken(resolved, 'PRIMARY_CTA_HREF', primaryCta.href);
     resolved = replaceToken(resolved, 'PRIMARY_CTA_CLASS', isBookable ? 'btn-location-book' : 'btn-location-lead');
     resolved = replaceRawToken(resolved, 'PRIMARY_CTA_ATTRS', locationPrimaryCtaAttrs(location));
     resolved = replaceToken(resolved, 'FINAL_CTA_TITLE', finalCtaTitle);
     resolved = replaceToken(resolved, 'FINAL_CTA_TEXT', finalCtaText);
+    resolved = replaceRawToken(resolved, 'HERO_TAGLINE_HTML', heroTaglineHtml(location));
+    // The two-line subtext replaces the hero paragraph on US venue pages, as on the homepage.
+    if (location.region === 'us') resolved = resolved.replace(/<p class="hero-subtitle">[\s\S]*?<\/p>\s*/, '');
     return { html: resolved, faqItems: pageCopy.faqItems };
 }
 
@@ -146,6 +175,11 @@ const LOCAL_SUBPAGE_LABELS: Record<string, string> = {
     educators: 'Educators',
     creators: 'Creator Program',
     signup: 'Ticket Sign-Up',
+    'things-to-do': SEO_LANDING_SUBPAGE_LABELS['things-to-do'].en,
+    'kids-and-family': SEO_LANDING_SUBPAGE_LABELS['kids-and-family'].en,
+    'birthday-parties': SEO_LANDING_SUBPAGE_LABELS['birthday-parties'].en,
+    'bonus-offer': '$15 Bonus Offer',
+    promos: 'Offers',
 };
 
 interface LocalSubpage {
@@ -220,6 +254,15 @@ function withLocalGroupLinks(mainRaw: string, location: LocationRecord): string 
     return html;
 }
 
+// City pages show the same live Instagram grid as the homepage (js/social-feed.js fills it).
+const UGC_SECTION_RE = /<section class="ugc-grid">[\s\S]*?<\/section>/;
+const HOME_UGC_SECTION = (indexMainRaw.match(UGC_SECTION_RE) || [''])[0];
+
+export function withLiveSocialFeed(html: string): string {
+    if (!HOME_UGC_SECTION || !UGC_SECTION_RE.test(html)) return html;
+    return html.replace(UGC_SECTION_RE, () => HOME_UGC_SECTION);
+}
+
 export function buildOpenLocationPage({
     mainRaw,
     slug,
@@ -234,7 +277,7 @@ export function buildOpenLocationPage({
         canonicalPath,
         ld: locationJsonLd(location, main.faqItems),
         location,
-        mainHtml: applyTmMediaBase(withLocalGroupLinks(withLocalSubpageLinks(withTemporaryClosureStrip(main.html, location), location), location)),
+        mainHtml: applyTmMediaBase(withLiveSocialFeed(withLocalGroupLinks(withLocalSubpageLinks(withTemporaryClosureStrip(main.html, location), location), location))),
         page: definePage({ canonicalPath }),
         pageInit: cityPageInit(location, locationPageTaglines(slug)),
     };

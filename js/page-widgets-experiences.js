@@ -38,6 +38,18 @@
             var touchVelocity = 0;
             var lastTouchX = 0;
             var lastTouchTime = 0;
+            // data-marquee="continuous": glide at every width (no phone step mode).
+            // data-marquee-direction="right": cards travel left to right.
+            var continuous = scrollEl.getAttribute('data-marquee') === 'continuous';
+            var direction = scrollEl.getAttribute('data-marquee-direction') === 'right' ? -1 : 1;
+            // Phones (unless continuous): step one card at a time with a pause, so it reads as swipeable
+            var stepMode = !continuous && window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+            var stepTimer = null;
+            var lastTouchEnd = 0;
+            var touchMoved = false;
+            var touchStartY = 0;
+            // After a swipe, wait this long before gliding again
+            var touchResumeDelay = 2500;
 
             // Measure actual rendered width of original cards
             var originalCards = scrollEl.querySelectorAll('.experience-card:not([aria-hidden])');
@@ -51,22 +63,89 @@
                 return total;
             }
 
+            var halfWidth = getHalfWidth();
+
+            // The loop needs one full set beyond the viewport, or wide screens run out of
+            // cards and show a blank strip. Add extra hidden copies of the set as needed.
+            function ensureLoopCoverage() {
+                if (halfWidth <= 0) return;
+                var needed = halfWidth + window.innerWidth;
+                var guard = 0;
+                while (scrollEl.scrollWidth < needed && guard < 6) {
+                    originalCards.forEach(function (card) {
+                        var copy = card.cloneNode(true);
+                        copy.setAttribute('aria-hidden', 'true');
+                        copy.setAttribute('data-loop-copy', '');
+                        copy.querySelectorAll('a, button, [tabindex]').forEach(function (el) {
+                            el.setAttribute('tabindex', '-1');
+                        });
+                        copy.querySelectorAll('img').forEach(function (img) {
+                            img.setAttribute('loading', 'lazy');
+                            img.removeAttribute('fetchpriority');
+                        });
+                        scrollEl.appendChild(copy);
+                    });
+                    guard += 1;
+                }
+            }
+
+            // A strip that glides by transform never scrolls, and Safari on iPhone only loads a
+            // lazy image when scrolling brings it near the screen. Without this, the first cards
+            // glide away and the rest stay blank. Load every card's image once the strip is close.
+            var cardImagesWanted = false;
+            function loadCardImages() {
+                if (!cardImagesWanted) return;
+                scrollEl.querySelectorAll('img[loading="lazy"]').forEach(function (img) {
+                    img.loading = 'eager';
+                });
+            }
+            if (continuous) {
+                if ('IntersectionObserver' in window) {
+                    var imageObserver = new IntersectionObserver(function (entries) {
+                        if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+                        cardImagesWanted = true;
+                        loadCardImages();
+                        imageObserver.disconnect();
+                    }, { rootMargin: '600px 0px' });
+                    imageObserver.observe(scrollEl);
+                } else {
+                    cardImagesWanted = true;
+                }
+            }
+
+            ensureLoopCoverage();
+            loadCardImages();
+            window.addEventListener('resize', function () {
+                halfWidth = getHalfWidth();
+                ensureLoopCoverage();
+                loadCardImages();
+            });
+            // Card widths can change once fonts and images settle; re-measure then.
+            window.addEventListener('load', function () {
+                halfWidth = getHalfWidth();
+                ensureLoopCoverage();
+                loadCardImages();
+            });
+
             function wrapPos(pos) {
-                var halfW = getHalfWidth();
-                if (halfW <= 0) return pos;
-                while (pos >= halfW) pos -= halfW;
-                while (pos < 0) pos += halfW;
+                if (halfWidth <= 0) return pos;
+                while (pos >= halfWidth) pos -= halfWidth;
+                while (pos < 0) pos += halfWidth;
                 return pos;
             }
 
             function applyPos() {
-                scrollEl.style.transform = 'translateX(' + (-scrollPos) + 'px)';
+                var value = 'translateX(' + (-scrollPos) + 'px)';
+                // Continuous mode outranks the small-viewport "transform: none !important" rule
+                if (continuous) scrollEl.style.setProperty('transform', value, 'important');
+                else scrollEl.style.transform = value;
             }
 
             // Auto-scroll loop
             function autoScroll() {
-                if (!widgets.motionIsPaused() && !isHovering && !isDragging && !isTouching) {
-                    scrollPos += autoScrollSpeed;
+                if (!stepMode && !widgets.motionIsPaused() && !isHovering && !isDragging && !isTouching
+                    && Date.now() - lastTouchEnd > touchResumeDelay) {
+                    scrollPos += autoScrollSpeed * direction;
                     scrollPos = wrapPos(scrollPos);
                     applyPos();
                 }
@@ -74,11 +153,22 @@
             }
 
             function startAutoScroll() {
-                if (animationId || reduceMotion) return;
-                animationId = requestAnimationFrame(autoScroll);
+                if (animationId || stepTimer || reduceMotion) return;
+                if (stepMode) {
+                    stepTimer = window.setInterval(function () {
+                        if (isTouching || Date.now() - lastTouchEnd < 5000) return;
+                        smoothSlide(1);
+                    }, 2800);
+                } else {
+                    animationId = requestAnimationFrame(autoScroll);
+                }
             }
 
             function stopAutoScroll() {
+                if (stepTimer) {
+                    window.clearInterval(stepTimer);
+                    stepTimer = null;
+                }
                 if (!animationId) return;
                 cancelAnimationFrame(animationId);
                 animationId = null;
@@ -124,7 +214,9 @@
             // Touch swipe (mobile)
             scrollEl.addEventListener('touchstart', function (e) {
                 isTouching = true;
+                touchMoved = false;
                 touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
                 touchScrollStart = scrollPos;
                 touchVelocity = 0;
                 lastTouchX = touchStartX;
@@ -135,6 +227,7 @@
                 if (!isTouching) return;
                 var x = e.touches[0].clientX;
                 var dx = touchStartX - x;
+                if (Math.abs(dx) > 10 || Math.abs(e.touches[0].clientY - touchStartY) > 10) touchMoved = true;
                 scrollPos = wrapPos(touchScrollStart + dx);
                 applyPos();
 
@@ -148,8 +241,19 @@
                 lastTouchTime = now;
             }, { passive: true });
 
-            scrollEl.addEventListener('touchend', function () {
+            scrollEl.addEventListener('touchcancel', function () {
                 isTouching = false;
+                lastTouchEnd = Date.now();
+            }, { passive: true });
+
+            scrollEl.addEventListener('touchend', function (e) {
+                isTouching = false;
+                lastTouchEnd = Date.now();
+                // A tap (no swipe) on a card opens Missions, like a click on desktop
+                if (!touchMoved && e.target && e.target.closest && e.target.closest('.experience-card')) {
+                    window.location.href = window.TMNavigation ? window.TMNavigation.href('/missions') : '/missions';
+                    return;
+                }
                 // Momentum coast
                 var velocity = touchVelocity * 15;
                 function coast() {
@@ -203,7 +307,7 @@
                     return;
                 }
 
-                scrollEl.style.transition = 'transform 0.4s ease';
+                scrollEl.style.transition = stepMode ? 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)' : 'transform 0.4s ease';
                 scrollPos = target;
                 applyPos();
 

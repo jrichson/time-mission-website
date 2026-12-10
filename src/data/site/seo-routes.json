@@ -71,6 +71,12 @@
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
+  "/leaderboard": {
+    "title": "Leaderboard | Time Mission",
+    "description": "Explore the top 100 scores across US Time Mission venues, or choose a location to view its leaderboard.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
   "/blog": {
     "title": "Blog | Time Mission",
     "description": "Updates from Time Mission locations, including openings, mission notes, group ideas, and local event news.",
@@ -461,10 +467,268 @@
     "ogImage": "/assets/photos/TM-Groups-1200.webp",
     "twitterImage": "/assets/photos/TM-Groups-1200.webp"
   },
+  "/time-mission-vs-escape-rooms": {
+    "title": "Escape Room Near Me? Time Mission vs. Escape Rooms Compared",
+    "description": "Searching for an escape room near you? Compare Time Mission, with 25+ short points-based mission rooms, to a classic one-room escape game, and find a location.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/chicago": {
+    "title": "Time Mission Chicago: Mount Prospect & Orland Park Locations",
+    "description": "Time Mission serves the Chicago area from two locations: Mount Prospect in the northwest suburbs and Orland Park in the southwest suburbs. 25+ mission rooms each.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/mount-prospect/things-to-do": {
+    "title": "Things to Do in Mount Prospect, IL: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in Mount Prospect? Time Mission Mount Prospect has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/mount-prospect/kids-and-family": {
+    "title": "Indoor Activities for Kids in Mount Prospect, IL | Time Mission",
+    "description": "Indoor activities for kids in Mount Prospect: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/mount-prospect/birthday-parties": {
+    "title": "Birthday Party Places in Mount Prospect, IL | Time Mission",
+    "description": "Looking for birthday party places in Mount Prospect? Celebrate at Time Mission Mount Prospect with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/philadelphia/things-to-do": {
+    "title": "Things to Do in Philadelphia, PA: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in Philadelphia? Time Mission Philadelphia has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/philadelphia/kids-and-family": {
+    "title": "Indoor Activities for Kids in Philadelphia, PA | Time Mission",
+    "description": "Indoor activities for kids in Philadelphia: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/philadelphia/birthday-parties": {
+    "title": "Birthday Party Places in Philadelphia, PA | Time Mission",
+    "description": "Looking for birthday party places in Philadelphia? Celebrate at Time Mission Philadelphia with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/west-nyack/things-to-do": {
+    "title": "Things to Do in West Nyack, NY: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in West Nyack? Time Mission West Nyack has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/west-nyack/kids-and-family": {
+    "title": "Indoor Activities for Kids in West Nyack, NY | Time Mission",
+    "description": "Indoor activities for kids in West Nyack: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/west-nyack/birthday-parties": {
+    "title": "Birthday Party Places in West Nyack, NY | Time Mission",
+    "description": "Looking for birthday party places in West Nyack? Celebrate at Time Mission West Nyack with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/lincoln/things-to-do": {
+    "title": "Things to Do in Lincoln, RI: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in Lincoln? Time Mission Lincoln has 25+ short, points-based mission rooms for teams of 2-4. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/lincoln/kids-and-family": {
+    "title": "Indoor Activities for Kids in Lincoln, RI | Time Mission",
+    "description": "Indoor activities for kids in Lincoln: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/lincoln/birthday-parties": {
+    "title": "Birthday Party Places in Lincoln, RI | Time Mission",
+    "description": "Looking for birthday party places in Lincoln? Celebrate at Time Mission Lincoln with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/manassas/things-to-do": {
+    "title": "Things to Do in Manassas, VA: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in Manassas? Time Mission Manassas has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/manassas/kids-and-family": {
+    "title": "Indoor Activities for Kids in Manassas, VA | Time Mission",
+    "description": "Indoor activities for kids in Manassas: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/manassas/birthday-parties": {
+    "title": "Birthday Party Places in Manassas, VA | Time Mission",
+    "description": "Looking for birthday party places in Manassas? Celebrate at Time Mission Manassas with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/houston/things-to-do": {
+    "title": "Things to Do in Houston, TX: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in Houston? Time Mission Houston has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/houston/kids-and-family": {
+    "title": "Indoor Activities for Kids in Houston, TX | Time Mission",
+    "description": "Indoor activities for kids in Houston: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/houston/birthday-parties": {
+    "title": "Birthday Party Places in Houston, TX | Time Mission",
+    "description": "Looking for birthday party places in Houston? Celebrate at Time Mission Houston with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/orland-park/things-to-do": {
+    "title": "Things to Do in Orland Park, IL: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in Orland Park? Time Mission Orland Park has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/orland-park/kids-and-family": {
+    "title": "Indoor Activities for Kids in Orland Park, IL | Time Mission",
+    "description": "Indoor activities for kids in Orland Park: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/orland-park/birthday-parties": {
+    "title": "Birthday Party Places in Orland Park, IL | Time Mission",
+    "description": "Looking for birthday party places in Orland Park? Celebrate at Time Mission Orland Park with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/edison/things-to-do": {
+    "title": "Things to Do in Edison, NJ: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in Edison? Time Mission Edison has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/edison/kids-and-family": {
+    "title": "Indoor Activities for Kids in Edison, NJ | Time Mission",
+    "description": "Indoor activities for kids in Edison: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/edison/birthday-parties": {
+    "title": "Birthday Party Places in Edison, NJ | Time Mission",
+    "description": "Looking for birthday party places in Edison? Celebrate at Time Mission Edison with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/dallas/things-to-do": {
+    "title": "Things to Do in Dallas, TX: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in Dallas? Time Mission Dallas has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/dallas/kids-and-family": {
+    "title": "Indoor Activities for Kids in Dallas, TX | Time Mission",
+    "description": "Indoor activities for kids in Dallas: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/dallas/birthday-parties": {
+    "title": "Birthday Party Places in Dallas, TX | Time Mission",
+    "description": "Looking for birthday party places in Dallas? Celebrate at Time Mission Dallas with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
+  },
+  "/philadelphia/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Philadelphia",
+    "description": "Book Time Mission Philadelphia online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/houston/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Houston",
+    "description": "Book Time Mission Houston online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/dallas/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Dallas",
+    "description": "Book Time Mission Dallas online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/orland-park/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Orland Park",
+    "description": "Book Time Mission Orland Park online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/manassas/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Manassas",
+    "description": "Book Time Mission Manassas online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/mount-prospect/bonus-offer": {
+    "title": "$15 Bonus Offer | Time Mission Mount Prospect",
+    "description": "Book Time Mission Mount Prospect online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/philadelphia/promos": {
+    "title": "Time Mission Philadelphia Promos & Offers | Official",
+    "description": "Current official Time Mission Philadelphia offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/houston/promos": {
+    "title": "Time Mission Houston Promos & Offers | Official",
+    "description": "Current official Time Mission Houston offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/dallas/promos": {
+    "title": "Time Mission Dallas Promos & Offers | Official",
+    "description": "Current official Time Mission Dallas offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/orland-park/promos": {
+    "title": "Time Mission Orland Park Promos & Offers | Official",
+    "description": "Current official Time Mission Orland Park offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/manassas/promos": {
+    "title": "Time Mission Manassas Promos & Offers | Official",
+    "description": "Current official Time Mission Manassas offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/mount-prospect/promos": {
+    "title": "Time Mission Mount Prospect Promos & Offers | Official",
+    "description": "Current official Time Mission Mount Prospect offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
   "/nashville/grand-opening": {
     "title": "50% Off Tickets: Grand Opening | Time Mission Nashville",
     "description": "Celebrate the grand opening of Time Mission Nashville with 50% off tickets. Team up and take on 25+ interactive mission rooms. Use code OPEN50.",
     "ogImage": "/assets/photos/promos/nashville-grand-opening-1200.webp",
     "twitterImage": "/assets/photos/promos/nashville-grand-opening-1200.webp"
+  },
+  "/scottsdale/signup": {
+    "title": "Time Mission Scottsdale Sign Up | Opening News",
+    "description": "Time Mission is coming to Scottsdale. Sign up for opening news, early ticket access and launch offers for 25+ interactive mission rooms.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/boston/signup": {
+    "title": "Time Mission Boston Sign Up | Opening News",
+    "description": "Time Mission is coming to Boston. Sign up for opening news, early ticket access and launch offers for 25+ interactive mission rooms.",
+    "ogImage": "/assets/photos/TM-Groups-1200.webp",
+    "twitterImage": "/assets/photos/TM-Groups-1200.webp"
   }
 }

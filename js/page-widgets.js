@@ -14,6 +14,7 @@
     var initTagline = requireWidget('initTagline');
     var initMinutesCycler = requireWidget('initMinutesCycler');
     var initPointsCounter = requireWidget('initPointsCounter');
+    var initStatCountUps = requireWidget('initStatCountUps');
     var initExperiencesCarousel = requireWidget('initExperiencesCarousel');
     var initMiniFaq = requireWidget('initMiniFaq');
     var initTestimonialsSimple = requireWidget('initTestimonialsSimple');
@@ -54,6 +55,7 @@
 
         initMinutesCycler();
         initPointsCounter();
+        initStatCountUps();
         initExperiencesCarousel();
         initMiniFaq();
         if (opts.testimonials === 'transform') initTestimonialsTransform();
