@@ -306,7 +306,7 @@ test('Nashville pages show the opening offer ticker', async ({ page }) => {
     const item = page.locator('.ticker-bar .ticker-item').first();
     await expect(item).toContainText('OPENING OFFER: 50% OFF TICKETS');
     const links = item.locator('a');
-    if (await links.count()) await expect(links.first()).toHaveAttribute('href', /code=OPEN50/);
+    if (await links.count()) await expect(links.first()).toHaveAttribute('href', /\/nashville\/grand-opening$/);
     await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
   }
   await page.goto('/es/nashville');
