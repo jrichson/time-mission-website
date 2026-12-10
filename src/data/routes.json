@@ -715,6 +715,16 @@
       "status": 301
     },
     {
+      "id": "nashville-grand-opening",
+      "canonicalPath": "/nashville/grand-opening",
+      "redirectSources": [
+        "/nashville/grand-opening.html"
+      ],
+      "outputFile": "nashville/grand-opening.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
       "id": "west-nyack-creators",
       "canonicalPath": "/west-nyack/creators",
       "redirectSources": [

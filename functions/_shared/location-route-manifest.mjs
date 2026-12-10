@@ -395,6 +395,7 @@ export const LOCATION_OWNED_PATHS = [
   "/manassas/creators",
   "/nashville/creators",
   "/nashville/signup",
+  "/nashville/grand-opening",
   "/west-nyack/creators",
   "/lincoln/creators",
   "/philadelphia/holiday-party",

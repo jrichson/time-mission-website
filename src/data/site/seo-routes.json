@@ -467,6 +467,7 @@
     "ogImage": "/assets/photos/TM-Groups-1200.webp",
     "twitterImage": "/assets/photos/TM-Groups-1200.webp"
   },
+<<<<<<< HEAD
   "/time-mission-vs-escape-rooms": {
     "title": "Escape Room Near Me? Time Mission vs. Escape Rooms Compared",
     "description": "Searching for an escape room near you? Compare Time Mission, with 25+ short points-based mission rooms, to a classic one-room escape game, and find a location.",
@@ -712,5 +713,12 @@
     "description": "Current official Time Mission Mount Prospect offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.",
     "ogImage": "/assets/photos/TM-Groups-1200.webp",
     "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+=======
+  "/nashville/grand-opening": {
+    "title": "50% Off Tickets: Grand Opening | Time Mission Nashville",
+    "description": "Celebrate the grand opening of Time Mission Nashville with 50% off tickets. Team up and take on 25+ interactive mission rooms. Use code OPEN50.",
+    "ogImage": "/assets/photos/promos/nashville-grand-opening-1200.webp",
+    "twitterImage": "/assets/photos/promos/nashville-grand-opening-1200.webp"
+>>>>>>> origin/arisimon/nashville-ticker-test
   }
 }

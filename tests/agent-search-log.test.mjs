@@ -109,7 +109,7 @@ describe('agent search log', () => {
 });
 
 describe('agent search report', async () => {
-  const { summarize, htmlReport, isWeak } = await import('../scripts/report-agent-search.mjs');
+  const { summarize, htmlReport, isWeak, isUnfilledTemplate } = await import('../scripts/report-agent-search.mjs');
   const rows = [
     { site: 'US', day: '2026-12-01', agent: 'chatgpt', query: 'Birthday party', result_count: 5, top_path: '/groups/birthdays', keyword_matches: 4, best_similarity: 0.71 },
     { site: 'US', day: '2026-12-02', agent: 'perplexity', query: 'birthday party', result_count: 5, top_path: '/groups/birthdays', keyword_matches: 4, best_similarity: 0.7 },
@@ -136,5 +136,17 @@ describe('agent search report', async () => {
     const html = htmlReport(s, '2026-12-02T00:00:00Z');
     expect(html).not.toContain('<script>alert');
     expect(html).toContain('&lt;script&gt;');
+  });
+
+  it('counts unfilled address templates apart from questions', () => {
+    expect(isUnfilledTemplate('{query}')).toBe(true);
+    expect(isUnfilledTemplate(' {q} ')).toBe(true);
+    expect(isUnfilledTemplate('what is {query}')).toBe(false);
+    const template = { site: 'US', day: '2026-12-02', agent: 'browser', query: '{query}', result_count: 3, top_path: '/terms', keyword_matches: 0, best_similarity: 0.46 };
+    const s = summarize([...rows, template], { days: 2, today: '2026-12-02' });
+    expect(s.total).toBe(3);
+    expect(s.unfilledTemplates).toBe(1);
+    expect(s.questions.some((q) => q.query === '{query}')).toBe(false);
+    expect(s.weak.some((q) => q.query === '{query}')).toBe(false);
   });
 });
