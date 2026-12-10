@@ -107,6 +107,35 @@ describe('footer hours in the browser', () => {
       ['Staff Party', 'Private event'],
     ]);
   });
+
+  it('lists weekday-named overrides after the weekly rows, inside the 20-day window only', () => {
+    const { context, window } = createBrowserContext({});
+    runScript('js/hours-copy-i18n.js', context);
+    runScript('js/booking-journey.js', context);
+    runScript('js/location-catalog-view.js', context);
+
+    const location = {
+      status: 'open',
+      timeZone: 'America/New_York',
+      hours: { mon: { label: '12pm - 9pm' } },
+      specialHours: [
+        { date: '2026-12-31', name: "New Year's Eve, Dec 31", label: '11am - 6pm' },
+        { date: '2026-12-24', name: 'Thu, Dec 24', label: 'Closed' },
+        { date: '2027-01-14', name: 'Thu, Jan 14', label: '2pm - 6pm' },
+        { date: '2026-12-17', name: 'Thu, Dec 17', label: 'Closed' },
+      ],
+    };
+    const now = new Date('2026-12-20T12:00:00Z');
+    const container = window.document.createElement('div');
+    window.TMLocationViews.renderHoursTable(container, location.hours, '', location.specialHours, location.timeZone, now);
+    expect(container.children.map((row) => [row.className, ...row.children.map((cell) => cell.textContent)])).toEqual([
+      ['footer-hours-row', 'Monday', '12pm - 9pm'],
+      ['footer-hours-row footer-hours-row--special', 'Thu, Dec 24', 'Closed'],
+      ['footer-hours-row footer-hours-row--special', "New Year's Eve, Dec 31", '11am - 6pm'],
+    ]);
+    expect(window.TMLocationViews.hoursTextForLocation(location, now))
+      .toBe("Mon: 12pm - 9pm\nThu, Dec 24: Closed\nNew Year's Eve, Dec 31: 11am - 6pm");
+  });
 });
 
 describe('CMS copy of the translator', () => {

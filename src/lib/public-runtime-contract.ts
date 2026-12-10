@@ -50,7 +50,7 @@ export const publicRuntimeScripts: RuntimeScript[] = [
     { id: 'bookingBriqProvider', src: '/js/booking-provider-briq.js', version: 4 },
     { id: 'bookingNavigationAdapters', src: '/js/booking-navigation-adapters.js', version: 3 },
     { id: 'hoursCopy', src: '/js/hours-copy-i18n.js', version: 1 },
-    { id: 'locationCatalogView', src: '/js/location-catalog-view.js', version: 18 },
+    { id: 'locationCatalogView', src: '/js/location-catalog-view.js', version: 19 },
     { id: 'tickerSchedule', src: '/js/ticker-schedule.js', version: 2 },
     { id: 'locations', src: '/js/locations.js', version: 32 },
     { id: 'nav', src: '/js/nav.js', version: 37 },

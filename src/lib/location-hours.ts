@@ -34,9 +34,6 @@ function calendarDateInTimeZone(date: Date, timeZone: string | null | undefined)
 /** Special hours are listed only this many days ahead. */
 export const SPECIAL_HOURS_WINDOW_DAYS = 20;
 
-// Entries named like "Mon, Dec 21" are ordinary-day overrides; named ones ("Christmas Eve, Dec 24") are holidays.
-const WEEKDAY_NAME = /^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i;
-
 function addDaysIso(isoDate: string, days: number): string {
     const date = new Date(`${isoDate}T12:00:00Z`);
     date.setUTCDate(date.getUTCDate() + days);
@@ -54,7 +51,11 @@ export function allUpcomingLocationSpecialHours(
         .sort((left, right) => left.date.localeCompare(right.date));
 }
 
-/** Holiday hours to show people: named holidays within the next SPECIAL_HOURS_WINDOW_DAYS days. */
+/**
+ * Special hours to show people: every named entry within the next SPECIAL_HOURS_WINDOW_DAYS days.
+ * That covers holidays ("Christmas Eve, Dec 24") and one-off overrides the Yext sync names by
+ * weekday ("Thu, Dec 24"), so a single closed or changed day is never hidden.
+ */
 export function upcomingLocationSpecialHours(
     loc: Pick<LocationRecord, 'specialHours' | 'timeZone'> | null | undefined,
     now = new Date(),
@@ -67,7 +68,6 @@ export function upcomingLocationSpecialHours(
             && hours.date >= today
             && hours.date <= lastDay
             && Boolean(hours.name.trim())
-            && !WEEKDAY_NAME.test(hours.name.trim())
             && Boolean(hours.label.trim())
         ))
         .sort((left, right) => left.date.localeCompare(right.date));

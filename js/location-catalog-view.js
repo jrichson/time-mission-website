@@ -144,9 +144,8 @@
         return localCalendarDate(date);
     }
 
-    // Only holidays (named entries, not "Mon, Dec 21" overrides) within the next 20 days.
+    // Named special hours within the next 20 days: holidays and one-off "Mon, Dec 21" overrides alike.
     var SPECIAL_HOURS_WINDOW_DAYS = 20;
-    var WEEKDAY_NAME = /^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i;
 
     function addDaysIso(isoDate, days) {
         var date = new Date(isoDate + 'T12:00:00Z');
@@ -162,7 +161,6 @@
                 return /^\d{4}-\d{2}-\d{2}$/.test(hours.date)
                     && hours.date >= today
                     && hours.date <= lastDay
-                    && !WEEKDAY_NAME.test(String(hours.name || '').trim())
                     && String(hours.name || '').trim()
                     && String(hours.label || '').trim();
             })
