@@ -152,3 +152,19 @@ for (const venue of ['mount-prospect', 'philadelphia', 'manassas', 'houston', 'o
     await checkProviderCsp(page);
   });
 }
+
+// The leaderboard needs the TM_LEADERBOARD_AUTHENTICATION secret on the Pages project.
+// Without it the endpoint answers 503 and both leaderboard views show an error, and
+// nothing else in the release would notice.
+test('leaderboard returns real scores', async ({ request, baseURL }) => {
+  test.skip(!String(baseURL).startsWith('https://'), 'Needs the deployed Pages secret');
+  const response = await request.get(new URL('/api/leaderboard?location=global&page=0', baseURL).href);
+  const body = await response.json().catch(() => ({}));
+  expect(
+    response.status(),
+    body.error === 'configuration_unavailable'
+      ? 'TM_LEADERBOARD_AUTHENTICATION is not set on this Pages environment'
+      : `leaderboard answered ${response.status()} ${body.error || ''}`,
+  ).toBe(200);
+  expect(Array.isArray(body.entries) && body.entries.length > 0, 'leaderboard has at least one entry').toBe(true);
+});
