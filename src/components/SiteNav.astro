@@ -214,6 +214,8 @@ import { faqAnchorId } from '../lib/faq-anchor';
         <div class="utility-right">
             <LanguageSwitcher currentLang={currentLang} placement="desktop" />
             <a class="utility-link" href="/gift-cards"><span class="bold-hover" data-i18n="utility.giftCards" data-label="Gift Cards">Gift Cards</span></a>
+            {/* Mission Rewards logins exist for US venues only, so the EU site leaves the menu out. */}
+            {activeSiteProfile.id !== 'eu' && (
             <div class="utility-account">
                 <button type="button" class="utility-account-btn" id="utilityAccountBtn" aria-haspopup="true" aria-expanded="false" aria-controls="utilityAccountMenu" aria-label="Open Mission Rewards menu" data-i18n-aria-label="utility.accountMenu">
                     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -236,6 +238,7 @@ import { faqAnchorId } from '../lib/faq-anchor';
                     ))}
                 </ul>
             </div>
+            )}
         </div>
     </div>
 </div>
