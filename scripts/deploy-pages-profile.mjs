@@ -27,13 +27,10 @@ const preview = process.argv.includes('--preview');
 const verifyOnly = process.argv.includes('--no-deploy');
 const allowUnreleased = process.argv.includes('--allow-unreleased');
 const releaseCommit = String(process.env.TM_RELEASE_COMMIT || '').trim();
-const previewBranch = 'eu-preview';
+// Preview deployments go to a fixed Pages branch per site, never to production.
+const previewBranch = requestedProfile === 'eu' ? 'eu-preview' : 'staging';
 if (!['us', 'eu'].includes(requestedProfile)) {
   console.error('Usage: node scripts/deploy-pages-profile.mjs <us|eu> [--build] [--no-deploy] [--preview]');
-  process.exit(1);
-}
-if (preview && requestedProfile !== 'eu') {
-  console.error('The preview deployment interface currently supports only the EU profile.');
   process.exit(1);
 }
 if (!preview && !releaseCommit && !allowUnreleased) {

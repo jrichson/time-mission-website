@@ -74,6 +74,7 @@
     "deploy:pages": "node scripts/deploy-pages-profile.mjs us --build",
     "deploy:pages:us": "node scripts/deploy-pages-profile.mjs us --build",
     "deploy:pages:eu": "node scripts/deploy-pages-profile.mjs eu --build",
+    "deploy:pages:us:preview": "node scripts/deploy-pages-profile.mjs us --build --preview",
     "deploy:pages:eu:preview": "node scripts/deploy-pages-profile.mjs eu --build --preview",
     "migrate:d1:eu": "node scripts/migrate-eu-d1.mjs",
     "preview:astro": "astro preview",
