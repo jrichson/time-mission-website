@@ -53,7 +53,7 @@ const ld = serializeGraph(buildSimpleGraph([
             <div class="newsletter-section tm-cs-signup__formwrap" data-tm-newsletter-visible>
             <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter" class="tm-cs-signup__form">
                 <input type="hidden" name="form-name" value="newsletter" />
-                <input type="hidden" name="location" value={location.slug} />
+                <input type="hidden" name="location" value={location.slug} data-tm-location-fixed />
                 <p class="visually-hidden" aria-hidden="true">
                     <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
                 </p>

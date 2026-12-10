@@ -145,7 +145,8 @@ test('Nashville books on Roller and no longer links to the free-ticket sign-up',
   await expect(cta).toHaveAttribute('data-tm-roller-checkout', /book\.nashville\.timemission\.com\/timemissionnashville\//);
   await expect(cta).toContainText('Book Now');
   await expect(page.locator('a[href*="/nashville/signup"]')).toHaveCount(0);
-  await expect(page.locator('main [data-tm-booking-trigger][data-tm-location="nashville"]').first()).toBeVisible();
+  // Phones hide the hero button (the fixed bar books instead), so look for one that is shown.
+  await expect(page.locator('main [data-tm-booking-trigger][data-tm-location="nashville"]:visible').first()).toBeVisible();
 });
 
 test('Scottsdale is coming soon and location lists mark upcoming venues', async ({ page }) => {
@@ -171,7 +172,31 @@ test('Scottsdale is coming soon and location lists mark upcoming venues', async 
   await expect(page.locator('.hero')).toContainText('Coming Soon');
   await expect(page.locator('.footer-loc-address')).toContainText('15745 Hayden Rd');
   await expect(page.locator('.footer-loc-address')).toContainText('Scottsdale, AZ 85260');
-  await expect(page.locator('.hero .btn-location-lead')).toHaveAttribute('href', /contact#location=scottsdale&type=updates$/);
+  // Coming-soon venues now send sign-ups to their own page instead of the contact form.
+  await expect(page.locator('.hero .btn-location-lead')).toHaveAttribute('href', '/scottsdale/signup');
+  await expect(page.locator('.nav-right .btn-tickets')).toHaveAttribute('href', '/scottsdale/signup');
+
+  let signup = null;
+  await page.route('**/api/newsletter', async (route) => {
+    signup = route.request().postData();
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.goto('/scottsdale/signup');
+  await expect(page).toHaveTitle(/Scottsdale Sign Up/);
+  // The sign-up is the site's own form, so it does not depend on Klaviyo loading.
+  const signupForm = page.locator('form.tm-cs-signup__form');
+  await expect(signupForm).toBeVisible();
+  await expect(signupForm).toHaveAttribute('action', '/api/newsletter');
+  await expect(signupForm.locator('input[name="location"]')).toHaveValue('scottsdale');
+  await expect(signupForm.locator('input[name="email"]')).toHaveAttribute('required', '');
+  await expect(page.locator('.tm-cs-signup__back')).toHaveAttribute('href', '/scottsdale');
+  await signupForm.locator('input[name="given_name"]').fill('Ana');
+  await signupForm.locator('input[name="email"]').fill('ana@example.com');
+  await signupForm.locator('input[name="marketing_opt_in"]').check();
+  await signupForm.locator('button[type="submit"]').click();
+  await expect.poll(() => signup).toContain('ana@example.com');
+  expect(signup).toMatch(/name="location"\s+scottsdale/);
+  await expect(page).toHaveURL(/\/contact-thank-you$/);
 
   await page.goto('/es/locations');
   await page.evaluate(async () => { await window.TM.ready; });
@@ -395,7 +420,9 @@ test('Lincoln publishes its 2-4 player limit across the location experience', as
   await page.goto('/lincoln');
 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /groups of 2–4/);
-  await expect(page.locator('.hero-subtext-line2')).toContainText('TEAMS OF 2-4');
+  // The hero subtext is one row now; it still has to state Lincoln's own team size.
+  await expect(page.locator('.hero .hero-subtext-row')).toContainText('Teams of 2-4');
+  await expect(page.locator('.hero .hero-subtext-row')).not.toContainText('2-5');
   await expect(page.locator('.stat-card').filter({ hasText: 'Players Per Team' }).locator('.stat-number'))
     .toHaveText('2-4');
   await expect(page.locator('#ticketPlayersInfo')).toHaveText('Teams of 2-4 players per mission');
@@ -436,11 +463,12 @@ test('Boston coming-soon page publishes the address and lead-only CTAs', async (
   await expect(page).toHaveTitle('Time Mission Boston, MA | Coming Soon');
   await expect(page.locator('.ticker-bar')).toHaveCount(0);
   await expect(bostonMenuLink.locator('.coming-soon-tag')).toHaveText('Coming Soon');
-  await expect(page.locator('.nav-right .btn-tickets')).toHaveAttribute(
-    'href',
-    '/boston/contact#location=boston&type=updates'
-  );
+  // Coming-soon venues now send sign-ups to their own page instead of the contact form.
+  await expect(page.locator('.nav-right .btn-tickets')).toHaveAttribute('href', '/boston/signup');
   await expect(page.locator('.nav-right .btn-tickets')).not.toHaveAttribute('data-tm-booking-trigger', '');
+  await expect(page.locator('.mobile-book-bar .btn-tickets')).toHaveAttribute('href', '/boston/signup');
+  await expect(page.locator('.mobile-book-bar .btn-tickets')).not.toHaveAttribute('data-tm-booking-trigger', '');
+  await expect(page.locator('.hero .btn-location-lead')).toHaveAttribute('href', '/boston/signup');
   await expect(footer.locator('.footer-locations-title')).toHaveText('Boston');
   await expect(footer.locator('.footer-loc-address')).toContainText('200 State St');
   await expect(footer.locator('.footer-loc-address')).toContainText('Boston, MA 02109');
@@ -450,6 +478,17 @@ test('Boston coming-soon page publishes the address and lead-only CTAs', async (
   await expect(bostonLocationRow).toContainText('Boston');
   await expect(bostonLocationRow).toContainText('Coming Soon');
   await expect(bostonLocationRow).toContainText('200 State St, Boston, MA 02109');
+
+  // Pages under /boston keep the sign-up link at /boston/signup, and the page tags sign-ups as Boston.
+  await page.goto('/boston/faq');
+  await expect(page.locator('.nav-right .btn-tickets')).toHaveAttribute('href', '/boston/signup');
+  await page.goto('/boston/signup');
+  await expect(page.locator('.nav-right .btn-tickets')).toHaveAttribute('href', '/boston/signup');
+  const signupForm = page.locator('form.tm-cs-signup__form');
+  await expect(signupForm).toBeVisible();
+  await expect(signupForm).toHaveAttribute('action', '/api/newsletter');
+  await expect(signupForm.locator('input[name="location"]')).toHaveValue('boston');
+  await expect(page.locator('.tm-cs-signup__back')).toHaveAttribute('href', '/boston');
 });
 
 test('location pages render footer contact details with accordion hours', async ({ page }) => {

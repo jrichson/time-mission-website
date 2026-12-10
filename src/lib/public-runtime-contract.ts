@@ -63,7 +63,7 @@ export const lazyRuntimeScripts: LazyRuntimeScript[] = [
     { id: 'cookieconsent', trigger: 'consent-ui', src: '/js/cookieconsent.umd.js', version: null },
     { id: 'cookieConsent', trigger: 'consent-ui', src: '/js/cookie-consent.js', version: 3, dependsOn: ['cookieconsent'] },
     { id: 'contactFormAnalytics', trigger: 'contact-form', src: '/js/contact-form-analytics.js', version: 1 },
-    { id: 'formProtection', trigger: 'turnstile-form', src: '/js/form-protection.js', version: 1 },
+    { id: 'formProtection', trigger: 'turnstile-form', src: '/js/form-protection.js', version: 2 },
     { id: 'webVitalsLibrary', trigger: 'web-vitals', src: '/js/web-vitals.iife.js', version: null },
     { id: 'webVitalsRum', trigger: 'web-vitals', src: '/js/web-vitals-rum.js', version: 1, dependsOn: ['webVitalsLibrary'] },
 ];
