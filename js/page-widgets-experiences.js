@@ -89,15 +89,42 @@
                 }
             }
 
+            // A strip that glides by transform never scrolls, and Safari on iPhone only loads a
+            // lazy image when scrolling brings it near the screen. Without this, the first cards
+            // glide away and the rest stay blank. Load every card's image once the strip is close.
+            var cardImagesWanted = false;
+            function loadCardImages() {
+                if (!cardImagesWanted) return;
+                scrollEl.querySelectorAll('img[loading="lazy"]').forEach(function (img) {
+                    img.loading = 'eager';
+                });
+            }
+            if (continuous) {
+                if ('IntersectionObserver' in window) {
+                    var imageObserver = new IntersectionObserver(function (entries) {
+                        if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+                        cardImagesWanted = true;
+                        loadCardImages();
+                        imageObserver.disconnect();
+                    }, { rootMargin: '600px 0px' });
+                    imageObserver.observe(scrollEl);
+                } else {
+                    cardImagesWanted = true;
+                }
+            }
+
             ensureLoopCoverage();
+            loadCardImages();
             window.addEventListener('resize', function () {
                 halfWidth = getHalfWidth();
                 ensureLoopCoverage();
+                loadCardImages();
             });
             // Card widths can change once fonts and images settle; re-measure then.
             window.addEventListener('load', function () {
                 halfWidth = getHalfWidth();
                 ensureLoopCoverage();
+                loadCardImages();
             });
 
             function wrapPos(pos) {
