@@ -354,3 +354,37 @@
         display: flex !important;
     }
 }
+
+/* Inside a state: hide the big title and "Use my location" so the venues sit near the top,
+   and put the back button on the same row as the state name. */
+.location-dropdown:has(.location-overlay-left[data-location-view="area"]) .location-dropdown-title,
+.location-dropdown:has(.location-overlay-left[data-location-view="area"]) .location-geo {
+    display: none;
+}
+
+.location-overlay-left[data-location-view="area"] .location-area-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "back crumb" "back title";
+    column-gap: 0.75rem;
+    align-items: center;
+    margin: 0 0 0.85rem;
+}
+
+.location-overlay-left[data-location-view="area"] .location-area-back {
+    grid-area: back;
+    margin: 0;
+    width: 44px;
+    height: 44px;
+}
+
+.location-overlay-left[data-location-view="area"] .location-area-crumb {
+    grid-area: crumb;
+    margin: 0;
+    font-size: 0.78rem;
+}
+
+.location-overlay-left[data-location-view="area"] .location-area-title {
+    grid-area: title;
+    font-size: clamp(1.4rem, 5.5vw, 1.9rem);
+}

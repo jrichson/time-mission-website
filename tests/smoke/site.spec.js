@@ -168,17 +168,13 @@ test('explicit US language URLs override the saved preference', async ({ page })
   await expect.poll(() => page.evaluate(() => localStorage.getItem('tm_language'))).toBe('en');
 });
 
-test('selected US language persists across location and FAQ navigation', async ({ page, isMobile }) => {
+test('selected US language persists across location and FAQ navigation', async ({ page }) => {
   await page.goto('/philadelphia');
   await waitForLanguageRuntime(page, true);
 
-  if (isMobile) {
-    await page.locator('.nav-menu-btn').click();
-    await page.locator('.language-switcher--mobile [data-language-select]').selectOption('es');
-  } else {
-    await page.locator('.language-switcher--desktop .language-menu-btn').click();
-    await page.locator('.language-switcher--desktop [data-language-option="es"]').click();
-  }
+  // Phones and desktop share the language menu in the top bar.
+  await page.locator('.language-switcher--desktop .language-menu-btn').click();
+  await page.locator('.language-switcher--desktop [data-language-option="es"]').click();
 
   await expect(page).toHaveURL(/\/es\/philadelphia\/?$/);
   await waitForLanguageRuntime(page, true);

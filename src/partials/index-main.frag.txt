@@ -262,7 +262,7 @@
                     </svg>
                 </div>
                 <div class="stat-number stat-minutes">
-                    <span class="minutes-counter" data-count-from="0" data-count-to="60">60</span>
+                    <span class="minutes-counter" id="minutesCounter">60</span>
                 </div>
                 <div class="stat-label" data-i18n="home.stats.minutes">Minutes of Play</div>
             </div>

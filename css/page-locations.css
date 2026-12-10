@@ -615,3 +615,23 @@ body .loc-row .loc-name {
 body .loc-row .loc-body {
     gap: 0.55rem;
 }
+
+/* Keep the hero and the venue grid inside the same 1400px column as the nav on wide screens */
+body .locations-page-main .locations-hero {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1400px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+body .locations-page-main .locations-grid {
+    box-sizing: border-box;
+    max-width: 1400px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+body .locations-page-main .locations-list {
+    max-width: none !important;
+}

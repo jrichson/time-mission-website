@@ -130,6 +130,16 @@
 
 /* ---- One-line subtext: Immersive Time Travel • 25+ Missions • Teams of 2-5 ----
    No pill behind it; a soft shadow keeps it readable over the video. */
+/* ShieldSans Bold: shows once the font is added (assets/fonts/ShieldSans-Bold.woff2 or the Adobe Fonts kit).
+   Until then the line falls back to termina. */
+@font-face {
+    font-family: 'Shield Sans';
+    src: local('Shield Sans Bold'), local('ShieldSans-Bold');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 .hero-subtext-row {
     display: flex;
     flex-wrap: nowrap;
@@ -137,7 +147,7 @@
     justify-content: center;
     gap: 0.9em;
     margin: 0;
-    font-family: var(--tech);
+    font-family: 'Shield Sans', 'ShieldSans', var(--tech);
     font-size: clamp(0.8rem, 1.15vw, 1.05rem);
     font-weight: 800;
     letter-spacing: 0.14em;
