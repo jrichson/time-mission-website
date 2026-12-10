@@ -206,3 +206,13 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* No header artwork: "How it works" is the first section, clear of the fixed nav */
+.tm-campaign-detail.is-first {
+    padding-top: calc(150px + var(--tm-header-extra, 0px));
+}
+@media (max-width: 900px) {
+    .tm-campaign-detail.is-first {
+        padding-top: calc(118px + var(--tm-header-extra, 0px));
+    }
+}

@@ -213,7 +213,7 @@
             return {
                 title: translate('booking.signup.title', 'Ticket Sign-Up'),
                 intro: translate('booking.signup.intro', 'Sign up to hear first when tickets for this location go on sale.'),
-                cta: translate('location.ticketSignUp', 'Ticket Sign-Up'),
+                cta: translate('location.signUp', 'Sign Up'),
             };
         }
         if ((kind === 'tickets' || kind === 'groups') && BookingJourney.isLeadOnlyComingSoon(loc)) {

@@ -363,7 +363,7 @@
             var labelKey = view.externalUrl
                 ? (loc.region === 'europe' ? 'location.visitEuSite' : 'location.visitLocationSite')
                 : view.comingSoon
-                ? (BookingJourney.resolveSignupUrl(loc) ? 'location.ticketSignUp' : 'location.contactUs')
+                ? (BookingJourney.resolveSignupUrl(loc) ? 'location.signUp' : 'location.contactUs')
                 : opts.restoreNavLabel ? 'nav.bookNow' : '';
             if (labelKey) {
                 cta.label = translate(labelKey, view.bookLabel);
@@ -402,7 +402,7 @@
             : view.signupFormId
             ? 'location.signUp'
             : view.comingSoon && BookingJourney.resolveSignupUrl(loc)
-            ? 'location.ticketSignUp'
+            ? 'location.signUp'
             : view.comingSoon
             ? 'location.contactUs'
             : 'nav.bookNow';
