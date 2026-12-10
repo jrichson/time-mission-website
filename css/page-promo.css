@@ -493,8 +493,9 @@
         padding: clamp(2.5rem, 9vw, 5rem) var(--space-page-inline) clamp(4rem, 11vw, 6rem);
     }
 
+    /* Termina is far wider than Bebas Neue: keep a seven-letter word inside a phone screen. */
     .tm-promo-landing__title {
-        font-size: clamp(3.8rem, 15vw, 7rem);
+        font-size: clamp(2.4rem, 11.5vw, 5rem);
     }
 
     .tm-holiday-party-page .tm-promo-landing__media {
@@ -524,12 +525,17 @@
     }
 
     .tm-promo-landing__title {
-        font-size: clamp(3.45rem, 17vw, 5.75rem);
+        font-size: clamp(2.2rem, 11.5vw, 4rem);
     }
 
     .tm-promo-landing__title--educators,
     .tm-promo-landing__title--creators {
-        font-size: clamp(2.85rem, 13vw, 4.75rem);
+        font-size: clamp(1.9rem, 9vw, 3.4rem);
+    }
+
+    /* Long lines wrap on phones instead of running off the screen. */
+    .tm-promo-landing__title--educators span {
+        white-space: normal;
     }
 
     .tm-promo-landing__cta {
