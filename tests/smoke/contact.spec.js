@@ -76,10 +76,12 @@ test('supported location footers link to their Connecteam job applications', asy
     await expect(applicationLink).toHaveAttribute('href', applicationUrl);
     await expect(applicationLink).toHaveAttribute('target', '_blank');
     await expect(applicationLink).toHaveAttribute('rel', 'noopener');
+    await page.goto(`/${location}/groups`);
+    await expect(applicationLink).toHaveAttribute('href', applicationUrl);
   }
 
   await page.goto('/houston');
-  await expect(applicationLink).toHaveCount(0);
+  await expect(applicationLink).toBeHidden();
 });
 
 test('contact page only shows direct info for the selected location', async ({ page }) => {

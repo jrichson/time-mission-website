@@ -52,7 +52,7 @@ export const publicRuntimeScripts: RuntimeScript[] = [
     { id: 'hoursCopy', src: '/js/hours-copy-i18n.js', version: 1 },
     { id: 'locationCatalogView', src: '/js/location-catalog-view.js', version: 20 },
     { id: 'tickerSchedule', src: '/js/ticker-schedule.js', version: 2 },
-    { id: 'locations', src: '/js/locations.js', version: 32 },
+    { id: 'locations', src: '/js/locations.js', version: 33 },
     { id: 'nav', src: '/js/nav.js', version: 39 },
     { id: 'bookingController', src: '/js/booking-controller.js', version: 27 },
     { id: 'ticketPanel', src: '/js/ticket-panel.js', version: 13 },
