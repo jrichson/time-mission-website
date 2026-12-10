@@ -59,8 +59,23 @@ describe('group inquiry Jotform account routing', () => {
         expect(groupInquiryPath(slug, 'corporate')).toBe(`/groups/inquire/${slug}/corporate`);
     });
 
+    it('routes Nashville through the operator form with its own CRM values', () => {
+        expect(jotformGroupFormConfigFor('nashville')).toEqual({
+            formId: '261936424348059',
+            executionTrackerBuildDate: '1784236513760',
+            buildDate: '1784236513760',
+            pipedriveLocationValue: 'Nashville',
+            dealTitlePrefix: 'NAS',
+            specialistPhone: {
+                display: '813-773-5250',
+                href: 'tel:+18137735250',
+            },
+        });
+        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'nashville')).toHaveLength(7);
+    });
+
     it('fails closed for a location without a configured Jotform account', () => {
-        expect(() => jotformGroupFormConfigFor('nashville')).toThrow(/Unsupported Jotform group inquiry location/);
+        expect(() => jotformGroupFormConfigFor('boston')).toThrow(/Unsupported Jotform group inquiry location/);
     });
 
     it('publishes every configured franchise form through the shared on-site route', () => {

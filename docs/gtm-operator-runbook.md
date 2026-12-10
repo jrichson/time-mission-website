@@ -55,7 +55,7 @@ The generated pages emit `GROUP_FORM_SUBMIT_SUCCESS` with `parameters.LOCATION_S
 
 The site retains account-specific Jotform configurations for one compatible on-site inquiry experience:
 
-- Form `261936424348059`: Manassas, Mount Prospect, and Orland Park
+- Form `261936424348059`: Manassas, Mount Prospect, Orland Park, and Nashville (`NAS` deal prefix, `Nashville` location value)
 - Form `262186150244149`: Houston
 - Form `262217710699160`: Philadelphia
 
@@ -78,7 +78,7 @@ Jotform replaces `{location}` and `{typeA}` from the fields' unique names. The s
 - `event: "GROUP_FORM_SUBMIT_SUCCESS"`
 - `parameters.PROVIDER: "jotform"`
 - `parameters.FORM_NAME: "jotform_group"`
-- `parameters.LOCATION_SLUG`: `manassas`, `mount-prospect`, `orland-park`, `houston`, or `philadelphia`
+- `parameters.LOCATION_SLUG`: `manassas`, `mount-prospect`, `orland-park`, `houston`, `philadelphia`, `dallas`, or `nashville`
 - `parameters.FORM_SUBJECT`: the controlled event-type slug
 
 For locations that configure it, the top Group Specialist telephone link remains in the Time Mission page rather than a cross-origin iframe. Manassas, Mount Prospect, and Orland Park currently provide the link; Houston and Philadelphia do not. When present, it emits `PHONE_CLICK` with `parameters.CTA_ID: "group_form_phone"`; use the event's top-level `page_path` and `parameters.LOCATION_SLUG` to compare calls by route/location. The phone number itself is intentionally not sent to GTM.

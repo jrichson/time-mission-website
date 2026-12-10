@@ -290,6 +290,7 @@ test('group inquiry deal titles use each CRM code and prefer organization over s
     houston: 'HOU',
     philadelphia: 'PHI',
     dallas: 'DAL',
+    nashville: 'NAS',
   };
 
   for (const [locationId, code] of Object.entries(locationCodes)) {
@@ -334,18 +335,38 @@ test('Dallas group CTAs open its shared form with the supplied account and phone
   await expect(page.locator('[data-tm-analytics-cta="group_form_phone"]')).toContainText('469-722-0900');
 });
 
+test('Nashville group CTAs open the operator form with the Nashville CRM values', async ({ page }) => {
+  await page.goto('/groups');
+  await expect.poll(() => page.evaluate(() => window.TM?.locations?.length || 0)).toBeGreaterThan(0);
+
+  await page.evaluate(() => window.TMBooking.open({ kind: 'groups', groupType: 'private-events' }));
+  await page.locator('#ticketLocation').selectOption('nashville');
+  await expect(page.locator('#ticketBookBtn')).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('#ticketBookBtn')).toHaveAttribute('href', '/groups/inquire/nashville/private-events');
+  await page.locator('#ticketBookBtn').click();
+
+  await expect(page).toHaveURL(/\/groups\/inquire\/nashville\/private-events$/);
+  const form = page.locator('[data-tm-group-inquiry-form]');
+  await expect(form).toHaveAttribute('action', 'https://submit.jotform.com/submit/261936424348059');
+  await expect(form.locator('[name="formID"]')).toHaveValue('261936424348059');
+  await expect(form.locator('[name="q21_location"]')).toHaveValue('Nashville');
+  await expect(form.locator('[name="q23_typeA"]')).toHaveValue(/\/groups\/inquire\/nashville\/private-events$/);
+  await expect(page.locator('[data-tm-analytics-cta="group_form_phone"]'))
+    .toHaveAttribute('href', 'tel:+18137735250');
+});
+
 test('group CTAs stay disabled when location data has blank group rows', async ({ page }) => {
   await page.goto('/groups/corporate');
   await expect.poll(() => page.evaluate(() => window.TM?.locations?.length || 0)).toBeGreaterThan(0);
 
   await page.evaluate(() => window.TMBooking.open({ kind: 'groups', groupType: 'corporate' }));
   await expect(page.locator('#ticketPanel')).toHaveClass(/active/);
-  await page.locator('#ticketLocation').selectOption('nashville');
+  await page.locator('#ticketLocation').selectOption('boston');
 
   await expect(page.locator('#ticketPanelTitle')).toContainText('Group Requests Unavailable');
-  await expect(page.locator('#ticketPanelIntro')).toContainText('Nashville');
+  await expect(page.locator('#ticketPanelIntro')).toContainText('Boston');
   await expect(page.locator('#ticketBookBtn')).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.locator('#ticketBookBtn')).toHaveAttribute('data-tm-location', 'nashville');
+  await expect(page.locator('#ticketBookBtn')).toHaveAttribute('data-tm-location', 'boston');
   await expect(page.locator('#ticketBookBtn')).toHaveAttribute('data-tm-group-type', 'corporate');
   await expect(page.locator('#ticketBookBtn')).not.toHaveAttribute('data-tm-booking-url', /./);
   await page.locator('#ticketBookBtn').evaluate((button) => button.click());

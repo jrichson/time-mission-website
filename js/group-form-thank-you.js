@@ -57,7 +57,7 @@
             pathname = '';
         }
         if (window.TMNavigation) pathname = window.TMNavigation.pathContext(pathname).path;
-        var match = pathname.match(/^\/groups\/inquire\/(manassas|mount-prospect|orland-park|houston|philadelphia)\/(default|birthdays|corporate|field-trips|bachelor-ette|private-events|holidays)\/?$/);
+        var match = pathname.match(/^\/groups\/inquire\/(manassas|mount-prospect|orland-park|houston|philadelphia|dallas|nashville)\/(default|birthdays|corporate|field-trips|bachelor-ette|private-events|holidays)\/?$/);
         if (!match) return null;
         var locationSlug = normalizeToken(match[1]);
         if (requestedLocation && requestedLocation !== locationSlug) return null;
@@ -68,6 +68,8 @@
             'orland-park': 'Orland Park',
             houston: 'Houston',
             philadelphia: 'Philadelphia',
+            dallas: 'Dallas',
+            nashville: 'Nashville',
         };
         return {
             locationSlug: locationSlug,

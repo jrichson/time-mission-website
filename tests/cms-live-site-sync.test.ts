@@ -1,6 +1,7 @@
 import { LEADERBOARD_DESCRIPTION_SNAPSHOT } from '../cms/migration-data/20261106_leaderboard_description_snapshot';
 import { LEADERBOARD_PAGE_SNAPSHOT } from '../cms/migration-data/20261025_leaderboard_page_snapshot';
 import { DALLAS_GROUP_FORM_SNAPSHOT } from '../cms/migration-data/20261104_dallas_group_form_snapshot';
+import { NASHVILLE_GROUP_FORM_SNAPSHOT } from '../cms/migration-data/20261219_nashville_group_form_snapshot';
 import { DALLAS_SIGNUP_RETIREMENT_SNAPSHOT } from '../cms/migration-data/20261104_dallas_signup_retirement_snapshot';
 import { SEO_LANDING_PAGES_SNAPSHOT } from '../cms/migration-data/20261209_seo_landing_pages_snapshot';
 import { LOCATION_OFFER_PAGES_SNAPSHOT } from '../cms/migration-data/20261210_location_offer_pages_snapshot';
@@ -130,7 +131,7 @@ describe('live-site-to-CMS sync snapshot', () => {
             EU_LOCATION_OPERATIONAL_SNAPSHOT.map((location) => [location.slug, location]),
         );
         const groupFormPatches = new Map(
-            [...HOUSTON_PHILADELPHIA_JOTFORM_ROUTES_SNAPSHOT, DALLAS_GROUP_FORM_SNAPSHOT].map((location) => [location.slug, {
+            [...HOUSTON_PHILADELPHIA_JOTFORM_ROUTES_SNAPSHOT, DALLAS_GROUP_FORM_SNAPSHOT, NASHVILLE_GROUP_FORM_SNAPSHOT].map((location) => [location.slug, {
                 groupFormUrls: location.groupFormUrls,
             }]),
         );
@@ -427,6 +428,7 @@ describe('live-site-to-CMS sync snapshot', () => {
         expect(migrationIndex).toContain('20260810_170000_houston_philadelphia_roller_routes');
         expect(migrationIndex).toContain('20260901_090000_houston_philadelphia_jotform_reactivation');
         expect(migrationIndex).toContain('20261104_090000_dallas_group_form');
+        expect(migrationIndex).toContain('20261219_090000_nashville_group_form');
         expect(migrationIndex).toContain('20260811_210000_houston_back_to_school_pages');
         expect(temporaryRollerMigration).toContain('location.previousGroupFormUrl');
         expect(temporaryRollerMigration).toContain('await writeGroupFormUrls(db, false)');

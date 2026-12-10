@@ -7,6 +7,7 @@ export const GROUP_INQUIRY_LOCATION_SLUGS = [
     'houston',
     'philadelphia',
     'dallas',
+    'nashville',
 ] as const;
 
 type GroupInquiryLocationSlug = (typeof GROUP_INQUIRY_LOCATION_SLUGS)[number];
@@ -63,6 +64,17 @@ const JOTFORM_GROUP_FORM_CONFIGS: Record<GroupInquiryLocationSlug, JotformGroupF
         buildDate: '1784236513760',
         pipedriveLocationValue: 'Orland Park',
         dealTitlePrefix: 'OPK',
+        specialistPhone: {
+            display: '813-773-5250',
+            href: 'tel:+18137735250',
+        },
+    },
+    nashville: {
+        formId: '261936424348059',
+        executionTrackerBuildDate: '1784236513760',
+        buildDate: '1784236513760',
+        pipedriveLocationValue: 'Nashville',
+        dealTitlePrefix: 'NAS',
         specialistPhone: {
             display: '813-773-5250',
             href: 'tel:+18137735250',

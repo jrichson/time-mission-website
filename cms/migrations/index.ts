@@ -1,3 +1,4 @@
+import * as migration_20261219_090000_nashville_group_form from './20261219_090000_nashville_group_form';
 import * as migration_20261106_090000_leaderboard_description from './20261106_090000_leaderboard_description';
 import * as migration_20261025_090000_leaderboard_page from './20261025_090000_leaderboard_page';
 import * as migration_20261201_100000_press_coverage from './20261201_100000_press_coverage';
@@ -662,5 +663,10 @@ export const migrations = [
     up: migration_20261218_090000_dallas_gift_cards.up,
     down: migration_20261218_090000_dallas_gift_cards.down,
     name: '20261218_090000_dallas_gift_cards'
+  },
+  {
+    up: migration_20261219_090000_nashville_group_form.up,
+    down: migration_20261219_090000_nashville_group_form.down,
+    name: '20261219_090000_nashville_group_form'
   },
 ];
