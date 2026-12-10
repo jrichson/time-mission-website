@@ -105,7 +105,7 @@ runCheck({
     }
 
     const responsivePreloads = {
-      'src/pages/about.astro': '/assets/photos/venue/_Time-Mission_0078-480.webp',
+      'src/pages/about.astro': '/assets/photos/groups/group-orbital-relay-480.webp',
       'src/pages/groups/bachelor-ette.astro': '/assets/photos/groups/bachelor-bachelorette-480.webp',
       'src/pages/groups/birthdays.astro': '/assets/photos/TM-Groups-480.webp',
       'src/pages/groups/corporate.astro': '/assets/photos/groups/corporate-events-480.webp',
