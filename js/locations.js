@@ -174,6 +174,18 @@
         });
     }
 
+    // Shared pages served under a venue prefix (e.g. /manassas/groups) only learn the venue here.
+    function updateTeamApplicationLinks(loc) {
+        document.querySelectorAll('[data-tm-team-link]').forEach(function (el) {
+            var urls = {};
+            try { urls = JSON.parse(el.getAttribute('data-tm-team-urls') || '{}'); } catch (e) { urls = {}; }
+            var url = loc ? urls[normalizeLocationId(loc.slug || loc.id)] : '';
+            var link = el.querySelector('a');
+            if (url && link) link.href = url;
+            el.hidden = !url;
+        });
+    }
+
     /** Must match src/lib/locations-fingerprint.ts (locationsFingerprintFromRecords). */
     function fingerprintRuntimeLocations(locs) {
         if (!locs || !locs.length) return '';
@@ -480,6 +492,7 @@
             TM.updateTestimonials();
             TM.updateFooterLocation();
             updateDonationLinks(loc);
+            updateTeamApplicationLinks(loc);
         },
 
         updateTestimonials() {

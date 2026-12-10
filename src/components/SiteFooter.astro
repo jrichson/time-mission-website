@@ -44,6 +44,7 @@ const teamApplicationUrls: Record<string, string> = {
     'orland-park': 'https://app.connecteam.com/#/apply?link=027bf82b-de3d-4134-b151-fcb8ddbe84d5',
     nashville: 'https://app.connecteam.com/#/apply?link=7d0b94ee-d43c-461f-aad4-424e8544e699',
 };
+// js/locations.js also shows this link for the current location on shared pages.
 const teamApplicationUrl = pageLocation ? teamApplicationUrls[pageLocation.slug] || '' : '';
 const footerRegionMetadata = {
     us: { i18n: 'location.unitedStates', label: 'United States' },
@@ -186,13 +187,11 @@ const hasPageLocation = Boolean(pageLocation);
                 <li><a href={contactHref} data-i18n="location.contactUs">Contact Us</a></li>
                 <li><a href="/waiver" data-i18n="footer.waiver">Waiver</a></li>
                 <li><a href="/press" data-i18n="footer.press">Press</a></li>
-                {teamApplicationUrl && (
-                    <li>
-                        <a href={teamApplicationUrl} target="_blank" rel="noopener" data-i18n="footer.joinTeam">
-                            Join Our Team
-                        </a>
-                    </li>
-                )}
+                <li data-tm-team-link data-tm-team-urls={JSON.stringify(teamApplicationUrls)} hidden={!teamApplicationUrl}>
+                    <a href={teamApplicationUrl || '#'} target="_blank" rel="noopener" data-i18n="footer.joinTeam">
+                        Join Our Team
+                    </a>
+                </li>
                 <li data-tm-donation-link hidden><a href="/donation" data-i18n="footer.donation">Donation</a></li>
             </ul>
         </div>
