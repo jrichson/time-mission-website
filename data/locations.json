@@ -1590,6 +1590,15 @@
       "bookingUrl": "https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home",
       "rollerCheckoutUrl": "https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home",
       "bookingProvider": "roller",
+      "groupFormUrls": {
+        "default": "/groups/inquire/nashville/default",
+        "birthdays": "/groups/inquire/nashville/birthdays",
+        "corporate": "/groups/inquire/nashville/corporate",
+        "field-trips": "/groups/inquire/nashville/field-trips",
+        "bachelor-ette": "/groups/inquire/nashville/bachelor-ette",
+        "private-events": "/groups/inquire/nashville/private-events",
+        "holidays": "/groups/inquire/nashville/holidays"
+      },
       "navLabel": "TN – Nashville",
       "mapUrl": "https://maps.google.com/?q=209+10th+Avenue+South+Suite+217A+Nashville+TN+37203",
       "faqs": [

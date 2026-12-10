@@ -275,6 +275,8 @@ describe('analytics routing context', () => {
   it.each([
     ['Houston', 'houston'],
     ['Philadelphia', 'philadelphia'],
+    ['Dallas', 'dallas'],
+    ['Nashville', 'nashville'],
   ])('accepts the new franchise Jotform redirect context for %s', (locationName, locationSlug) => {
     const sessionStorage = createStorage();
     const carrier = createGroupThankYouCarrier({ contextSource: 'query' });
