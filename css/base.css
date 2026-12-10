@@ -18,6 +18,49 @@
     font-style: normal;
     font-display: swap;
 }
+/* Termina: display and tech type, self-hosted (licensed) */
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Demi.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Heavy.woff2') format('woff2');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'termina';
+    src: url('../assets/fonts/Termina-Black.woff2') format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
 @font-face {
     font-family: 'Bebas Neue';
     src: url('../assets/fonts/BebasNeue-Regular.woff2') format('woff2');

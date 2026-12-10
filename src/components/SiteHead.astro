@@ -207,8 +207,6 @@ const agentSearchDocumentation = `${activeSiteProfile.origin}/llms.txt`;
 <link rel="icon" type="image/png" href="/assets/logo/TM_Favicon.png" />
 <link rel="preload" as="font" href="/assets/fonts/BebasNeue-Regular.woff2" type="font/woff2" crossorigin />
 <link rel="preload" as="font" href="/assets/fonts/DMSans-Normal.woff2" type="font/woff2" crossorigin />
-<!-- Termina (Adobe Fonts web project "Time Mission Website") replaces Monument Extended for display type -->
-<link rel="preconnect" href="https://use.typekit.net" crossorigin />
-<link rel="preconnect" href="https://p.typekit.net" crossorigin />
-<link rel="stylesheet" href="https://use.typekit.net/lsj4tcv.css" />
+<!-- Termina (self-hosted) is the display type; preload the heading weight -->
+<link rel="preload" as="font" href="/assets/fonts/Termina-Bold.woff2" type="font/woff2" crossorigin />
 {siteCoreCss.map((href) => <link rel="stylesheet" href={href} />)}
