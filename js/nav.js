@@ -607,7 +607,19 @@
             restoreBackground();
             restoreBackground = null;
             document.body.style.overflow = previousOverflow;
-            opener?.focus({ preventScroll: true });
+            restoreFocusAfterPicker(opener);
+        }
+        // The nav button is hidden now that the utility bar opens the picker, and "Change" is
+        // hidden on phones, so fall back to whichever picker trigger is on screen.
+        function restoreFocusAfterPicker(trigger) {
+            const candidates = [trigger, 'utilityChange', 'utilityChoose', 'utilityLocationName']
+                .map((item) => (typeof item === 'string' ? document.getElementById(item) : item))
+                .concat(menuBtn);
+            for (const candidate of candidates) {
+                if (!candidate || typeof candidate.focus !== 'function') continue;
+                candidate.focus({ preventScroll: true });
+                if (document.activeElement === candidate) return;
+            }
         }
 
         locationBtn.addEventListener('click', (e) => {
@@ -916,6 +928,11 @@
         utilityHours.hidden = !utilityHours.textContent;
     }
 
+    // Opens the picker and remembers the control that opened it, so closing returns focus there.
+    function openLocationPickerFrom(trigger) {
+        document.dispatchEvent(new CustomEvent('tm:location-picker:open', { detail: { trigger: trigger } }));
+    }
+
     // Mission Rewards: each venue's Roller account login. No venue (or none listed) opens the selector.
     const ACCOUNT_LOGIN_URLS = {
         manassas: 'https://book.manassas.timemission.com/onlinecheckout/en-us/login',
@@ -949,10 +966,8 @@
     document.addEventListener('click', function (e) {
         const link = e.target.closest && e.target.closest('[data-tm-account-link]');
         if (!link || accountLoginUrl()) return;
-        const trigger = document.getElementById('utilityChange') || document.getElementById('utilityChoose');
-        if (!trigger) return;
         e.preventDefault();
-        trigger.click();
+        openLocationPickerFrom(link);
     });
     document.addEventListener('tm:locations-ready', syncAccountLinks);
     document.addEventListener('tm:location-changed', syncAccountLinks);
@@ -978,11 +993,9 @@
     if (utilityName) {
         utilityName.addEventListener('click', function (e) {
             if (!isPlainPrimaryClick(e)) return;
-            const trigger = document.getElementById('utilityChange') || document.getElementById('utilityChoose');
-            if (!trigger) return;
             e.preventDefault();
             e.stopPropagation();
-            trigger.click();
+            openLocationPickerFrom(utilityName);
         });
     }
 
@@ -990,7 +1003,7 @@
         btn.addEventListener('click', function (e) {
             e.preventDefault();
             e.stopPropagation();
-            if (locationBtn) locationBtn.click();
+            openLocationPickerFrom(btn);
         });
     });
 
