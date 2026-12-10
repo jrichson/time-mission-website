@@ -57,12 +57,6 @@ function cityI18n(loc: (typeof allLocations)[number]) {
     return loc.region === 'europe' ? `location.city.${loc.slug}` : undefined;
 }
 
-function areaNote(locations: (typeof allLocations)) {
-    if (locations.length && locations.every((loc) => locationShowsComingSoon(loc))) {
-        return { text: 'Coming Soon', i18n: 'location.comingSoon', kind: 'soon' };
-    }
-    return null;
-}
 ---
 
 <!-- Full-screen Location Overlay -->
@@ -99,7 +93,7 @@ function areaNote(locations: (typeof allLocations)) {
                         <div class="location-browse-title" data-i18n={group.i18n}>{group.label}</div>
                         <ul class="location-area-list">
                             {group.areas.map((area) => {
-                                const note = areaNote(area.locations);
+                                // Status lives on the venue rows inside the state, not on the state row.
                                 return (
                                 <li>
                                     <button
@@ -110,7 +104,6 @@ function areaNote(locations: (typeof allLocations)) {
                                         aria-expanded="false"
                                     >
                                         <span class="location-area-name" data-i18n={area.i18n}>{area.name}</span>
-                                        {note && <span class="location-area-note" data-i18n={note.i18n}>{note.text}</span>}
                                     </button>
                                 </li>
                                 );

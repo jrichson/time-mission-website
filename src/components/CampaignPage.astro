@@ -51,12 +51,13 @@ const booking = {
 
 <SiteLayout canonicalPath={page.canonicalPath} bodyClass="has-noise tm-campaign-page" bodyDataLocation={locationSlug}>
     <Fragment slot="head-extra">
-        <link rel="stylesheet" href="/css/page-campaign.css?v=3" />
+        <link rel="stylesheet" href="/css/page-campaign.css?v=4" />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={ld}></script>
     </Fragment>
 
+    {heroArt && (
     <section class="tm-campaign-hero" aria-labelledby="campaign-title">
         <h1 id="campaign-title" class="visually-hidden">{copy.heading.en}</h1>
         <figure class:list={['tm-campaign-art', { 'is-placeholder': !heroArt }]}>
@@ -89,13 +90,16 @@ const booking = {
             </a>
         </div>
     </section>
+    )}
 
-    <section class="tm-campaign-detail" aria-labelledby="campaign-detail-title">
+    <section class:list={['tm-campaign-detail', { 'is-first': !heroArt }]} aria-labelledby="campaign-detail-title">
         <div class="tm-campaign-detail__inner">
             <figure class="tm-campaign-detail__media"><SeoPhoto photo={detailPhoto} sizes="(max-width: 900px) 100vw, 45vw" /></figure>
             <div class="tm-campaign-detail__copy">
                 <p class="tm-campaign-detail__eyebrow">{copy.detail.eyebrow.en}</p>
-                <h2 id="campaign-detail-title" class="tm-campaign-detail__title">{copy.detail.heading.en}</h2>
+                {heroArt
+                    ? <h2 id="campaign-detail-title" class="tm-campaign-detail__title">{copy.detail.heading.en}</h2>
+                    : <h1 id="campaign-detail-title" class="tm-campaign-detail__title">{copy.detail.heading.en}</h1>}
                 <ol class="tm-campaign-steps">
                     {copy.detail.steps.map((step) => <li>{step.en}</li>)}
                 </ol>

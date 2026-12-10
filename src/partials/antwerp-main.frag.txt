@@ -87,14 +87,13 @@
             </div>
             <div class="stat-card reveal">
                 <div class="stat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>
                     </svg>
                 </div>
-                <div class="stat-number stat-points-wrap" id="pointsWrap">
-                    <span class="points-counter" id="pointsCounter">0</span>
-                </div>
-                <div class="stat-label" data-i18n="home.stats.points">Collect Points!</div>
+                <div class="stat-number" aria-label="6 to 106">6<span class="stat-range-separator">-</span><span data-count-from="6" data-count-to="106">106</span></div>
+                <div class="stat-label" data-i18n="home.stats.ages">Ages to Play</div>
             </div>
         </div>
     <a href="/about" class="btn-secondary welcome-learn-mobile" data-i18n="home.about.learn">Learn About Time Mission</a>

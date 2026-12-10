@@ -357,9 +357,11 @@
 
 /* Inside a state: hide the big title and "Use my location" so the venues sit near the top,
    and put the back button on the same row as the state name. */
-.location-dropdown:has(.location-overlay-left[data-location-view="area"]) .location-dropdown-title,
-.location-dropdown:has(.location-overlay-left[data-location-view="area"]) .location-geo {
-    display: none;
+@media (max-width: 768px) {
+    .location-dropdown:has(.location-overlay-left[data-location-view="area"]) .location-dropdown-title,
+    .location-dropdown:has(.location-overlay-left[data-location-view="area"]) .location-geo {
+        display: none;
+    }
 }
 
 .location-overlay-left[data-location-view="area"] .location-area-head {
@@ -459,4 +461,12 @@ body .location-overlay-left .location-group a[data-tm-location-slug].location-co
     align-items: center;
     justify-content: center;
     text-align: center;
+}
+
+/* Desktop: inside a state the details card lines up with the first venue row
+   (the title stays, so the search bar sits below the language menu and close button). */
+@media (min-width: 769px) {
+    .location-overlay-body:has(.location-overlay-left[data-location-view="area"]) {
+        --location-group-title-offset: 62px;
+    }
 }
