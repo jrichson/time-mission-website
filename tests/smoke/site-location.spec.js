@@ -526,40 +526,40 @@ test('location pages render footer contact details with accordion hours', async 
   await expect(hours).not.toHaveAttribute('open', '');
   await hours.locator('.footer-loc-hours-summary').click();
   await expect(hours).toHaveAttribute('open', '');
-  // The seven weekday rows come first; upcoming special-date rows (if any) follow them.
-  const rows = hours.locator('.footer-hours-row');
-  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const count = await rows.count();
-  expect(count).toBeGreaterThanOrEqual(7);
-  for (const [index, day] of weekdays.entries()) {
-    await expect(rows.nth(index)).toContainText(day);
-    await expect(rows.nth(index)).not.toHaveClass(/footer-hours-row--special/);
-  }
-  for (let index = 7; index < count; index += 1) {
-    await expect(rows.nth(index)).toHaveClass(/footer-hours-row--special/);
-  }
+  await expectWeeklyThenSpecialRows(hours);
 });
 
-// Holiday dates come from the CMS, and for some venues from Yext, so their
-// number changes. Check that the seven weekdays come first, the dated rows
-// follow, and Labor Day leads the dated rows at this fixed clock.
-async function expectFooterHoursRows(hours) {
+// Weekly rows come first, grouped when days share hours ("Mon – Thu"), starting Mon and
+// ending Sun. Upcoming special-date rows (if any) follow under a "Special hours" label.
+async function expectWeeklyThenSpecialRows(hours) {
   const rows = hours.locator('.footer-hours-row');
   const special = hours.locator('.footer-hours-row--special');
+  const count = await rows.count();
   const specialCount = await special.count();
-  expect(specialCount).toBeGreaterThanOrEqual(1);
-  await expect(rows).toHaveCount(specialCount + 7);
-  await expect(special.first()).toContainText('Labor Day');
-  await expect(special.first()).toContainText('10am - 10pm');
-  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  for (const [index, day] of weekdays.entries()) {
-    await expect(rows.nth(index)).toContainText(day);
+  const weeklyCount = count - specialCount;
+  expect(weeklyCount).toBeGreaterThanOrEqual(1);
+  expect(weeklyCount).toBeLessThanOrEqual(7);
+  await expect(rows.first()).toContainText(/^Mon/);
+  await expect(rows.nth(weeklyCount - 1)).toContainText(/Sun/);
+  for (let index = 0; index < weeklyCount; index += 1) {
     await expect(rows.nth(index)).not.toHaveClass(/footer-hours-row--special/);
   }
-  await expect(rows.nth(7)).toContainText('Labor Day');
-  for (let index = 7; index < specialCount + 7; index += 1) {
+  for (let index = weeklyCount; index < count; index += 1) {
     await expect(rows.nth(index)).toHaveClass(/footer-hours-row--special/);
   }
+  await expect(hours.locator('.footer-hours-heading')).toHaveCount(specialCount ? 1 : 0);
+  return { rows, special, weeklyCount, specialCount };
+}
+
+// Holiday dates come from the CMS, and for some venues from Yext, so their
+// number changes. Check that the weekly rows come first, the dated rows
+// follow, and Labor Day leads the dated rows at this fixed clock.
+async function expectFooterHoursRows(hours) {
+  const { rows, special, weeklyCount, specialCount } = await expectWeeklyThenSpecialRows(hours);
+  expect(specialCount).toBeGreaterThanOrEqual(1);
+  await expect(special.first()).toContainText('Labor Day');
+  await expect(special.first()).toContainText('10am – 10pm');
+  await expect(rows.nth(weeklyCount)).toContainText('Labor Day');
 }
 
 test('Houston location page renders launch footer contact hours from location data', async ({ page }) => {
