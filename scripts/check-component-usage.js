@@ -43,6 +43,11 @@ const holidayPartyPageShellRe = /import\s+HolidayPartyPage\s+from\s+['"][^'"]+Ho
 const localGroupPageShellRe = /import\s+LocalGroupPage\s+from\s+['"][^'"]+LocalGroupPage\.astro['"][\s\S]*<LocalGroupPage\b/;
 const staffSignupPageShellRe = /import\s+StaffSignupPage\s+from\s+['"][^'"]+StaffSignupPage\.astro['"][\s\S]*<StaffSignupPage\b/;
 const seoLandingPageShellRe = /import\s+SeoLandingPage\s+from\s+['"][^'"]+SeoLandingPage\.astro['"][\s\S]*<SeoLandingPage\b/;
+// Thin page shells added with the opening-offer template and the v2 offer and sign-up pages.
+// OpeningOfferPage and BonusOfferPage wrap LocationPromotionPage and CampaignPage; the rest
+// set their own canonical path and are checked below.
+const namedPageShellRes = ['OpeningOfferPage', 'BonusOfferPage', 'LocationPromosPage', 'ComingSoonSignupPage']
+  .map((name) => new RegExp(`import\\s+${name}\\s+from\\s+['"][^'"]+${name}\\.astro['"][\\s\\S]*<${name}\\b`));
 const locationPromotionPageShellRe = /import\s+LocationPromotionPage\s+from\s+['"][^'"]+LocationPromotionPage\.astro['"][\s\S]*<LocationPromotionPage\b/;
 
 function hasDefinePageSource(text) {
@@ -63,7 +68,8 @@ function usesPageShell(text) {
     || localGroupPageShellRe.test(text)
     || locationPromotionPageShellRe.test(text)
     || staffSignupPageShellRe.test(text)
-    || seoLandingPageShellRe.test(text);
+    || seoLandingPageShellRe.test(text)
+    || namedPageShellRes.some((re) => re.test(text));
 }
 
 /** Pages that intentionally omit SiteLayout but still declare page metadata. */
@@ -135,6 +141,9 @@ for (const shellRel of [
   path.join('src', 'components', 'LocalGroupPage.astro'),
   path.join('src', 'components', 'StaffSignupPage.astro'),
   path.join('src', 'components', 'SeoLandingPage.astro'),
+  path.join('src', 'components', 'CampaignPage.astro'),
+  path.join('src', 'components', 'LocationPromosPage.astro'),
+  path.join('src', 'components', 'ComingSoonSignupPage.astro'),
 ]) {
   const shellFile = path.join(root, shellRel);
   if (!fs.existsSync(shellFile)) {
