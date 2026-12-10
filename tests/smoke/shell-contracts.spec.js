@@ -75,16 +75,18 @@ test('special-date hours stay separate from the recurring weekday schedule', asy
   await expect.poll(() => page.evaluate(() => window.TM?.current?.slug)).toBe('philadelphia');
   await page.evaluate(() => {
     const location = window.TM.current;
-    location.specialHours = [{ date: '2099-12-25', name: 'Holiday', label: '12pm - 9pm' }];
+    // Only holidays in the next 20 days are listed, after the regular week.
+    const soon = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    location.specialHours = [{ date: soon, name: 'Holiday', label: '12pm - 9pm' }];
     location.hours = { mon: { label: '12pm - 9pm' }, tue: { label: '12pm - 9pm' } };
     window.TM.select(location.id);
   });
   await page.locator('#utilityLocationName').click();
   const rows = page.locator('#locationInfo .location-hours-row');
   await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toContainText('Holiday');
-  await expect(rows.first()).not.toContainText('Mon');
-  await expect(rows.last()).toContainText('Mon – Tue');
+  await expect(rows.first()).toContainText('Mon – Tue');
+  await expect(rows.last()).toContainText('Holiday');
+  await expect(rows.last()).not.toContainText('Mon');
 });
 
 test.describe('booking labels before hydration', () => {

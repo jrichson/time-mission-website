@@ -5179,7 +5179,11 @@
           "Time Mission Dallas, TX",
           "Time Mission Dallas",
           "Time Mission Houston",
-          "Scottsdale"
+          "Scottsdale",
+          "15745 Hayden Rd, Scottsdale, AZ 85260",
+          "200 State St, Boston, MA 02109",
+          "209 10th Avenue South, Suite 217A, Nashville, TN 37203",
+          "Antwerp"
         ]
       }
     },
@@ -5594,7 +5598,23 @@
         "OUR": "NOS"
       },
       "es": {
-        "OUR": "NUESTRAS"
+        "OUR": "NUESTRAS",
+        "100 Higginson Ave, Lincoln, RI 02865": "100 Higginson Ave, Lincoln, RI 02865",
+        "132 Randhurst Village Drive, Mount Prospect, IL 60056": "132 Randhurst Village Drive, Mount Prospect, IL 60056",
+        "1530 Chestnut Street, Philadelphia, PA 19102": "1530 Chestnut Street, Philadelphia, PA 19102",
+        "15745 Hayden Rd, Scottsdale, AZ 85260": "15745 Hayden Rd, Scottsdale, AZ 85260",
+        "200 State St, Boston, MA 02109": "200 State St, Boston, MA 02109",
+        "209 10th Avenue South, Suite 217A, Nashville, TN 37203": "209 10th Avenue South, Suite 217A, Nashville, TN 37203",
+        "3532 Palisades Center Dr, Level 3, West Nyack, NY 10994": "3532 Palisades Center Dr, Level 3, West Nyack, NY 10994",
+        "5321 E. Mockingbird Ln, Suite 210, Dallas, TX 75206": "5321 E. Mockingbird Ln, Suite 210, Dallas, TX 75206",
+        "66 Orland Square Dr, Suite C, Orland Park, IL 60462": "66 Orland Square Dr, Suite C, Orland Park, IL 60462",
+        "7620 Katy Fwy, Suite 355, Houston, TX 77024": "7620 Katy Fwy, Suite 355, Houston, TX 77024",
+        "8300 Sudley Rd, Suite A2, Manassas, VA 20109": "8300 Sudley Rd, Suite A2, Manassas, VA 20109",
+        "987 US-1, Edison, NJ 08817": "987 US-1, Edison, NJ 08817",
+        "Antwerp": "Antwerp",
+        "Europe by area": "Europa por zona",
+        "Scottsdale": "Scottsdale",
+        "United States by area": "Estados Unidos por zona"
       }
     },
     "/missions": {

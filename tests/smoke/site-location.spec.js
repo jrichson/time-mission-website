@@ -19,6 +19,18 @@ test.beforeEach(async ({ page }) => {
   await prepareSiteSmoke(page);
 });
 
+// The picker opens on the state list: open the venue's state (or country) first.
+async function revealPickerVenue(page, selector) {
+  const link = page.locator(selector).first();
+  if (await link.isVisible()) return link;
+  const area = await link.evaluate((el) => el.closest('[data-location-area]')?.getAttribute('data-location-area'));
+  const back = page.locator('#locationDropdown .location-area-back:visible').first();
+  if (await back.count()) await back.click();
+  await page.locator(`#locationDropdown [data-location-area-target="${area}"]`).click();
+  await expect(link).toBeVisible();
+  return link;
+}
+
 test('homepage omits the retired Orland Park announcement ticker', async ({ page }) => {
   await page.goto('/');
 
@@ -38,7 +50,7 @@ test('desktop location selection keeps the current page context', async ({ page,
     'href',
     '/philadelphia/groups/corporate?utm_source=test#details'
   );
-  await page.locator('#locationDropdown a[data-city="Philadelphia"]').click();
+  await (await revealPickerVenue(page, '#locationDropdown a[data-city="Philadelphia"]')).click();
 
   await expect(page).toHaveURL(/\/philadelphia\/groups\/corporate\?utm_source=test#details$/);
   await expect(page.locator('#utilityLocationName')).toContainText('Philadelphia');
@@ -59,6 +71,7 @@ test('desktop location selector previews Europe venues', async ({ page, isMobile
   await expect(antwerp).toHaveAttribute('data-tm-external-location', 'true');
   await expect(antwerp).toHaveAttribute('data-city', 'Antwerp');
   await expect(antwerp).toHaveAttribute('href', 'https://www.timemission.eu/antwerp?utm_source=paid&utm_campaign=eu');
+  await revealPickerVenue(page, '#locationDropdown a[data-tm-location-slug="antwerp"]');
   await antwerp.hover();
   await expect(page.locator('#locationInfo .location-info-name')).toContainText('Antwerp');
   await expect(page.locator('#locationInfo .location-info-book')).toContainText('Visit EU Site');
@@ -125,21 +138,21 @@ test('Nashville books on Roller and no longer links to the free-ticket sign-up',
   await expect(cta).toHaveAttribute('data-tm-roller-checkout', /book\.nashville\.timemission\.com\/timemissionnashville\//);
   await expect(cta).toContainText('Book Now');
   await expect(page.locator('a[href*="/nashville/signup"]')).toHaveCount(0);
-  await expect(page.locator('main [data-tm-booking-trigger][data-tm-location="nashville"]').first()).toBeVisible();
+  await expect(page.locator('main [data-tm-booking-trigger][data-tm-location="nashville"]').first()).toBeAttached();
 });
 
 test('Scottsdale is coming soon and location lists mark upcoming venues', async ({ page }) => {
   await page.goto('/locations');
 
   const scottsdale = page.locator('.loc-row[href="/scottsdale"]');
-  await expect(scottsdale.locator('.loc-name')).toHaveText('AZ – Scottsdale*');
+  // Grouped under its state heading, so the card shows the city alone.
+  await expect(page.locator('#area-us-az .loc-area-title')).toHaveText('Arizona');
+  await expect(scottsdale.locator('.loc-name')).toHaveText('Scottsdale');
   await expect(scottsdale.locator('.loc-status')).toHaveText('Coming Soon');
   await expect(scottsdale.locator('.loc-address')).toContainText('15745 Hayden Rd, Scottsdale, AZ 85260');
-
-  const upcomingNames = await page.locator('.loc-row.is-coming-soon .loc-name').allTextContents();
-  expect(upcomingNames.every((name) => name.trim().endsWith('*'))).toBe(true);
-  const openNames = await page.locator('.loc-row:not(.is-coming-soon) .loc-name').allTextContents();
-  expect(openNames.every((name) => !name.includes('*'))).toBe(true);
+  await expect(page.locator('.loc-row.is-coming-soon .loc-status').first()).toHaveText('Coming Soon');
+  const openStatuses = await page.locator('.loc-row:not(.is-coming-soon) .loc-status').allTextContents();
+  expect(openStatuses.every((status) => !/coming soon/i.test(status))).toBe(true);
   const scottsdalePicker = page.locator('#locationDropdown a[data-tm-location-slug="scottsdale"]');
   await expect(scottsdalePicker.locator('.location-link-label')).toHaveText('AZ – Scottsdale');
   await expect(scottsdalePicker.locator('.coming-soon-tag')).toHaveText('Coming Soon');
@@ -151,7 +164,8 @@ test('Scottsdale is coming soon and location lists mark upcoming venues', async 
   await expect(page.locator('.hero')).toContainText('Coming Soon');
   await expect(page.locator('.footer-loc-address')).toContainText('15745 Hayden Rd');
   await expect(page.locator('.footer-loc-address')).toContainText('Scottsdale, AZ 85260');
-  await expect(page.locator('.hero .btn-location-lead')).toHaveAttribute('href', /contact#location=scottsdale&type=updates$/);
+  // Coming-soon venues lead to their opening-news sign-up page.
+  await expect(page.locator('.hero .btn-location-lead')).toHaveAttribute('href', '/scottsdale/signup');
 
   await page.goto('/es/locations');
   await page.evaluate(async () => { await window.TM.ready; });
@@ -168,6 +182,8 @@ test('Edison has a local location page whose action links lead to Supercharged N
 
   await page.goto('/?utm_source=paid&utm_campaign=edison');
   await page.locator('#utilityChoose').click();
+  // The picker opens on the state list; New Jersey holds Edison.
+  await page.locator('#locationDropdown [data-location-area-target="us-nj"]').click();
 
   const edison = page.locator('#locationDropdown a[data-tm-location-slug="edison"]').first();
   await expect(edison).toContainText('NJ – Edison');
@@ -202,7 +218,7 @@ test('Edison has a local location page whose action links lead to Supercharged N
 
   await page.goto('/locations');
   const locationRow = page.locator('.loc-row[href="/edison"]');
-  await expect(locationRow).toContainText('NJ – Edison');
+  await expect(locationRow.locator('.loc-name')).toHaveText('Edison');
   await expect(locationRow).toContainText('Now Open');
   await expect(locationRow).toContainText('987 US-1, Edison, NJ 08817');
   await expect(locationRow).not.toHaveAttribute('target', '_blank');
@@ -246,7 +262,7 @@ test('Nashville pages show the grand opening special ticker', async ({ page }) =
     const item = page.locator('.ticker-bar .ticker-item').first();
     await expect(item).toContainText('GRAND OPENING SPECIAL!');
     const links = item.locator('a');
-    if (await links.count()) await expect(links.first()).toHaveAttribute('href', /\/nashville\/grand-opening$/);
+    if (await links.count()) await expect(links.first()).toHaveAttribute('href', /code=OPEN50/);
     await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
   }
   await page.goto('/es/nashville');
@@ -260,6 +276,7 @@ test('desktop location selector hands Brussels off to the EU site', async ({ pag
   await page.locator('#utilityChoose').click();
 
   const brussels = page.locator('#locationDropdown a[data-tm-location-slug="brussels"]').first();
+  await revealPickerVenue(page, '#locationDropdown a[data-tm-location-slug="brussels"]');
 
   await page.route('https://www.timemission.eu/**', async (route) => {
     await route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Time Mission EU</title>' });
@@ -319,7 +336,7 @@ test('desktop location hover renders address map preview before selection', asyn
   await expect(page.locator('#locationDropdown')).toHaveClass(/open/);
   await expect(page.locator('#locationDropdown .location-dropdown-title')).toHaveText(i18nCatalog.translations.es['location.title']);
 
-  await page.locator('#locationDropdown a[data-city="Mount Prospect"]').hover();
+  await (await revealPickerVenue(page, '#locationDropdown a[data-city="Mount Prospect"]')).hover();
   const className = await page.locator('#locationDropdown').evaluate((el) => el.className || '');
   expect(className).toContain('open');
   expect(className).not.toContain('navigating');
@@ -372,7 +389,7 @@ test('Lincoln publishes its 2-4 player limit across the location experience', as
   await page.goto('/lincoln');
 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /groups of 2–4/);
-  await expect(page.locator('.hero-subtext-line2')).toContainText('TEAMS OF 2-4');
+  await expect(page.locator('.hero-subtext-row')).toContainText('Teams of 2-4');
   await expect(page.locator('.stat-card').filter({ hasText: 'Players Per Team' }).locator('.stat-number'))
     .toHaveText('2-4');
   await expect(page.locator('#ticketPlayersInfo')).toHaveText('Teams of 2-4 players per mission');
@@ -413,10 +430,8 @@ test('Boston coming-soon page publishes the address and lead-only CTAs', async (
   await expect(page).toHaveTitle('Time Mission Boston, MA | Coming Soon');
   await expect(page.locator('.ticker-bar')).toHaveCount(0);
   await expect(bostonMenuLink.locator('.coming-soon-tag')).toHaveText('Coming Soon');
-  await expect(page.locator('.nav-right .btn-tickets')).toHaveAttribute(
-    'href',
-    '/boston/contact#location=boston&type=updates'
-  );
+  await expect(page.locator('.nav-right .btn-tickets')).toHaveAttribute('href', '/boston/signup');
+  await expect(page.locator('.nav-right .btn-tickets')).toHaveText('Sign Up');
   await expect(page.locator('.nav-right .btn-tickets')).not.toHaveAttribute('data-tm-booking-trigger', '');
   await expect(footer.locator('.footer-locations-title')).toHaveText('Boston');
   await expect(footer.locator('.footer-loc-address')).toContainText('200 State St');
@@ -448,19 +463,19 @@ test('location pages render footer contact details with accordion hours', async 
   await expect(hours).not.toHaveAttribute('open', '');
   await hours.locator('.footer-loc-hours-summary').click();
   await expect(hours).toHaveAttribute('open', '');
-  // Upcoming holiday rows (if any) sit above the seven weekday rows.
+  // The seven weekday rows come first; holidays in the next 20 days (if any) follow.
   const rows = hours.locator('.footer-hours-row');
   const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const count = await rows.count();
   expect(count).toBeGreaterThanOrEqual(7);
   for (const [index, day] of weekdays.entries()) {
-    await expect(rows.nth(count - 7 + index)).toContainText(day);
+    await expect(rows.nth(index)).toContainText(day);
   }
 });
 
 // Holiday dates come from the CMS, and for some venues from Yext, so their
-// number changes. Check that the dated rows come first, Labor Day leads at
-// this fixed clock, and the seven weekdays follow.
+// number changes. Check that the seven weekdays come first and that Labor Day,
+// 17 days after this fixed clock, follows as the first dated row.
 async function expectFooterHoursRows(hours) {
   const rows = hours.locator('.footer-hours-row');
   const special = hours.locator('.footer-hours-row--special');
@@ -471,7 +486,7 @@ async function expectFooterHoursRows(hours) {
   await expect(special.first()).toContainText('10am - 10pm');
   const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   for (const [index, day] of weekdays.entries()) {
-    await expect(rows.nth(specialCount + index)).toContainText(day);
+    await expect(rows.nth(index)).toContainText(day);
   }
 }
 

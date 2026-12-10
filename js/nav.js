@@ -978,19 +978,21 @@
     if (utilityName) {
         utilityName.addEventListener('click', function (e) {
             if (!isPlainPrimaryClick(e)) return;
-            const trigger = document.getElementById('utilityChange') || document.getElementById('utilityChoose');
-            if (!trigger) return;
             e.preventDefault();
             e.stopPropagation();
-            trigger.click();
+            openPickerFrom(utilityName);
         });
     }
 
+    // Open the picker with the button that was clicked as its opener, so closing it returns focus there.
+    function openPickerFrom(trigger) {
+        document.dispatchEvent(new CustomEvent('tm:location-picker:open', { detail: { trigger: trigger } }));
+    }
     document.querySelectorAll('[data-utility-change-location]').forEach(function (btn) {
         btn.addEventListener('click', function (e) {
             e.preventDefault();
             e.stopPropagation();
-            if (locationBtn) locationBtn.click();
+            openPickerFrom(btn);
         });
     });
 
@@ -1211,6 +1213,12 @@
         }
         locationOverlay.classList.add('has-distances');
         setPickerView('flat');
+        // The "Use my location" button hides in the flat list; keep keyboard focus inside the picker.
+        const active = document.activeElement;
+        if (!active || active === document.body || active.offsetParent === null) {
+            const nearest = locationOverlay.querySelector('.is-nearest') || locationOverlay.querySelector('.location-group a[data-tm-location-slug]');
+            if (nearest && typeof nearest.focus === 'function') nearest.focus({ preventScroll: true });
+        }
     }
 
     const geoButton = locationOverlay ? locationOverlay.querySelector('[data-location-use-mine]') : null;
