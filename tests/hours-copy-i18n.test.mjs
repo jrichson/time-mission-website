@@ -81,7 +81,7 @@ describe('footer hours in the browser', () => {
     const { context, window } = createBrowserContext({
       TMI18n: {
         getLanguage: () => 'es',
-        text: (key, fallback) => (key === 'footer.day.mon' ? 'Lunes' : fallback),
+        text: (key, fallback) => (key === 'location.day.mon' ? 'Lun' : fallback),
       },
     });
     runScript('js/hours-copy-i18n.js', context);
@@ -102,8 +102,9 @@ describe('footer hours in the browser', () => {
     );
     const rows = container.children.map((row) => row.children.map((cell) => cell.textContent));
     expect(rows).toEqual([
-      ['Lunes', '12 p. m. - 9 p. m.'],
-      ['Nochebuena, 24 dic.', '11 a. m. - 8 p. m.'],
+      ['Lun', '12 p. m. – 9 p. m.'],
+      [], // "Special hours" heading
+      ['Nochebuena, 24 dic.', '11 a. m. – 8 p. m.'],
       ['Staff Party', 'Private event'],
     ]);
   });
@@ -129,9 +130,10 @@ describe('footer hours in the browser', () => {
     const container = window.document.createElement('div');
     window.TMLocationViews.renderHoursTable(container, location.hours, '', location.specialHours, location.timeZone, now);
     expect(container.children.map((row) => [row.className, ...row.children.map((cell) => cell.textContent)])).toEqual([
-      ['footer-hours-row', 'Monday', '12pm - 9pm'],
+      ['footer-hours-row', 'Mon', '12pm – 9pm'],
+      ['footer-hours-heading'],
       ['footer-hours-row footer-hours-row--special', 'Thu, Dec 24', 'Closed'],
-      ['footer-hours-row footer-hours-row--special', "New Year's Eve, Dec 31", '11am - 6pm'],
+      ['footer-hours-row footer-hours-row--special', "New Year's Eve, Dec 31", '11am – 6pm'],
     ]);
     expect(window.TMLocationViews.hoursTextForLocation(location, now))
       .toBe("Mon: 12pm - 9pm\nThu, Dec 24: Closed\nNew Year's Eve, Dec 31: 11am - 6pm");

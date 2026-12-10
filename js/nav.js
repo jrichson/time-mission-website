@@ -780,9 +780,19 @@
         }
         el.textContent = '';
         el.style.whiteSpace = '';
-        rows.forEach(function (row) {
+        // Regular week stays in the compact grid; dated/holiday rows go in their own "Special hours" list.
+        const regular = rows.filter(function (row) { return weekdays.indexOf(row.from) >= 0; });
+        const special = rows.filter(function (row) { return weekdays.indexOf(row.from) < 0; });
+        regular.concat(special).forEach(function (row, index) {
+            const isSpecial = index >= regular.length;
+            if (isSpecial && index === regular.length) {
+                const heading = document.createElement('p');
+                heading.className = 'location-hours-heading';
+                heading.textContent = translate('location.specialHours', 'Special hours');
+                el.appendChild(heading);
+            }
             const item = document.createElement('div');
-            item.className = 'location-hours-row';
+            item.className = isSpecial ? 'location-hours-row location-hours-row--special' : 'location-hours-row';
             const days = document.createElement('span');
             days.className = 'location-hours-days';
             days.textContent = row.to ? row.from + ' – ' + row.to : row.from;
