@@ -130,7 +130,13 @@
             render();
             if (state !== 'loading') return;
             if (controlHadFocus || showResults) status.focus({ preventScroll: true });
-            if (showResults) board.querySelector('.leaderboard-card').scrollIntoView({ block: 'start' });
+            if (showResults) {
+                // scrollIntoView would add the page-wide scroll-padding-top to the card's own
+                // scroll-margin-top and leave the card far below the header, so scroll by hand.
+                var card = board.querySelector('.leaderboard-card');
+                var cardMargin = parseFloat(window.getComputedStyle(card).scrollMarginTop) || 0;
+                window.scrollTo({ top: window.scrollY + card.getBoundingClientRect().top - cardMargin });
+            }
             active = acquire(venue, page);
             active.promise.then(function (data) {
                 if (currentVersion !== version) return;
