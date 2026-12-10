@@ -11,6 +11,7 @@ function carousel(mobile, attrs = {}) {
     style,
     querySelectorAll: () => [card, card],
     getAttribute: (name) => (name in attrs ? attrs[name] : null),
+    setAttribute(name, value) { attrs[name] = value; },
   };
   let enter, exit;
   const browser = createBrowserContext({
@@ -74,5 +75,7 @@ describe('experience carousel performance', () => {
     expect(view.window.setInterval).not.toHaveBeenCalled();
     expect(view.frames).toHaveLength(0);
     expect(view.track.style.transform).toBeUndefined();
+    // A scrolling row has to be reachable by keyboard.
+    expect(view.track.getAttribute('tabindex')).toBe('0');
   });
 });
