@@ -337,7 +337,8 @@ body:has(.ticker-bar) {
     .ticker-track {
         will-change: auto;
     }
-=======
+}
+
 .ticker-bar:focus-within .ticker-track,
 .motion-paused .ticker-track {
     animation: none;
@@ -350,4 +351,68 @@ body:has(.ticker-bar) {
 .ticker-bar:focus-within .ticker-item:not(:first-child),
 .motion-paused .ticker-item:not(:first-child) {
     display: none;
+}
+
+/* Promo style: bold lead in caps, sentence-case offer, underlined link (e.g. Nashville grand opening). */
+.ticker-bar .ticker-lead {
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-right: 0.45em;
+}
+
+.ticker-bar .ticker-item:has(.ticker-lead) {
+    text-transform: none;
+    letter-spacing: 0.01em;
+}
+
+.ticker-bar .ticker-item:has(.ticker-lead) .ticker-body {
+    font-weight: 500;
+}
+
+.ticker-bar .ticker-item:has(.ticker-lead) .ticker-separator--arrow {
+    display: none;
+}
+
+.ticker-bar .ticker-item:has(.ticker-lead) .ticker-link {
+    display: inline;
+    margin-left: 0.6em;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--tm-ticker-ink);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.ticker-bar .ticker-item:has(.ticker-lead) .ticker-link:hover {
+    background: none;
+    color: var(--tm-ticker-ink);
+    text-decoration-thickness: 3px;
+}
+
+/* Phones: a long promo line wraps to two centered lines instead of running off the screen */
+@media (max-width: 700px) {
+    .ticker-bar .ticker-track--static .ticker-item:has(.ticker-lead) {
+        display: block;
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.3;
+        font-size: 0.68rem;
+        letter-spacing: 0;
+        padding: 0 0.75rem;
+        text-overflow: clip;
+    }
+
+    .ticker-bar .ticker-track--static .ticker-item:has(.ticker-lead) .ticker-lead {
+        margin-right: 0.3em;
+    }
+
+    .ticker-bar .ticker-track--static .ticker-item:has(.ticker-lead) .ticker-link {
+        margin-left: 0.35em;
+    }
 }

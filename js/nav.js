@@ -516,7 +516,7 @@
             const actions = info.querySelector('.location-info-actions');
             if (actions) actions.appendChild(viewLink);
         }
-        viewLink.textContent = translate('location.viewPage', 'View location page');
+        viewLink.textContent = translate('location.viewPage', 'Visit page');
         return viewLink;
     }
 

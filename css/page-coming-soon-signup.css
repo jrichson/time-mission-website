@@ -1,0 +1,125 @@
+/* /<slug>/signup for coming-soon locations: photo + sign-up card */
+.tm-cs-signup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: calc(150px + var(--tm-header-extra, 0px)) clamp(1.25rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem);
+}
+
+.tm-cs-signup__media {
+    padding: 2px;
+    border-radius: 24px;
+    background: var(--gradient-tm26);
+    box-shadow: 0 1.75rem 4rem rgba(240, 26, 46, 0.18);
+}
+
+.tm-cs-signup__media picture,
+.tm-cs-signup__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 22px;
+}
+
+.tm-cs-signup__back {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 44px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.tm-cs-signup__back svg { width: 18px; height: 18px; }
+.tm-cs-signup__back:hover,
+.tm-cs-signup__back:focus-visible { color: var(--white); }
+
+.tm-cs-signup__eyebrow {
+    margin: 1rem 0 0.6rem;
+    width: max-content;
+    max-width: 100%;
+    background: var(--gradient-tm26);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-family: var(--tech);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.tm-cs-signup__title {
+    margin: 0;
+    color: var(--white);
+    font-family: var(--display);
+    font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+    font-weight: var(--display-weight, 400);
+    letter-spacing: var(--display-tracking, 0.02em);
+    line-height: 0.95;
+    text-transform: uppercase;
+    text-wrap: balance;
+}
+
+.tm-cs-signup__intro {
+    margin: 1rem 0 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.tm-cs-signup__points {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tm-cs-signup__points li {
+    position: relative;
+    padding-left: 1.5rem;
+    color: var(--white);
+    font-weight: 600;
+}
+
+.tm-cs-signup__points li::before {
+    position: absolute;
+    top: 0.45em;
+    left: 0;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--gradient-tm26);
+    content: '';
+}
+
+/* The shared newsletter styles, without the section's own padding and background */
+.newsletter-section.tm-cs-signup__formwrap {
+    margin-top: 1.75rem;
+    padding: 0;
+    background: none;
+    overflow: visible;
+}
+
+.newsletter-section.tm-cs-signup__formwrap::after { display: none; }
+
+.tm-cs-signup__formwrap .newsletter-form { margin: 0 0 1rem; }
+
+@media (max-width: 900px) {
+    .tm-cs-signup {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: calc(120px + var(--tm-header-extra, 0px));
+    }
+    .tm-cs-signup__media picture,
+    .tm-cs-signup__media img { aspect-ratio: 16 / 10; }
+}

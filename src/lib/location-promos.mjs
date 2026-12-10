@@ -146,3 +146,35 @@ export function collectPairs(value, out = []) {
     for (const item of Array.isArray(value) ? value : Object.values(value)) collectPairs(item, out);
     return out;
 }
+
+/** Opening-news sign-up pages for locations that are coming soon and not yet booking. */
+export const COMING_SOON_SIGNUP = {
+    slug: 'signup',
+    locations: ['scottsdale', 'boston'],
+};
+
+export function comingSoonSignupCopy(location) {
+    const city = cityOf(location);
+    return {
+        label: pair('Sign Up', 'Regístrate'),
+        eyebrow: pair(`Time Mission ${city} · Coming soon`, `Time Mission ${city} · Próximamente`),
+        heading: pair(`Be first to play in ${city}`, `Sé de los primeros en jugar en ${city}`),
+        intro: pair(
+            `Sign up for opening news, early ticket access and launch offers for Time Mission ${city}.`,
+            `Regístrate para recibir noticias de la apertura, acceso anticipado a entradas y ofertas de lanzamiento de Time Mission ${city}.`,
+        ),
+        points: [
+            pair('Opening date news first', 'Primero en saber la fecha de apertura'),
+            pair('Early access to tickets', 'Acceso anticipado a las entradas'),
+            pair('Launch offers by email', 'Ofertas de lanzamiento por correo'),
+        ],
+        photoAlt: pair(`Players inside a Time Mission room, coming soon to ${city}`, `Jugadores dentro de una sala de Time Mission, próximamente en ${city}`),
+        seo: {
+            title: pair(`Time Mission ${city} Sign Up | Opening News`, `Registro de Time Mission ${city} | Noticias de apertura`),
+            description: pair(
+                `Time Mission is coming to ${city}. Sign up for opening news, early ticket access and launch offers for 25+ interactive mission rooms.`,
+                `Time Mission llega a ${city}. Regístrate para recibir noticias de la apertura, acceso anticipado y ofertas de lanzamiento de más de 25 salas.`,
+            ),
+        },
+    };
+}

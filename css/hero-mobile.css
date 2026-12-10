@@ -153,3 +153,8 @@
         padding-bottom: var(--tm-hero-sticky-clearance);
     }
 }
+
+/* No SWIPE / SCROLL cue on the homepage or city heroes, on any screen size. */
+body .hero .hero-scroll {
+    display: none !important;
+}

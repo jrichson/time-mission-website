@@ -22,6 +22,9 @@ interface Props {
     bookingCtaRollerCheckout?: { url: string; locationSlug: string } | null;
     locationTicker?: string;
     locationTickerI18n?: string;
+    locationTickerHref?: string;
+    locationTickerLinkLabel?: string;
+    locationTickerLinkLabelI18n?: string;
     tickerEnabled?: boolean;
 }
 
@@ -36,6 +39,9 @@ const {
     bookingCtaRollerCheckout = null,
     locationTicker = '',
     locationTickerI18n = '',
+    locationTickerHref = '',
+    locationTickerLinkLabel = '',
+    locationTickerLinkLabelI18n = '',
     tickerEnabled = true,
 } = Astro.props;
 const bookingCtaAttrs = {
@@ -61,8 +67,17 @@ const tickerBaseMessages: TickerMessage[] = activeSiteProfile.id === 'eu'
     : [];
 const tickerCycles = 8;
 
+// "LEAD! the rest" shows the lead in bold, like a promo bar (e.g. GRAND OPENING SPECIAL! 50% off ...).
+const TICKER_LEAD_RE = /^([^!]{3,40}!)\s+(.+)$/;
+
+function tickerLeadParts(text: string): { lead: string; rest: string } | null {
+    const match = text.trim().match(TICKER_LEAD_RE);
+    return match ? { lead: match[1], rest: match[2] } : null;
+}
+
 function tickerMessageFromText(text: string, textI18n = ''): TickerMessage | null {
     const value = text.trim();
+    if (tickerLeadParts(value)) return { text: value, textI18n };
     if (value.includes('|')) {
         const [label, ...rest] = value.split('|').map((part) => part.trim()).filter(Boolean);
         if (label && rest.length) return { label, date: rest.join(' | '), separator: '|' };
@@ -73,6 +88,7 @@ function tickerMessageFromText(text: string, textI18n = ''): TickerMessage | nul
 }
 
 function tickerMessageCanBeStatic(message: TickerMessage | null): boolean {
+    if (message && 'text' in message && tickerLeadParts(message.text)) return true;
     return Boolean(message && 'text' in message && !message.href && message.text.length <= 28);
 }
 
@@ -81,7 +97,10 @@ function tickerBehavior(value: string | null | undefined): TickerBehavior {
     return 'auto';
 }
 
-const locationTickerMessage = tickerMessageFromText(locationTicker, locationTickerI18n);
+const locationTickerBase = tickerMessageFromText(locationTicker, locationTickerI18n);
+const locationTickerMessage: TickerMessage | null = locationTickerBase && 'text' in locationTickerBase && locationTickerHref
+    ? { ...locationTickerBase, href: locationTickerHref, linkLabel: locationTickerLinkLabel || null, linkLabelI18n: locationTickerLinkLabelI18n || undefined }
+    : locationTickerBase;
 const cmsAnnouncementMessage: TickerMessage | null = announcementBanner?.message
     ? {
         text: announcementBanner.message,
@@ -151,7 +170,14 @@ import { faqAnchorId } from '../lib/faq-anchor';
                 <span class="ticker-item" aria-hidden={index > 0 ? 'true' : undefined}>
                     {'text' in m ? (
                         <>
-                            <span data-i18n={m.textI18n}>{m.text}</span>
+                            {tickerLeadParts(m.text) ? (
+                                <>
+                                    <strong class="ticker-lead" data-i18n={m.textI18n ? `${m.textI18n}.lead` : undefined}>{tickerLeadParts(m.text)!.lead}</strong>
+                                    <span class="ticker-body" data-i18n={m.textI18n ? `${m.textI18n}.body` : undefined}>{tickerLeadParts(m.text)!.rest}</span>
+                                </>
+                            ) : (
+                                <span data-i18n={m.textI18n}>{m.text}</span>
+                            )}
                             {m.href && (
                                 <>
                                     <span class="ticker-separator ticker-separator--arrow" aria-hidden="true">→</span>

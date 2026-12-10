@@ -32,6 +32,7 @@ import { NASHVILLE_WAIVER_SNAPSHOT } from '../cms/migration-data/20261212_nashvi
 import { DALLAS_BOOKING_DOMAIN_SNAPSHOT } from '../cms/migration-data/20261213_dallas_booking_domain_snapshot';
 import { NASHVILLE_BOOKING_SNAPSHOT } from '../cms/migration-data/20261215_nashville_booking_snapshot';
 import { NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT, NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT } from '../cms/migration-data/20261216_nashville_grand_opening_snapshot';
+import { NASHVILLE_TICKER_SPECIAL_SNAPSHOT } from '../cms/migration-data/20261217_nashville_ticker_special_snapshot';
 import { NASHVILLE_EDUCATORS_DEADLINE_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_deadline_snapshot';
 import { DALLAS_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_dallas_educators_opening_snapshot';
 import { NASHVILLE_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_opening_snapshot';
@@ -151,7 +152,7 @@ describe('live-site-to-CMS sync snapshot', () => {
                 : location.slug === DALLAS_NOW_OPEN_SNAPSHOT.slug
                 ? { ...operationalLocation, ticker: DALLAS_NOW_OPEN_SNAPSHOT.ticker }
                 : location.slug === NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT.slug
-                ? { ...operationalLocation, ticker: NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT.ticker }
+                ? { ...operationalLocation, ticker: NASHVILLE_TICKER_SPECIAL_SNAPSHOT.ticker }
                 : REMOVED_TICKER_LOCATIONS.some((slug) => slug === location.slug)
                 ? { ...operationalLocation, ticker: '' }
                 : operationalLocation;

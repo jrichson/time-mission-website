@@ -191,11 +191,13 @@ export function locationCtaView(loc: LocationRecord): LocationCtaView {
     }
     const signupUrl = locationSignupUrl(loc);
     if (signupUrl) {
+        // Coming-soon venues with no tickets yet get opening-news sign-up, not ticket sign-up.
+        const openingNewsOnly = loc.status === 'coming-soon' && !hasTicketBooking(loc);
         return {
             href: signupUrl,
             isBookingTrigger: false,
-            label: 'Ticket Sign-Up',
-            i18n: 'location.ticketSignUp',
+            label: openingNewsOnly ? 'Sign Up' : 'Ticket Sign-Up',
+            i18n: openingNewsOnly ? 'location.signUp' : 'location.ticketSignUp',
         };
     }
     const isBookable = hasTicketBooking(loc);
@@ -232,7 +234,7 @@ export function locationViewModel(loc: LocationRecord): LocationViewModel {
             : signupFormId
             ? 'Sign Up'
             : locationSignupUrl(loc)
-            ? 'Ticket Sign-Up'
+            ? (comingSoon && !bookable ? 'Sign Up' : 'Ticket Sign-Up')
             : (bookable || !comingSoon ? 'Book Now' : 'Contact Us'),
         bookable,
         externalUrl,

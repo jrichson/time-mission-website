@@ -102,7 +102,7 @@ describe('browser location state contracts', () => {
     expect(cta.textContent).toBe('Book Now');
     expect(cta.hasAttribute('data-tm-klaviyo-form-trigger')).toBe(false);
     window.TM.select('signup-link');
-    expect(cta.textContent).toBe('Ticket Sign-Up');
+    expect(cta.textContent).toBe('Sign Up');
     expect(cta.href).toBe('/signup-link/signup');
   });
 

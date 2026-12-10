@@ -4747,7 +4747,6 @@
           "Time Mission Dallas free ticket sign-up": "Registro de entradas gratis de Time Mission Dallas",
           "Booking opens closer to launch. Use Ticket Sign-Up to hear first when Nashville tickets go on sale.": "Las reservas se abrirán cerca de la inauguración. Usa Registro de entradas para enterarte primero cuando salgan a la venta las entradas de Nashville.",
           "Sign up to hear first when Nashville tickets go on sale.": "Regístrate para enterarte primero cuando salgan a la venta las entradas de Nashville.",
-          "Booking Now": "Reservas abiertas",
           "Nashville — 25+ Interactive Mission Rooms Booking Now.": "Nashville — Más de 25 salas de misión interactivas, reservas abiertas.",
           "Yes. Online booking is available for Nashville. Use Book Now to choose your date and time through our secure checkout.": "Sí. Las reservas en línea están disponibles para Nashville. Usa Reserve ahora para elegir tu fecha y hora en nuestro pago seguro.",
           "Tickets for Nashville are available now. Choose your date, rally your team, and get ready to play.": "Las entradas para Nashville ya están disponibles. Elige tu fecha, reúne a tu equipo y prepárate para jugar.",
@@ -5179,7 +5178,8 @@
           "5321 E. Mockingbird Ln, Suite 210, Dallas, TX 75206",
           "Time Mission Dallas, TX",
           "Time Mission Dallas",
-          "Time Mission Houston"
+          "Time Mission Houston",
+          "Scottsdale"
         ]
       }
     },
@@ -5651,7 +5651,9 @@
         "Booking opens closer to launch. Contact the Scottsdale team for opening updates and launch timing.": "Las reservas se abrirán más cerca del lanzamiento. Contacta con el equipo de Scottsdale para conocer las novedades y la fecha de apertura.",
         "Reach out about Scottsdale and we will route your message to the right team.": "Contáctanos sobre Scottsdale y enviaremos tu mensaje al equipo adecuado.",
         "Time Mission Scottsdale is coming soon at 15745 Hayden Rd, Scottsdale, AZ 85260. Get opening updates and launch details.": "Time Mission Scottsdale abrirá próximamente en 15745 Hayden Rd, Scottsdale, AZ 85260. Conoce las novedades sobre la apertura y el lanzamiento.",
-        "Time Mission Scottsdale, AZ | Coming Soon": "Time Mission Scottsdale, AZ | Próximamente"
+        "Time Mission Scottsdale, AZ | Coming Soon": "Time Mission Scottsdale, AZ | Próximamente",
+        "Booking opens closer to launch. Use Ticket Sign-Up to hear first when Scottsdale tickets go on sale.": "Las reservas se abrirán cerca de la inauguración. Usa Registro de entradas para enterarte primero cuando salgan a la venta las entradas de Scottsdale.",
+        "Sign up to hear first when Scottsdale tickets go on sale.": "Regístrate para enterarte primero cuando salgan a la venta las entradas de Scottsdale."
       }
     },
     "/eindhoven": {
@@ -9312,6 +9314,42 @@
         "Time Mission Mount Prospect Offers": "Ofertas de Time Mission Mount Prospect",
         "Time Mission Mount Prospect Promos & Offers | Official": "Promociones y ofertas de Time Mission Mount Prospect | Oficial",
         "Visit Time Mission Mount Prospect": "Visitar Time Mission Mount Prospect"
+      }
+    },
+    "/scottsdale/signup": {
+      "es": {
+        "Be first to play in Scottsdale": "Sé de los primeros en jugar en Scottsdale",
+        "Early access to tickets": "Acceso anticipado a las entradas",
+        "Launch offers by email": "Ofertas de lanzamiento por correo",
+        "Opening date news first": "Primero en saber la fecha de apertura",
+        "Players inside a Time Mission room, coming soon to Scottsdale": "Jugadores dentro de una sala de Time Mission, próximamente en Scottsdale",
+        "Scottsdale": "Scottsdale",
+        "Sign Up": "Regístrate",
+        "Sign up for opening news, early ticket access and launch offers for Time Mission Scottsdale.": "Regístrate para recibir noticias de la apertura, acceso anticipado a entradas y ofertas de lanzamiento de Time Mission Scottsdale.",
+        "Time Mission is coming to Scottsdale. Sign up for opening news, early ticket access and launch offers for 25+ interactive mission rooms.": "Time Mission llega a Scottsdale. Regístrate para recibir noticias de la apertura, acceso anticipado y ofertas de lanzamiento de más de 25 salas.",
+        "Time Mission Scottsdale · Coming soon": "Time Mission Scottsdale · Próximamente",
+        "Time Mission Scottsdale Sign Up | Opening News": "Registro de Time Mission Scottsdale | Noticias de apertura"
+      }
+    },
+    "/boston/signup": {
+      "es": {
+        "Be first to play in Boston": "Sé de los primeros en jugar en Boston",
+        "Boston": "Boston",
+        "Early access to tickets": "Acceso anticipado a las entradas",
+        "Launch offers by email": "Ofertas de lanzamiento por correo",
+        "Opening date news first": "Primero en saber la fecha de apertura",
+        "Players inside a Time Mission room, coming soon to Boston": "Jugadores dentro de una sala de Time Mission, próximamente en Boston",
+        "Sign Up": "Regístrate",
+        "Sign up for opening news, early ticket access and launch offers for Time Mission Boston.": "Regístrate para recibir noticias de la apertura, acceso anticipado a entradas y ofertas de lanzamiento de Time Mission Boston.",
+        "Time Mission Boston · Coming soon": "Time Mission Boston · Próximamente",
+        "Time Mission Boston Sign Up | Opening News": "Registro de Time Mission Boston | Noticias de apertura",
+        "Time Mission is coming to Boston. Sign up for opening news, early ticket access and launch offers for 25+ interactive mission rooms.": "Time Mission llega a Boston. Regístrate para recibir noticias de la apertura, acceso anticipado y ofertas de lanzamiento de más de 25 salas."
+      }
+    },
+    "/boston": {
+      "es": {
+        "Booking opens closer to launch. Use Ticket Sign-Up to hear first when Boston tickets go on sale.": "Las reservas se abrirán cerca de la inauguración. Usa Registro de entradas para enterarte primero cuando salgan a la venta las entradas de Boston.",
+        "Sign up to hear first when Boston tickets go on sale.": "Regístrate para enterarte primero cuando salgan a la venta las entradas de Boston."
       }
     }
   }

@@ -322,7 +322,7 @@
                 : signupFormId
                 ? 'Sign Up'
                 : comingSoon && !bookable && BookingJourney.resolveSignupUrl(loc)
-                ? 'Ticket Sign-Up'
+                ? 'Sign Up'
                 : (bookable || !comingSoon ? 'Book Now' : 'Contact Us'),
             mapQuery: mapQuery,
             mapDirectionsUrl: mapQuery ? 'https://www.google.com/maps/dir/?api=1&destination=' + mapQuery : '',

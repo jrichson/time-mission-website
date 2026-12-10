@@ -602,16 +602,38 @@
       "localFacts": {
         "area": "Manassas, VA",
         "summary": "Time Mission Manassas is inside Manassas Mall on Sudley Road in Northern Virginia, with free parking at the mall.",
-        "areaServed": ["Manassas", "Manassas Park", "Prince William County", "Fairfax County", "Loudoun County", "Northern Virginia"],
+        "areaServed": [
+          "Manassas",
+          "Manassas Park",
+          "Prince William County",
+          "Fairfax County",
+          "Loudoun County",
+          "Northern Virginia"
+        ],
         "containedIn": "Manassas Mall",
         "rating": "Rated 5.0 stars on Google by more than 3,000 guests.",
         "ratingCheckedOn": "2026-11-13",
         "items": [
-          { "label": "Where", "text": "Inside Manassas Mall, 8300 Sudley Rd, Suite A2, Manassas, VA 20109." },
-          { "label": "Parking", "text": "Parking is free in the Manassas Mall lots." },
-          { "label": "Buses", "text": "The mall has bus parking and easy drop-off for school and tour buses." },
-          { "label": "Getting here", "text": "The mall is on Sudley Road, close to I-66, Route 28 and the Prince William Parkway." },
-          { "label": "Who comes", "text": "Guests come from across Northern Virginia: Prince William County and nearby Fairfax and Loudoun, including Manassas Park, Gainesville, Bristow, Centreville, Haymarket and Woodbridge." }
+          {
+            "label": "Where",
+            "text": "Inside Manassas Mall, 8300 Sudley Rd, Suite A2, Manassas, VA 20109."
+          },
+          {
+            "label": "Parking",
+            "text": "Parking is free in the Manassas Mall lots."
+          },
+          {
+            "label": "Buses",
+            "text": "The mall has bus parking and easy drop-off for school and tour buses."
+          },
+          {
+            "label": "Getting here",
+            "text": "The mall is on Sudley Road, close to I-66, Route 28 and the Prince William Parkway."
+          },
+          {
+            "label": "Who comes",
+            "text": "Guests come from across Northern Virginia: Prince William County and nearby Fairfax and Loudoun, including Manassas Park, Gainesville, Bristow, Centreville, Haymarket and Woodbridge."
+          }
         ]
       },
       "region": "us",
@@ -1576,7 +1598,9 @@
           "a": "You can usually add players to your reservation upon arrival, subject to availability. Most reservations can be rescheduled up to 24 hours before the session starts. However, for Private Venue Takeovers, you can reschedule up to one week in advance. Please note that there are no refunds, but you can convert all or part of most bookings to a Time Mission Gift Card up to 24 hours before the session starts. For Private Venue Takeovers, you can do so up to one week before your booking date. If you need assistance, visit or call the original booking location."
         }
       ],
-      "ticker": "OPENING OFFER: 50% OFF TICKETS",
+      "ticker": "GRAND OPENING SPECIAL! 50% off when you book before Dec 16.",
+      "tickerLinkUrl": "https://ecom.roller.app/TimeMissionNashville/onlinecheckout/en-US/products?code=OPEN50",
+      "tickerLinkLabel": "Book Now",
       "giftCardUrl": "",
       "waiverUrl": "https://waiver.roller.app/TimeMissionNashville",
       "countryCode": "US",
@@ -1623,7 +1647,8 @@
       "currency": null,
       "phoneE164": null,
       "hreflang": null,
-      "localBusinessSchemaEligible": false
+      "localBusinessSchemaEligible": false,
+      "signupUrl": "/boston/signup"
     },
     {
       "id": "edison",
@@ -1645,8 +1670,8 @@
         "country": "United States"
       },
       "geo": {
-        "latitude": 40.5236,
-        "longitude": -74.3585
+        "latitude": 40.5203484,
+        "longitude": -74.3702525
       },
       "contact": {
         "phone": "(908) 624-8242",
@@ -1703,10 +1728,6 @@
       "currency": null,
       "phoneE164": "+19086248242",
       "hreflang": null,
-      "geo": {
-        "latitude": 40.5203484,
-        "longitude": -74.3702525
-      },
       "containedIn": "Supercharged Entertainment",
       "localBusinessSchemaEligible": true
     },
@@ -1746,7 +1767,8 @@
       "currency": null,
       "phoneE164": null,
       "hreflang": null,
-      "localBusinessSchemaEligible": false
+      "localBusinessSchemaEligible": false,
+      "signupUrl": "/scottsdale/signup"
     }
   ]
 }

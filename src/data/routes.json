@@ -1386,6 +1386,32 @@
       "siteProfiles": [
         "us"
       ]
+    },
+    {
+      "id": "scottsdale-signup",
+      "canonicalPath": "/scottsdale/signup",
+      "redirectSources": [
+        "/scottsdale/signup.html"
+      ],
+      "outputFile": "scottsdale/signup.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "id": "boston-signup",
+      "canonicalPath": "/boston/signup",
+      "redirectSources": [
+        "/boston/signup.html"
+      ],
+      "outputFile": "boston/signup.html",
+      "sitemap": true,
+      "status": 301,
+      "siteProfiles": [
+        "us"
+      ]
     }
   ],
   "aliases": [

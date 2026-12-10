@@ -190,7 +190,7 @@
       "ticker.location.antwerp": "TIME MISSION ANTWERP",
       "ticker.location.brussels": "LATE NIGHT SPECIAL 🍸 – THU - SAT",
       "ticker.location.eindhoven": "EINDHOVEN NOW OPEN!",
-      "ticker.location.nashville": "OPENING OFFER: 50% OFF TICKETS",
+      "ticker.location.nashville": "GRAND OPENING SPECIAL! 50% off when you book before Dec 16.",
       "ticker.backToSchool20": "20% OFF BACK TO SCHOOL",
       "ticker.learnMore": "Learn more",
       "home.taglines": [
@@ -386,7 +386,7 @@
       "home.social.follow": "Follow",
       "location.back": "Back to all locations",
       "location.browseAll": "Browse all locations",
-      "location.viewPage": "View location page",
+      "location.viewPage": "Visit page",
       "location.country.be": "Belgium",
       "location.country.nl": "Netherlands",
       "location.city.antwerp": "Antwerp",
@@ -404,7 +404,10 @@
       "location.state.va": "Virginia",
       "home.hero.subItem1": "Immersive Time Travel",
       "home.hero.subItem2": "25+ Missions",
-      "home.hero.subItem3": "Teams of 2-5"
+      "home.hero.subItem3": "Teams of 2-5",
+      "ticker.location.nashville.lead": "GRAND OPENING SPECIAL!",
+      "ticker.location.nashville.body": "50% off when you book before Dec 16.",
+      "ticker.bookNow": "Book Now"
     },
     "es": {
       "language.label": "Idioma",
@@ -564,7 +567,7 @@
       "ticker.location.antwerp": "TIME MISSION AMBERES",
       "ticker.location.brussels": "ESPECIAL NOCTURNO 🍸 – JUE - SÁB",
       "ticker.location.eindhoven": "¡EINDHOVEN YA ESTÁ ABIERTO!",
-      "ticker.location.nashville": "OFERTA DE APERTURA: 50% DE DESCUENTO EN ENTRADAS",
+      "ticker.location.nashville": "¡ESPECIAL DE GRAN APERTURA! 50% de descuento si reservas antes del 16 de dic.",
       "ticker.backToSchool20": "20 % DE DESCUENTO POR LA VUELTA AL COLE",
       "ticker.learnMore": "Más información",
       "home.taglines": [
@@ -760,7 +763,7 @@
       "home.social.follow": "Seguir",
       "location.back": "Volver a todas las ubicaciones",
       "location.browseAll": "Ver todas las ubicaciones",
-      "location.viewPage": "Ver la página de la ubicación",
+      "location.viewPage": "Ver página",
       "location.country.be": "Bélgica",
       "location.country.nl": "Países Bajos",
       "location.city.antwerp": "Amberes",
@@ -778,7 +781,10 @@
       "location.state.va": "Virginia",
       "home.hero.subItem1": "Viaje inmersivo en el tiempo",
       "home.hero.subItem2": "Más de 25 misiones",
-      "home.hero.subItem3": "Equipos de 2 a 5"
+      "home.hero.subItem3": "Equipos de 2 a 5",
+      "ticker.location.nashville.lead": "¡ESPECIAL DE GRAN APERTURA!",
+      "ticker.location.nashville.body": "50% de descuento si reservas antes del 16 de dic.",
+      "ticker.bookNow": "Reservar"
     },
     "nl": {
       "language.label": "Taal",
@@ -1021,7 +1027,7 @@
       "ticker.location.antwerp": "TIME MISSION ANTWERPEN",
       "ticker.location.brussels": "LATE NIGHT SPECIAL 🍸 – DO - ZA",
       "ticker.location.eindhoven": "EINDHOVEN NU OPEN!",
-      "ticker.location.nashville": "OPENINGSAANBIEDING: 50% KORTING OP TICKETS",
+      "ticker.location.nashville": "GRAND OPENING SPECIAL! 50% korting als je boekt vóór 16 dec.",
       "ticker.backToSchool20": "BACK TO SCHOOL: 20% KORTING",
       "ticker.learnMore": "Meer info",
       "a11y.skipToMain": "Ga naar de hoofdinhoud",
@@ -1134,7 +1140,7 @@
       "home.social.follow": "Volg",
       "location.back": "Terug naar alle locaties",
       "location.browseAll": "Alle locaties bekijken",
-      "location.viewPage": "Bekijk de locatiepagina",
+      "location.viewPage": "Bekijk pagina",
       "location.country.be": "België",
       "location.country.nl": "Nederland",
       "location.city.antwerp": "Antwerpen",
@@ -1152,7 +1158,10 @@
       "location.state.va": "Virginia",
       "home.hero.subItem1": "Meeslepende tijdreis",
       "home.hero.subItem2": "25+ missies",
-      "home.hero.subItem3": "Teams van 2-5"
+      "home.hero.subItem3": "Teams van 2-5",
+      "ticker.location.nashville.lead": "GRAND OPENING SPECIAL!",
+      "ticker.location.nashville.body": "50% korting als je boekt vóór 16 dec.",
+      "ticker.bookNow": "Boek nu"
     },
     "fr": {
       "language.label": "Langue",
@@ -1395,7 +1404,7 @@
       "ticker.location.antwerp": "TIME MISSION ANVERS",
       "ticker.location.brussels": "SPÉCIAL SOIRÉE 🍸 – JEU - SAM",
       "ticker.location.eindhoven": "EINDHOVEN EST OUVERT !",
-      "ticker.location.nashville": "OFFRE D’OUVERTURE : 50 % DE RÉDUCTION SUR LES BILLETS",
+      "ticker.location.nashville": "OFFRE SPÉCIALE D’OUVERTURE ! 50 % de réduction si vous réservez avant le 16 déc.",
       "ticker.backToSchool20": "20 % DE RÉDUCTION POUR LA RENTRÉE",
       "ticker.learnMore": "En savoir plus",
       "a11y.skipToMain": "Aller au contenu principal",
@@ -1508,7 +1517,7 @@
       "home.social.follow": "Suivre",
       "location.back": "Retour à tous les sites",
       "location.browseAll": "Voir tous les sites",
-      "location.viewPage": "Voir la page du site",
+      "location.viewPage": "Voir la page",
       "location.country.be": "Belgique",
       "location.country.nl": "Pays-Bas",
       "location.city.antwerp": "Anvers",
@@ -1526,7 +1535,10 @@
       "location.state.va": "Virginie",
       "home.hero.subItem1": "Voyage immersif dans le temps",
       "home.hero.subItem2": "25+ missions",
-      "home.hero.subItem3": "Équipes de 2 à 5"
+      "home.hero.subItem3": "Équipes de 2 à 5",
+      "ticker.location.nashville.lead": "OFFRE SPÉCIALE D’OUVERTURE !",
+      "ticker.location.nashville.body": "50 % de réduction si vous réservez avant le 16 déc.",
+      "ticker.bookNow": "Réserver"
     }
   }
 }

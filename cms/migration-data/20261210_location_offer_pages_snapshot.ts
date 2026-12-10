@@ -107,5 +107,23 @@ export const LOCATION_OFFER_PAGES_SNAPSHOT = [
     'robots': 'index,follow',
     'ogImage': '/assets/photos/TM-Groups-1200.webp',
     'twitterImage': '/assets/photos/TM-Groups-1200.webp'
+  },
+  {
+    'path': '/scottsdale/signup',
+    'title': "Time Mission Scottsdale Sign Up | Opening News",
+    'metaTitle': "Time Mission Scottsdale Sign Up | Opening News",
+    'metaDescription': "Time Mission is coming to Scottsdale. Sign up for opening news, early ticket access and launch offers for 25+ interactive mission rooms.",
+    'robots': 'index,follow',
+    'ogImage': '/assets/photos/TM-Groups-1200.webp',
+    'twitterImage': '/assets/photos/TM-Groups-1200.webp'
+  },
+  {
+    'path': '/boston/signup',
+    'title': "Time Mission Boston Sign Up | Opening News",
+    'metaTitle': "Time Mission Boston Sign Up | Opening News",
+    'metaDescription': "Time Mission is coming to Boston. Sign up for opening news, early ticket access and launch offers for 25+ interactive mission rooms.",
+    'robots': 'index,follow',
+    'ogImage': '/assets/photos/TM-Groups-1200.webp',
+    'twitterImage': '/assets/photos/TM-Groups-1200.webp'
   }
 ];

@@ -388,3 +388,63 @@
     grid-area: title;
     font-size: clamp(1.4rem, 5.5vw, 1.9rem);
 }
+
+/* Phones: the details card hangs flush under the tapped venue (no overlap or seam),
+   and VISIT PAGE is a full-width button the same size as Book Now. */
+@media (max-width: 768px) {
+    .location-overlay-right.is-inline {
+        margin-top: 0;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-top: 0;
+        box-shadow: none;
+    }
+
+    .location-overlay-left .location-group a[data-tm-location-slug].is-expanded {
+        border-bottom-color: transparent;
+        box-shadow: none;
+    }
+
+    .location-dropdown .location-overlay-right.is-inline .location-info-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+    }
+
+    .location-dropdown .location-overlay-right.is-inline .location-info-actions > * {
+        width: 100%;
+    }
+
+    .location-dropdown .location-overlay-right.is-inline a.location-info-view {
+        min-height: 50px;
+        margin-top: 0;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+    }
+}
+
+/* State title never clips: long names (Massachusetts, Pennsylvania) scale down and get room for
+   the last letter, which the gradient text-clip would otherwise cut off. */
+.location-overlay-left[data-location-view="area"] .location-area-head {
+    min-width: 0;
+}
+.location-overlay-left[data-location-view="area"] .location-area-title {
+    min-width: 0;
+    max-width: 100%;
+    padding-right: 0.12em;
+    font-size: clamp(1.15rem, 4.6vw, 1.75rem);
+    overflow-wrap: anywhere;
+}
+.location-overlay-left[data-location-view="area"] .location-area-title[data-long] {
+    font-size: clamp(1rem, 4vw, 1.45rem);
+}
+
+/* Coming Soon: a quiet glass chip instead of the amber text */
+body .location-dropdown a.location-coming-soon .coming-soon-tag,
+body .location-overlay-left .location-group a[data-tm-location-slug].location-coming-soon .coming-soon-tag {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: rgba(255, 255, 255, 0.82) !important;
+    -webkit-text-fill-color: currentColor;
+    font-weight: 700;
+}

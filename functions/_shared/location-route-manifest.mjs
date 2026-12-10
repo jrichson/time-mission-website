@@ -447,5 +447,7 @@ export const LOCATION_OWNED_PATHS = [
   "/dallas/promos",
   "/orland-park/promos",
   "/manassas/promos",
-  "/mount-prospect/promos"
+  "/mount-prospect/promos",
+  "/scottsdale/signup",
+  "/boston/signup"
 ];

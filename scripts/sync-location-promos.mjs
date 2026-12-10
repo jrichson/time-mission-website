@@ -3,6 +3,7 @@
  * Registers the location offer pages defined in src/lib/location-promos.mjs:
  *   /<slug>/bonus-offer  ($15 Bonus offer)
  *   /<slug>/promos       (official offers hub)
+ *   /<slug>/signup       (opening-news sign-up for coming-soon locations)
  * Writes route rows, SEO title/description, .html redirects and Spanish page copy.
  *
  * Usage:
@@ -16,6 +17,8 @@ import { fileURLToPath } from 'node:url';
 import { seoLandingPhoto } from '../src/lib/seo-landing/photos.mjs';
 import {
     BONUS_OFFER,
+    COMING_SOON_SIGNUP,
+    comingSoonSignupCopy,
     PROMO_HUB_LOCATIONS,
     PROMO_HUB_SLUG,
     bonusOfferCopy,
@@ -81,6 +84,17 @@ for (const slug of PROMO_HUB_LOCATIONS) {
             ...collectPairs(promoHubOffers(location, '0000-00-00')),
             { en: cityOf(location), es: cityOf(location) },
         ],
+    });
+}
+
+for (const slug of COMING_SOON_SIGNUP.locations) {
+    const location = bySlug(slug);
+    const copy = comingSoonSignupCopy(location);
+    pages.push({
+        id: `${slug}-signup`,
+        canonicalPath: `/${slug}/${COMING_SOON_SIGNUP.slug}`,
+        seo: copy.seo,
+        pairs: [...collectPairs(copy), { en: cityOf(location), es: cityOf(location) }],
     });
 }
 

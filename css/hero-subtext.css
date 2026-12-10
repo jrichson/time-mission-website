@@ -160,11 +160,11 @@
 
 .hero-subtext-dot {
     flex: none;
-    width: 0.45em;
-    height: 0.45em;
+    width: 0.32em;
+    height: 0.32em;
     border-radius: 50%;
-    background: var(--gradient-tm26);
-    box-shadow: 0 0 10px rgba(255, 27, 206, 0.55);
+    background: #fff; /* plain white dot, same as the text */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
 :lang(es) .hero-subtext-row,

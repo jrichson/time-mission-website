@@ -136,7 +136,7 @@ function areaNote(locations: (typeof allLocations)) {
                                 <span aria-hidden="true">›</span>
                                 <span class="location-area-crumb-current" data-i18n={area.i18n}>{area.name}</span>
                             </p>
-                            <h3 class="location-area-title" id={`location-area-title-${area.id}`} data-i18n={area.i18n}>{area.name}</h3>
+                            <h3 class="location-area-title" id={`location-area-title-${area.id}`} data-i18n={area.i18n} data-long={area.name.length > 10 ? "" : undefined}>{area.name}</h3>
                         </div>
                     {area.locations.map((loc) => {
                     const badge = selectorBadge(loc);
