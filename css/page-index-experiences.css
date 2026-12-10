@@ -218,24 +218,42 @@
     }
 }
 
-/* Homepage ticker (data-marquee="continuous"): keep every card and the glide on
-   narrow phones too; the shared small-viewport rules otherwise show one static card. */
+/* Homepage row (data-marquee="continuous"): keep every card on narrow phones too; the shared
+   small-viewport rules otherwise show one static card. */
 @media (max-width: 400px) {
-    .experiences-scroll[data-marquee="continuous"] {
-        width: max-content !important;
-        max-width: none !important;
-        overflow-x: visible !important;
-        scroll-snap-type: none;
-    }
-
-    .experiences-scroll[data-marquee="continuous"] .experience-card,
-    .experiences-scroll[data-marquee="continuous"] .experience-card[aria-hidden='true'] {
+    .experiences-scroll[data-marquee="continuous"] .experience-card:not([aria-hidden='true']) {
         display: block !important;
     }
 }
 
 /* Mission cards on phones and small tablets: perfect squares (1:1), photo cropped to fill */
 @media (max-width: 767px) {
+    /* Phones: a row you swipe by hand, using the browser's own scrolling. The automatic glide
+       moved one very wide layer sideways, which iPhone Safari stops drawing, leaving a blank gap. */
+    .experiences-scroll[data-marquee="continuous"] {
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box;
+        padding-inline: 1rem;
+        overflow-x: auto !important;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        transform: none !important;
+        will-change: auto !important;
+        contain: none !important;
+        cursor: auto;
+    }
+
+    .experiences-scroll[data-marquee="continuous"] .experience-card {
+        scroll-snap-align: center;
+    }
+
+    /* The loop copies only exist for the glide. */
+    .experiences-scroll[data-marquee="continuous"] .experience-card[aria-hidden='true'] {
+        display: none !important;
+    }
+
     .experiences-scroll[data-marquee="continuous"] .experience-card {
         flex: 0 0 clamp(260px, 78vw, 340px) !important;
         width: clamp(260px, 78vw, 340px) !important;

@@ -42,6 +42,9 @@
             // data-marquee-direction="right": cards travel left to right.
             var continuous = scrollEl.getAttribute('data-marquee') === 'continuous';
             var direction = scrollEl.getAttribute('data-marquee-direction') === 'right' ? -1 : 1;
+            // Phones: the continuous row is a plain swipeable scroller (see the stylesheet), with no
+            // automatic glide. Sliding one very wide layer by transform goes blank in iPhone Safari.
+            var nativeScroll = continuous && window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
             // Phones (unless continuous): step one card at a time with a pause, so it reads as swipeable
             var stepMode = !continuous && window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
             var stepTimer = null;
@@ -68,7 +71,7 @@
             // The loop needs one full set beyond the viewport, or wide screens run out of
             // cards and show a blank strip. Add extra hidden copies of the set as needed.
             function ensureLoopCoverage() {
-                if (halfWidth <= 0) return;
+                if (nativeScroll || halfWidth <= 0) return;
                 var needed = halfWidth + window.innerWidth;
                 var guard = 0;
                 while (scrollEl.scrollWidth < needed && guard < 6) {
@@ -135,6 +138,10 @@
             }
 
             function applyPos() {
+                if (nativeScroll) {
+                    scrollEl.style.removeProperty('transform');
+                    return;
+                }
                 var value = 'translateX(' + (-scrollPos) + 'px)';
                 // Continuous mode outranks the small-viewport "transform: none !important" rule
                 if (continuous) scrollEl.style.setProperty('transform', value, 'important');
@@ -153,7 +160,7 @@
             }
 
             function startAutoScroll() {
-                if (animationId || stepTimer || reduceMotion) return;
+                if (nativeScroll || animationId || stepTimer || reduceMotion) return;
                 if (stepMode) {
                     stepTimer = window.setInterval(function () {
                         if (isTouching || Date.now() - lastTouchEnd < 5000) return;
@@ -268,7 +275,7 @@
 
             // Wheel scroll on hover, disabled on desktop to avoid hijacking page scroll
             // Only enable on touch devices where horizontal swipe is natural
-            if ('ontouchstart' in window) {
+            if ('ontouchstart' in window && !nativeScroll) {
                 scrollEl.addEventListener('wheel', function (e) {
                     e.preventDefault();
                     scrollPos = wrapPos(scrollPos + e.deltaY * 0.5);
@@ -285,6 +292,10 @@
             function smoothSlide(delta) {
                 var gap = parseFloat(getComputedStyle(scrollEl).gap) || 24;
                 var cw = (originalCards[0] ? originalCards[0].offsetWidth : 350) + gap;
+                if (nativeScroll) {
+                    scrollEl.scrollBy({ left: delta * cw, behavior: reduceMotion ? 'auto' : 'smooth' });
+                    return;
+                }
                 var halfW = getHalfWidth();
 
                 // If going backward from near 0, first jump forward by halfW so we have

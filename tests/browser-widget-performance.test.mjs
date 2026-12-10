@@ -54,8 +54,8 @@ describe('experience carousel performance', () => {
     expect(view.measure.mock.calls.length).toBeGreaterThan(initialReads);
   });
 
-  it('glides continuously on phones, left to right, when the ticker asks for it', () => {
-    const view = carousel(true, { 'data-marquee': 'continuous', 'data-marquee-direction': 'right' });
+  it('glides continuously, left to right, on wider screens when the ticker asks for it', () => {
+    const view = carousel(false, { 'data-marquee': 'continuous', 'data-marquee-direction': 'right' });
     view.enter();
     expect(view.window.setInterval).not.toHaveBeenCalled();
     const positions = [];
@@ -65,5 +65,14 @@ describe('experience carousel performance', () => {
     }
     expect(positions[1]).toBeGreaterThan(positions[0]);
     expect(positions[2]).toBeGreaterThan(positions[1]);
+  });
+
+  it('leaves the continuous row to hand swiping on phones: no timer, no frames, no transform', () => {
+    // Sliding one very wide layer by transform goes blank in iPhone Safari.
+    const view = carousel(true, { 'data-marquee': 'continuous', 'data-marquee-direction': 'right' });
+    view.enter();
+    expect(view.window.setInterval).not.toHaveBeenCalled();
+    expect(view.frames).toHaveLength(0);
+    expect(view.track.style.transform).toBeUndefined();
   });
 });
