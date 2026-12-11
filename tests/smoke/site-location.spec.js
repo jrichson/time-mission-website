@@ -280,18 +280,18 @@ test('US locations omit tickers after runtime initialization and schedule refres
   }
 });
 
-test('Dallas pages show the now-open ticker on the US site', async ({ page }) => {
+test('Dallas pages show the holiday bonus ticker on the US site', async ({ page }) => {
   for (const path of ['/dallas', '/dallas/creators', '/dallas/educators']) {
     await page.goto(path);
     await page.evaluate(async () => {
       await window.TM.ready;
       window.TMTickerSchedule?.refresh(new Date('2026-11-05T00:00:00Z'));
     });
-    await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('DALLAS NOW OPEN');
+    await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('🎁 Holiday Bonus: $15 per ticket for 2027!');
     await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
   }
   await page.goto('/es/dallas');
-  await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('DALLAS YA ESTÁ ABIERTO');
+  await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('🎁 Bono de las fiestas: ¡$15 por entrada para 2027!');
 });
 
 test('Nashville pages show the opening offer ticker', async ({ page }) => {

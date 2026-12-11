@@ -193,6 +193,7 @@
       "ticker.location.eindhoven": "EINDHOVEN NOW OPEN!",
       "ticker.location.nashville": "OPENING OFFER: 50% OFF TICKETS",
       "ticker.backToSchool20": "20% OFF BACK TO SCHOOL",
+      "ticker.holidayBonus15": "🎁 Holiday Bonus: $15 per ticket for 2027!",
       "ticker.learnMore": "Learn more",
       "home.taglines": [
         "Social Gaming Adventure",
@@ -614,6 +615,7 @@
       "ticker.location.eindhoven": "¡EINDHOVEN YA ESTÁ ABIERTO!",
       "ticker.location.nashville": "OFERTA DE APERTURA: 50% DE DESCUENTO EN ENTRADAS",
       "ticker.backToSchool20": "20 % DE DESCUENTO POR LA VUELTA AL COLE",
+      "ticker.holidayBonus15": "🎁 Bono de las fiestas: ¡$15 por entrada para 2027!",
       "ticker.learnMore": "Más información",
       "home.taglines": [
         "Aventura de juego social",
@@ -1118,6 +1120,7 @@
       "ticker.location.eindhoven": "EINDHOVEN NU OPEN!",
       "ticker.location.nashville": "OPENINGSAANBIEDING: 50% KORTING OP TICKETS",
       "ticker.backToSchool20": "BACK TO SCHOOL: 20% KORTING",
+      "ticker.holidayBonus15": "🎁 Feestdagenbonus: $15 per ticket voor 2027!",
       "ticker.learnMore": "Meer info",
       "a11y.skipToMain": "Ga naar de hoofdinhoud",
       "a11y.pauseMotion": "Animaties pauzeren",
@@ -1539,6 +1542,7 @@
       "ticker.location.eindhoven": "EINDHOVEN EST OUVERT !",
       "ticker.location.nashville": "OFFRE D’OUVERTURE : 50 % DE RÉDUCTION SUR LES BILLETS",
       "ticker.backToSchool20": "20 % DE RÉDUCTION POUR LA RENTRÉE",
+      "ticker.holidayBonus15": "🎁 Bonus des fêtes : 15 $ par billet pour 2027 !",
       "ticker.learnMore": "En savoir plus",
       "a11y.skipToMain": "Aller au contenu principal",
       "a11y.pauseMotion": "Mettre les animations en pause",
