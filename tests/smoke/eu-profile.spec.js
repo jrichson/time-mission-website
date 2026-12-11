@@ -390,7 +390,8 @@ test('localized EU mission names and image labels remain in English', async ({ p
 });
 
 test('every localized EU route renders in each enabled language', async ({ page }) => {
-  test.setTimeout(360_000);
+  // Visits every EU route in four languages; GitHub's macOS runners take several times longer.
+  test.setTimeout(process.env.CI ? 1_200_000 : 360_000);
   const expectedRoutes = localizedHtmlRoutes('nl');
   // Venue-prefixed copies of shared pages (e.g. /nl/eindhoven/faq) are rendered too.
   const venuePaths = LOCATION_ROUTE_ENTRIES.filter((entry) => !entry.externalUrl).map((entry) => entry.canonicalPath);
