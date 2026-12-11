@@ -1234,3 +1234,30 @@
     width: 100% !important;
     min-width: 0 !important;
 }
+
+/* Eleven cards do not fill the last row: wrap with flex so a short last row
+   sits centered instead of hugging the left edge. Column counts match the
+   grid breakpoints above. */
+.event-types-grid {
+    --event-types-cols: 3;
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.event-types-grid > .event-type-card {
+    flex: 0 0 calc((100% - (var(--event-types-cols) - 1) * 1.25rem) / var(--event-types-cols));
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .event-types-grid {
+        --event-types-cols: 2;
+    }
+}
+
+@media (max-width: 560px) {
+    .event-types-grid {
+        --event-types-cols: 1;
+    }
+}

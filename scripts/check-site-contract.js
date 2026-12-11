@@ -12,6 +12,7 @@ const { getPublicSiteContract } = require('../src/lib/site-contract.ts');
 const { locationsFingerprintFromRecords } = require('../src/lib/locations-fingerprint.ts');
 const { ticketPanelSelectOptions } = require('../src/lib/ticket-options.ts');
 const { fingerprintAnalyticsLabels } = require('./lib/analytics-labels-fingerprint.cjs');
+const { GROUP_TYPE_IDS } = require('../config/group-types.cjs');
 const { loadAstroRenderedOutputFilesSet } = require('./lib/load-astro-rendered-output-files.cjs');
 const {
   publicLocationsForProfile,
@@ -161,7 +162,7 @@ for (const relPath of ['src/partials/groups-main.frag.txt']) {
   const htmlPath = path.join(root, relPath);
   if (!fs.existsSync(htmlPath)) continue;
   const html = fs.readFileSync(htmlPath, 'utf8');
-  for (const groupType of ['birthdays', 'corporate', 'field-trips', 'bachelor-ette', 'private-events', 'holidays']) {
+  for (const groupType of GROUP_TYPE_IDS) {
     if (!html.includes(`data-tm-booking-kind="groups" data-tm-group-type="${groupType}"`)) {
       errors.push(`${relPath}: ${groupType} card CTAs must resolve through the selected location group form`);
     }
@@ -177,6 +178,15 @@ for (const relPath of ['src/partials/groups-main.frag.txt']) {
   const eventCardActions = html.match(/<div class="event-type-actions">.*?<\/div>/g) || [];
   for (const actionHtml of eventCardActions) {
     const inquiryIndex = actionHtml.indexOf('data-tm-booking-kind="groups"');
+    // Date night is booking-first: couples buy regular tickets, the inquiry is for double dates and groups.
+    if (actionHtml.includes('data-tm-group-type="date-night"')) {
+      const ticketIndex = actionHtml.indexOf('data-tm-booking-kind="tickets"');
+      if (inquiryIndex === -1 || ticketIndex === -1 || ticketIndex > inquiryIndex) {
+        errors.push(`${relPath}: the date night card must put regular-ticket Book Now before its inquiry`);
+        break;
+      }
+      continue;
+    }
     const bookingIndex = actionHtml.indexOf('data-tm-booking-kind="group-tickets"');
     if (inquiryIndex === -1 || bookingIndex === -1 || inquiryIndex > bookingIndex) {
       errors.push(`${relPath}: group event card actions must put inquiry before Book Now`);

@@ -267,6 +267,11 @@ for (const route of schemaRoutes) {
     '/groups/holidays',
     '/groups/field-trips',
     '/groups/bachelor-ette',
+    '/groups/team-building',
+    '/groups/youth-groups',
+    '/groups/family-gatherings',
+    '/groups/date-night',
+    '/groups/bus-tours',
   ]);
   if (GROUP_EVENT_PATHS.has(cp)) {
     if (!has('BreadcrumbList')) errors.push(`${outFile}: missing BreadcrumbList`);

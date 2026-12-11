@@ -109,6 +109,11 @@ runCheck({
       'src/pages/groups/field-trips.astro': '/assets/photos/groups/field-trips-480.webp',
       'src/pages/groups/holidays.astro': '/assets/photos/groups/holiday-parties-480.webp',
       'src/pages/groups/private-events.astro': '/assets/photos/venue/_Time-Mission_0024-480.webp',
+      'src/pages/groups/team-building.astro': '/assets/photos/groups/team-building-480.webp',
+      'src/pages/groups/youth-groups.astro': '/assets/photos/groups/youth-groups-480.webp',
+      'src/pages/groups/family-gatherings.astro': '/assets/photos/groups/family-gatherings-480.webp',
+      'src/pages/groups/date-night.astro': '/assets/photos/groups/date-night-480.webp',
+      'src/pages/groups/bus-tours.astro': '/assets/photos/groups/bus-tours-480.webp',
       'src/pages/missions.astro': '/assets/photos/experiences/Time-Mission_Glitch-Matrix-480.webp',
     };
     for (const [file, href] of Object.entries(responsivePreloads)) {

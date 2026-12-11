@@ -132,6 +132,56 @@
       "status": 301
     },
     {
+      "id": "groups-bus-tours",
+      "canonicalPath": "/groups/bus-tours",
+      "redirectSources": [
+        "/groups/bus-tours.html"
+      ],
+      "outputFile": "groups/bus-tours.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "groups-date-night",
+      "canonicalPath": "/groups/date-night",
+      "redirectSources": [
+        "/groups/date-night.html"
+      ],
+      "outputFile": "groups/date-night.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "groups-family-gatherings",
+      "canonicalPath": "/groups/family-gatherings",
+      "redirectSources": [
+        "/groups/family-gatherings.html"
+      ],
+      "outputFile": "groups/family-gatherings.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "groups-team-building",
+      "canonicalPath": "/groups/team-building",
+      "redirectSources": [
+        "/groups/team-building.html"
+      ],
+      "outputFile": "groups/team-building.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "groups-youth-groups",
+      "canonicalPath": "/groups/youth-groups",
+      "redirectSources": [
+        "/groups/youth-groups.html"
+      ],
+      "outputFile": "groups/youth-groups.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
       "id": "gift-cards",
       "canonicalPath": "/gift-cards",
       "redirectSources": [
@@ -1437,12 +1487,12 @@
     },
     {
       "source": "/date-night-ideas",
-      "target": "/",
+      "target": "/groups/date-night",
       "status": 301
     },
     {
       "source": "/date-night",
-      "target": "/",
+      "target": "/groups/date-night",
       "status": 301
     },
     {
@@ -1457,7 +1507,7 @@
     },
     {
       "source": "/team-building",
-      "target": "/groups/corporate",
+      "target": "/groups/team-building",
       "status": 301
     },
     {
@@ -1472,27 +1522,27 @@
     },
     {
       "source": "/youth-group-camp",
-      "target": "/groups",
+      "target": "/groups/youth-groups",
       "status": 301
     },
     {
       "source": "/youth-group",
-      "target": "/groups",
+      "target": "/groups/youth-groups",
       "status": 301
     },
     {
       "source": "/family-gathering",
-      "target": "/groups",
+      "target": "/groups/family-gatherings",
       "status": 301
     },
     {
       "source": "/bus-tour",
-      "target": "/groups",
+      "target": "/groups/bus-tours",
       "status": 301
     },
     {
       "source": "/bus-tours",
-      "target": "/groups",
+      "target": "/groups/bus-tours",
       "status": 301
     },
     {

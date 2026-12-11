@@ -43,12 +43,22 @@
             <div class="event-type-card reveal">
                 <div class="event-type-photo">
                     <picture><source srcset="/assets/photos/groups/corporate-events-480.webp 480w, /assets/photos/groups/corporate-events-800.webp 800w, /assets/photos/groups/corporate-events-1200.webp 1200w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" type="image/webp"><img fetchpriority="low" src="/assets/photos/groups/corporate-events.jpg" alt="Corporate team event at Time Mission" width="1920" height="1536" loading="lazy" decoding="async"></picture>
-                    <span class="event-type-tag">Team Building</span>
+                    <span class="event-type-tag">Offsites &amp; Buyouts</span>
                 </div>
                 <h3>Corporate Events</h3>
                 <p>Get your team out of the conference room and into the action. Build the night however you want, from immersive missions to a full-venue buyout. Groups up to 125, and we handle the logistics.</p>
             <a href="/groups/corporate" class="event-type-learn-more event-type-learn-more--text">Learn More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
             <div class="event-type-actions"><a href="#" class="event-type-cta ghost" data-tm-booking-trigger data-tm-booking-kind="groups" data-tm-group-type="corporate" data-tm-default-label="Plan An Event">Plan An Event</a><a href="#" class="event-type-cta btn-tickets" data-tm-booking-trigger data-tm-booking-kind="group-tickets" data-tm-group-type="corporate">Book Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
+            </div>
+            <div class="event-type-card reveal">
+                <div class="event-type-photo">
+                    <picture><source srcset="/assets/photos/groups/team-building-480.webp 480w, /assets/photos/groups/team-building-800.webp 800w, /assets/photos/groups/team-building-1200.webp 1200w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" type="image/webp"><img fetchpriority="low" src="/assets/photos/groups/team-building.jpg" alt="Teammates working a mission console together at Time Mission" width="1600" height="1067" loading="lazy" decoding="async"></picture>
+                    <span class="event-type-tag">Teamwork</span>
+                </div>
+                <h3>Team Building</h3>
+                <p>Swap the trust falls for missions that need every voice on the team. Squads of two to five communicate, solve problems, and race up the leaderboard together.</p>
+            <a href="/groups/team-building" class="event-type-learn-more event-type-learn-more--text">Learn More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            <div class="event-type-actions"><a href="#" class="event-type-cta ghost" data-tm-booking-trigger data-tm-booking-kind="groups" data-tm-group-type="team-building" data-tm-default-label="Plan An Event">Plan An Event</a><a href="#" class="event-type-cta btn-tickets" data-tm-booking-trigger data-tm-booking-kind="group-tickets" data-tm-group-type="team-building">Book Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
             </div>
             <div class="event-type-card reveal">
                 <div class="event-type-photo">
@@ -72,6 +82,16 @@
             </div>
             <div class="event-type-card reveal">
                 <div class="event-type-photo">
+                    <picture><source srcset="/assets/photos/groups/youth-groups-480.webp 480w, /assets/photos/groups/youth-groups-800.webp 800w, /assets/photos/groups/youth-groups-1200.webp 1200w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" type="image/webp"><img fetchpriority="low" src="/assets/photos/groups/youth-groups.jpg" alt="Kids playing in a mission room at Time Mission" width="1600" height="1067" loading="lazy" decoding="async"></picture>
+                    <span class="event-type-tag">Camps &amp; Teams</span>
+                </div>
+                <h3>Youth Groups &amp; Camps</h3>
+                <p>Camps, church groups, scouts, and sports teams get an active, screen-free outing where every kid plays and every team scores.</p>
+            <a href="/groups/youth-groups" class="event-type-learn-more event-type-learn-more--text">Learn More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            <div class="event-type-actions"><a href="#" class="event-type-cta ghost" data-tm-booking-trigger data-tm-booking-kind="groups" data-tm-group-type="youth-groups" data-tm-default-label="Plan An Event">Plan An Event</a><a href="#" class="event-type-cta btn-tickets" data-tm-booking-trigger data-tm-booking-kind="group-tickets" data-tm-group-type="youth-groups">Book Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
+            </div>
+            <div class="event-type-card reveal">
+                <div class="event-type-photo">
                     <picture><source srcset="/assets/photos/venue/_Time-Mission_0024-480.webp 480w, /assets/photos/venue/_Time-Mission_0024-800.webp 800w, /assets/photos/venue/_Time-Mission_0024-1200.webp 1200w, /assets/photos/venue/_Time-Mission_0024.webp 1920w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp"><img fetchpriority="low" src="/assets/photos/venue/_Time-Mission_0024.jpg" alt="Private event at Time Mission" width="1920" height="1280" loading="lazy" decoding="async"></picture>
                     <span class="event-type-tag">Full Buyout</span>
                 </div>
@@ -90,16 +110,46 @@
             <a href="/groups/bachelor-ette" class="event-type-learn-more event-type-learn-more--text">Learn More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
             <div class="event-type-actions"><a href="#" class="event-type-cta ghost" data-tm-booking-trigger data-tm-booking-kind="groups" data-tm-group-type="bachelor-ette" data-tm-default-label="Plan An Event">Plan An Event</a><a href="#" class="event-type-cta btn-tickets" data-tm-booking-trigger data-tm-booking-kind="group-tickets" data-tm-group-type="bachelor-ette">Book Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
             </div>
+            <div class="event-type-card reveal">
+                <div class="event-type-photo">
+                    <picture><source srcset="/assets/photos/groups/family-gatherings-480.webp 480w, /assets/photos/groups/family-gatherings-800.webp 800w, /assets/photos/groups/family-gatherings-1200.webp 1200w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" type="image/webp"><img fetchpriority="low" src="/assets/photos/groups/family-gatherings.jpg" alt="Family members playing a laser grid mission together at Time Mission" width="1600" height="1067" loading="lazy" decoding="async"></picture>
+                    <span class="event-type-tag">All Ages</span>
+                </div>
+                <h3>Family Gatherings</h3>
+                <p>Reunions and holiday get-togethers where grandparents, parents, and kids team up. Ages 6 to 106 play side by side, with nobody stuck on the sidelines.</p>
+            <a href="/groups/family-gatherings" class="event-type-learn-more event-type-learn-more--text">Learn More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            <div class="event-type-actions"><a href="#" class="event-type-cta ghost" data-tm-booking-trigger data-tm-booking-kind="groups" data-tm-group-type="family-gatherings" data-tm-default-label="Plan An Event">Plan An Event</a><a href="#" class="event-type-cta btn-tickets" data-tm-booking-trigger data-tm-booking-kind="group-tickets" data-tm-group-type="family-gatherings">Book Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
+            </div>
+            <div class="event-type-card reveal">
+                <div class="event-type-photo">
+                    <picture><source srcset="/assets/photos/groups/date-night-480.webp 480w, /assets/photos/groups/date-night-800.webp 800w, /assets/photos/groups/date-night-1200.webp 1200w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" type="image/webp"><img fetchpriority="low" src="/assets/photos/groups/date-night.jpg" alt="A couple solving a mission together at Time Mission" width="1600" height="1067" loading="lazy" decoding="async"></picture>
+                    <span class="event-type-tag">For Two</span>
+                </div>
+                <h3>Date Night</h3>
+                <p>Trade dinner and a movie for a team of two. Book tickets for your date, or bring another couple and settle it on the leaderboard.</p>
+            <a href="/groups/date-night" class="event-type-learn-more event-type-learn-more--text">Learn More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            <div class="event-type-actions"><a href="#" class="event-type-cta btn-tickets" data-tm-booking-trigger data-tm-booking-kind="tickets" data-tm-group-type="date-night">Book Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a><a href="#" class="event-type-cta ghost" data-tm-booking-trigger data-tm-booking-kind="groups" data-tm-group-type="date-night" data-tm-default-label="Double Dates &amp; Groups">Double Dates &amp; Groups</a></div>
+            </div>
+            <div class="event-type-card reveal">
+                <div class="event-type-photo">
+                    <picture><source srcset="/assets/photos/groups/bus-tours-480.webp 480w, /assets/photos/groups/bus-tours-800.webp 800w, /assets/photos/groups/bus-tours-1200.webp 1200w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" type="image/webp"><img fetchpriority="low" src="/assets/photos/groups/bus-tours.jpg" alt="Hallway of glowing mission rooms at Time Mission" width="1920" height="1280" loading="lazy" decoding="async"></picture>
+                    <span class="event-type-tag">Tour Groups</span>
+                </div>
+                <h3>Bus Tours</h3>
+                <p>An active stop for tour operators and travel groups. Big groups split into teams and play at the same time, so nobody waits in one long line.</p>
+            <a href="/groups/bus-tours" class="event-type-learn-more event-type-learn-more--text">Learn More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            <div class="event-type-actions"><a href="#" class="event-type-cta ghost" data-tm-booking-trigger data-tm-booking-kind="groups" data-tm-group-type="bus-tours" data-tm-default-label="Plan An Event">Plan An Event</a><a href="#" class="event-type-cta btn-tickets" data-tm-booking-trigger data-tm-booking-kind="group-tickets" data-tm-group-type="bus-tours">Book Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
+            </div>
         </div>
     </section>
      <section class="geo-answer-section" aria-labelledby="groups-answer-title">
         <div class="geo-answer-inner">
             <div class="section-badge">Group Events</div>
             <h2 id="groups-answer-title">What group events can Time Mission host?</h2>
-            <p class="geo-answer-lead">Time Mission works for birthdays, corporate outings, school trips, private events, and holidays because larger parties can split into teams and compete across many short challenge rooms.</p>
+            <p class="geo-answer-lead">Time Mission works for birthdays, corporate outings, team building, school trips, youth groups, family gatherings, date nights, bus tours, private events, and holidays because larger parties can split into teams and compete across many short challenge rooms.</p>
             <details class="geo-disclosure">
                 <summary>Read the full group-event guidance</summary>
-                <p data-i18n-html="groups.fullGuidance">Time Mission is built for group entertainment because every session separates larger parties into <strong>teams of two to five players</strong>, then lets those teams compete across <span class="copy-emphasis">many short rooms</span> instead of waiting on a single attraction. Birthday parties can combine mission play with location-specific party rooms, cake, food, or add-ons where available. Corporate teams can book casual group tickets for offsites or request <strong>full-venue buyouts</strong> with catering, custom run-of-show options, and branded signage depending on the venue. School field trips can use missions for <span class="copy-emphasis">physics, logic, problem solving, teamwork, and social-emotional learning</span>, with weekday availability and chaperone guidance. Private events and holiday parties can scale from small teams to buyouts, with exact capacity, catering, extended hours, and pricing confirmed by the selected location. The format works especially well when groups want <strong>active competition</strong> without a long rules briefing.</p>
+                <p data-i18n-html="groups.fullGuidance">Time Mission is built for group entertainment because every session separates larger parties into <strong>teams of two to five players</strong>, then lets those teams compete across <span class="copy-emphasis">many short rooms</span> instead of waiting on a single attraction. Birthday parties can combine mission play with location-specific party rooms, cake, food, or add-ons where available. Corporate teams can book casual group tickets for offsites or request <strong>full-venue buyouts</strong> with catering, custom run-of-show options, and branded signage depending on the venue. School field trips can use missions for <span class="copy-emphasis">physics, logic, problem solving, teamwork, and social-emotional learning</span>, with weekday availability and chaperone guidance. Private events and holiday parties can scale from small teams to buyouts, with exact capacity, catering, extended hours, and pricing confirmed by the selected location. Team building sessions focus on communication and problem solving, youth groups and camps get an active, screen-free outing, family gatherings put every generation on the same team, date nights can be booked as regular tickets for two, and bus tours split large travel groups into teams that play at the same time. The format works especially well when groups want <strong>active competition</strong> without a long rules briefing.</p>
             </details>
         </div>
     </section>
