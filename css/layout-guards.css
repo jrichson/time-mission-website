@@ -328,6 +328,11 @@ body .stats .stat-card:hover {
         font-size: 1.5rem !important;
     }
 
+    /* Policy page titles (Accessibility Statement, Privacy Policy, ...). */
+    body section.page-header h1.section-title {
+        font-size: 1.15rem !important;
+    }
+
     /* The FAQ page's closing panel is narrower than the others. */
     body .faq-main .cta-content .cta-title {
         font-size: 1.2rem !important;
