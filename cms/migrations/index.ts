@@ -1,3 +1,4 @@
+import * as migration_20261220_090000_group_form_new_types from './20261220_090000_group_form_new_types';
 import * as migration_20261219_090000_nashville_group_form from './20261219_090000_nashville_group_form';
 import * as migration_20261106_090000_leaderboard_description from './20261106_090000_leaderboard_description';
 import * as migration_20261025_090000_leaderboard_page from './20261025_090000_leaderboard_page';
@@ -668,5 +669,10 @@ export const migrations = [
     up: migration_20261219_090000_nashville_group_form.up,
     down: migration_20261219_090000_nashville_group_form.down,
     name: '20261219_090000_nashville_group_form'
+  },
+  {
+    up: migration_20261220_090000_group_form_new_types.up,
+    down: migration_20261220_090000_group_form_new_types.down,
+    name: '20261220_090000_group_form_new_types'
   },
 ];

@@ -21,7 +21,7 @@ describe('group inquiry Jotform account routing', () => {
                 href: 'tel:+14697220900',
             },
         });
-        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'dallas')).toHaveLength(7);
+        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'dallas')).toHaveLength(12);
     });
 
     it('keeps the existing operator locations on the original form', () => {
@@ -71,7 +71,7 @@ describe('group inquiry Jotform account routing', () => {
                 href: 'tel:+18137735250',
             },
         });
-        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'nashville')).toHaveLength(7);
+        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'nashville')).toHaveLength(12);
     });
 
     it('fails closed for a location without a configured Jotform account', () => {
@@ -89,8 +89,38 @@ describe('group inquiry Jotform account routing', () => {
         expect(hasOnSiteGroupInquiryRoute(philadelphia!, 'corporate')).toBe(true);
         expect(hasOnSiteGroupInquiryRoute(manassas!, 'corporate')).toBe(true);
         expect(hasOnSiteGroupInquiryRoute({ ...houston!, groupFormUrls: undefined }, 'corporate')).toBe(false);
-        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'houston')).toHaveLength(7);
-        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'philadelphia')).toHaveLength(7);
-        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'manassas')).toHaveLength(7);
+        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'houston')).toHaveLength(12);
+        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'philadelphia')).toHaveLength(12);
+        expect(groupInquiryPaths().filter((entry) => entry.location.slug === 'manassas')).toHaveLength(12);
+    });
+});
+
+describe('group inquiry routes for the newer group types', () => {
+    const newKeys = ['team-building', 'youth-groups', 'family-gatherings', 'date-night', 'bus-tours'];
+
+    it.each(['manassas', 'mount-prospect', 'orland-park', 'nashville', 'dallas', 'houston', 'philadelphia'])(
+        'publishes an on-site inquiry route for every new type at %s',
+        (slug) => {
+            const keys = groupInquiryPaths()
+                .filter((entry) => entry.location.slug === slug)
+                .map((entry) => entry.formKey);
+            expect(keys).toEqual(expect.arrayContaining(newKeys));
+        },
+    );
+
+    it('labels each new type in the deal title wording', () => {
+        const labels = Object.fromEntries(
+            groupInquiryPaths()
+                .filter((entry) => entry.location.slug === 'dallas')
+                .map((entry) => [entry.formKey, entry.formLabel]),
+        );
+        expect(labels).toMatchObject({
+            'team-building': 'team building event',
+            'youth-groups': 'youth group or camp outing',
+            'family-gatherings': 'family gathering',
+            'date-night': 'date night',
+            'bus-tours': 'bus tour',
+        });
+        expect(groupInquiryPaths().map((entry) => entry.canonicalPath)).toContain('/groups/inquire/dallas/bus-tours');
     });
 });

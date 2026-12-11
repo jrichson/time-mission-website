@@ -34,6 +34,11 @@ const PHOTOS: Record<string, { base: string; alt: string }> = {
     'bachelor-ette': { base: 'bachelorette-artificial-intelligence', alt: 'A bachelorette group playing a Time Mission room' },
     'private-events': { base: 'private-event-egyptian-tomb', alt: 'A private group inside a Time Mission room' },
     holidays: { base: 'holiday-party-magma-mayhem', alt: 'A holiday party group playing a Time Mission room' },
+    'team-building': { base: 'team-building', alt: 'Teammates working a mission console together at Time Mission' },
+    'youth-groups': { base: 'youth-groups', alt: 'Kids playing in a mission room at Time Mission' },
+    'family-gatherings': { base: 'family-gatherings', alt: 'Family members playing a laser grid mission together at Time Mission' },
+    'date-night': { base: 'date-night', alt: 'A couple solving a mission together at Time Mission' },
+    'bus-tours': { base: 'bus-tours', alt: 'Hallway of glowing mission rooms at Time Mission' },
 };
 const photo = PHOTOS[formKey] ?? PHOTOS.default;
 const photoSrc = (w: number) => `/assets/photos/groups/${photo.base}-${w}.webp`;

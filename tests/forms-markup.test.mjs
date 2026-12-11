@@ -31,7 +31,7 @@ function groupsMarkup() {
   const groupsPagesDir = path.join(root, 'src', 'pages', 'groups');
   const groupPages = walk(groupsPagesDir).filter((file) => file.endsWith('.astro'));
   const groupPartials = walk(path.join(root, 'src', 'partials'))
-    .filter((file) => /(?:bachelor-ette|birthdays|corporate|field-trips|holidays|private-events)-main\.frag\.txt$/.test(file));
+    .filter((file) => /(?:bachelor-ette|birthdays|bus-tours|corporate|date-night|family-gatherings|field-trips|holidays|private-events|team-building|youth-groups)-main\.frag\.txt$/.test(file));
 
   return [groupsPartial, ...groupPages, ...groupPartials].map((file) => ({
     file,

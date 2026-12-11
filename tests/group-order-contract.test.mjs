@@ -12,14 +12,26 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const detailPartials = [
   'bachelor-ette-main.frag.txt',
   'birthdays-main.frag.txt',
+  'bus-tours-main.frag.txt',
   'corporate-main.frag.txt',
+  'date-night-main.frag.txt',
+  'family-gatherings-main.frag.txt',
   'field-trips-main.frag.txt',
   'holidays-main.frag.txt',
   'private-events-main.frag.txt',
+  'team-building-main.frag.txt',
+  'youth-groups-main.frag.txt',
 ];
 
 function read(relativePath) {
   return fs.readFileSync(path.join(root, relativePath), 'utf8');
+}
+
+// Only the cross-sell grid carries the order contract; body copy may link to any group page.
+function crossSellOrder(markup) {
+  const grid = markup.match(/<div class="event-page-cross-sell-grid">([\s\S]*?)<\/div>/);
+  if (!grid) return [];
+  return Array.from(grid[1].matchAll(/href="\/groups\/([a-z-]+)"/g), (match) => match[1]);
 }
 
 describe('canonical group order', () => {
@@ -37,12 +49,7 @@ describe('canonical group order', () => {
     expect(mainOrder).toEqual(GROUP_TYPE_IDS);
 
     for (const partial of detailPartials) {
-      const markup = read(`src/partials/${partial}`);
-      const order = Array.from(
-        markup.matchAll(/href="\/groups\/([a-z-]+)"/g),
-        (match) => match[1],
-      );
-      expect(order, partial).toEqual(GROUP_TYPE_IDS);
+      expect(crossSellOrder(read(`src/partials/${partial}`)), partial).toEqual(GROUP_TYPE_IDS);
     }
   });
 });

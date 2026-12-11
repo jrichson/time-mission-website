@@ -128,9 +128,12 @@ test('group event cards expose ticket booking and group inquiry triggers', async
 
   expect(cards.map((card) => card.groupType)).toEqual(expectedGroupTypes);
   for (const card of cards) {
-    expect(card.actionKinds).toEqual(['groups', 'group-tickets']);
+    // Date night books regular tickets first; its inquiry is for double dates and groups.
+    const isDateNight = card.groupType === 'date-night';
+    const ticketKind = isDateNight ? 'tickets' : 'group-tickets';
+    expect(card.actionKinds).toEqual(isDateNight ? ['tickets', 'groups'] : ['groups', 'group-tickets']);
     expect(card.ticketIsTrigger).toBe(true);
-    expect(card.ticketKind).toBe('group-tickets');
+    expect(card.ticketKind).toBe(ticketKind);
     expect(card.ticketGroupType).toBe(card.groupType);
     expect(card.inquiryIsTrigger).toBe(true);
     expect(card.inquiryKind).toBe('groups');
@@ -353,6 +356,31 @@ test('Nashville group CTAs open the operator form with the Nashville CRM values'
   await expect(form.locator('[name="q23_typeA"]')).toHaveValue(/\/groups\/inquire\/nashville\/private-events$/);
   await expect(page.locator('[data-tm-analytics-cta="group_form_phone"]'))
     .toHaveAttribute('href', 'tel:+18137735250');
+});
+
+test('a new group type page routes its inquiry to the selected venue form for that type', async ({ page }) => {
+  await page.goto('/groups/bus-tours');
+  await expect.poll(() => page.evaluate(() => window.TM?.locations?.length || 0)).toBeGreaterThan(0);
+
+  await page.locator('[data-tm-booking-kind="groups"][data-tm-group-type="bus-tours"]').first().click();
+  await expect(page.locator('#ticketPanel')).toHaveClass(/active/);
+  await page.locator('#ticketLocation').selectOption('houston');
+  await expect(page.locator('#ticketBookBtn')).toHaveAttribute('href', '/groups/inquire/houston/bus-tours');
+  await page.locator('#ticketBookBtn').click();
+
+  await expect(page).toHaveURL(/\/groups\/inquire\/houston\/bus-tours$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('bus tour');
+  await expect(page.locator('[data-tm-group-inquiry-form] [name="q23_typeA"]'))
+    .toHaveValue(/\/groups\/inquire\/houston\/bus-tours$/);
+});
+
+test('date night leads with regular tickets and keeps the group inquiry second', async ({ page }) => {
+  await page.goto('/groups/date-night');
+  const kinds = await page.locator('main [data-tm-booking-kind]').evaluateAll(
+    (nodes) => nodes.slice(0, 2).map((node) => node.getAttribute('data-tm-booking-kind')),
+  );
+  expect(kinds).toEqual(['tickets', 'groups']);
+  await expect(page.locator('main [data-tm-booking-kind="groups"]').first()).toContainText('Double Dates');
 });
 
 test('group CTAs stay disabled when location data has blank group rows', async ({ page }) => {

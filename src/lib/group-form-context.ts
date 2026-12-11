@@ -106,6 +106,11 @@ export const GROUP_FORM_KEYS = [
     'bachelor-ette',
     'private-events',
     'holidays',
+    'team-building',
+    'youth-groups',
+    'family-gatherings',
+    'date-night',
+    'bus-tours',
 ] as const;
 
 export type GroupFormKey = (typeof GROUP_FORM_KEYS)[number];
@@ -118,6 +123,11 @@ const FORM_LABELS: Record<GroupFormKey, string> = {
     'bachelor-ette': 'bachelor or bachelorette event',
     'private-events': 'private event',
     holidays: 'holiday party',
+    'team-building': 'team building event',
+    'youth-groups': 'youth group or camp outing',
+    'family-gatherings': 'family gathering',
+    'date-night': 'date night',
+    'bus-tours': 'bus tour',
 };
 
 export function isGroupInquiryLocationSlug(value: string): value is GroupInquiryLocationSlug {

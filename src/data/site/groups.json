@@ -9,9 +9,15 @@
     },
     {
       "id": "corporate",
-      "title": "Corporate & Team Building",
+      "title": "Corporate Events",
       "blurb": "Two ways to book: group tickets for casual team outings or full buyouts with catering and custom run-of-show.",
       "canonicalPath": "/groups/corporate"
+    },
+    {
+      "id": "team-building",
+      "title": "Team Building",
+      "blurb": "Team-based missions that get coworkers communicating, solving problems together, and competing for the top of the leaderboard.",
+      "canonicalPath": "/groups/team-building"
     },
     {
       "id": "holidays",
@@ -21,9 +27,15 @@
     },
     {
       "id": "field-trips",
-      "title": "Field Trips & Camps",
+      "title": "Field Trips",
       "blurb": "Structured play for schools, camps, and youth groups with optional educational framing.",
       "canonicalPath": "/groups/field-trips"
+    },
+    {
+      "id": "youth-groups",
+      "title": "Youth Groups & Camps",
+      "blurb": "Active, screen-free outings for camps, church groups, scouts, and sports teams, with every kid in on the action.",
+      "canonicalPath": "/groups/youth-groups"
     },
     {
       "id": "private-events",
@@ -36,6 +48,24 @@
       "title": "Bachelor / Bachelorette",
       "blurb": "High-energy missions and photo-worthy moments before the big day.",
       "canonicalPath": "/groups/bachelor-ette"
+    },
+    {
+      "id": "family-gatherings",
+      "title": "Family Gatherings",
+      "blurb": "Reunions and get-togethers where grandparents, parents, and kids play side by side on the same team.",
+      "canonicalPath": "/groups/family-gatherings"
+    },
+    {
+      "id": "date-night",
+      "title": "Date Night",
+      "blurb": "Book tickets for two, or bring another couple for a double date that goes head-to-head.",
+      "canonicalPath": "/groups/date-night"
+    },
+    {
+      "id": "bus-tours",
+      "title": "Bus Tours",
+      "blurb": "A high-energy stop for tour groups and travel operators, with groups split into teams and playing at once.",
+      "canonicalPath": "/groups/bus-tours"
     }
   ]
 }
