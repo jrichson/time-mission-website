@@ -129,10 +129,9 @@ test('group event cards expose ticket booking and group inquiry triggers', async
   expect(cards.map((card) => card.groupType)).toEqual(expectedGroupTypes);
   for (const card of cards) {
     // Date night books regular tickets first; its inquiry is for double dates and groups.
-    const ticketKind = card.groupType === 'date-night' ? 'tickets' : 'group-tickets';
-    expect(card.actionKinds).toEqual(
-      card.groupType === 'date-night' ? ['tickets', 'groups'] : ['groups', 'group-tickets'],
-    );
+    const isDateNight = card.groupType === 'date-night';
+    const ticketKind = isDateNight ? 'tickets' : 'group-tickets';
+    expect(card.actionKinds).toEqual(isDateNight ? ['tickets', 'groups'] : ['groups', 'group-tickets']);
     expect(card.ticketIsTrigger).toBe(true);
     expect(card.ticketKind).toBe(ticketKind);
     expect(card.ticketGroupType).toBe(card.groupType);

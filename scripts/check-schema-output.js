@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadAstroRenderedOutputFilesSet } = require('./lib/load-astro-rendered-output-files.cjs');
+const { GROUP_TYPE_IDS } = require('../config/group-types.cjs');
 const {
   extractHeadMetadata,
   extractLdScripts,
@@ -260,19 +261,7 @@ for (const route of schemaRoutes) {
    * of Organization + BreadcrumbList. Their visible FAQs carry no FAQPage
    * markup; only /faq and venue pages do.
    */
-  const GROUP_EVENT_PATHS = new Set([
-    '/groups/birthdays',
-    '/groups/corporate',
-    '/groups/private-events',
-    '/groups/holidays',
-    '/groups/field-trips',
-    '/groups/bachelor-ette',
-    '/groups/team-building',
-    '/groups/youth-groups',
-    '/groups/family-gatherings',
-    '/groups/date-night',
-    '/groups/bus-tours',
-  ]);
+  const GROUP_EVENT_PATHS = new Set(GROUP_TYPE_IDS.map((id) => `/groups/${id}`));
   if (GROUP_EVENT_PATHS.has(cp)) {
     if (!has('BreadcrumbList')) errors.push(`${outFile}: missing BreadcrumbList`);
     if (!has('Service')) errors.push(`${outFile}: missing Service node`);
