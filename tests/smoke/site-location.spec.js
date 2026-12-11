@@ -291,7 +291,7 @@ test('Dallas pages show the holiday bonus ticker on the US site', async ({ page 
     await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
   }
   await page.goto('/es/dallas');
-  await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('🎁 Bono navideño: ¡$15 por entrada para 2027!');
+  await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('🎁 Bono de las fiestas: ¡$15 por entrada para 2027!');
 });
 
 test('Nashville pages show the opening offer ticker', async ({ page }) => {
