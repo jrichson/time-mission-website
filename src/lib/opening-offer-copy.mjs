@@ -4,8 +4,20 @@
 // translations into page-i18n.json and the ticker text into i18n.json, so
 // changing a sentence here changes every future offer page in one place.
 
-export function openingOfferCopy({ city, percent = 50, code }) {
+// visitDates (optional): { en: 'December 17–25', es: 'del 17 al 25 de diciembre', year: 2026 }.
+// When set, the page says up front that the discount is only for visits on those dates.
+export function openingOfferCopy({ city, percent = 50, code, visitDates }) {
   const p = `${percent}%`;
+  if (visitDates) {
+    const d = visitDates.en;
+    return {
+      ...openingOfferCopy({ city, percent, code }),
+      subhead: `Valid for visits ${d} only`,
+      offerCopy: `Celebrate the grand opening of Time Mission ${city} with ${p} off tickets. Book a visit date from ${d}, then team up and take on 25+ interactive mission rooms.`,
+      runThrough: `The discount only applies to visit dates ${d}.`,
+      disclosure: `${p} off tickets for visits to Time Mission ${city} on ${d}, ${visitDates.year}. Discount applies when you book through this page or enter code ${code} at checkout. Valid at Time Mission ${city} only. Cannot be combined with other offers. Subject to availability. Time Mission reserves the right to modify or end this promotion at any time.`,
+    };
+  }
   return {
     campaignLabel: `Grand Opening: ${p} Off Tickets`,
     eyebrow: `${city} · Grand Opening Offer`,
@@ -20,9 +32,22 @@ export function openingOfferCopy({ city, percent = 50, code }) {
 }
 
 /** Spanish for every English string above, keyed by the English text (page-i18n.json format). */
-export function openingOfferSpanish({ city, percent = 50, code }) {
-  const en = openingOfferCopy({ city, percent, code });
+export function openingOfferSpanish({ city, percent = 50, code, visitDates }) {
   const p = `${percent}%`;
+  if (visitDates) {
+    const en = openingOfferCopy({ city, percent, code, visitDates });
+    const d = visitDates.es;
+    return {
+      ...openingOfferSpanish({ city, percent, code }),
+      [en.subhead]: `Válido solo para visitas ${d}`,
+      [en.offerCopy]: `Celebra la gran apertura de Time Mission ${city} con un ${p} de descuento en entradas. Reserva tu visita para una fecha ${d} y enfréntate en equipo a más de 25 salas de misiones interactivas.`,
+      // The page renders runThrough right after "code X", so the translated text starts with ". ".
+      [en.runThrough]: `El descuento solo se aplica a visitas ${d}.`,
+      [`. ${en.runThrough}`]: `. El descuento solo se aplica a visitas ${d}.`,
+      [en.disclosure]: `${p} de descuento en entradas para visitas a Time Mission ${city} ${d} de ${visitDates.year}. El descuento se aplica al reservar desde esta página o al introducir el código ${code} al pagar. Válido solo en Time Mission ${city}. No se puede combinar con otras ofertas. Sujeto a disponibilidad. Time Mission se reserva el derecho de modificar o finalizar esta promoción en cualquier momento.`,
+    };
+  }
+  const en = openingOfferCopy({ city, percent, code });
   return {
     [en.campaignLabel]: `Gran Apertura: ${p} de descuento en entradas`,
     [en.eyebrow]: `${city} · Oferta de Gran Apertura`,
