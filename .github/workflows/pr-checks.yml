@@ -1,9 +1,9 @@
 name: PR checks
 run-name: PR checks for ${{ github.head_ref }}
 
-# Runs the release's tests on every pull request into the deploy branch, so a failing test
-# shows on the PR before merge instead of stopping `npm run release` afterwards.
-# The release still runs everything again on the exact commit it ships.
+# Runs the source checks and unit tests on every pull request into the deploy branch.
+# Smoke tests run only in `npm run release`: GitHub's macOS runners were too slow for them to pass
+# reliably, and the visual snapshots are macOS renders.
 
 on:
   pull_request:
@@ -23,7 +23,6 @@ env:
 jobs:
   source:
     name: Source checks and unit tests
-    # The visual snapshots are macOS renders, so every job runs where the release does.
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -43,88 +42,3 @@ jobs:
         env:
           TM_SITE_PROFILE: us
         run: npm run check
-
-  smoke-us:
-    name: US build and smoke tests
-    runs-on: macos-15
-    timeout-minutes: 30
-    env:
-      TM_SITE_PROFILE: us
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            cms/package-lock.json
-      - name: Install site dependencies
-        run: npm ci
-      - name: Install Playwright Chromium
-        run: npx playwright install chromium
-      - name: Build the US site
-        # Build from the live CMS like a release does (read-only). Only the build gets these:
-        # the unit tests expect no CMS origin, as in a release.
-        env:
-          PAYLOAD_CMS_ORIGIN: https://time-mission-website-production.up.railway.app
-          PAYLOAD_CMS_ALLOWED_HOSTS: railway.app
-        run: npm run build:us
-      - name: Run US smoke tests
-        # The Workers AI binding always runs remotely, and only /.well-known/search uses it (no smoke
-        # test does). Drop it from this checkout's wrangler.toml so the local server needs no token.
-        run: |
-          node -e 'const fs=require("fs");const t=fs.readFileSync("wrangler.toml","utf8");fs.writeFileSync("wrangler.toml",t.replace(/^\[ai\]\nbinding = "AI"\n/m,""))'
-          if grep -q '^\[ai\]' wrangler.toml; then echo "::error::Could not remove the AI binding"; exit 1; fi
-          npx playwright test
-      - name: Keep the failure report
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-us-report
-          path: test-results
-          retention-days: 7
-
-  smoke-eu:
-    name: EU build and smoke tests
-    runs-on: macos-15
-    timeout-minutes: 30
-    env:
-      TM_SITE_PROFILE: eu
-      # Placeholders: the PR build only needs these to be present; the release uses the real values.
-      EU_GTM_CONTAINER_ID: ${{ vars.EU_GTM_CONTAINER_ID || 'GTM-WQPWRNJB' }}
-      EU_TURNSTILE_SITE_KEY: ${{ vars.EU_TURNSTILE_SITE_KEY || 'pr-check-placeholder' }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            cms/package-lock.json
-      - name: Install site dependencies
-        run: npm ci
-      - name: Install Playwright Chromium
-        run: npx playwright install chromium
-      - name: Build the EU site
-        # Build from the live CMS like a release does (read-only). Only the build gets these:
-        # the unit tests expect no CMS origin, as in a release.
-        env:
-          PAYLOAD_CMS_ORIGIN: https://time-mission-website-production.up.railway.app
-          PAYLOAD_CMS_ALLOWED_HOSTS: railway.app
-        run: npm run build:eu
-      - name: Run EU smoke tests
-        # The Workers AI binding always runs remotely, and only /.well-known/search uses it (no smoke
-        # test does). Drop it from this checkout's wrangler.toml so the local server needs no token.
-        run: |
-          node -e 'const fs=require("fs");const t=fs.readFileSync("wrangler.toml","utf8");fs.writeFileSync("wrangler.toml",t.replace(/^\[ai\]\nbinding = "AI"\n/m,""))'
-          if grep -q '^\[ai\]' wrangler.toml; then echo "::error::Could not remove the AI binding"; exit 1; fi
-          npx playwright test
-      - name: Keep the failure report
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-eu-report
-          path: test-results
-          retention-days: 7
