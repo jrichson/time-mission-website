@@ -19,9 +19,6 @@ permissions:
 
 env:
   PUBLIC_TM_MEDIA_BASE: ${{ vars.PUBLIC_TM_MEDIA_BASE }}
-  # The smoke tests' local server (wrangler pages dev) connects to Cloudflare for remote bindings.
-  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
 jobs:
   source:
@@ -69,6 +66,11 @@ jobs:
       - name: Build the US site
         run: npm run build:us
       - name: Run US smoke tests
+        # Only the test server (wrangler pages dev) needs Cloudflare credentials, for remote bindings.
+        # The build must not get them: with a token it calls Workers AI for search embeddings.
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx playwright test
       - name: Keep the failure report
         if: failure()
@@ -103,6 +105,11 @@ jobs:
       - name: Build the EU site
         run: npm run build:eu
       - name: Run EU smoke tests
+        # Only the test server (wrangler pages dev) needs Cloudflare credentials, for remote bindings.
+        # The build must not get them: with a token it calls Workers AI for search embeddings.
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx playwright test
       - name: Keep the failure report
         if: failure()
