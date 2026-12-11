@@ -13,6 +13,8 @@ module.exports = defineConfig({
     ? ['**/eu-profile.spec.js', '**/csp.spec.js', '**/site-contract.spec.js', '**/navigation-context.spec.js', '**/mobile-performance.spec.js', '**/accessibility.spec.js']
     : '**/*.spec.js',
   timeout: 30_000,
+  // GitHub's runners are slower and shared; one retry absorbs a slow page load there.
+  retries: process.env.CI ? 1 : 0,
   expect: {
     timeout: 5_000,
   },
