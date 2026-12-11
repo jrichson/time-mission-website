@@ -132,6 +132,27 @@ body .tm-page-header .hero-title {
     text-align: left !important;
 }
 
+/* Never split a word across lines ("PHILADELP / HIA"). The title is sized from the
+   width of its panel so the longest words in use (PHILADELPHIA, BACHELORETTE) fit
+   on one line at every screen size. */
+body .tm-page-header > .hero-content,
+body .tm-page-header > .about-hero-content {
+    container-type: inline-size;
+}
+
+body .tm-page-header h1,
+body .tm-page-header .hero-title,
+body .tm-page-header .hero-title > span {
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: manual !important;
+}
+
+body .tm-page-header h1,
+body .tm-page-header .hero-title {
+    font-size: clamp(1.75rem, 4.7cqi, 3.6rem) !important;
+}
+
 body .tm-page-header .hero-content > p,
 body .tm-page-header .about-hero-content > p,
 body .tm-page-header .hero-subtitle {
@@ -208,7 +229,7 @@ body .tm-page-header .hero-scroll {
     body .tm-page-header h1,
     body .tm-page-header .hero-title {
         margin-bottom: 1rem !important;
-        font-size: clamp(2rem, 9vw, 3rem) !important;
+        font-size: clamp(1.5rem, 8.6cqi, 3rem) !important;
     }
 }
 
