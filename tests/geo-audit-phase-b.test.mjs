@@ -195,21 +195,12 @@ describe('Google profile link and containing place', () => {
     });
 });
 
-describe('Philadelphia escape-room section', () => {
-    const section = (partial) => read(`src/partials/${partial}-main.frag.txt`).match(/<section class="welcome escape-alternative"[\s\S]*?<\/section>/)?.[0];
-
-    it('is 80 to 120 words and names no competitor', () => {
-        const paragraphs = [...section('philadelphia').matchAll(/<p class="welcome-text">([\s\S]*?)<\/p>/g)].map((match) => match[1]);
-        const words = wordCount(paragraphs.join(' '));
-        expect(words).toBeGreaterThanOrEqual(80);
-        expect(words).toBeLessThanOrEqual(120);
-        expect(section('philadelphia')).toContain('AN ESCAPE ROOM ALTERNATIVE IN CENTER CITY');
-        for (const paragraph of paragraphs) expect(spanish[paragraph]).toBeTruthy();
-    });
-
-    it('appears on no other venue page', () => {
-        for (const partial of ['west-nyack', 'mount-prospect', 'lincoln', 'manassas', 'houston']) {
-            expect(section(partial)).toBeUndefined();
+describe('Escape-room alternative section', () => {
+    it('was removed from every venue page', () => {
+        for (const partial of ['philadelphia', 'west-nyack', 'mount-prospect', 'lincoln', 'manassas', 'houston']) {
+            const html = read(`src/partials/${partial}-main.frag.txt`);
+            expect(html).not.toContain('escape-alternative');
+            expect(html).not.toContain('AN ESCAPE ROOM ALTERNATIVE');
         }
     });
 });

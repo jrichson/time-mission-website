@@ -318,3 +318,29 @@ body .stats .stat-card::before {
 body .stats .stat-card:hover {
     border-color: rgba(255, 255, 255, 0.16) !important;
 }
+
+/* Titles must not split a word across lines. The guard above only stops overflow;
+   these sizes keep the longest words on each page on one line at narrow widths. */
+@media (max-width: 380px) {
+    body .event-page-cta-inner h2,
+    body .cta-content h2,
+    body .cta-content .cta-title {
+        font-size: 1.5rem !important;
+    }
+
+    /* Policy page titles (Accessibility Statement, Privacy Policy, ...). */
+    body section.page-header h1.section-title {
+        font-size: 1.15rem !important;
+    }
+
+    /* The FAQ page's closing panel is narrower than the others. */
+    body .faq-main .cta-content .cta-title {
+        font-size: 1.2rem !important;
+    }
+}
+
+@media (max-width: 700px) {
+    body .event-types-grid .event-type-card h3 {
+        font-size: 1rem !important;
+    }
+}

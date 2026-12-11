@@ -285,16 +285,6 @@
         </div>
     </section>
 
-    <!-- Escape room alternative -->
-    <section class="welcome escape-alternative" id="escape-room-alternative">
-        <div class="welcome-content reveal">
-            <div class="section-badge">HOW IT'S DIFFERENT</div>
-            <h2 class="section-title">AN ESCAPE ROOM ALTERNATIVE IN CENTER CITY</h2>
-            <p class="welcome-text">Looking for an escape room in Philadelphia? Time Mission plays differently. Instead of spending a full hour on one room, your team moves through 25+ mission rooms that each take one to five minutes, in any order you choose. Some are brain teasers and others get you moving, and your team picks which ones to play.</p>
-            <p class="welcome-text">Each room is private to your team, and you can replay a favorite to chase a higher score. Teams are 2 to 5 players, and larger groups split into teams and compete. One ticket covers every room for your whole session.</p>
-        </div>
-    </section>
-
     <!-- Groups & Parties CTA -->
     <section class="groups-cta u-scroll-anchor-xl" id="groups">
         <div class="groups-cta-photo">

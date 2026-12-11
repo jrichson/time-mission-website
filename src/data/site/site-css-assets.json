@@ -2,7 +2,7 @@
   "core": [
     "/css/variables.css?v=7",
     "/css/base.css",
-    "/css/layout-guards.css?v=7",
+    "/css/layout-guards.css?v=9",
     "/css/social-proof.css?v=3",
     "/css/small-viewport-overrides.css?v=1",
     "/css/page-shell.css?v=3",
@@ -26,7 +26,7 @@
     "/css/mobile-fit.css?v=4",
     "/css/termina-headings.css?v=5",
     "/css/groups-cta-v2.css?v=2",
-    "/css/page-header.css?v=6",
+    "/css/page-header.css?v=7",
     "/css/hover-unify.css?v=2",
     "/css/cohesion.css?v=10"
   ]
