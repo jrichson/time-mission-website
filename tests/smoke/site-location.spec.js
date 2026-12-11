@@ -287,11 +287,16 @@ test('Dallas pages show the holiday bonus ticker on the US site', async ({ page 
       await window.TM.ready;
       window.TMTickerSchedule?.refresh(new Date('2026-11-05T00:00:00Z'));
     });
-    await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('🎁 Holiday Bonus: $15 per ticket for 2027!');
+    // The scrolling ticker repeats the message, and the CMS banner adds the Learn More link
+    // (release builds only), so check for the text and, when present, the link target.
+    const item = page.locator('.ticker-bar .ticker-item').first();
+    await expect(item).toContainText('🎁 Holiday Bonus: $15 per ticket for 2027!');
+    const links = item.locator('a');
+    if (await links.count()) await expect(links.first()).toHaveAttribute('href', /\/dallas\/bonus-offer$/);
     await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
   }
   await page.goto('/es/dallas');
-  await expect(page.locator('.ticker-bar .ticker-item').first()).toHaveText('🎁 Bono de las fiestas: ¡$15 por entrada para 2027!');
+  await expect(page.locator('.ticker-bar .ticker-item').first()).toContainText('🎁 Bono de las fiestas: ¡$15 por entrada para 2027!');
 });
 
 test('Nashville pages show the opening offer ticker', async ({ page }) => {
