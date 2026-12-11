@@ -389,33 +389,41 @@ test('localized EU mission names and image labels remain in English', async ({ p
   }
 });
 
-test('every localized EU route renders in each enabled language', async ({ page }) => {
-  // Visits every EU route in four languages; GitHub's macOS runners take several times longer.
-  test.setTimeout(process.env.CI ? 1_200_000 : 360_000);
-  const expectedRoutes = localizedHtmlRoutes('nl');
+const nlRoutes = localizedHtmlRoutes('nl');
+
+test('every EU language publishes the same localized routes', () => {
   // Venue-prefixed copies of shared pages (e.g. /nl/eindhoven/faq) are rendered too.
   const venuePaths = LOCATION_ROUTE_ENTRIES.filter((entry) => !entry.externalUrl).map((entry) => entry.canonicalPath);
   const isVenueCopy = (route) => venuePaths.some((venue) => (
-    route.startsWith(`${venue}/`) && expectedRoutes.includes(route.slice(venue.length))
+    route.startsWith(`${venue}/`) && nlRoutes.includes(route.slice(venue.length))
   ));
-  const sharedRoutes = expectedRoutes.filter((route) => !isVenueCopy(route));
+  const sharedRoutes = nlRoutes.filter((route) => !isVenueCopy(route));
   expect(sharedRoutes).toHaveLength(45);
   expect(sharedRoutes).toContain('/leaderboard');
-  expect(expectedRoutes.length).toBeGreaterThan(sharedRoutes.length);
+  expect(nlRoutes.length).toBeGreaterThan(sharedRoutes.length);
+  for (const locale of ['fr', 'es']) expect(localizedHtmlRoutes(locale)).toEqual(nlRoutes);
+});
+
+// One test per language, run on separate workers (the rest of this file stays serial).
+test.describe('localized EU routes', () => {
+  test.describe.configure({ mode: 'parallel' });
 
   for (const locale of ['nl', 'fr', 'es']) {
-    expect(localizedHtmlRoutes(locale)).toEqual(expectedRoutes);
-    for (const route of expectedRoutes) {
-      const localizedPath = `/${locale}${route === '/' ? '' : route}`;
-      const response = await page.goto(localizedPath, { waitUntil: 'domcontentloaded' });
-      expect(response?.ok(), localizedPath).toBe(true);
-      const rendered = await page.evaluate(() => ({
-        lang: document.documentElement.lang,
-        mainText: document.querySelector('main')?.innerText.trim() || '',
-      }));
-      expect(rendered.lang, localizedPath).toMatch(new RegExp(`^${locale}(?:-|$)`, 'i'));
-      expect(rendered.mainText.length, localizedPath).toBeGreaterThan(0);
-    }
+    test(`every localized EU route renders in ${locale}`, async ({ page }) => {
+      // GitHub's macOS runners take several times longer than a local machine.
+      test.setTimeout(process.env.CI ? 600_000 : 180_000);
+      for (const route of nlRoutes) {
+        const localizedPath = `/${locale}${route === '/' ? '' : route}`;
+        const response = await page.goto(localizedPath, { waitUntil: 'domcontentloaded' });
+        expect(response?.ok(), localizedPath).toBe(true);
+        const rendered = await page.evaluate(() => ({
+          lang: document.documentElement.lang,
+          mainText: document.querySelector('main')?.innerText.trim() || '',
+        }));
+        expect(rendered.lang, localizedPath).toMatch(new RegExp(`^${locale}(?:-|$)`, 'i'));
+        expect(rendered.mainText.length, localizedPath).toBeGreaterThan(0);
+      }
+    });
   }
 });
 
