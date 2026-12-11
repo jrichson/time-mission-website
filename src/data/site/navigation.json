@@ -13,9 +13,14 @@
   "groups": [
     { "label": "Birthdays", "href": "/groups/birthdays" },
     { "label": "Corporate", "href": "/groups/corporate" },
+    { "label": "Team Building", "href": "/groups/team-building" },
     { "label": "Holidays", "href": "/groups/holidays" },
     { "label": "Field Trips", "href": "/groups/field-trips" },
+    { "label": "Youth Groups & Camps", "href": "/groups/youth-groups" },
     { "label": "Private Events", "href": "/groups/private-events" },
-    { "label": "Bachelor / Bachelorette", "href": "/groups/bachelor-ette" }
+    { "label": "Bachelor / Bachelorette", "href": "/groups/bachelor-ette" },
+    { "label": "Family Gatherings", "href": "/groups/family-gatherings" },
+    { "label": "Date Night", "href": "/groups/date-night" },
+    { "label": "Bus Tours", "href": "/groups/bus-tours" }
   ]
 }

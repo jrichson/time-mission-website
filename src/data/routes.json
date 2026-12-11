@@ -132,6 +132,56 @@
       "status": 301
     },
     {
+      "id": "groups-bus-tours",
+      "canonicalPath": "/groups/bus-tours",
+      "redirectSources": [
+        "/groups/bus-tours.html"
+      ],
+      "outputFile": "groups/bus-tours.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "groups-date-night",
+      "canonicalPath": "/groups/date-night",
+      "redirectSources": [
+        "/groups/date-night.html"
+      ],
+      "outputFile": "groups/date-night.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "groups-family-gatherings",
+      "canonicalPath": "/groups/family-gatherings",
+      "redirectSources": [
+        "/groups/family-gatherings.html"
+      ],
+      "outputFile": "groups/family-gatherings.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "groups-team-building",
+      "canonicalPath": "/groups/team-building",
+      "redirectSources": [
+        "/groups/team-building.html"
+      ],
+      "outputFile": "groups/team-building.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
+      "id": "groups-youth-groups",
+      "canonicalPath": "/groups/youth-groups",
+      "redirectSources": [
+        "/groups/youth-groups.html"
+      ],
+      "outputFile": "groups/youth-groups.html",
+      "sitemap": true,
+      "status": 301
+    },
+    {
       "id": "gift-cards",
       "canonicalPath": "/gift-cards",
       "redirectSources": [
@@ -1412,591 +1462,6 @@
       "siteProfiles": [
         "us"
       ]
-    },
-    {
-      "id": "mount-prospect-family-gathering",
-      "canonicalPath": "/mount-prospect/family-gathering",
-      "redirectSources": [
-        "/mount-prospect/family-gathering.html"
-      ],
-      "outputFile": "mount-prospect/family-gathering.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "mount-prospect-date-night-ideas",
-      "canonicalPath": "/mount-prospect/date-night-ideas",
-      "redirectSources": [
-        "/mount-prospect/date-night-ideas.html"
-      ],
-      "outputFile": "mount-prospect/date-night-ideas.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "mount-prospect-youth-group-camp",
-      "canonicalPath": "/mount-prospect/youth-group-camp",
-      "redirectSources": [
-        "/mount-prospect/youth-group-camp.html"
-      ],
-      "outputFile": "mount-prospect/youth-group-camp.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "mount-prospect-team-building",
-      "canonicalPath": "/mount-prospect/team-building",
-      "redirectSources": [
-        "/mount-prospect/team-building.html"
-      ],
-      "outputFile": "mount-prospect/team-building.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "mount-prospect-bus-tour",
-      "canonicalPath": "/mount-prospect/bus-tour",
-      "redirectSources": [
-        "/mount-prospect/bus-tour.html"
-      ],
-      "outputFile": "mount-prospect/bus-tour.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "philadelphia-family-gathering",
-      "canonicalPath": "/philadelphia/family-gathering",
-      "redirectSources": [
-        "/philadelphia/family-gathering.html"
-      ],
-      "outputFile": "philadelphia/family-gathering.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "philadelphia-date-night-ideas",
-      "canonicalPath": "/philadelphia/date-night-ideas",
-      "redirectSources": [
-        "/philadelphia/date-night-ideas.html"
-      ],
-      "outputFile": "philadelphia/date-night-ideas.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "philadelphia-youth-group-camp",
-      "canonicalPath": "/philadelphia/youth-group-camp",
-      "redirectSources": [
-        "/philadelphia/youth-group-camp.html"
-      ],
-      "outputFile": "philadelphia/youth-group-camp.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "philadelphia-team-building",
-      "canonicalPath": "/philadelphia/team-building",
-      "redirectSources": [
-        "/philadelphia/team-building.html"
-      ],
-      "outputFile": "philadelphia/team-building.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "philadelphia-bus-tour",
-      "canonicalPath": "/philadelphia/bus-tour",
-      "redirectSources": [
-        "/philadelphia/bus-tour.html"
-      ],
-      "outputFile": "philadelphia/bus-tour.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "west-nyack-family-gathering",
-      "canonicalPath": "/west-nyack/family-gathering",
-      "redirectSources": [
-        "/west-nyack/family-gathering.html"
-      ],
-      "outputFile": "west-nyack/family-gathering.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "west-nyack-date-night-ideas",
-      "canonicalPath": "/west-nyack/date-night-ideas",
-      "redirectSources": [
-        "/west-nyack/date-night-ideas.html"
-      ],
-      "outputFile": "west-nyack/date-night-ideas.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "west-nyack-youth-group-camp",
-      "canonicalPath": "/west-nyack/youth-group-camp",
-      "redirectSources": [
-        "/west-nyack/youth-group-camp.html"
-      ],
-      "outputFile": "west-nyack/youth-group-camp.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "west-nyack-team-building",
-      "canonicalPath": "/west-nyack/team-building",
-      "redirectSources": [
-        "/west-nyack/team-building.html"
-      ],
-      "outputFile": "west-nyack/team-building.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "west-nyack-bus-tour",
-      "canonicalPath": "/west-nyack/bus-tour",
-      "redirectSources": [
-        "/west-nyack/bus-tour.html"
-      ],
-      "outputFile": "west-nyack/bus-tour.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "lincoln-family-gathering",
-      "canonicalPath": "/lincoln/family-gathering",
-      "redirectSources": [
-        "/lincoln/family-gathering.html"
-      ],
-      "outputFile": "lincoln/family-gathering.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "lincoln-date-night-ideas",
-      "canonicalPath": "/lincoln/date-night-ideas",
-      "redirectSources": [
-        "/lincoln/date-night-ideas.html"
-      ],
-      "outputFile": "lincoln/date-night-ideas.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "lincoln-youth-group-camp",
-      "canonicalPath": "/lincoln/youth-group-camp",
-      "redirectSources": [
-        "/lincoln/youth-group-camp.html"
-      ],
-      "outputFile": "lincoln/youth-group-camp.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "lincoln-team-building",
-      "canonicalPath": "/lincoln/team-building",
-      "redirectSources": [
-        "/lincoln/team-building.html"
-      ],
-      "outputFile": "lincoln/team-building.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "lincoln-bus-tour",
-      "canonicalPath": "/lincoln/bus-tour",
-      "redirectSources": [
-        "/lincoln/bus-tour.html"
-      ],
-      "outputFile": "lincoln/bus-tour.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "manassas-family-gathering",
-      "canonicalPath": "/manassas/family-gathering",
-      "redirectSources": [
-        "/manassas/family-gathering.html"
-      ],
-      "outputFile": "manassas/family-gathering.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "manassas-date-night-ideas",
-      "canonicalPath": "/manassas/date-night-ideas",
-      "redirectSources": [
-        "/manassas/date-night-ideas.html"
-      ],
-      "outputFile": "manassas/date-night-ideas.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "manassas-youth-group-camp",
-      "canonicalPath": "/manassas/youth-group-camp",
-      "redirectSources": [
-        "/manassas/youth-group-camp.html"
-      ],
-      "outputFile": "manassas/youth-group-camp.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "manassas-team-building",
-      "canonicalPath": "/manassas/team-building",
-      "redirectSources": [
-        "/manassas/team-building.html"
-      ],
-      "outputFile": "manassas/team-building.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "manassas-bus-tour",
-      "canonicalPath": "/manassas/bus-tour",
-      "redirectSources": [
-        "/manassas/bus-tour.html"
-      ],
-      "outputFile": "manassas/bus-tour.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "houston-family-gathering",
-      "canonicalPath": "/houston/family-gathering",
-      "redirectSources": [
-        "/houston/family-gathering.html"
-      ],
-      "outputFile": "houston/family-gathering.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "houston-date-night-ideas",
-      "canonicalPath": "/houston/date-night-ideas",
-      "redirectSources": [
-        "/houston/date-night-ideas.html"
-      ],
-      "outputFile": "houston/date-night-ideas.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "houston-youth-group-camp",
-      "canonicalPath": "/houston/youth-group-camp",
-      "redirectSources": [
-        "/houston/youth-group-camp.html"
-      ],
-      "outputFile": "houston/youth-group-camp.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "houston-team-building",
-      "canonicalPath": "/houston/team-building",
-      "redirectSources": [
-        "/houston/team-building.html"
-      ],
-      "outputFile": "houston/team-building.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "houston-bus-tour",
-      "canonicalPath": "/houston/bus-tour",
-      "redirectSources": [
-        "/houston/bus-tour.html"
-      ],
-      "outputFile": "houston/bus-tour.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "orland-park-family-gathering",
-      "canonicalPath": "/orland-park/family-gathering",
-      "redirectSources": [
-        "/orland-park/family-gathering.html"
-      ],
-      "outputFile": "orland-park/family-gathering.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "orland-park-date-night-ideas",
-      "canonicalPath": "/orland-park/date-night-ideas",
-      "redirectSources": [
-        "/orland-park/date-night-ideas.html"
-      ],
-      "outputFile": "orland-park/date-night-ideas.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "orland-park-youth-group-camp",
-      "canonicalPath": "/orland-park/youth-group-camp",
-      "redirectSources": [
-        "/orland-park/youth-group-camp.html"
-      ],
-      "outputFile": "orland-park/youth-group-camp.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "orland-park-team-building",
-      "canonicalPath": "/orland-park/team-building",
-      "redirectSources": [
-        "/orland-park/team-building.html"
-      ],
-      "outputFile": "orland-park/team-building.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "orland-park-bus-tour",
-      "canonicalPath": "/orland-park/bus-tour",
-      "redirectSources": [
-        "/orland-park/bus-tour.html"
-      ],
-      "outputFile": "orland-park/bus-tour.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "dallas-family-gathering",
-      "canonicalPath": "/dallas/family-gathering",
-      "redirectSources": [
-        "/dallas/family-gathering.html"
-      ],
-      "outputFile": "dallas/family-gathering.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "dallas-date-night-ideas",
-      "canonicalPath": "/dallas/date-night-ideas",
-      "redirectSources": [
-        "/dallas/date-night-ideas.html"
-      ],
-      "outputFile": "dallas/date-night-ideas.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "dallas-youth-group-camp",
-      "canonicalPath": "/dallas/youth-group-camp",
-      "redirectSources": [
-        "/dallas/youth-group-camp.html"
-      ],
-      "outputFile": "dallas/youth-group-camp.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "dallas-team-building",
-      "canonicalPath": "/dallas/team-building",
-      "redirectSources": [
-        "/dallas/team-building.html"
-      ],
-      "outputFile": "dallas/team-building.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "dallas-bus-tour",
-      "canonicalPath": "/dallas/bus-tour",
-      "redirectSources": [
-        "/dallas/bus-tour.html"
-      ],
-      "outputFile": "dallas/bus-tour.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "edison-family-gathering",
-      "canonicalPath": "/edison/family-gathering",
-      "redirectSources": [
-        "/edison/family-gathering.html"
-      ],
-      "outputFile": "edison/family-gathering.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "edison-date-night-ideas",
-      "canonicalPath": "/edison/date-night-ideas",
-      "redirectSources": [
-        "/edison/date-night-ideas.html"
-      ],
-      "outputFile": "edison/date-night-ideas.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "edison-youth-group-camp",
-      "canonicalPath": "/edison/youth-group-camp",
-      "redirectSources": [
-        "/edison/youth-group-camp.html"
-      ],
-      "outputFile": "edison/youth-group-camp.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "edison-team-building",
-      "canonicalPath": "/edison/team-building",
-      "redirectSources": [
-        "/edison/team-building.html"
-      ],
-      "outputFile": "edison/team-building.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "id": "edison-bus-tour",
-      "canonicalPath": "/edison/bus-tour",
-      "redirectSources": [
-        "/edison/bus-tour.html"
-      ],
-      "outputFile": "edison/bus-tour.html",
-      "sitemap": true,
-      "status": 301,
-      "siteProfiles": [
-        "us"
-      ]
     }
   ],
   "aliases": [
@@ -2022,12 +1487,12 @@
     },
     {
       "source": "/date-night-ideas",
-      "target": "/",
+      "target": "/groups/date-night",
       "status": 301
     },
     {
       "source": "/date-night",
-      "target": "/",
+      "target": "/groups/date-night",
       "status": 301
     },
     {
@@ -2042,7 +1507,7 @@
     },
     {
       "source": "/team-building",
-      "target": "/groups/corporate",
+      "target": "/groups/team-building",
       "status": 301
     },
     {
@@ -2057,27 +1522,27 @@
     },
     {
       "source": "/youth-group-camp",
-      "target": "/groups",
+      "target": "/groups/youth-groups",
       "status": 301
     },
     {
       "source": "/youth-group",
-      "target": "/groups",
+      "target": "/groups/youth-groups",
       "status": 301
     },
     {
       "source": "/family-gathering",
-      "target": "/groups",
+      "target": "/groups/family-gatherings",
       "status": 301
     },
     {
       "source": "/bus-tour",
-      "target": "/groups",
+      "target": "/groups/bus-tours",
       "status": 301
     },
     {
       "source": "/bus-tours",
-      "target": "/groups",
+      "target": "/groups/bus-tours",
       "status": 301
     },
     {

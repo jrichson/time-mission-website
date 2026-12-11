@@ -7,6 +7,7 @@ export const GROUP_INQUIRY_LOCATION_SLUGS = [
     'houston',
     'philadelphia',
     'dallas',
+    'nashville',
 ] as const;
 
 type GroupInquiryLocationSlug = (typeof GROUP_INQUIRY_LOCATION_SLUGS)[number];
@@ -68,6 +69,17 @@ const JOTFORM_GROUP_FORM_CONFIGS: Record<GroupInquiryLocationSlug, JotformGroupF
             href: 'tel:+18137735250',
         },
     },
+    nashville: {
+        formId: '261936424348059',
+        executionTrackerBuildDate: '1784236513760',
+        buildDate: '1784236513760',
+        pipedriveLocationValue: 'Nashville',
+        dealTitlePrefix: 'NAS',
+        specialistPhone: {
+            display: '813-773-5250',
+            href: 'tel:+18137735250',
+        },
+    },
     houston: {
         formId: '262186150244149',
         executionTrackerBuildDate: '1788292905464',
@@ -94,6 +106,11 @@ export const GROUP_FORM_KEYS = [
     'bachelor-ette',
     'private-events',
     'holidays',
+    'team-building',
+    'youth-groups',
+    'family-gatherings',
+    'date-night',
+    'bus-tours',
 ] as const;
 
 export type GroupFormKey = (typeof GROUP_FORM_KEYS)[number];
@@ -106,6 +123,11 @@ const FORM_LABELS: Record<GroupFormKey, string> = {
     'bachelor-ette': 'bachelor or bachelorette event',
     'private-events': 'private event',
     holidays: 'holiday party',
+    'team-building': 'team building event',
+    'youth-groups': 'youth group or camp outing',
+    'family-gatherings': 'family gathering',
+    'date-night': 'date night',
+    'bus-tours': 'bus tour',
 };
 
 export function isGroupInquiryLocationSlug(value: string): value is GroupInquiryLocationSlug {

@@ -43,12 +43,13 @@ describe('browser data, consent, and i18n contracts', () => {
       'antwerp',
     ]) {
       const groupFormUrls = byId.get(locationId)?.groupFormUrls || {};
+      // External-form venues route a type without its own form through their default form.
       for (const groupType of groupTypes) {
-        requireUrl(locationId, `groupFormUrls.${groupType}`, groupFormUrls[groupType]);
+        requireUrl(locationId, `groupFormUrls.${groupType}`, groupFormUrls[groupType] || groupFormUrls.default);
       }
     }
 
-    for (const locationId of ['manassas', 'mount-prospect', 'orland-park', 'houston', 'philadelphia', 'dallas']) {
+    for (const locationId of ['manassas', 'mount-prospect', 'orland-park', 'houston', 'philadelphia', 'dallas', 'nashville']) {
       const forms = byId.get(locationId)?.groupFormUrls || {};
       expect(forms.default).toBe(`/groups/inquire/${locationId}/default`);
       expect(forms['private-events']).toBe(`/groups/inquire/${locationId}/private-events`);
@@ -119,6 +120,11 @@ describe('browser data, consent, and i18n contracts', () => {
       'bachelor-ette': '/groups/inquire/philadelphia/bachelor-ette',
       'private-events': '/groups/inquire/philadelphia/private-events',
       holidays: '/groups/inquire/philadelphia/holidays',
+      'team-building': '/groups/inquire/philadelphia/team-building',
+      'youth-groups': '/groups/inquire/philadelphia/youth-groups',
+      'family-gatherings': '/groups/inquire/philadelphia/family-gatherings',
+      'date-night': '/groups/inquire/philadelphia/date-night',
+      'bus-tours': '/groups/inquire/philadelphia/bus-tours',
     });
     expect(byId.get('boston')).toMatchObject({
       status: 'coming-soon',

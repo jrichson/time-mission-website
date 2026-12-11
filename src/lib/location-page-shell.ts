@@ -12,7 +12,7 @@ import { LOCAL_GROUP_TYPES, hasLocalGroupPage, localGroupPath } from './local-ve
 import routes from '../data/routes.json';
 import indexMainRaw from '../partials/index-main.frag.txt?raw';
 import { activeSiteProfile, routeServesProfile } from './site-profile';
-import { SEO_LANDING_SUBPAGE_LABELS, SEO_LANDING_UNLISTED_KINDS } from './seo-landing/pages.mjs';
+import { SEO_LANDING_SUBPAGE_LABELS } from './seo-landing/pages.mjs';
 
 function locationBySlug(slug: string): LocationRecord {
     const location = allLocations.find((entry) => entry.slug === slug);
@@ -198,8 +198,6 @@ function localSubpages(location: LocationRecord): LocalSubpage[] {
             && route.sitemap === true
             && routeServesProfile(route, activeSiteProfile)
             && !/\/rules$/.test(route.canonicalPath)
-            // Occasion pages brought back from the old site are reachable but not linked.
-            && !SEO_LANDING_UNLISTED_KINDS.includes(route.canonicalPath.slice(prefix.length))
             // The venue's own group pages are linked from the Groups card icons, not listed again.
             && !/\/groups(\/|$)/.test(route.canonicalPath.slice(prefix.length - 1))
         ))

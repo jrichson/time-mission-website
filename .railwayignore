@@ -1,0 +1,8 @@
+# The CMS service builds from cms/ (its Railway root directory), and nothing
+# in cms/ reads files outside it. Skip the large site-only folders so
+# `railway up` in the release stays small enough to finish on slow uploads.
+# Railway also applies .gitignore.
+/assets/
+/tests/
+/.planning/
+/docs/

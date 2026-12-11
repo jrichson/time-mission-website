@@ -190,7 +190,12 @@
         "field-trips": "/groups/inquire/mount-prospect/field-trips",
         "bachelor-ette": "/groups/inquire/mount-prospect/bachelor-ette",
         "private-events": "/groups/inquire/mount-prospect/private-events",
-        "holidays": "/groups/inquire/mount-prospect/holidays"
+        "holidays": "/groups/inquire/mount-prospect/holidays",
+        "team-building": "/groups/inquire/mount-prospect/team-building",
+        "youth-groups": "/groups/inquire/mount-prospect/youth-groups",
+        "family-gatherings": "/groups/inquire/mount-prospect/family-gatherings",
+        "date-night": "/groups/inquire/mount-prospect/date-night",
+        "bus-tours": "/groups/inquire/mount-prospect/bus-tours"
       },
       "navLabel": "IL – Mount Prospect",
       "mapUrl": "https://maps.google.com/?q=132+Randhurst+Village+Drive+Mount+Prospect+IL+60056",
@@ -319,7 +324,12 @@
         "field-trips": "/groups/inquire/philadelphia/field-trips",
         "bachelor-ette": "/groups/inquire/philadelphia/bachelor-ette",
         "private-events": "/groups/inquire/philadelphia/private-events",
-        "holidays": "/groups/inquire/philadelphia/holidays"
+        "holidays": "/groups/inquire/philadelphia/holidays",
+        "team-building": "/groups/inquire/philadelphia/team-building",
+        "youth-groups": "/groups/inquire/philadelphia/youth-groups",
+        "family-gatherings": "/groups/inquire/philadelphia/family-gatherings",
+        "date-night": "/groups/inquire/philadelphia/date-night",
+        "bus-tours": "/groups/inquire/philadelphia/bus-tours"
       },
       "groupCheckoutUrls": {
         "birthdays": "https://book.philadelphia.timemission.com/birthdaypackage/en-us/products",
@@ -814,7 +824,12 @@
         "field-trips": "/groups/inquire/manassas/field-trips",
         "bachelor-ette": "/groups/inquire/manassas/bachelor-ette",
         "private-events": "/groups/inquire/manassas/private-events",
-        "holidays": "/groups/inquire/manassas/holidays"
+        "holidays": "/groups/inquire/manassas/holidays",
+        "team-building": "/groups/inquire/manassas/team-building",
+        "youth-groups": "/groups/inquire/manassas/youth-groups",
+        "family-gatherings": "/groups/inquire/manassas/family-gatherings",
+        "date-night": "/groups/inquire/manassas/date-night",
+        "bus-tours": "/groups/inquire/manassas/bus-tours"
       },
       "navLabel": "VA – Manassas",
       "mapUrl": "https://maps.google.com/?q=8300+Sudley+Rd+Suite+A2+Manassas+VA+20109",
@@ -945,7 +960,12 @@
         "field-trips": "/groups/inquire/houston/field-trips",
         "bachelor-ette": "/groups/inquire/houston/bachelor-ette",
         "private-events": "/groups/inquire/houston/private-events",
-        "holidays": "/groups/inquire/houston/holidays"
+        "holidays": "/groups/inquire/houston/holidays",
+        "team-building": "/groups/inquire/houston/team-building",
+        "youth-groups": "/groups/inquire/houston/youth-groups",
+        "family-gatherings": "/groups/inquire/houston/family-gatherings",
+        "date-night": "/groups/inquire/houston/date-night",
+        "bus-tours": "/groups/inquire/houston/bus-tours"
       },
       "groupCheckoutUrls": {
         "birthdays": "https://book.houston.timemission.com/birthdaypackage/en-us/products",
@@ -1267,7 +1287,12 @@
         "field-trips": "/groups/inquire/orland-park/field-trips",
         "bachelor-ette": "/groups/inquire/orland-park/bachelor-ette",
         "private-events": "/groups/inquire/orland-park/private-events",
-        "holidays": "/groups/inquire/orland-park/holidays"
+        "holidays": "/groups/inquire/orland-park/holidays",
+        "team-building": "/groups/inquire/orland-park/team-building",
+        "youth-groups": "/groups/inquire/orland-park/youth-groups",
+        "family-gatherings": "/groups/inquire/orland-park/family-gatherings",
+        "date-night": "/groups/inquire/orland-park/date-night",
+        "bus-tours": "/groups/inquire/orland-park/bus-tours"
       },
       "navLabel": "IL – Orland Park",
       "mapUrl": "https://maps.google.com/?q=66+Orland+Square+Dr+Suite+C+Orland+Park+IL+60462",
@@ -1547,7 +1572,12 @@
         "field-trips": "/groups/inquire/dallas/field-trips",
         "bachelor-ette": "/groups/inquire/dallas/bachelor-ette",
         "private-events": "/groups/inquire/dallas/private-events",
-        "holidays": "/groups/inquire/dallas/holidays"
+        "holidays": "/groups/inquire/dallas/holidays",
+        "team-building": "/groups/inquire/dallas/team-building",
+        "youth-groups": "/groups/inquire/dallas/youth-groups",
+        "family-gatherings": "/groups/inquire/dallas/family-gatherings",
+        "date-night": "/groups/inquire/dallas/date-night",
+        "bus-tours": "/groups/inquire/dallas/bus-tours"
       },
       "navLabel": "TX – Dallas",
       "mapUrl": "https://maps.google.com/?q=5321+E.+Mockingbird+Ln+Suite+210+Dallas+TX+75206",
@@ -1590,6 +1620,20 @@
       "bookingUrl": "https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home",
       "rollerCheckoutUrl": "https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home",
       "bookingProvider": "roller",
+      "groupFormUrls": {
+        "default": "/groups/inquire/nashville/default",
+        "birthdays": "/groups/inquire/nashville/birthdays",
+        "corporate": "/groups/inquire/nashville/corporate",
+        "field-trips": "/groups/inquire/nashville/field-trips",
+        "bachelor-ette": "/groups/inquire/nashville/bachelor-ette",
+        "private-events": "/groups/inquire/nashville/private-events",
+        "holidays": "/groups/inquire/nashville/holidays",
+        "team-building": "/groups/inquire/nashville/team-building",
+        "youth-groups": "/groups/inquire/nashville/youth-groups",
+        "family-gatherings": "/groups/inquire/nashville/family-gatherings",
+        "date-night": "/groups/inquire/nashville/date-night",
+        "bus-tours": "/groups/inquire/nashville/bus-tours"
+      },
       "navLabel": "TN – Nashville",
       "mapUrl": "https://maps.google.com/?q=209+10th+Avenue+South+Suite+217A+Nashville+TN+37203",
       "faqs": [

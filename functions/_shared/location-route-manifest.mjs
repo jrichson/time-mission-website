@@ -114,6 +114,11 @@ export const PREFIXABLE_CANONICAL_PATHS = [
   "/groups/field-trips",
   "/groups/holidays",
   "/groups/private-events",
+  "/groups/bus-tours",
+  "/groups/date-night",
+  "/groups/family-gatherings",
+  "/groups/team-building",
+  "/groups/youth-groups",
   "/gift-cards",
   "/donation",
   "/leaderboard",
@@ -178,6 +183,26 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   [
     "/groups/private-events.html",
     "/groups/private-events"
+  ],
+  [
+    "/groups/bus-tours.html",
+    "/groups/bus-tours"
+  ],
+  [
+    "/groups/date-night.html",
+    "/groups/date-night"
+  ],
+  [
+    "/groups/family-gatherings.html",
+    "/groups/family-gatherings"
+  ],
+  [
+    "/groups/team-building.html",
+    "/groups/team-building"
+  ],
+  [
+    "/groups/youth-groups.html",
+    "/groups/youth-groups"
   ],
   [
     "/gift-cards.html",
@@ -293,11 +318,11 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   ],
   [
     "/date-night-ideas",
-    "/"
+    "/groups/date-night"
   ],
   [
     "/date-night",
-    "/"
+    "/groups/date-night"
   ],
   [
     "/corporate-events",
@@ -309,7 +334,7 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   ],
   [
     "/team-building",
-    "/groups/corporate"
+    "/groups/team-building"
   ],
   [
     "/school-field-trips",
@@ -321,23 +346,23 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   ],
   [
     "/youth-group-camp",
-    "/groups"
+    "/groups/youth-groups"
   ],
   [
     "/youth-group",
-    "/groups"
+    "/groups/youth-groups"
   ],
   [
     "/family-gathering",
-    "/groups"
+    "/groups/family-gatherings"
   ],
   [
     "/bus-tour",
-    "/groups"
+    "/groups/bus-tours"
   ],
   [
     "/bus-tours",
-    "/groups"
+    "/groups/bus-tours"
   ],
   [
     "/house-rules",
@@ -449,50 +474,5 @@ export const LOCATION_OWNED_PATHS = [
   "/manassas/promos",
   "/mount-prospect/promos",
   "/scottsdale/signup",
-  "/boston/signup",
-  "/mount-prospect/family-gathering",
-  "/mount-prospect/date-night-ideas",
-  "/mount-prospect/youth-group-camp",
-  "/mount-prospect/team-building",
-  "/mount-prospect/bus-tour",
-  "/philadelphia/family-gathering",
-  "/philadelphia/date-night-ideas",
-  "/philadelphia/youth-group-camp",
-  "/philadelphia/team-building",
-  "/philadelphia/bus-tour",
-  "/west-nyack/family-gathering",
-  "/west-nyack/date-night-ideas",
-  "/west-nyack/youth-group-camp",
-  "/west-nyack/team-building",
-  "/west-nyack/bus-tour",
-  "/lincoln/family-gathering",
-  "/lincoln/date-night-ideas",
-  "/lincoln/youth-group-camp",
-  "/lincoln/team-building",
-  "/lincoln/bus-tour",
-  "/manassas/family-gathering",
-  "/manassas/date-night-ideas",
-  "/manassas/youth-group-camp",
-  "/manassas/team-building",
-  "/manassas/bus-tour",
-  "/houston/family-gathering",
-  "/houston/date-night-ideas",
-  "/houston/youth-group-camp",
-  "/houston/team-building",
-  "/houston/bus-tour",
-  "/orland-park/family-gathering",
-  "/orland-park/date-night-ideas",
-  "/orland-park/youth-group-camp",
-  "/orland-park/team-building",
-  "/orland-park/bus-tour",
-  "/dallas/family-gathering",
-  "/dallas/date-night-ideas",
-  "/dallas/youth-group-camp",
-  "/dallas/team-building",
-  "/dallas/bus-tour",
-  "/edison/family-gathering",
-  "/edison/date-night-ideas",
-  "/edison/youth-group-camp",
-  "/edison/team-building",
-  "/edison/bus-tour"
+  "/boston/signup"
 ];

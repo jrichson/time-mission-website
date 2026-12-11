@@ -275,6 +275,8 @@ describe('analytics routing context', () => {
   it.each([
     ['Houston', 'houston'],
     ['Philadelphia', 'philadelphia'],
+    ['Dallas', 'dallas'],
+    ['Nashville', 'nashville'],
   ])('accepts the new franchise Jotform redirect context for %s', (locationName, locationSlug) => {
     const sessionStorage = createStorage();
     const carrier = createGroupThankYouCarrier({ contextSource: 'query' });
@@ -297,6 +299,38 @@ describe('analytics routing context', () => {
       LOCATION_SLUG: locationSlug,
       LOCATION_NAME: locationName,
     });
+  });
+
+  function jotformThankYouSuccess(locationName, sourcePath) {
+    const sessionStorage = createStorage();
+    const carrier = createGroupThankYouCarrier({ contextSource: 'query' });
+    const { context, window, document } = createBrowserContext(grantedConsentWindow({ sessionStorage }));
+    window.location.origin = 'https://www.timemission.com';
+    window.location.pathname = '/group-form-thank-you/jotform';
+    window.location.search = `?location=${encodeURIComponent(locationName)}&source=${encodeURIComponent(`https://www.timemission.com${sourcePath}`)}`;
+    document.querySelector = (selector) => {
+      if (selector === '[data-tm-group-form-thank-you]') return carrier;
+      return null;
+    };
+    runScript('js/analytics.js', context);
+    runScript('js/group-form-thank-you.js', context);
+    return window.dataLayer.find((entry) => entry && entry.event_name === 'GROUP_FORM_SUBMIT_SUCCESS');
+  }
+
+  it.each(['team-building', 'youth-groups', 'family-gatherings', 'date-night', 'bus-tours'])(
+    'tracks a Jotform completion for the %s inquiry',
+    (formKey) => {
+      const success = jotformThankYouSuccess('Houston', `/groups/inquire/houston/${formKey}`);
+      expect(success?.parameters).toMatchObject({
+        PROVIDER: 'jotform',
+        FORM_SUBJECT: formKey,
+        LOCATION_SLUG: 'houston',
+      });
+    },
+  );
+
+  it('ignores a Jotform redirect from an unknown inquiry type', () => {
+    expect(jotformThankYouSuccess('Houston', '/groups/inquire/houston/escape-rooms')).toBeUndefined();
   });
 
   it('distinguishes the group-form telephone link from other phone clicks', () => {

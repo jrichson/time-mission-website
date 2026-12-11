@@ -602,10 +602,18 @@
             margin-bottom: 1.5rem;
         }
 
+        /* Flex instead of grid so a short last row sits centered. */
         .event-page-cross-sell-grid {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
+            --cross-sell-cols: 6;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             gap: var(--space-gutter);
+        }
+
+        .event-page-cross-sell-grid > a {
+            flex: 0 0 calc((100% - (var(--cross-sell-cols) - 1) * var(--space-gutter)) / var(--cross-sell-cols));
+            min-width: 0;
         }
 
         .event-page-cross-sell-grid a {
@@ -665,7 +673,7 @@
             }
 
             .event-page-cross-sell-grid {
-                grid-template-columns: repeat(3, 1fr);
+                --cross-sell-cols: 3;
             }
         }
 
@@ -678,7 +686,7 @@
             }
 
             .event-page-cross-sell-grid {
-                grid-template-columns: repeat(2, 1fr);
+                --cross-sell-cols: 2;
             }
 
             .event-page-cta-buttons .btn-primary,
@@ -742,5 +750,19 @@
 @media (max-width: 768px) {
     .stem-seal--round img {
         width: 68px;
+    }
+}
+
+/* Date Night's hero pairs Book Now with the longer "Double Dates & Groups"
+   inquiry. The shared header keeps hero buttons on one shrinking row on
+   desktop, which squeezes these two; let them wrap instead. */
+@media (min-width: 901px) {
+    body .tm-page-header .hero-cta:has([data-tm-group-type="date-night"]) {
+        flex-wrap: wrap !important;
+        justify-content: flex-start;
+    }
+
+    body .tm-page-header .hero-cta:has([data-tm-group-type="date-night"]) > * {
+        flex: 0 0 auto;
     }
 }

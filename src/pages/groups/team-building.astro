@@ -1,0 +1,40 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { definePage } from '../../lib/define-page';
+import teamBuildingMain from '../../partials/team-building-main.frag.txt?raw';
+import { buildGroupEventGraph, serializeGraph } from '../../lib/schema/graph';
+
+const ld = serializeGraph(
+    buildGroupEventGraph({
+        canonicalPath: '/groups/team-building',
+        crumbs: [
+            { label: 'Home', href: '/' },
+            { label: 'Groups', href: '/groups' },
+            { label: 'Team Building', href: '/groups/team-building' },
+        ],
+        serviceName: 'Team Building Events',
+        serviceType: 'BusinessEvent',
+        serviceDescription:
+            'Team building at Time Mission: teams of two to five work through 25+ interactive mission rooms that reward communication, problem-solving, and collaboration, with head-to-head scoring.',
+    }),
+);
+const page = definePage({ canonicalPath: '/groups/team-building' });
+---
+
+<SiteLayout
+    canonicalPath={page.canonicalPath}
+    bodyClass="has-noise"
+>
+    <Fragment slot="head-extra">
+        <link rel="preload" as="image" href="/assets/photos/groups/team-building-480.webp" imagesrcset="/assets/photos/groups/team-building-480.webp 480w, /assets/photos/groups/team-building-800.webp 800w, /assets/photos/groups/team-building-1200.webp 1200w, /assets/photos/groups/team-building-1600.webp 1600w" imagesizes="100vw" type="image/webp" fetchpriority="high" />
+        <link rel="stylesheet" href="/css/faq.css?v=5" />
+        <link rel="stylesheet" href="/css/page-group-event.css?v=4" />
+    </Fragment>
+    <Fragment slot="json-ld">
+        <script type="application/ld+json" is:inline set:html={ld}></script>
+    </Fragment>
+    <div set:html={teamBuildingMain} />
+    <Fragment slot="after-site-scripts">
+        <script is:inline defer src="/js/page-faq-after.js?v=2"></script>
+    </Fragment>
+</SiteLayout>

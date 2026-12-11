@@ -69,20 +69,21 @@ test('round-two Dutch heading emphasis survives static rendering and language up
 });
 
 test('round-two Dutch group labels survive location selection and reload', async ({ page }) => {
-  for (const [route, label, count] of [
-    ['/nl/groups', 'Plan je evenement', 6],
-    ['/nl/groups/birthdays', 'Aanvragen', 2],
+  for (const [route, labels] of [
+    // The date-night card's action is its own label ("Double Dates & Groups" in English).
+    ['/nl/groups', [...Array(9).fill('Plan je evenement'), 'Dubbele dates & groepen', 'Plan je evenement']],
+    ['/nl/groups/birthdays', Array(2).fill('Aanvragen')],
   ]) {
     await page.goto(route);
     await waitForLanguageRuntime(page, true);
     const actions = page.locator('[data-tm-default-label]');
-    await expect(actions).toHaveCount(count);
-    await expect(actions).toHaveText(Array(count).fill(label));
+    await expect(actions).toHaveCount(labels.length);
+    await expect(actions).toHaveText(labels);
     await page.evaluate(() => window.TM.select('antwerp'));
-    await expect(actions).toHaveText(Array(count).fill(label));
+    await expect(actions).toHaveText(labels);
     await page.reload();
     await waitForLanguageRuntime(page, true);
-    await expect(actions).toHaveText(Array(count).fill(label));
+    await expect(actions).toHaveText(labels);
   }
 });
 
@@ -119,12 +120,12 @@ test('Dutch review copy survives reload and Eindhoven content fixes remain visib
   await expect(page.locator('#newsletter h2')).toHaveText('MIS NIETS');
   await expect(page.locator('#newsletter button[type="submit"]')).toHaveText('Schrijf je in');
   await expect(page.locator('#newsletter-given-name')).toHaveAttribute('placeholder', 'Voornaam');
-  await expect(page.locator('.footer-loc-hours')).toContainText('Maandag14:00 – 22:00');
+  await expect(page.locator('.footer-loc-hours')).toContainText('Ma – Di14:00 – 22:00');
   await expect(page.locator('.welcome .section-title')).toHaveText('WAT IS DE MISSIE?');
   await expect(page.locator('.hero-subtitle')).toContainText('Hoe snel, sterk, behendig en slim zijn jullie?');
   await page.reload();
   await waitForLanguageRuntime(page, true);
-  await expect(page.locator('.footer-loc-hours')).toContainText('Maandag14:00 – 22:00');
+  await expect(page.locator('.footer-loc-hours')).toContainText('Ma – Di14:00 – 22:00');
 
   await page.goto('/nl/missions');
   await waitForLanguageRuntime(page, true);
@@ -389,7 +390,8 @@ test('localized EU mission names and image labels remain in English', async ({ p
 });
 
 test('every localized EU route renders in each enabled language', async ({ page }) => {
-  test.setTimeout(360_000);
+  // Visits every EU route in four languages; GitHub's macOS runners take several times longer.
+  test.setTimeout(process.env.CI ? 1_200_000 : 360_000);
   const expectedRoutes = localizedHtmlRoutes('nl');
   // Venue-prefixed copies of shared pages (e.g. /nl/eindhoven/faq) are rendered too.
   const venuePaths = LOCATION_ROUTE_ENTRIES.filter((entry) => !entry.externalUrl).map((entry) => entry.canonicalPath);
@@ -397,7 +399,7 @@ test('every localized EU route renders in each enabled language', async ({ page 
     route.startsWith(`${venue}/`) && expectedRoutes.includes(route.slice(venue.length))
   ));
   const sharedRoutes = expectedRoutes.filter((route) => !isVenueCopy(route));
-  expect(sharedRoutes).toHaveLength(40);
+  expect(sharedRoutes).toHaveLength(45);
   expect(sharedRoutes).toContain('/leaderboard');
   expect(expectedRoutes.length).toBeGreaterThan(sharedRoutes.length);
 
@@ -535,7 +537,7 @@ test('localized EU routes translate their announcement and footer chrome', async
       rights: 'Alle rechten voorbehouden.',
       developedBy: 'Ontwikkeld door',
       cookiePreferences: 'Cookievoorkeuren',
-      firstDay: 'Maandag',
+      firstDay: 'Ma',
     },
     {
       path: '/fr/brussels',
@@ -551,7 +553,7 @@ test('localized EU routes translate their announcement and footer chrome', async
       rights: 'Tous droits réservés.',
       developedBy: 'Développé par',
       cookiePreferences: 'Préférences relatives aux cookies',
-      firstDay: 'Lundi',
+      firstDay: 'Lun',
     },
     {
       path: '/es/eindhoven',
@@ -567,7 +569,7 @@ test('localized EU routes translate their announcement and footer chrome', async
       rights: 'Todos los derechos reservados.',
       developedBy: 'Desarrollado por',
       cookiePreferences: 'Preferencias de cookies',
-      firstDay: 'Lunes',
+      firstDay: 'Lun',
     },
   ];
 
@@ -598,7 +600,7 @@ test('localized EU routes translate their announcement and footer chrome', async
     await expect(page.locator('.footer-developer-credit a')).toHaveText('Compatible Dev');
     await expect(page.locator('[data-cc="show-preferencesModal"]')).toHaveText(route.cookiePreferences);
     if (route.firstDay) {
-      await expect(page.locator('.footer-hours-row').first().locator('span').first()).toHaveText(route.firstDay);
+      await expect(page.locator('.footer-hours-row').first().locator('span').first()).toHaveText(new RegExp('^' + route.firstDay + '\\b'));
     }
     if (route.status) {
       await expect(page.locator('.footer-hours-row--note span').last()).toHaveText(route.status);

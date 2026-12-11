@@ -1,0 +1,277 @@
+<!-- HERO (groups.html-style: photo bg + centered copy) -->
+    <section class="hero tm-page-header">
+        <div class="hero-bg">
+            <picture><source srcset="/assets/photos/groups/family-gatherings-480.webp 480w, /assets/photos/groups/family-gatherings-800.webp 800w, /assets/photos/groups/family-gatherings-1200.webp 1200w, /assets/photos/groups/family-gatherings-1600.webp 1600w" sizes="100vw" type="image/webp"><img src="/assets/photos/groups/family-gatherings.jpg" alt="Family members playing a mission together at a laser-grid table at Time Mission" width="1600" height="1067" fetchpriority="high" decoding="async"></picture>
+        </div>
+        <div class="hero-content">
+            <div class="section-badge">Groups &amp; Parties</div>
+            <h1 class="hero-title">
+                FAMILY <span class="highlight">GATHERINGS</span>
+            </h1>
+            <p class="hero-subtitle">Turn the family reunion into a family showdown. Grandparents, parents, cousins and kids team up across 25+ interactive missions, and the whole crew plays together, ages 6 to&nbsp;106.</p>
+            <div class="hero-cta">
+                <a href="#" class="btn-primary btn-tickets" data-tm-booking-trigger data-tm-booking-kind="group-tickets" data-tm-group-type="family-gatherings">
+                    Book Now
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+                <a href="#" class="btn-secondary" data-tm-booking-trigger data-tm-booking-kind="groups" data-tm-group-type="family-gatherings" data-tm-default-label="Inquire Now">Inquire Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 1, Why Time Mission (3 feature cards) -->
+    <section class="event-page-section">
+        <div class="event-page-section-inner">
+            <div class="event-page-section-header reveal">
+                <div class="section-badge">Why Time Mission</div>
+                <h2>Family time that nobody tries to <span class="highlight">skip</span></h2>
+                <p>Whether your clan spans three generations or the out-of-town relatives are making a grand appearance, Time Mission takes the family get-together from "meh" to "mind-blowing." Less small talk, more high&nbsp;fives.</p>
+            </div>
+            <div class="event-page-feature-grid">
+                <div class="event-page-feature-card reveal">
+                    <div class="event-page-feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <h3>Every Generation Plays</h3>
+                    <p>Ages 6 to 106 play side by side. Grandparents, parents and kids land on the same team, and the teens might even put their phones&nbsp;down.</p>
+                </div>
+                <div class="event-page-feature-card reveal">
+                    <div class="event-page-feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M3 9h18M9 21V9"/></svg>
+                    </div>
+                    <h3>Every Skill Counts</h3>
+                    <p>Physical, logic, skill and coordination challenges mean the puzzle-solver and the runner both get their moment. Grandma might just show everyone&nbsp;up.</p>
+                </div>
+                <div class="event-page-feature-card reveal">
+                    <div class="event-page-feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg>
+                    </div>
+                    <h3>Friendly Family Rivalry</h3>
+                    <p>Split into teams of two to five, compete on the live leaderboard, and settle which side of the family really runs&nbsp;things.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2, Perfect for (image + list) -->
+    <section class="event-page-section alt-bg">
+        <div class="event-page-section-inner">
+            <div class="event-page-split">
+                <div class="event-page-split-image reveal">
+                    <picture>
+                        <source srcset="/assets/photos/groups/private-event-egyptian-tomb-480.webp 480w, /assets/photos/groups/private-event-egyptian-tomb-800.webp 800w, /assets/photos/groups/private-event-egyptian-tomb-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">
+                        <source srcset="/assets/photos/groups/private-event-egyptian-tomb.jpg" type="image/jpeg">
+                        <img fetchpriority="low" src="/assets/photos/groups/private-event-egyptian-tomb.jpg" alt="A group searching the walls for hieroglyph clues in the Egyptian Tomb room at Time Mission" width="1600" height="1280" loading="lazy" decoding="async">
+                    </picture>
+                </div>
+                <div class="event-page-split-copy reveal">
+                    <div class="section-badge">Perfect For</div>
+                    <h2>Upgrade Your Next Family <span class="highlight">Gathering</span></h2>
+                    <p>Fun family activities that won't make your teenagers roll their eyes into another dimension. Warning: may cause unexpected family bonding, competitive grandparents, and kids actually talking to adults.</p>
+                    <ul class="event-page-includes">
+                        <li>Family reunions and multi-generation get-togethers</li>
+                        <li>Holiday visits with cousins, in-laws and out-of-town relatives</li>
+                        <li>School break days when the "I'm bored" cries begin</li>
+                        <li>Retirement celebrations and milestone birthdays</li>
+                        <li>Bar and bat mitzvahs, Sweet 16s and quinceañeras</li>
+                        <li>Group rate pricing for groups of 10 or more</li>
+                        <li>Full-venue buyouts available at most locations</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3, How it works (3-step feature cards) -->
+    <section class="event-page-section">
+        <div class="event-page-section-inner">
+            <div class="event-page-section-header reveal">
+                <div class="section-badge">How it works</div>
+                <h2>Three steps. <span class="highlight">That's it.</span></h2>
+            </div>
+            <div class="event-page-feature-grid">
+                <div class="event-page-feature-card reveal">
+                    <span class="event-page-step-number">Step 01</span>
+                    <h3>Round Up the Family</h3>
+                    <p>Pick your location, date and headcount. Book time slots online, or send an inquiry for a larger group or a full-venue buyout.</p>
+                </div>
+                <div class="event-page-feature-card reveal">
+                    <span class="event-page-step-number">Step 02</span>
+                    <h3>Pick Your Teams</h3>
+                    <p>Mix the generations or go branch against branch. Larger families split into several teams of two to five and compete head-to-head.</p>
+                </div>
+                <div class="event-page-feature-card reveal">
+                    <span class="event-page-step-number">Step 03</span>
+                    <h3>Play &amp; Brag</h3>
+                    <p>Take on the missions, check the leaderboard, and replay a favorite room to beat your score. The bragging lasts until the next reunion.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="event-page-faq">
+        <div class="event-page-faq-inner">
+            <div class="event-page-section-header reveal">
+                <div class="section-badge">Got Questions?</div>
+                <h2>Frequently Asked</h2>
+            </div>
+            <div class="faq-section">
+                <div class="faq-item reveal">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-1">
+                        <span>Can grandparents and young kids really play together?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-1">
+                        <div class="faq-answer-content">Yes. Time Mission is built for ages 6 to 106, and every age plays together. Missions mix physical, logic, skill and coordination challenges, so everyone on the team has something they're good at.</div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-2">
+                        <span>How do teams work for a big family?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-2">
+                        <div class="faq-answer-content">Teams have two to five players. Larger families split into multiple teams and compete against each other on the live leaderboard. How many guests a venue can host at once varies by location, so send us your headcount and we'll confirm.</div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-3">
+                        <span>Do you offer group rates for family reunions?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-3">
+                        <div class="faq-answer-content">Yes, group rates apply to groups of 10 or more. Pricing varies by location and group size. Send an inquiry and your venue will share the details.</div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-4">
+                        <span>Can we reserve a space or buy out the venue?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-4">
+                        <div class="faq-answer-content">Most locations offer full-venue buyouts. Party rooms and reserved spaces vary by location, so your venue will confirm what's available when you inquire.</div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-5">
+                        <span>Is food and drink available?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-5">
+                        <div class="faq-answer-content">Varies by location. Food and add-on options differ from venue to venue. We'll confirm what's available at your selected location when you book.</div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button class="faq-question" type="button" aria-expanded="false" aria-controls="event-faq-6">
+                        <span>Which missions will we play?</span>
+                        <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                    </button>
+                    <div class="faq-answer" id="event-faq-6">
+                        <div class="faq-answer-content">You'll have 25+ interactive mission rooms to choose from, with rooms like Server Heist and Magma Mayhem. The exact lineup varies by location, and you can replay a favorite room to beat your score.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA + Cross-sell to other event types -->
+    <section class="event-page-cta">
+        <div class="event-page-cta-inner">
+            <h2>Ready to be the <span class="highlight">family hero</span>?</h2>
+            <p class="event-page-cta-subtitle">Ditch the boring and book an adventure your family will actually talk about for years. Tell us the date and headcount, we'll handle the rest.</p>
+            <div class="event-page-cta-buttons">
+                <a href="#" class="btn-primary btn-tickets" data-tm-booking-trigger data-tm-booking-kind="group-tickets" data-tm-group-type="family-gatherings">
+                    Book Now
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+                <a href="#" class="btn-secondary" data-tm-booking-trigger data-tm-booking-kind="groups" data-tm-group-type="family-gatherings" data-tm-default-label="Inquire Now">Inquire Now</a>
+            </div>
+
+            <div class="event-page-cross-sell-title">Other event types</div>
+            <div class="event-page-cross-sell-grid">
+                <a href="/groups/birthdays">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16h16"/><path d="M2 21h20"/><path d="M8 7V5a1 1 0 0 1 2 0v2"/><path d="M14 7V5a1 1 0 0 1 2 0v2"/></svg>
+                    <span>Birthdays</span>
+                </a>
+                <a href="/groups/corporate">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8"/><path d="M9 2l-1 6a4 4 0 0 0 8 0l-1-6"/><path d="M12 12v8"/><path d="M8 22h8"/></svg>
+                    <span>Corporate</span>
+                </a>
+                <a href="/groups/team-building">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Team Building</span>
+                </a>
+                <a href="/groups/holidays">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+                    <span>Holidays</span>
+                </a>
+                <a href="/groups/field-trips">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                    <span>Field Trips</span>
+                </a>
+                <a href="/groups/youth-groups">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21 14 3"/><path d="M20.5 21 10 3"/><path d="M15.5 21 12 15l-3.5 6"/><path d="M2 21h20"/></svg>
+                    <span>Youth Groups</span>
+                </a>
+                <a href="/groups/private-events">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16.5l-6.5-6.5-4.4 9.6a1 1 0 0 0 1.3 1.3l9.6-4.4z"/><path d="M18 13l2-.5"/><path d="M15 9l-1 1"/></svg>
+                    <span>Private Events</span>
+                </a>
+                <a href="/groups/bachelor-ette">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0L12 5.35l-.77-.77a5.41 5.41 0 1 0-7.65 7.65l8.42 8.42 8.42-8.42a5.41 5.41 0 0 0 0-7.65z"/></svg>
+                    <span>Bach Parties</span>
+                </a>
+                <a href="/groups/family-gatherings" class="is-current">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+                    <span>Family Gatherings</span>
+                </a>
+                <a href="/groups/date-night">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <span>Date Night</span>
+                </a>
+                <a href="/groups/bus-tours">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>
+                    <span>Bus Tours</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="newsletter-section">
+        <div class="newsletter-inner">
+            <h2 data-i18n="home.newsletter.title">DON'T MISS A THING</h2>
+            <p data-i18n="home.newsletter.text">Sign up for sneak peeks and early access to new missions, plus special events, ticket drops, and&nbsp;more.</p>
+            <form name="newsletter" method="POST" action="/api/newsletter" data-tm-form="newsletter">
+                <input type="hidden" name="form-name" value="newsletter">
+                <p class="visually-hidden" aria-hidden="true">
+                    <label><span data-i18n="home.newsletter.honeypot">Do not fill this out if you are human:</span> <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+                </p>
+                <div class="newsletter-form">
+                    <label class="visually-hidden" for="newsletter-given-name" data-i18n="home.newsletter.firstName">First name</label>
+                    <input type="text" id="newsletter-given-name" name="given_name" placeholder="First Name" data-i18n-placeholder="home.newsletter.firstNamePlaceholder" autocomplete="given-name" required>
+                    <label class="visually-hidden" for="newsletter-family-name" data-i18n="home.newsletter.lastName">Last name</label>
+                    <input type="text" id="newsletter-family-name" name="family_name" placeholder="Last Name" data-i18n-placeholder="home.newsletter.lastNamePlaceholder" autocomplete="family-name">
+                    <label class="visually-hidden" for="newsletter-email" data-i18n="home.newsletter.email">Email</label>
+                    <input type="email" id="newsletter-email" name="email" placeholder="Email" data-i18n-placeholder="home.newsletter.emailPlaceholder" class="full-width" autocomplete="email" required>
+                </div>
+                <label class="newsletter-consent">
+                    <input type="checkbox" name="marketing_opt_in" value="yes" required>
+                    <span data-i18n="home.newsletter.consent">I'd like to receive news, updates, and special offers from Time&nbsp;Mission.</span>
+                </label>
+                <div class="tm-turnstile" data-tm-turnstile></div>
+                <button type="submit" class="btn-subscribe" data-i18n="home.newsletter.submit">Sign Up</button>
+                <p class="newsletter-legal">
+                    <span data-i18n="home.newsletter.legalPrefix">By signing up, you agree to our</span>
+                    <a href="/terms" data-i18n="home.newsletter.terms">Terms of Service</a> <span data-i18n="home.newsletter.and">and</span>
+                    <a href="/privacy" data-i18n="home.newsletter.privacy">Privacy Policy</a>.
+                </p>
+            </form>
+        </div>
+    </section>

@@ -1,6 +1,8 @@
 import { LEADERBOARD_DESCRIPTION_SNAPSHOT } from '../cms/migration-data/20261106_leaderboard_description_snapshot';
 import { LEADERBOARD_PAGE_SNAPSHOT } from '../cms/migration-data/20261025_leaderboard_page_snapshot';
 import { DALLAS_GROUP_FORM_SNAPSHOT } from '../cms/migration-data/20261104_dallas_group_form_snapshot';
+import { NASHVILLE_GROUP_FORM_SNAPSHOT } from '../cms/migration-data/20261219_nashville_group_form_snapshot';
+import { GROUP_FORM_NEW_TYPES_SNAPSHOT } from '../cms/migration-data/20261220_group_form_new_types_snapshot';
 import { DALLAS_SIGNUP_RETIREMENT_SNAPSHOT } from '../cms/migration-data/20261104_dallas_signup_retirement_snapshot';
 import { SEO_LANDING_PAGES_SNAPSHOT } from '../cms/migration-data/20261209_seo_landing_pages_snapshot';
 import { LOCATION_OFFER_PAGES_SNAPSHOT } from '../cms/migration-data/20261210_location_offer_pages_snapshot';
@@ -130,7 +132,7 @@ describe('live-site-to-CMS sync snapshot', () => {
             EU_LOCATION_OPERATIONAL_SNAPSHOT.map((location) => [location.slug, location]),
         );
         const groupFormPatches = new Map(
-            [...HOUSTON_PHILADELPHIA_JOTFORM_ROUTES_SNAPSHOT, DALLAS_GROUP_FORM_SNAPSHOT].map((location) => [location.slug, {
+            [...HOUSTON_PHILADELPHIA_JOTFORM_ROUTES_SNAPSHOT, DALLAS_GROUP_FORM_SNAPSHOT, NASHVILLE_GROUP_FORM_SNAPSHOT].map((location) => [location.slug, {
                 groupFormUrls: location.groupFormUrls,
             }]),
         );
@@ -206,9 +208,17 @@ describe('live-site-to-CMS sync snapshot', () => {
             const groupFormPatch = location.slug === EINDHOVEN_GROUP_FORM_SNAPSHOT.slug
                 ? EINDHOVEN_GROUP_FORM_SNAPSHOT
                 : groupFormPatches.get(location.slug);
-            const groupFormLocation = groupFormPatch
+            const patchedGroupFormLocation = groupFormPatch
                 ? { ...addressCorrectedLocation, groupFormUrls: groupFormPatch.groupFormUrls }
                 : addressCorrectedLocation;
+            const newTypeUrls = GROUP_FORM_NEW_TYPES_SNAPSHOT.groupFormUrls
+                .find((entry) => entry.slug === location.slug)?.urls;
+            const groupFormLocation = newTypeUrls
+                ? {
+                    ...patchedGroupFormLocation,
+                    groupFormUrls: { ...patchedGroupFormLocation.groupFormUrls, ...newTypeUrls },
+                }
+                : patchedGroupFormLocation;
             // The blank published CMS gift-card field inherits the code-owned URL.
             if (location.slug === 'philadelphia') {
                 return { ...groupFormLocation, externalLinks: { ...groupFormLocation.externalLinks, giftCardUrl: 'https://book.philadelphia.timemission.com/giftcards/en-us/products' } };
@@ -334,6 +344,8 @@ describe('live-site-to-CMS sync snapshot', () => {
                 DALLAS_NOW_OPEN_SNAPSHOT.educatorsPage,
                 ...SEO_LANDING_PAGES_SNAPSHOT,
                 ...LOCATION_OFFER_PAGES_SNAPSHOT,
+                ...GROUP_FORM_NEW_TYPES_SNAPSHOT.pages,
+                GROUP_FORM_NEW_TYPES_SNAPSHOT.corporatePage,
             ]
                 .map((page) => [page.path, page]),
         );
@@ -427,6 +439,8 @@ describe('live-site-to-CMS sync snapshot', () => {
         expect(migrationIndex).toContain('20260810_170000_houston_philadelphia_roller_routes');
         expect(migrationIndex).toContain('20260901_090000_houston_philadelphia_jotform_reactivation');
         expect(migrationIndex).toContain('20261104_090000_dallas_group_form');
+        expect(migrationIndex).toContain('20261219_090000_nashville_group_form');
+        expect(migrationIndex).toContain('20261220_090000_group_form_new_types');
         expect(migrationIndex).toContain('20260811_210000_houston_back_to_school_pages');
         expect(temporaryRollerMigration).toContain('location.previousGroupFormUrl');
         expect(temporaryRollerMigration).toContain('await writeGroupFormUrls(db, false)');

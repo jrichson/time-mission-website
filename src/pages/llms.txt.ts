@@ -40,7 +40,7 @@ const PRIMARY_PAGES = [
     ['Home', '/', 'Overview of the Time Mission experience.'],
     ['Locations', '/locations', 'Current venues, coming-soon markets, directions, and booking paths.'],
     ['FAQ', '/faq', 'Age, team size, session length, booking, and visit questions.'],
-    ['Groups', '/groups', 'Birthdays, corporate events, field trips, private events, holidays, and bach parties.'],
+    ['Groups', '/groups', 'Birthdays, corporate events, team building, field trips, youth groups and camps, family gatherings, date nights, bus tours, private events, holidays, and bach parties.'],
 ] as const;
 
 function machineReadableSection(baseUrl: string): string {
