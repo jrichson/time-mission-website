@@ -13,13 +13,15 @@ interface Props {
     percentOff?: number;
     /** True when assets/photos/promos/<slug>-grand-opening-<width>.webp exist. */
     hasImage?: boolean;
+    /** Visit dates the discount is limited to, e.g. { en: 'December 17–25', es: 'del 17 al 25 de diciembre', year: 2026 }. */
+    visitDates?: { en: string; es: string; year: number };
 }
 
-const { locationSlug, promoCode, bookingUrl, percentOff = 50, hasImage = false } = Astro.props;
+const { locationSlug, promoCode, bookingUrl, percentOff = 50, hasImage = false, visitDates } = Astro.props;
 const location = allLocations.find((loc) => loc.slug === locationSlug);
 if (!location) throw new Error(`OpeningOfferPage: unknown location "${locationSlug}"`);
 const city = location.shortName;
-const copy = openingOfferCopy({ city, percent: percentOff, code: promoCode });
+const copy = openingOfferCopy({ city, percent: percentOff, code: promoCode, visitDates });
 const image = hasImage
     ? {
         alt: copy.imageAlt,
@@ -43,5 +45,7 @@ const image = hasImage
     offerCopy={copy.offerCopy}
     pageSlug="grand-opening"
     promoCode={promoCode}
+    subhead={copy.subhead}
+    runThrough={copy.runThrough}
     disclosure={copy.disclosure}
 />
