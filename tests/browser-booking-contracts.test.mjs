@@ -789,7 +789,9 @@ describe('browser booking contracts', () => {
     for (const [locationId, loc] of byId) {
       const groupUrls = loc.groupFormUrls || {};
       for (const groupType of groupTypes) {
-        const isWestNyackBriq = locationId === 'west-nyack' && !!groupUrls[groupType];
+        // A type without its own form falls back to the venue's default form (external-form venues).
+        const configuredGroupUrl = groupUrls[groupType] || groupUrls.default || loc.groupsUrl || '';
+        const isWestNyackBriq = locationId === 'west-nyack' && !!configuredGroupUrl;
         const externalLocation = loc.externalUrl && !loc.pagePath;
         const expectedRuntimeHref = externalLocation
           ? loc.externalUrl
@@ -797,7 +799,7 @@ describe('browser booking contracts', () => {
           ? `/contact#location=${loc.slug || loc.id}&type=closure`
           : isWestNyackBriq
           ? '#briq-widget-container'
-          : (groupUrls[groupType] || '');
+          : configuredGroupUrl;
         const expectedPresentation = externalLocation
           ? 'external-site'
           : isWestNyackBriq

@@ -39,7 +39,7 @@ describe('group form thank-you route generation', () => {
         expect(philadelphia).toBeDefined();
 
         const paths = groupFormThankYouPathsFor([houston!, philadelphia!]);
-        expect(paths).toHaveLength(14);
+        expect(paths).toHaveLength(24);
         expect(paths).toEqual(expect.arrayContaining([
             expect.objectContaining({
                 formKey: 'corporate',

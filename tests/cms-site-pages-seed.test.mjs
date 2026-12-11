@@ -14,6 +14,7 @@ describe('CMS existing-page seed migration', () => {
       'cms/migration-data/20261025_leaderboard_page_snapshot.ts',
       'cms/migration-data/20261209_seo_landing_pages_snapshot.ts',
       'cms/migration-data/20261210_location_offer_pages_snapshot.ts',
+      'cms/migration-data/20261220_group_form_new_types_snapshot.ts',
       'cms/migration-data/20261016_dallas_signup_page_snapshot.ts',
       'cms/migration-data/20261021_creator_pages_snapshot.ts',
       'cms/migration-data/20261125_staff_signup_pages_snapshot.ts',

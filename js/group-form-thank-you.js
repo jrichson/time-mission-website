@@ -57,7 +57,7 @@
             pathname = '';
         }
         if (window.TMNavigation) pathname = window.TMNavigation.pathContext(pathname).path;
-        var match = pathname.match(/^\/groups\/inquire\/(manassas|mount-prospect|orland-park|houston|philadelphia|dallas|nashville)\/(default|birthdays|corporate|field-trips|bachelor-ette|private-events|holidays)\/?$/);
+        var match = pathname.match(/^\/groups\/inquire\/(manassas|mount-prospect|orland-park|houston|philadelphia|dallas|nashville)\/(default|birthdays|corporate|field-trips|bachelor-ette|private-events|holidays|team-building|youth-groups|family-gatherings|date-night|bus-tours)\/?$/);
         if (!match) return null;
         var locationSlug = normalizeToken(match[1]);
         if (requestedLocation && requestedLocation !== locationSlug) return null;
@@ -104,6 +104,11 @@
             'bachelor-ette': { key: 'groupThankYou.event.bachelorEtte', fallback: 'bachelor or bachelorette event' },
             'private-events': { key: 'groupThankYou.event.privateEvents', fallback: 'private event' },
             holidays: { key: 'groupThankYou.event.holidays', fallback: 'holiday party' },
+            'team-building': { key: 'groupThankYou.event.teamBuilding', fallback: 'team building event' },
+            'youth-groups': { key: 'groupThankYou.event.youthGroups', fallback: 'youth group or camp outing' },
+            'family-gatherings': { key: 'groupThankYou.event.familyGatherings', fallback: 'family gathering' },
+            'date-night': { key: 'groupThankYou.event.dateNight', fallback: 'date night' },
+            'bus-tours': { key: 'groupThankYou.event.busTours', fallback: 'bus tour' },
         };
         var labelConfig = labels[context.formSubject] || labels.default;
         var label = translate(labelConfig.key, labelConfig.fallback);

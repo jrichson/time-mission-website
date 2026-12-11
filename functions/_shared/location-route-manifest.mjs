@@ -114,6 +114,11 @@ export const PREFIXABLE_CANONICAL_PATHS = [
   "/groups/field-trips",
   "/groups/holidays",
   "/groups/private-events",
+  "/groups/bus-tours",
+  "/groups/date-night",
+  "/groups/family-gatherings",
+  "/groups/team-building",
+  "/groups/youth-groups",
   "/gift-cards",
   "/donation",
   "/leaderboard",
@@ -178,6 +183,26 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   [
     "/groups/private-events.html",
     "/groups/private-events"
+  ],
+  [
+    "/groups/bus-tours.html",
+    "/groups/bus-tours"
+  ],
+  [
+    "/groups/date-night.html",
+    "/groups/date-night"
+  ],
+  [
+    "/groups/family-gatherings.html",
+    "/groups/family-gatherings"
+  ],
+  [
+    "/groups/team-building.html",
+    "/groups/team-building"
+  ],
+  [
+    "/groups/youth-groups.html",
+    "/groups/youth-groups"
   ],
   [
     "/gift-cards.html",
@@ -293,11 +318,11 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   ],
   [
     "/date-night-ideas",
-    "/"
+    "/groups/date-night"
   ],
   [
     "/date-night",
-    "/"
+    "/groups/date-night"
   ],
   [
     "/corporate-events",
@@ -309,7 +334,7 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   ],
   [
     "/team-building",
-    "/groups/corporate"
+    "/groups/team-building"
   ],
   [
     "/school-field-trips",
@@ -321,23 +346,23 @@ export const PREFIXABLE_ROUTE_ALIASES = [
   ],
   [
     "/youth-group-camp",
-    "/groups"
+    "/groups/youth-groups"
   ],
   [
     "/youth-group",
-    "/groups"
+    "/groups/youth-groups"
   ],
   [
     "/family-gathering",
-    "/groups"
+    "/groups/family-gatherings"
   ],
   [
     "/bus-tour",
-    "/groups"
+    "/groups/bus-tours"
   ],
   [
     "/bus-tours",
-    "/groups"
+    "/groups/bus-tours"
   ],
   [
     "/house-rules",

@@ -79,7 +79,7 @@ Jotform replaces `{location}` and `{typeA}` from the fields' unique names. The s
 - `parameters.PROVIDER: "jotform"`
 - `parameters.FORM_NAME: "jotform_group"`
 - `parameters.LOCATION_SLUG`: `manassas`, `mount-prospect`, `orland-park`, `houston`, `philadelphia`, `dallas`, or `nashville`
-- `parameters.FORM_SUBJECT`: the controlled event-type slug
+- `parameters.FORM_SUBJECT`: the controlled event-type slug: `default`, `birthdays`, `corporate`, `field-trips`, `bachelor-ette`, `private-events`, `holidays`, `team-building`, `youth-groups`, `family-gatherings`, `date-night`, or `bus-tours`
 
 For locations that configure it, the top Group Specialist telephone link remains in the Time Mission page rather than a cross-origin iframe. Manassas, Mount Prospect, and Orland Park currently provide the link; Houston and Philadelphia do not. When present, it emits `PHONE_CLICK` with `parameters.CTA_ID: "group_form_phone"`; use the event's top-level `page_path` and `parameters.LOCATION_SLUG` to compare calls by route/location. The phone number itself is intentionally not sent to GTM.
 
