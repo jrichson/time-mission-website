@@ -66,12 +66,12 @@ jobs:
       - name: Build the US site
         run: npm run build:us
       - name: Run US smoke tests
-        # Only the test server (wrangler pages dev) needs Cloudflare credentials, for remote bindings.
-        # The build must not get them: with a token it calls Workers AI for search embeddings.
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx playwright test
+        # The Workers AI binding always runs remotely, and only /.well-known/search uses it (no smoke
+        # test does). Drop it from this checkout's wrangler.toml so the local server needs no token.
+        run: |
+          node -e 'const fs=require("fs");const t=fs.readFileSync("wrangler.toml","utf8");fs.writeFileSync("wrangler.toml",t.replace(/^\[ai\]\nbinding = "AI"\n/m,""))'
+          if grep -q '^\[ai\]' wrangler.toml; then echo "::error::Could not remove the AI binding"; exit 1; fi
+          npx playwright test
       - name: Keep the failure report
         if: failure()
         uses: actions/upload-artifact@v4
@@ -105,12 +105,12 @@ jobs:
       - name: Build the EU site
         run: npm run build:eu
       - name: Run EU smoke tests
-        # Only the test server (wrangler pages dev) needs Cloudflare credentials, for remote bindings.
-        # The build must not get them: with a token it calls Workers AI for search embeddings.
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx playwright test
+        # The Workers AI binding always runs remotely, and only /.well-known/search uses it (no smoke
+        # test does). Drop it from this checkout's wrangler.toml so the local server needs no token.
+        run: |
+          node -e 'const fs=require("fs");const t=fs.readFileSync("wrangler.toml","utf8");fs.writeFileSync("wrangler.toml",t.replace(/^\[ai\]\nbinding = "AI"\n/m,""))'
+          if grep -q '^\[ai\]' wrangler.toml; then echo "::error::Could not remove the AI binding"; exit 1; fi
+          npx playwright test
       - name: Keep the failure report
         if: failure()
         uses: actions/upload-artifact@v4
