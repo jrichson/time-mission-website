@@ -140,13 +140,16 @@ function replaceTranslatedElements(html, translations) {
       `(<([a-z][\\w:-]*)\\b[^>]*\\sdata-i18n-html=(["'])${escapedKey}\\3[^>]*>)([\\s\\S]*?)(<\\/\\2>)`,
       'gi',
     );
-    rendered = rendered.replace(richPattern, `$1${sanitizeTranslatedHtml(value)}$5`);
+    // Function replacements: a translation containing "$1" (e.g. "$15 per ticket") must not be read as a group reference.
+    const richHtml = sanitizeTranslatedHtml(value);
+    rendered = rendered.replace(richPattern, (_match, open, _tag, _quote, _body, close) => `${open}${richHtml}${close}`);
 
     const textPattern = new RegExp(
       `(<([a-z][\\w:-]*)\\b[^>]*\\sdata-i18n=(["'])${escapedKey}\\3[^>]*>)([\\s\\S]*?)(<\\/\\2>)`,
       'gi',
     );
-    rendered = rendered.replace(textPattern, `$1${htmlEscape(value)}$5`);
+    const textHtml = htmlEscape(value);
+    rendered = rendered.replace(textPattern, (_match, open, _tag, _quote, _body, close) => `${open}${textHtml}${close}`);
   }
 
   const statusPattern = /(<([a-z][\w:-]*)\b[^>]*\sdata-i18n-status=(["'])([^"']+)\3[^>]*>)([\s\S]*?)(<\/\2>)/gi;
@@ -271,7 +274,7 @@ function localizeHtml(source, route, locale) {
       /<link rel="canonical" href="[^"]*"\s*\/?>/i,
       `<link rel="canonical" href="${canonicalUrl}">${hreflangMarkup(route)}`,
     )
-    .replace(/(<meta property="og:url" content=")[^"]*(">)/i, `$1${canonicalUrl}$2`);
+    .replace(/(<meta property="og:url" content=")[^"]*(">)/i, (_match, open, close) => `${open}${canonicalUrl}${close}`);
 
   html = replaceTranslatedElements(html, translations);
   if (!untranslatedHoursCopy.has(locale)) untranslatedHoursCopy.set(locale, new Set());
