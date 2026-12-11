@@ -324,7 +324,8 @@ async function main() {
       deployed.push('cms');
     }
 
-    const releaseEnv = { ...process.env, TM_RELEASE_COMMIT: head, TM_RELEASE_MESSAGE: subject };
+    // TM_RELEASE_GATE lets tests that depend on third-party widgets stay in the daily monitor only.
+    const releaseEnv = { ...process.env, TM_RELEASE_COMMIT: head, TM_RELEASE_MESSAGE: subject, TM_RELEASE_GATE: '1' };
     const verifySite = async (profile) => runLabelled(
       profile,
       process.execPath,
@@ -335,6 +336,9 @@ async function main() {
           ...releaseEnv,
           TM_SMOKE_PORT: String(await freePort()),
           TM_PROVIDER_PORT: String(await freePort()),
+          // The source checks and unit tests always run with the US profile, so when the US job
+          // runs them in this release the EU job would only repeat the same work.
+          ...(profile === 'eu' && profiles.includes('us') ? { TM_SKIP_SOURCE_CHECKS: '1' } : {}),
         },
       },
     );
@@ -365,6 +369,7 @@ async function main() {
       step('Verifying the live sites');
       run(process.execPath, ['scripts/verify-live.mjs', '--commit', head, '--profiles', profiles.join(',')], {
         cwd: worktrees.get(profiles[0]),
+        env: { ...process.env, TM_RELEASE_GATE: '1' },
       });
     }
   } catch (error) {

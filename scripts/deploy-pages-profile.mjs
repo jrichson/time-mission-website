@@ -88,10 +88,14 @@ let artifact;
 try {
   if (requestedProfile === 'eu') applyEuDeploymentDefaults();
   if (buildBeforeDeploy) {
-    run(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'check'], {
-      baseEnv: sourceCheckEnvironment(process.env),
-      env: { TM_SITE_PROFILE: 'us' },
-    });
+    if (process.env.TM_SKIP_SOURCE_CHECKS === '1') {
+      console.log('Source checks and unit tests run in the US job of this release; skipping the identical run here.');
+    } else {
+      run(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'check'], {
+        baseEnv: sourceCheckEnvironment(process.env),
+        env: { TM_SITE_PROFILE: 'us' },
+      });
+    }
     run(
       process.execPath,
       [

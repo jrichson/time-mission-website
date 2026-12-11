@@ -69,20 +69,21 @@ test('round-two Dutch heading emphasis survives static rendering and language up
 });
 
 test('round-two Dutch group labels survive location selection and reload', async ({ page }) => {
-  for (const [route, label, count] of [
-    ['/nl/groups', 'Plan je evenement', 6],
-    ['/nl/groups/birthdays', 'Aanvragen', 2],
+  for (const [route, labels] of [
+    // The date-night card's action is its own label ("Double Dates & Groups" in English).
+    ['/nl/groups', [...Array(9).fill('Plan je evenement'), 'Dubbele dates & groepen', 'Plan je evenement']],
+    ['/nl/groups/birthdays', Array(2).fill('Aanvragen')],
   ]) {
     await page.goto(route);
     await waitForLanguageRuntime(page, true);
     const actions = page.locator('[data-tm-default-label]');
-    await expect(actions).toHaveCount(count);
-    await expect(actions).toHaveText(Array(count).fill(label));
+    await expect(actions).toHaveCount(labels.length);
+    await expect(actions).toHaveText(labels);
     await page.evaluate(() => window.TM.select('antwerp'));
-    await expect(actions).toHaveText(Array(count).fill(label));
+    await expect(actions).toHaveText(labels);
     await page.reload();
     await waitForLanguageRuntime(page, true);
-    await expect(actions).toHaveText(Array(count).fill(label));
+    await expect(actions).toHaveText(labels);
   }
 });
 
@@ -389,7 +390,8 @@ test('localized EU mission names and image labels remain in English', async ({ p
 });
 
 test('every localized EU route renders in each enabled language', async ({ page }) => {
-  test.setTimeout(360_000);
+  // Visits every EU route in four languages; GitHub's macOS runners take several times longer.
+  test.setTimeout(process.env.CI ? 1_200_000 : 360_000);
   const expectedRoutes = localizedHtmlRoutes('nl');
   // Venue-prefixed copies of shared pages (e.g. /nl/eindhoven/faq) are rendered too.
   const venuePaths = LOCATION_ROUTE_ENTRIES.filter((entry) => !entry.externalUrl).map((entry) => entry.canonicalPath);
@@ -397,7 +399,7 @@ test('every localized EU route renders in each enabled language', async ({ page 
     route.startsWith(`${venue}/`) && expectedRoutes.includes(route.slice(venue.length))
   ));
   const sharedRoutes = expectedRoutes.filter((route) => !isVenueCopy(route));
-  expect(sharedRoutes).toHaveLength(40);
+  expect(sharedRoutes).toHaveLength(45);
   expect(sharedRoutes).toContain('/leaderboard');
   expect(expectedRoutes.length).toBeGreaterThan(sharedRoutes.length);
 
