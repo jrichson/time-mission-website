@@ -19,6 +19,10 @@ permissions:
 
 env:
   PUBLIC_TM_MEDIA_BASE: ${{ vars.PUBLIC_TM_MEDIA_BASE }}
+  # Build from the live CMS like a release does (read-only); without it, pages the CMS has
+  # unpublished fall back to seo-routes.json and the EU route checks see extra routes.
+  PAYLOAD_CMS_ORIGIN: https://time-mission-website-production.up.railway.app
+  PAYLOAD_CMS_ALLOWED_HOSTS: railway.app
 
 jobs:
   source:
