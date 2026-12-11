@@ -389,19 +389,20 @@ test('localized EU mission names and image labels remain in English', async ({ p
   }
 });
 
-const nlRoutes = localizedHtmlRoutes('nl');
+// Read lazily: Playwright loads this file for US runs too, where dist/nl does not exist.
+const nlRoutes = () => localizedHtmlRoutes('nl');
 
 test('every EU language publishes the same localized routes', () => {
   // Venue-prefixed copies of shared pages (e.g. /nl/eindhoven/faq) are rendered too.
   const venuePaths = LOCATION_ROUTE_ENTRIES.filter((entry) => !entry.externalUrl).map((entry) => entry.canonicalPath);
   const isVenueCopy = (route) => venuePaths.some((venue) => (
-    route.startsWith(`${venue}/`) && nlRoutes.includes(route.slice(venue.length))
+    route.startsWith(`${venue}/`) && nlRoutes().includes(route.slice(venue.length))
   ));
-  const sharedRoutes = nlRoutes.filter((route) => !isVenueCopy(route));
+  const sharedRoutes = nlRoutes().filter((route) => !isVenueCopy(route));
   expect(sharedRoutes).toHaveLength(45);
   expect(sharedRoutes).toContain('/leaderboard');
-  expect(nlRoutes.length).toBeGreaterThan(sharedRoutes.length);
-  for (const locale of ['fr', 'es']) expect(localizedHtmlRoutes(locale)).toEqual(nlRoutes);
+  expect(nlRoutes().length).toBeGreaterThan(sharedRoutes.length);
+  for (const locale of ['fr', 'es']) expect(localizedHtmlRoutes(locale)).toEqual(nlRoutes());
 });
 
 // One test per language, run on separate workers (the rest of this file stays serial).
@@ -412,7 +413,7 @@ test.describe('localized EU routes', () => {
     test(`every localized EU route renders in ${locale}`, async ({ page }) => {
       // GitHub's macOS runners take several times longer than a local machine.
       test.setTimeout(process.env.CI ? 600_000 : 180_000);
-      for (const route of nlRoutes) {
+      for (const route of nlRoutes()) {
         const localizedPath = `/${locale}${route === '/' ? '' : route}`;
         const response = await page.goto(localizedPath, { waitUntil: 'domcontentloaded' });
         expect(response?.ok(), localizedPath).toBe(true);
