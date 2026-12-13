@@ -827,6 +827,67 @@
         awaitTMReady(Date.now() + 1000);
     }
 
+    // ---- Roller warm-up ----
+    // Roller's script and checkout page used to start loading only at the click. Fetch the script
+    // while the page is idle, and open the connections again when a booking button is about to
+    // be pressed (they close after a few idle seconds).
+    var BOOKING_TRIGGER_SELECTOR = '[data-tm-booking-trigger], [data-tm-roller-checkout]';
+
+    function rollerCheckoutUrlFor(loc) {
+        if (!loc || (loc.bookingProvider && loc.bookingProvider !== 'roller')) return '';
+        return String(loc.rollerCheckoutUrl || '').trim();
+    }
+
+    function warmRollerCheckouts(trigger, options) {
+        if (typeof NavigationAdapters.warmRollerCheckout !== 'function') return;
+        var urls = [];
+        function add(url) {
+            var value = String(url || '').trim();
+            if (value && urls.indexOf(value) === -1) urls.push(value);
+        }
+        if (trigger && typeof trigger.getAttribute === 'function') {
+            add(trigger.getAttribute('data-tm-roller-checkout'));
+            var slug = BookingJourney.normalizeLocation(trigger.getAttribute('data-tm-location') || '');
+            if (slug) add(rollerCheckoutUrlFor(getLocation(slug)));
+        } else if (typeof document.querySelectorAll === 'function') {
+            Array.prototype.forEach.call(document.querySelectorAll('[data-tm-roller-checkout]'), function (el) {
+                add(el.getAttribute('data-tm-roller-checkout'));
+            });
+        }
+        add(rollerCheckoutUrlFor(getLocation()));
+        // Keep to the checkouts this visitor is likely to open: connections are not free.
+        urls.slice(0, 2).forEach(function (url) {
+            NavigationAdapters.warmRollerCheckout(url, options);
+        });
+    }
+
+    function scheduleRollerWarmup() {
+        function onIntent(event) {
+            var target = event.target;
+            var trigger = target && typeof target.closest === 'function' ? target.closest(BOOKING_TRIGGER_SELECTOR) : null;
+            if (trigger) warmRollerCheckouts(trigger, { refresh: true });
+        }
+        if (typeof document.addEventListener === 'function') {
+            ['pointerover', 'touchstart', 'focusin'].forEach(function (type) {
+                document.addEventListener(type, onIntent, { passive: true });
+            });
+        }
+        function whenIdle() {
+            var run = function () { warmRollerCheckouts(null); };
+            var ready = window.TM && window.TM.ready;
+            var start = function () {
+                if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 3000 });
+                else setTimeout(run, 1200);
+            };
+            if (ready && typeof ready.then === 'function') ready.then(start, start);
+            else start();
+        }
+        if (document.readyState === 'complete') whenIdle();
+        else if (typeof window.addEventListener === 'function') window.addEventListener('load', whenIdle, { once: true });
+    }
+
+    scheduleRollerWarmup();
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', scheduleAutoRedirect);
     } else {

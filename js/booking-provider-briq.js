@@ -15,6 +15,9 @@
     var BRIQ_WIDGET_SCRIPT_SRC = 'https://widgetcdn.briqbookings.com/widget/widget.js';
     var BRIQ_WIDGET_STYLE_HREF = '/css/briq-widget.css?v=2';
     var BRIQ_WIDGET_SCRIPT_TIMEOUT_MS = 8000;
+    // Open attempts run every 100 ms; this many pass before the toggle is pressed again.
+    var BRIQ_OPEN_REPRESS_ATTEMPTS = 10;
+    var briqOpenPress = null;
 
     function translate(key, fallback) {
         if (window.TMI18n && typeof window.TMI18n.text === 'function') {
@@ -448,6 +451,7 @@
     function triggerBriqWidgetOpen(attempt, onFailure) {
         var main = getBriqWidgetMain();
         var container = getBriqWidgetContainer();
+        if (attempt === 0) briqOpenPress = null;
         if (main && main.classList.contains('bw-open')) {
             stopBriqOpenRetry();
             fitBriqWidgetLayout();
@@ -466,7 +470,14 @@
             setBriqWidgetMainVisibility(false);
             fitBriqWidgetLayout();
         }
-        setBriqWidgetOpen(true);
+        // Each press of Briq's toggle makes it fetch its configuration again, so press it once the
+        // widget is there to hear it, then wait. Press again only if a second passes with no result.
+        var pressDue = briqOpenPress === null
+            || (!briqOpenPress.widgetReady && !!main)
+            || attempt - briqOpenPress.attempt >= BRIQ_OPEN_REPRESS_ATTEMPTS;
+        if (pressDue && setBriqWidgetOpen(true)) {
+            briqOpenPress = { attempt: attempt, widgetReady: !!main };
+        }
         scheduleBriqWidgetFit();
         stopBriqOpenRetry();
         briqOpenRetryTimer = setTimeout(function () {

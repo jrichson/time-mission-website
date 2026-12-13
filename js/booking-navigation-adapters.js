@@ -68,6 +68,46 @@
         return String(url || '').replace(/([?&])_gl=[^&#]*&?/, '$1').replace(/[?&](#|$)/, '$1');
     }
 
+    var ROLLER_SCRIPT_SRC = 'https://cdn.rollerdigital.com/scripts/widget/checkout_iframe.js';
+
+    function addResourceHint(rel, href, options) {
+        var opts = options || {};
+        var links = document.head ? document.head.querySelectorAll('link[data-tm-booking-hint]') : [];
+        for (var i = 0; i < links.length; i += 1) {
+            if (links[i].rel !== rel || links[i].getAttribute('href') !== href) continue;
+            // A connection opened earlier closes after a few idle seconds; re-adding the hint reopens it.
+            if (!opts.refresh) return;
+            links[i].parentNode.removeChild(links[i]);
+            break;
+        }
+        var link = document.createElement('link');
+        link.rel = rel;
+        link.href = href;
+        if (opts.as) link.as = opts.as;
+        link.setAttribute('data-tm-booking-hint', '');
+        document.head.appendChild(link);
+    }
+
+    // Get ahead of a likely Roller checkout: open the connections its script and checkout page
+    // need, and put the script in the browser cache. Nothing of Roller's runs until the click.
+    function warmRollerCheckout(checkoutUrl, options) {
+        var origin = '';
+        try {
+            var parsed = new URL(String(checkoutUrl || '').trim());
+            if (parsed.protocol === 'https:') origin = parsed.origin;
+        } catch (e) {
+            origin = '';
+        }
+        if (!origin || !document.head) return false;
+        var refresh = !!(options && options.refresh);
+        addResourceHint('preconnect', new URL(ROLLER_SCRIPT_SRC).origin, { refresh: refresh });
+        addResourceHint('preconnect', origin, { refresh: refresh });
+        if (!document.getElementById('roller-checkout')) {
+            addResourceHint('prefetch', ROLLER_SCRIPT_SRC, { as: 'script' });
+        }
+        return true;
+    }
+
     function loadRollerCheckout(loc, href, onReady, onError) {
         var checkoutUrl = BookingJourney.decorateOutboundUrl(
             String(href || '').trim()
@@ -98,7 +138,7 @@
         }
         var script = document.createElement('script');
         script.id = 'roller-checkout';
-        script.src = 'https://cdn.rollerdigital.com/scripts/widget/checkout_iframe.js';
+        script.src = ROLLER_SCRIPT_SRC;
         script.async = true;
         script.setAttribute('data-checkout', checkoutUrl);
         script.addEventListener('load', onReady, { once: true });
@@ -158,5 +198,6 @@
         navigateToHref: navigateToHref,
         setBriqPanelMode: setBriqPanelMode,
         showBookingFrame: showBookingFrame,
+        warmRollerCheckout: warmRollerCheckout,
     };
 })();
