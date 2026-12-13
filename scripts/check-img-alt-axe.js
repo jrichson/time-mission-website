@@ -14,7 +14,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const ROOT_FOR_PREVIEW_STOP = require('node:path').resolve(__dirname, '..');
 const net = require('node:net');
 
 const { chromium } = require('playwright');
@@ -45,6 +44,17 @@ const TARGET_IDS = new Set([
   'video-caption',
   'video-description',
 ]);
+
+// The WCAG 2 A/AA rules whose results this check keeps (computed once, so the scan runs nothing else).
+const AXE_RULES = require('axe-core')
+  .getRules(['wcag2a', 'wcag2aa'])
+  .map((rule) => rule.ruleId)
+  .filter((id) => isTargetedRule(id));
+
+function isTargetedRule(id) {
+  return TARGET_IDS.has(id) || id.startsWith('image-') || id.startsWith('video-');
+}
+
 
 // Poll until the preview server is reachable (max 30s)
 async function waitForServer(maxMs = 30_000) {
@@ -98,9 +108,9 @@ async function main() {
 
     browser = await chromium.launch();
     const context = await browser.newContext();
-    const page = await context.newPage();
 
-    for (const outputFile of outputFiles) {
+    // Scan several pages at once; each page load waits mostly on I/O, not CPU.
+    async function scan(page, outputFile) {
       // Use clean URL (strip .html extension per ROUTE-01 contract)
       const cleanPath = outputFile.replace(/\.html$/, '');
       const url = `${BASE_URL}/${cleanPath}`;
@@ -109,12 +119,14 @@ async function main() {
       // and embeds make this local check flaky.
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20_000 });
 
+      // Run only the rules this check reports on. Running every WCAG rule (colour contrast
+      // especially) and filtering afterwards made this the slowest build step on CI.
       const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa'])
+        .withRules(AXE_RULES)
         .analyze();
 
       for (const violation of results.violations) {
-        const isTargetedId = TARGET_IDS.has(violation.id) || violation.id.startsWith('image-') || violation.id.startsWith('video-');
+        const isTargetedId = isTargetedRule(violation.id);
         const isSevere = violation.impact === 'critical' || violation.impact === 'serious';
 
         if (isSevere && isTargetedId) {
@@ -126,6 +138,16 @@ async function main() {
         }
       }
     }
+
+    const queue = [...outputFiles];
+    const workerCount = Math.max(1, Number(process.env.TM_AXE_CONCURRENCY) || 4);
+    await Promise.all(Array.from({ length: Math.min(workerCount, queue.length) }, async () => {
+      const page = await context.newPage();
+      for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
+        await scan(page, file);
+      }
+      await page.close();
+    }));
 
     await context.close();
     await browser.close();
@@ -143,11 +165,18 @@ async function main() {
           process.kill(-serverChild.pid, 'SIGTERM');
         }
       } catch (_) {}
-      // `astro preview` keeps serving in the background after its launcher is killed, and the
-      // browser tests that run next would reuse it in place of the release-style server.
-      try {
-        spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['astro', 'preview', 'stop'], { cwd: ROOT_FOR_PREVIEW_STOP, stdio: 'ignore' });
-      } catch (_) {}
+      // `astro preview` can keep serving after its npm launcher is killed, and the browser tests
+      // that run next would reuse it in place of the release-style server. Stop whatever still
+      // listens on the port. (`astro preview stop` is not a stop command: it starts another server.)
+      if (process.platform !== 'win32') {
+        try {
+          const pids = spawnSync('lsof', ['-ti', `tcp:${PORT}`, '-sTCP:LISTEN'], { encoding: 'utf8', timeout: 5_000 })
+            .stdout.split(/\s+/).filter(Boolean);
+          for (const pid of pids) {
+            try { process.kill(Number(pid), 'SIGTERM'); } catch (_) {}
+          }
+        } catch (_) {}
+      }
     }
   }
 
