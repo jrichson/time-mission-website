@@ -27,7 +27,9 @@ function withGl(url) {
 async function stubRollerWidget(page) {
   const loads = { count: 0 };
   await page.route('https://cdn.rollerdigital.com/scripts/widget/checkout_iframe.js', async (route) => {
-    loads.count += 1;
+    // Count the times the widget script is run. The idle prefetch that warms the browser cache
+    // asks for the same file without running it.
+    if (route.request().resourceType() === 'script') loads.count += 1;
     await route.fulfill({
       contentType: 'application/javascript',
       body: 'window.RollerCheckout = { show: function () { window.__rollerShown = (window.__rollerShown || 0) + 1; } };',
