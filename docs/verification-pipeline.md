@@ -25,7 +25,7 @@ Order is fixed in `scripts/lib/cloudflare-artifact-contract.cjs` and exposed thr
 | 12 | `npm run check:ticket-panel-parity` | Ticket panel markup parity vs built output |
 | 13 | `npm run check:seo-output` | Built HTML SEO metadata vs catalog |
 | 14 | `npm run check:schema-output` | JSON-LD in `dist/` |
-| 15 | `npm run check:img-alt-axe` | Built image alt accessibility sweep |
+| 15 | `npm run check:img-alt` | Built image alt text, read from the HTML files (no browser) |
 | 16 | `npm run check:hreflang-cluster` | Hreflang cluster integrity |
 | 17 | `npm run check:tap-targets` | CSS tap-target sizing |
 | 18 | `npm run check:sitemap-output` | Generated sitemap vs routes |

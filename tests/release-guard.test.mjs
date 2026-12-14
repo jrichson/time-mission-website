@@ -91,7 +91,6 @@ describe('release guard', () => {
     const noReuse = 'reuseExistingServer: !process.env.CI && !process.env.TM_RELEASE_COMMIT';
     expect(read('playwright.config.js')).toContain(noReuse);
     expect(read('playwright.providers.config.cjs')).toContain(noReuse);
-    expect(read('scripts/check-img-alt-axe.js')).toContain('if (alreadyUp && mustOwnServer)');
 
     const release = read('scripts/release.mjs');
     expect(release).toContain("TM_SMOKE_PORT: String(await freePort())");
