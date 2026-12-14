@@ -1,21 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { prepareSmokePage } = require('./network');
 
-test('Houston alone loads the supplied Guest Agent configuration', async ({ page }) => {
-  await prepareSmokePage(page);
-  await page.route('https://cdn.rollerdigital.com/scripts/guest-agent/v2/widget.js', route => route.fulfill({ body: '', contentType: 'application/javascript' }));
-  await page.goto('/houston');
-  expect(await page.evaluate(() => window.RollerGuestAgent)).toEqual({
-    venueId: 22911,
-    agentId: 'cf759e92-062d-46fe-91d4-fea07876839a',
-    bffBase: 'https://gx-chat-us.rolleriq.com',
-  });
-  for (const route of ['/', '/philadelphia', '/manassas']) {
-    await page.goto(route);
-    await expect(page.locator('script[src*="guest-agent"]')).toHaveCount(0);
-    expect(await page.evaluate(() => window.RollerGuestAgent)).toBeUndefined();
-  }
-});
+// "Houston alone loads the supplied Guest Agent configuration" is a static check in scripts/static-smoke/us-site-contract.mjs.
 
 // Opt-in: executes the live vendor widget and reads venue configuration.
 // It opens the launcher only; it never sends a message or starts a voice call.

@@ -10,7 +10,6 @@ const {
   locationsFingerprintFromRecords,
   path,
   prepareSiteSmoke,
-  readTaggingConsentProfile,
   waiverUrl,
 } = require('./site-helpers');
 
@@ -18,20 +17,7 @@ test.beforeEach(async ({ page }) => {
   await prepareSiteSmoke(page);
 });
 
-test('US deployment exposes its open consent profile on published routes', async ({ page }) => {
-  await page.goto('/houston');
-  await expect.poll(async () => readTaggingConsentProfile(page)).toBe('us_open');
-
-  await page.goto('/contact');
-  await expect.poll(async () => readTaggingConsentProfile(page)).toBe('us_open');
-
-  await page.goto('/contact-thank-you');
-  await expect.poll(async () => readTaggingConsentProfile(page)).toBe('us_open');
-
-  await page.goto('/faq');
-  await expect.poll(async () => readTaggingConsentProfile(page)).toBe('us_open');
-
-});
+// "US deployment exposes its open consent profile on published routes" is a static check in scripts/static-smoke/us-site-contract.mjs.
 
 test('analytics click delegation tracks phone and email clicks without PII', async ({ page }) => {
   await page.goto('/');

@@ -1,6 +1,5 @@
 const { test, expect } = require('@playwright/test');
 const {
-  REPO_ROOT,
   expectPopupUrl,
   fingerprintAnalyticsLabels,
   gotoHome,
@@ -8,7 +7,6 @@ const {
   i18nCatalog,
   locationById,
   locationsFingerprintFromRecords,
-  path,
   prepareSiteSmoke,
   readTaggingConsentProfile,
   waitForLanguageRuntime,
@@ -47,13 +45,7 @@ async function revealPickerVenue(page, selector) {
   return link;
 }
 
-test('homepage omits the retired Orland Park announcement ticker', async ({ page }) => {
-  await page.goto('/');
-
-  await expect(page.locator('.ticker-bar')).toHaveCount(0);
-  await expect(page.locator('#nav')).toHaveClass(/nav--no-ticker/);
-  await expect(page.locator('body')).not.toContainText('ORLAND PARK NOW OPEN');
-});
+// 'homepage omits the retired Orland Park announcement ticker' is a static check in scripts/static-smoke/us-location-pages.mjs.
 
 test('desktop location selection keeps the current page context', async ({ page, isMobile }) => {
   // Mobile selection has separate coverage for the compact utility bar.
@@ -111,29 +103,9 @@ test('desktop location selector previews Europe venues', async ({ page, isMobile
   await expect(page.locator('#locationInfo .location-info-book')).toHaveAttribute('href', 'https://www.timemission.eu/brussels?utm_source=paid&utm_campaign=eu');
 });
 
-test('US location selector distinguishes upcoming venues and newly opened Eindhoven', async ({ page }) => {
-  await page.goto('/');
+// 'US location selector distinguishes upcoming venues and newly opened Eindhoven' is a static check in scripts/static-smoke/us-location-pages.mjs.
 
-  const badgeSlugs = await page.locator('#locationDropdown a:has(.coming-soon-tag)')
-    .evaluateAll((links) => links.map((link) => link.getAttribute('data-tm-location-slug')));
-
-  expect([...badgeSlugs].sort()).toEqual(['boston', 'dallas', 'eindhoven', 'nashville', 'scottsdale']);
-  await expect(page.locator('#locationDropdown a[data-tm-location-slug="dallas"] .coming-soon-tag')).toHaveText('NOW OPEN');
-  await expect(page.locator('#locationDropdown a[data-tm-location-slug="dallas"]')).toHaveClass(/location-open-now/);
-  await expect(page.locator('#locationDropdown a[data-tm-location-slug="eindhoven"] .coming-soon-tag')).toHaveText('NOW OPEN');
-  await expect(page.locator('#locationDropdown a[data-tm-location-slug="eindhoven"]')).toHaveClass(/location-open-now/);
-});
-
-test('Dallas offers booking without the retired free-ticket signup', async ({ page }) => {
-  await page.goto('/dallas');
-  await page.evaluate(async () => { await window.TM.ready; });
-
-  const cta = page.locator('.nav .btn-tickets').first();
-  await expect(cta).toHaveAttribute('data-tm-roller-checkout', /^https:\/\/book\.dallas\.timemission\.com\/TimeMissiondallas\//);
-  await expect(page.locator('a[href*="/dallas/signup"]')).toHaveCount(0);
-  await expect(page.locator('main')).not.toContainText('Ticket Sign-Up');
-  await expect(cta).toContainText('Book Now');
-});
+// 'Dallas offers booking without the retired free-ticket signup' is a static check in scripts/static-smoke/us-location-pages.mjs.
 
 test('Dallas ?book=1 opens the book.dallas checkout on the page', async ({ page }) => {
   await page.route('https://cdn.rollerdigital.com/scripts/widget/checkout_iframe.js', (route) => route.fulfill({
@@ -149,17 +121,7 @@ test('Dallas ?book=1 opens the book.dallas checkout on the page', async ({ page 
   );
 });
 
-test('Nashville books on Roller and no longer links to the free-ticket sign-up', async ({ page }) => {
-  await page.goto('/nashville');
-  await page.evaluate(async () => { await window.TM.ready; });
-
-  const cta = page.locator('.nav .btn-tickets').first();
-  await expect(cta).toHaveAttribute('data-tm-roller-checkout', /book\.nashville\.timemission\.com\/timemissionnashville\//);
-  await expect(cta).toContainText('Book Now');
-  await expect(page.locator('a[href*="/nashville/signup"]')).toHaveCount(0);
-  // Phones hide the hero button (the fixed bar books instead), so look for one that is shown.
-  await expect(page.locator('main [data-tm-booking-trigger][data-tm-location="nashville"]:visible').first()).toBeVisible();
-});
+// 'Nashville books on Roller and no longer links to the free-ticket sign-up' is a static check in scripts/static-smoke/us-location-pages.mjs.
 
 test('Scottsdale is coming soon and location lists mark upcoming venues', async ({ page }) => {
   await page.goto('/locations');
@@ -456,23 +418,7 @@ test('Lincoln publishes its 2-4 player limit across the location experience', as
   await expect(page.locator('#ticketPlayersInfo')).toHaveText('Equipos de 2 a 4 jugadores por misión');
 });
 
-test('Philadelphia is now open across its banner, selector, and booking experience', async ({ page }) => {
-  await page.goto('/philadelphia');
-
-  const checkoutUrl = 'https://book.philadelphia.timemission.com/timemissionphiladelphiapa/onlinecheckout/en-us/home';
-  const philadelphiaMenuLink = page.locator('#locationDropdown a[data-tm-location-slug="philadelphia"]').first();
-
-  await expect(page).toHaveTitle('Time Mission Philadelphia, PA in Center City – 25+ Mission Rooms');
-  await expect(page.locator('.tm-closure-strip')).toHaveCount(0);
-  await expect(page.locator('#temporaryClosureModal')).toHaveCount(0);
-  await expect(page.locator('.ticker-bar')).toHaveCount(0);
-  await expect(philadelphiaMenuLink.locator('.coming-soon-tag')).toHaveCount(0);
-  await expect(page.locator('.hero-cta .btn-tickets')).toHaveAttribute('href', '#');
-  await expect(page.locator('.hero-cta .btn-tickets')).toHaveAttribute('data-tm-booking-trigger', '');
-  await expect(page.locator('.hero-cta .btn-tickets')).toHaveAttribute('data-tm-booking-url', checkoutUrl);
-  await expect(page.locator('.nav-right .btn-tickets')).toHaveAttribute('href', '#');
-  await expect(page.locator('.nav-right .btn-tickets')).toHaveAttribute('data-tm-booking-trigger', '');
-});
+// 'Philadelphia is now open across its banner, selector, and booking experience' is a static check in scripts/static-smoke/us-location-pages.mjs.
 
 test('Boston coming-soon page publishes the address and lead-only CTAs', async ({ page }) => {
   await page.goto('/boston');
@@ -616,25 +562,4 @@ test('selected location updates shared footer contact panel', async ({ page }) =
   await expect(footer.locator('.footer-locations-title')).toHaveText('Locations');
 });
 
-test('location pages link to their own subpages from the Groups card', async ({ page }) => {
-  const routes = require(path.join(REPO_ROOT, 'src/data/routes.json')).routes;
-  const hasHoustonHolidayPage = routes.some((route) => route.canonicalPath === '/houston/holiday-party' && route.sitemap === true);
-
-  await page.goto('/west-nyack');
-  const westNyackLinks = page.locator('#groups .location-local-links');
-  await expect(westNyackLinks.locator('.location-local-links-label')).toHaveText('At Time Mission West Nyack');
-  await expect(westNyackLinks.getByRole('link', { name: 'Creator Program' })).toHaveAttribute('href', '/west-nyack/creators');
-
-  await page.goto('/houston');
-  const houstonLinks = page.locator('#groups .location-local-links');
-  await expect(houstonLinks.getByRole('link', { name: 'Educators' })).toHaveAttribute('href', '/houston/educators');
-  await expect(page.locator('#groups .groups-event-type').filter({ hasText: 'Holidays' }))
-    .toHaveAttribute('href', hasHoustonHolidayPage ? '/houston/holiday-party' : '/groups/holidays');
-
-  // Every open US location links to its SEO landing pages.
-  await page.goto('/edison');
-  const edisonLinks = page.locator('#groups .location-local-links');
-  await expect(edisonLinks.getByRole('link', { name: 'Things to Do' })).toHaveAttribute('href', '/edison/things-to-do');
-  await expect(edisonLinks.getByRole('link', { name: 'Kids & Family' })).toHaveAttribute('href', '/edison/kids-and-family');
-  await expect(edisonLinks.getByRole('link', { name: 'Birthday Parties' })).toHaveAttribute('href', '/edison/birthday-parties');
-});
+// 'location pages link to their own subpages from the Groups card' is a static check in scripts/static-smoke/us-location-pages.mjs.

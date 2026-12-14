@@ -99,20 +99,4 @@ test('special-date hours stay separate from the recurring weekday schedule', asy
   await expect(page.locator('#locationInfo')).not.toContainText('Far Future Holiday');
 });
 
-test.describe('booking labels before hydration', () => {
-  test.use({ javaScriptEnabled: false });
-
-  for (const [path, label, href] of [
-    ['/dallas', 'Book Now', 'https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products'],
-    ['/nashville', 'Book Now', 'https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home'],
-  ]) {
-    test(`preserves ${label} on every shell CTA at ${path}`, async ({ page }) => {
-      await page.goto(path);
-      for (const selector of ['.nav-right .btn-tickets', '.mobile-book-btn', '.mobile-menu-cta .btn-tickets']) {
-        await expect(page.locator(selector)).toHaveText(label);
-        await expect(page.locator(selector)).toHaveAttribute('href', href);
-        await expect(page.locator(selector)).not.toHaveAttribute('data-tm-booking-trigger');
-      }
-    });
-  }
-});
+// 'booking labels before hydration' is a static check in scripts/static-smoke/us-site-shell.mjs.

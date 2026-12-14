@@ -10,7 +10,7 @@ module.exports = defineConfig({
   workers: Number(process.env.TM_SMOKE_WORKERS) || (process.env.CI ? 3 : 4),
   testDir: './tests/smoke',
   testMatch: isEuArtifact
-    ? ['**/eu-profile.spec.js', '**/csp.spec.js', '**/site-contract.spec.js', '**/navigation-context.spec.js', '**/mobile-performance.spec.js', '**/accessibility.spec.js']
+    ? ['**/eu-profile.spec.js', '**/csp.spec.js', '**/navigation-context.spec.js', '**/mobile-performance.spec.js', '**/accessibility.spec.js']
     : '**/*.spec.js',
   timeout: 30_000,
   // GitHub's runners are slower and shared; one retry absorbs a slow page load there.

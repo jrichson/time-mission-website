@@ -243,9 +243,4 @@ test('newsletter signup sections are hidden while acquisition is paused', async 
   }
 });
 
-test('historical .html URLs are served or redirected (preview vs production redirects)', async ({ request }) => {
-  // Cloudflare `_redirects` maps `/faq.html` -> `/faq` (301). `astro preview` may serve
-  // the built HTML at `/faq.html` with 200. Either behavior keeps old inbound links working.
-  const res = await request.get('/faq.html');
-  expect(res.status()).toBeLessThan(400);
-});
+// 'historical .html URLs are served or redirected (preview vs production redirects)' is a static check in scripts/static-smoke/us-site-shell.mjs.
