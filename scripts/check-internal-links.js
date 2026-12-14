@@ -71,6 +71,8 @@ function decodePathnameForFileLookup(value) {
   }
 }
 
+const resolvedTargets = new Map();
+
 for (const filePath of pages) {
   const relative = path.relative(deployRoot, filePath);
   const html = fs.readFileSync(filePath, 'utf8');
@@ -97,7 +99,11 @@ for (const filePath of pages) {
 
     if (clean.startsWith('/')) {
       const key = normalizeCanonicalPath(clean);
-      const resolved = resolveInternalDeployTarget(deployRoot, registry, key);
+      // Pages share most links (nav, footer, location menus): resolve each path once.
+      if (!resolvedTargets.has(key)) {
+        resolvedTargets.set(key, resolveInternalDeployTarget(deployRoot, registry, key));
+      }
+      const resolved = resolvedTargets.get(key);
       if (!resolved) {
         errors.push(`${relative} references missing internal asset/page: ${raw}`);
       }
