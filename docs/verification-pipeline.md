@@ -34,7 +34,10 @@ Order is fixed in `scripts/lib/cloudflare-artifact-contract.cjs` and exposed thr
 | 21 | `npm run check:geo-answer-blocks` | Visible GEO answer blocks plus primary media schema |
 | 22 | `npm run check:rsl` | RSL license file, `robots.txt` License directive, and built `_headers` license discovery |
 | 23 | `npm run check:nap-parity` | NAP / schema vs location data |
-| 24 | `npm run test:smoke` | Playwright smoke flows and visual baselines |
+| 24 | `npm run check:static-smoke` | Smoke checks that only read the built pages (`scripts/static-smoke/`), no browser |
+| 25 | `npm run test:smoke` | Playwright browser flows and visual baselines. Each test runs on desktop; tests tagged `@both` also run on a phone, `@mobile-only` only on a phone |
+
+Put a smoke check that only reads built HTML, headers or data files in `scripts/static-smoke/`, not in a Playwright spec. Tag a Playwright test `@both` only when its result depends on the screen size.
 
 `npm run check` includes Vitest coverage for the Cloudflare Pages Functions form handler and source-markup assertions that prevent Netlify form attributes from returning. Runtime delivery still requires preview testing with real Pages Function secrets and inbox confirmation.
 

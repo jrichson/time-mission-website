@@ -16,7 +16,7 @@ module.exports = defineConfig({
     reuseExistingServer: !process.env.CI && !process.env.TM_RELEASE_COMMIT, timeout: 120000,
   },
   projects: [
+    // No provider test depends on the screen size, so they run once, on desktop.
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 5'] } },
   ],
 });

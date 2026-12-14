@@ -109,7 +109,7 @@ async function stabilizeForScreenshot(page) {
   await page.mouse.move(0, 0);
 }
 
-test.describe('visual regression (representative templates)', () => {
+test.describe('visual regression (representative templates)', { tag: '@both' }, () => {
   test.describe.configure({ retries: process.env.CI ? 1 : 0 });
 
   test('homepage', async ({ page }) => {

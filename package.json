@@ -12,6 +12,7 @@
     "check:sitemap": "node scripts/check-sitemap.js",
     "check:components": "node scripts/check-components.js",
     "check:img-alt": "node scripts/check-img-alt.js",
+    "check:static-smoke": "node scripts/check-static-smoke.mjs",
     "check:hreflang-cluster": "node scripts/check-hreflang-cluster.js",
     "check:tap-targets": "node scripts/check-tap-targets.js",
     "check:booking": "node scripts/check-booking-architecture.js",

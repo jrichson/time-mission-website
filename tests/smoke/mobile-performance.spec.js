@@ -6,7 +6,7 @@ test.beforeEach(async ({ page, isMobile }) => {
   await prepareSmokePage(page);
 });
 
-test('home and venue keep the hero photo without requesting background video on phones', async ({ page }) => {
+test('home and venue keep the hero photo without requesting background video on phones', { tag: '@mobile-only' }, async ({ page }) => {
   const videoRequests = [];
   page.on('request', request => {
     if (/\.mp4(?:[?#]|$)/i.test(request.url())) videoRequests.push(request.url());
@@ -25,7 +25,7 @@ test('home and venue keep the hero photo without requesting background video on 
   expect(videoRequests).toEqual([]);
 });
 
-test('booking press feedback is brief and respects reduced motion', async ({ page }) => {
+test('booking press feedback is brief and respects reduced motion', { tag: '@mobile-only' }, async ({ page }) => {
   await page.goto('/');
   const button = page.locator('.mobile-book-bar .mobile-book-btn');
   await expect(button).toBeVisible();

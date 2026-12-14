@@ -48,7 +48,7 @@ test('desktop mega menus support focus, ArrowDown and Escape', async ({ page, is
   await expect(panel).toBeHidden();
 });
 
-test('mobile menu traps focus and restores the menu button on Escape', async ({ page, isMobile }) => {
+test('mobile menu traps focus and restores the menu button on Escape', { tag: '@mobile-only' }, async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile navigation');
   await page.goto('/');
   const button = page.locator('.nav-menu-btn');

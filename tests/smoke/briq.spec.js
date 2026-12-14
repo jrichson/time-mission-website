@@ -140,7 +140,7 @@ test('West Nyack falls back to the Briq site if the widget script fails', async 
   expect(briqProviderRequests).toHaveLength(1);
 });
 
-test('West Nyack location page opens Briq inside the booking panel instead of an iframe', async ({ page }) => {
+test('West Nyack location page opens Briq inside the booking panel instead of an iframe', { tag: '@both' }, async ({ page }) => {
   const briqScript = await stubBriqWidgetScript(page);
 
   await page.goto('/west-nyack');

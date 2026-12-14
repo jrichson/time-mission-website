@@ -15,7 +15,7 @@ const routes = isEu
   : ['/', '/contact', '/es/contact', '/gift-cards', '/houston/holiday-party'];
 
 for (const route of routes) {
-  test(`release accessibility on ${route}`, async ({ page }) => {
+  test(`release accessibility on ${route}`, { tag: '@both' }, async ({ page }) => {
     expect((await page.goto(route)).ok()).toBe(true);
     await expect(page.getByRole('main')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -54,7 +54,7 @@ test('location picker contains and restores keyboard focus', async ({ page }) =>
   await expect(page.locator('main')).not.toHaveAttribute('inert', '');
 });
 
-test('mobile menu location bar opens the picker and returns focus to the menu button', async ({ page, isMobile }) => {
+test('mobile menu location bar opens the picker and returns focus to the menu button', { tag: '@mobile-only' }, async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile navigation');
   await page.goto('/');
   const menu = page.locator('.nav-menu-btn');
@@ -72,7 +72,7 @@ test('mobile menu location bar opens the picker and returns focus to the menu bu
   await expect(page.locator('main')).not.toHaveAttribute('inert', '');
 });
 
-test('booking restores focus and fits at 200 percent text size', async ({ page, isMobile }) => {
+test('booking restores focus and fits at 200 percent text size', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   // Phones hide the hero button and book from the fixed bar at the bottom of the screen.

@@ -29,7 +29,7 @@ async function expectResponsivePromoSplit(page, isMobile) {
   expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1);
 }
 
-test('Educators page exposes the supplied image, copy, and Klaviyo embed', async ({ page, isMobile }) => {
+test('Educators page exposes the supplied image, copy, and Klaviyo embed', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.goto('/houston/educators');
 
   await expect(page).toHaveTitle('Educators Free Through December 31 | Time Mission Houston');
@@ -76,7 +76,7 @@ test('Educators page exposes the supplied image, copy, and Klaviyo embed', async
   await expectResponsivePromoSplit(page, isMobile);
 });
 
-test('Philadelphia educators page matches the Houston offer with the Philadelphia form', async ({ page, isMobile }) => {
+test('Philadelphia educators page matches the Houston offer with the Philadelphia form', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.goto('/philadelphia/educators');
 
   await expect(page).toHaveTitle('Educators Free Through December 31 | Time Mission Philadelphia');
@@ -107,7 +107,7 @@ for (const educatorPage of [
     locationSlug: 'orland-park',
   },
 ]) {
-  test(`${educatorPage.locationName} educators page uses its supplied Klaviyo form`, async ({ page, isMobile }) => {
+  test(`${educatorPage.locationName} educators page uses its supplied Klaviyo form`, { tag: '@both' }, async ({ page, isMobile }) => {
     await page.goto(`/${educatorPage.locationSlug}/educators`);
 
     await expect(page).toHaveTitle(
@@ -128,7 +128,7 @@ for (const educatorPage of [
 }
 
 
-test('Nashville educators register before opening for January 2027 play', async ({ page, isMobile }) => {
+test('Nashville educators register before opening for January 2027 play', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.goto('/nashville/educators');
   await expect(page).toHaveTitle('Nashville Teacher Pass: Free Play January 5–29, 2027 | Time Mission');
   await expect(page.locator('.tm-promo-landing__eyebrow')).toHaveText('Nashville · Opening December 2026');
@@ -145,7 +145,7 @@ test('Nashville educators register before opening for January 2027 play', async 
   await expectResponsivePromoSplit(page, isMobile);
 });
 
-test('Dallas educators can register for educator offer updates', async ({ page, isMobile }) => {
+test('Dallas educators can register for educator offer updates', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.goto('/dallas/educators');
   await expect(page).toHaveTitle('Dallas Educator Offers: Be the First to Know | Time Mission');
   await expect(page.locator('.tm-promo-landing__eyebrow')).toHaveText('Dallas · Now Open');

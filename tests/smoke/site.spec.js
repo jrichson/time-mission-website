@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
   await prepareSiteSmoke(page);
 });
 
-test('homepage loads core navigation and booking panel', async ({ page, isMobile }) => {
+test('homepage loads core navigation and booking panel', { tag: '@both' }, async ({ page, isMobile }) => {
   test.slow();
 
   await gotoHome(page);
@@ -168,7 +168,7 @@ test('explicit US language URLs override the saved preference', async ({ page })
   await expect.poll(() => page.evaluate(() => localStorage.getItem('tm_language'))).toBe('en');
 });
 
-test('selected US language persists across location and FAQ navigation', async ({ page, isMobile }) => {
+test('selected US language persists across location and FAQ navigation', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.goto('/philadelphia');
   await waitForLanguageRuntime(page, true);
 

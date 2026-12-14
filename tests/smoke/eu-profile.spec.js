@@ -3,29 +3,10 @@ const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 const { prepareSiteSmoke, REPO_ROOT, waitForLanguageRuntime } = require('./site-helpers');
 const pageI18n = require('../../src/data/site/page-i18n.json');
-const { LOCATION_ROUTE_ENTRIES } = require('../../functions/_shared/location-route-manifest.mjs');
 
 const missionAltNames = pageI18n._policy.missionNames;
 const missionDisplayNames = missionAltNames.map((name) => name.toUpperCase());
 const BRUSSELS_SCHOOL_CHECKOUT = 'https://ecom.roller.app/TERMINAL1/timemission/nl-BE/products?code=SCHOOL20';
-
-function localizedHtmlRoutes(locale) {
-  const base = path.join(REPO_ROOT, 'dist', locale);
-  const files = [];
-  const routes = fs.existsSync(path.join(REPO_ROOT, 'dist', `${locale}.html`)) ? ['/'] : [];
-  const visit = (directory) => {
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      const absolute = path.join(directory, entry.name);
-      if (entry.isDirectory()) visit(absolute);
-      else if (entry.name.endsWith('.html')) files.push(path.relative(base, absolute));
-    }
-  };
-  visit(base);
-  routes.push(...files.map(
-    (file) => `/${file.replace(/(?:^|\/)index\.html$/, '').replace(/\.html$/, '')}`.replace(/\/$/, '') || '/',
-  ));
-  return routes.sort();
-}
 
 test.skip(process.env.TM_SITE_PROFILE !== 'eu', 'EU artifact smoke coverage');
 
@@ -389,35 +370,8 @@ test('localized EU mission names and image labels remain in English', async ({ p
   }
 });
 
-test('every localized EU route renders in each enabled language', async ({ page }) => {
-  // Visits every EU route in four languages; GitHub's macOS runners take several times longer.
-  test.setTimeout(process.env.CI ? 1_200_000 : 360_000);
-  const expectedRoutes = localizedHtmlRoutes('nl');
-  // Venue-prefixed copies of shared pages (e.g. /nl/eindhoven/faq) are rendered too.
-  const venuePaths = LOCATION_ROUTE_ENTRIES.filter((entry) => !entry.externalUrl).map((entry) => entry.canonicalPath);
-  const isVenueCopy = (route) => venuePaths.some((venue) => (
-    route.startsWith(`${venue}/`) && expectedRoutes.includes(route.slice(venue.length))
-  ));
-  const sharedRoutes = expectedRoutes.filter((route) => !isVenueCopy(route));
-  expect(sharedRoutes).toHaveLength(45);
-  expect(sharedRoutes).toContain('/leaderboard');
-  expect(expectedRoutes.length).toBeGreaterThan(sharedRoutes.length);
-
-  for (const locale of ['nl', 'fr', 'es']) {
-    expect(localizedHtmlRoutes(locale)).toEqual(expectedRoutes);
-    for (const route of expectedRoutes) {
-      const localizedPath = `/${locale}${route === '/' ? '' : route}`;
-      const response = await page.goto(localizedPath, { waitUntil: 'domcontentloaded' });
-      expect(response?.ok(), localizedPath).toBe(true);
-      const rendered = await page.evaluate(() => ({
-        lang: document.documentElement.lang,
-        mainText: document.querySelector('main')?.innerText.trim() || '',
-      }));
-      expect(rendered.lang, localizedPath).toMatch(new RegExp(`^${locale}(?:-|$)`, 'i'));
-      expect(rendered.mainText.length, localizedPath).toBeGreaterThan(0);
-    }
-  }
-});
+// 'every localized EU route renders in each enabled language' is a static check now:
+// scripts/static-smoke/eu-localized-routes.mjs.
 
 test('localized runtime writers preserve language after interaction', async ({ page }) => {
   await page.goto('/nl/gift-cards');
@@ -453,7 +407,7 @@ test('localized runtime writers preserve language after interaction', async ({ p
     .toContainText("Le formulaire de demande de don en ligne n'est pas encore disponible pour Anvers");
 });
 
-test('selected EU language persists across location and FAQ navigation', async ({ page, isMobile }) => {
+test('selected EU language persists across location and FAQ navigation', { tag: '@both' }, async ({ page, isMobile }) => {
   for (const locale of ['nl', 'fr', 'es']) {
     await page.goto('/eindhoven');
     await waitForLanguageRuntime(page, true);
@@ -632,7 +586,7 @@ test('Brussels location ticker follows runtime language changes', async ({ page 
   }
 });
 
-test('browser language produces a suggestion instead of a forced redirect', async ({ page }) => {
+test('browser language produces a suggestion instead of a forced redirect', { tag: '@both' }, async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'language', { configurable: true, get: () => 'nl-NL' });
     Object.defineProperty(navigator, 'languages', { configurable: true, get: () => ['nl-NL', 'en'] });
@@ -843,7 +797,7 @@ test('EU keeps the built-in photos and loads the Instagram feed only after marke
   expect(feedRequests).toHaveLength(1);
 });
 
-test('the cookie bar fits the screen in Dutch and gives way to the booking bar after a choice', async ({ page, isMobile }) => {
+test('the cookie bar fits the screen in Dutch and gives way to the booking bar after a choice', { tag: '@both' }, async ({ page, isMobile }) => {
   // The consent library hides its banner from automated browsers; look like a visitor.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'webdriver', { get: () => false });
@@ -929,7 +883,7 @@ for (const prefix of ['', '/nl', '/fr', '/es']) {
 
 for (const cta of ['.nav-right .btn-tickets', '.hero-cta a.btn-primary']) {
   // iDEAL payments fail inside the Roller overlay, so Book Now opens the checkout page itself.
-  test(`Eindhoven ${cta} opens the Roller checkout page`, async ({ page, context, isMobile }) => {
+  test(`Eindhoven ${cta} opens the Roller checkout page`, { tag: '@both' }, async ({ page, context, isMobile }) => {
     const checkout = 'https://ecom.roller.app/timemissioneindhoven/onlinecheckout/en/products';
     await context.route('https://ecom.roller.app/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Roller</title>' }));
     await page.goto('/eindhoven?code=OPEN50');
@@ -961,7 +915,7 @@ for (const cta of ['.nav-right .btn-tickets', '.hero-cta a.btn-primary']) {
     await expect(page.locator('#roller-checkout[data-checkout]')).toHaveCount(0);
   });
 
-  test(`Dutch Eindhoven ${cta} opens the Dutch Roller checkout`, async ({ page, context, isMobile }) => {
+  test(`Dutch Eindhoven ${cta} opens the Dutch Roller checkout`, { tag: '@both' }, async ({ page, context, isMobile }) => {
     await context.route('https://ecom.roller.app/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Roller</title>' }));
     await page.goto('/nl/eindhoven');
     await page.evaluate(async () => { await window.TM.ready; });

@@ -18,7 +18,7 @@ async function expectLabelFits(control) {
   expect(bounds.right).toBeGreaterThanOrEqual(-1);
 }
 
-test.describe('Mobile location selector', () => {
+test.describe('Mobile location selector', { tag: '@mobile-only' }, () => {
   test.skip(({ isMobile }) => !isMobile, 'mobile-only test');
 
   test('logo home navigation preserves the selected location', async ({ page }) => {
@@ -82,7 +82,7 @@ test.describe('Mobile location selector', () => {
   });
 });
 
-test.describe('small mobile (375x667)', () => {
+test.describe('small mobile (375x667)', { tag: '@mobile-only' }, () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
   const REPRESENTATIVE_PAGES = ['/', '/houston', '/faq', '/locations'];

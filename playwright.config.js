@@ -30,14 +30,19 @@ module.exports = defineConfig({
     reuseExistingServer: !process.env.CI && !process.env.TM_RELEASE_COMMIT,
     timeout: 120_000,
   },
+  // Every test runs once, on desktop. A test that depends on the screen size is tagged '@both'
+  // and also runs on a phone; a phone-only test is tagged '@mobile-only'. Running the whole suite
+  // in both projects doubled the slowest release step for tests that never look at the viewport.
   projects: [
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      grepInvert: /@mobile-only/,
     },
     {
       name: 'mobile',
       use: { ...devices['Pixel 5'] },
+      grep: /@both|@mobile-only/,
     },
   ],
 });

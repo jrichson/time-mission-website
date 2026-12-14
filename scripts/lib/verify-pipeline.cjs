@@ -25,6 +25,7 @@ const VERIFY_STEPS = [
   ['check:geo-answer-blocks', []],
   ['check:rsl', []],
   ['check:nap-parity', []],
+  ['check:static-smoke', []],
   ['test:smoke', []],
   ['test:providers', []],
 ];
