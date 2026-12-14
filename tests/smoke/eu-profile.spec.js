@@ -1,31 +1,7 @@
-const fs = require('node:fs');
-const path = require('node:path');
 const { test, expect } = require('@playwright/test');
-const { prepareSiteSmoke, REPO_ROOT, waitForLanguageRuntime } = require('./site-helpers');
-const pageI18n = require('../../src/data/site/page-i18n.json');
-const { LOCATION_ROUTE_ENTRIES } = require('../../functions/_shared/location-route-manifest.mjs');
+const { prepareSiteSmoke, waitForLanguageRuntime } = require('./site-helpers');
 
-const missionAltNames = pageI18n._policy.missionNames;
-const missionDisplayNames = missionAltNames.map((name) => name.toUpperCase());
 const BRUSSELS_SCHOOL_CHECKOUT = 'https://ecom.roller.app/TERMINAL1/timemission/nl-BE/products?code=SCHOOL20';
-
-function localizedHtmlRoutes(locale) {
-  const base = path.join(REPO_ROOT, 'dist', locale);
-  const files = [];
-  const routes = fs.existsSync(path.join(REPO_ROOT, 'dist', `${locale}.html`)) ? ['/'] : [];
-  const visit = (directory) => {
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      const absolute = path.join(directory, entry.name);
-      if (entry.isDirectory()) visit(absolute);
-      else if (entry.name.endsWith('.html')) files.push(path.relative(base, absolute));
-    }
-  };
-  visit(base);
-  routes.push(...files.map(
-    (file) => `/${file.replace(/(?:^|\/)index\.html$/, '').replace(/\.html$/, '')}`.replace(/\/$/, '') || '/',
-  ));
-  return routes.sort();
-}
 
 test.skip(process.env.TM_SITE_PROFILE !== 'eu', 'EU artifact smoke coverage');
 
@@ -87,28 +63,8 @@ test('round-two Dutch group labels survive location selection and reload', async
   }
 });
 
-test('round-two Dutch newsletters and reviewed venue content render correctly', async ({ page }) => {
-  await page.goto('/nl/about');
-  await waitForLanguageRuntime(page, true);
-  await expect(page.locator('h1')).toHaveText('DE GAME IS ECHT');
-  await expect(page.locator('.newsletter-section h2')).toHaveText('MIS NIETS');
-  await expect(page.locator('#newsletter-given-name')).toHaveAttribute('placeholder', 'Voornaam');
-  await expect(page.locator('.newsletter-legal')).toHaveText(
-    'Door je in te schrijven ga je akkoord met onze algemene voorwaarden en privacyverklaring.',
-  );
-  await page.goto('/nl/locations');
-  await waitForLanguageRuntime(page, true);
-  await expect(page.locator('.newsletter-inner > p')).toHaveText(
-    'Schrijf je in en ontdek nieuwe missies als eerste. Plus sneak peeks, speciale events, ticketacties en meer.',
-  );
-  await page.goto('/nl/groups');
-  await expect(page.locator('.group-testimonials')).toHaveCount(0);
-  await page.goto('/nl/brussels');
-  await expect(page.locator('#reviews')).toHaveCount(0);
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-    'content', 'Time Mission Brussel is open! 25+ immersive Mission rooms in Terminal 1 in Brussel. Boek nu je missie.',
-  );
-});
+// 'round-two Dutch newsletters and reviewed venue content render correctly' is a static check now:
+// scripts/static-smoke/eu-profile-pages.mjs.
 
 test('Dutch review copy survives reload and Eindhoven content fixes remain visible', async ({ page }) => {
   await page.goto('/nl/eindhoven');
@@ -159,31 +115,8 @@ test('short laptop viewports keep the hero buttons inside the hero', async ({ pa
   }
 });
 
-test('EU artifact exposes its identity and isolated location data', async ({ page }) => {
-  const markerResponse = await page.request.get('/data/site-profile.json');
-  expect(markerResponse.ok()).toBe(true);
-  expect(await markerResponse.json()).toMatchObject({
-    profile: 'eu',
-    origin: 'https://www.timemission.eu',
-    pagesProject: 'time-mission-website-eu',
-    locales: ['en', 'nl', 'fr', 'es'],
-    deploymentReady: expect.any(Boolean),
-  });
-
-  const locationsResponse = await page.request.get('/data/locations.json');
-  const locations = (await locationsResponse.json()).locations;
-  const houston = locations.find((location) => location.slug === 'houston');
-  const antwerp = locations.find((location) => location.slug === 'antwerp');
-
-  expect(houston).toMatchObject({
-    externalUrl: 'https://www.timemission.com/houston',
-    bookingUrl: '',
-  });
-  expect(houston.pagePath).toBeUndefined();
-  expect(houston.groupFormUrls).toBeUndefined();
-  expect(antwerp.pagePath).toBe('/antwerp');
-  expect(antwerp.externalUrl).toBeUndefined();
-});
+// 'EU artifact exposes its identity and isolated location data' is a static check now:
+// scripts/static-smoke/eu-package.mjs.
 
 test('Eindhoven publishes its local phone number with an international dial target', async ({ page }) => {
   await page.goto('/eindhoven');
@@ -311,113 +244,14 @@ test('wide animated announcement ticker remains populated across the viewport', 
   expect(await measureLargestGap()).toBeLessThanOrEqual(600);
 });
 
-test('Dutch venue route is server localized with reciprocal SEO metadata', async ({ page }) => {
-  await page.goto('/nl/antwerp');
-
-  await expect(page.locator('html')).toHaveAttribute('lang', 'nl-BE');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    'href',
-    'https://www.timemission.eu/nl/antwerp',
-  );
-  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
-    'href',
-    'https://www.timemission.eu/antwerp',
-  );
-  await expect(page.locator('link[rel="alternate"][hreflang="fr-BE"]')).toHaveAttribute(
-    'href',
-    'https://www.timemission.eu/fr/antwerp',
-  );
-  await expect(page.locator('[data-i18n="nav.about"]').first()).toHaveText('Over ons');
-  await expect(page.locator('[data-i18n="nav.bookNow"]').first()).toContainText('Boek nu');
-
-  const structuredData = await page.locator('script[type="application/ld+json"]')
-    .allTextContents();
-  const serializedStructuredData = structuredData.join('\n');
-  expect(serializedStructuredData).toContain('https://www.timemission.eu/nl/antwerp');
-  expect(serializedStructuredData).not.toContain('https://www.timemission.eu/nl/nl');
-  expect(serializedStructuredData).not.toContain('https://www.timemission.eu/nlassets');
-});
-
-test('localized EU routes translate page-owned body copy and metadata', async ({ page }) => {
-  const routes = [
-    {
-      path: '/nl/about',
-      title: 'Over ons | Time Mission',
-      heading: 'DE GAME IS ECHT',
-      copySelector: '.about-hero p',
-      copy: 'Een beetje escape room, een beetje videogame en helemaal echt.',
-      english: 'Part escape room, part video game, all real.',
-    },
-    {
-      path: '/fr/faq',
-      title: 'FAQ | Time Mission',
-      heading: 'QUESTIONS FRÉQUEMMENT POSÉES',
-      copySelector: '.page-header .page-subtitle',
-      copy: 'Tout ce que vous devez savoir avant votre aventure Time Mission.',
-      english: 'Everything you need to know before your Time Mission adventure.',
-    },
-    {
-      path: '/es/terms',
-      title: 'Términos y condiciones | Time Mission',
-      heading: 'TÉRMINOS Y CONDICIONES',
-      copySelector: '.legal-page > p',
-      copy: 'Bienvenido al sitio web de Time Mission.',
-      english: "Welcome to Time Mission's website.",
-    },
-  ];
-
-  for (const route of routes) {
-    await page.goto(route.path);
-    await expect(page).toHaveTitle(route.title);
-    await expect(page.locator('main h1').first()).toHaveText(route.heading);
-    await expect(page.locator(route.copySelector).first()).toContainText(route.copy);
-    await expect(page.locator(route.copySelector).first()).not.toContainText(route.english);
-  }
-});
-
-test('localized EU mission names and image labels remain in English', async ({ page }) => {
-  expect(missionDisplayNames).toHaveLength(30);
-  expect(missionAltNames).toHaveLength(30);
-
-  for (const locale of ['nl', 'fr', 'es']) {
-    await page.goto(`/${locale}/missions`);
-    await expect(page.locator('.portal-title')).toHaveCount(30);
-    expect(await page.locator('.portal-title').allTextContents()).toEqual(missionDisplayNames);
-    expect(await page.locator('.portal-card img').evaluateAll(
-      (images) => images.map((image) => image.getAttribute('alt')),
-    )).toEqual(missionAltNames);
-  }
-});
-
-test('every localized EU route renders in each enabled language', async ({ page }) => {
-  // Visits every EU route in four languages; GitHub's macOS runners take several times longer.
-  test.setTimeout(process.env.CI ? 1_200_000 : 360_000);
-  const expectedRoutes = localizedHtmlRoutes('nl');
-  // Venue-prefixed copies of shared pages (e.g. /nl/eindhoven/faq) are rendered too.
-  const venuePaths = LOCATION_ROUTE_ENTRIES.filter((entry) => !entry.externalUrl).map((entry) => entry.canonicalPath);
-  const isVenueCopy = (route) => venuePaths.some((venue) => (
-    route.startsWith(`${venue}/`) && expectedRoutes.includes(route.slice(venue.length))
-  ));
-  const sharedRoutes = expectedRoutes.filter((route) => !isVenueCopy(route));
-  expect(sharedRoutes).toHaveLength(45);
-  expect(sharedRoutes).toContain('/leaderboard');
-  expect(expectedRoutes.length).toBeGreaterThan(sharedRoutes.length);
-
-  for (const locale of ['nl', 'fr', 'es']) {
-    expect(localizedHtmlRoutes(locale)).toEqual(expectedRoutes);
-    for (const route of expectedRoutes) {
-      const localizedPath = `/${locale}${route === '/' ? '' : route}`;
-      const response = await page.goto(localizedPath, { waitUntil: 'domcontentloaded' });
-      expect(response?.ok(), localizedPath).toBe(true);
-      const rendered = await page.evaluate(() => ({
-        lang: document.documentElement.lang,
-        mainText: document.querySelector('main')?.innerText.trim() || '',
-      }));
-      expect(rendered.lang, localizedPath).toMatch(new RegExp(`^${locale}(?:-|$)`, 'i'));
-      expect(rendered.mainText.length, localizedPath).toBeGreaterThan(0);
-    }
-  }
-});
+// 'Dutch venue route is server localized with reciprocal SEO metadata' is a static check now:
+// scripts/static-smoke/eu-profile-pages.mjs.
+// 'localized EU routes translate page-owned body copy and metadata' is a static check now:
+// scripts/static-smoke/eu-profile-pages.mjs.
+// 'localized EU mission names and image labels remain in English' is a static check now:
+// scripts/static-smoke/eu-profile-pages.mjs.
+// 'every localized EU route renders in each enabled language' is a static check now:
+// scripts/static-smoke/eu-localized-routes.mjs.
 
 test('localized runtime writers preserve language after interaction', async ({ page }) => {
   await page.goto('/nl/gift-cards');
@@ -453,7 +287,7 @@ test('localized runtime writers preserve language after interaction', async ({ p
     .toContainText("Le formulaire de demande de don en ligne n'est pas encore disponible pour Anvers");
 });
 
-test('selected EU language persists across location and FAQ navigation', async ({ page, isMobile }) => {
+test('selected EU language persists across location and FAQ navigation', { tag: '@both' }, async ({ page, isMobile }) => {
   for (const locale of ['nl', 'fr', 'es']) {
     await page.goto('/eindhoven');
     await waitForLanguageRuntime(page, true);
@@ -521,101 +355,20 @@ test('selected EU language persists across location and FAQ navigation', async (
   }
 });
 
-test('localized EU routes translate their announcement and footer chrome', async ({ page }) => {
-  const routes = [
-    {
-      path: '/nl/antwerp',
-      tickerKey: 'ticker.location.antwerp',
-      ticker: 'TIME MISSION ANTWERPEN',
-      city: 'ANTWERPEN',
-      tagline: 'Social gaming in het echt: teams strijden in immersive uitdagingen, dwars door tijd en ruimte.',
-      explore: 'Ontdekken',
-      address: 'Adres',
-      hours: 'Openingstijden',
-      directions: 'Routebeschrijving ↗',
-      changeLocation: 'Locatie wijzigen',
-      rights: 'Alle rechten voorbehouden.',
-      developedBy: 'Ontwikkeld door',
-      cookiePreferences: 'Cookievoorkeuren',
-      firstDay: 'Ma',
-    },
-    {
-      path: '/fr/brussels',
-      tickerKey: 'ticker.location.brussels',
-      ticker: 'SPÉCIAL SOIRÉE 🍸 – JEU - SAM',
-      city: 'BRUXELLES',
-      tagline: "Une aventure de jeu social où les équipes s'affrontent dans des défis immersifs à travers le temps et l'espace.",
-      explore: 'Explorer',
-      address: 'Adresse',
-      hours: 'Horaires',
-      directions: 'Itinéraire ↗',
-      changeLocation: 'Changer de site',
-      rights: 'Tous droits réservés.',
-      developedBy: 'Développé par',
-      cookiePreferences: 'Préférences relatives aux cookies',
-      firstDay: 'Lun',
-    },
-    {
-      path: '/es/eindhoven',
-      tickerKey: 'ticker.location.eindhoven',
-      ticker: '¡EINDHOVEN YA ESTÁ ABIERTO!',
-      city: 'EINDHOVEN',
-      tagline: 'Una aventura de juego social en la que los equipos compiten en desafíos inmersivos a través del tiempo y el espacio.',
-      explore: 'Explorar',
-      address: 'Dirección',
-      hours: 'Horarios',
-      directions: 'Cómo llegar ↗',
-      changeLocation: 'Cambiar ubicación',
-      rights: 'Todos los derechos reservados.',
-      developedBy: 'Desarrollado por',
-      cookiePreferences: 'Preferencias de cookies',
-      firstDay: 'Lun',
-    },
-  ];
-
-  for (const route of routes) {
-    await page.goto(route.path);
-
-    if (route.tickerKey) {
-      await expect(page.locator(`[data-i18n="${route.tickerKey}"]`).first()).toHaveText(route.ticker);
-      if (route.tickerHref) {
-        await expect(page.locator('.ticker-link').first()).toHaveAttribute('href', route.tickerHref);
-        await expect(page.locator('[data-i18n="ticker.learnMore"]').first()).toHaveText(route.tickerLink);
-      }
-    } else {
-      await expect(page.locator('.ticker-item').first()).toContainText(route.ticker);
-      await expect(page.locator('.ticker-link').first()).toHaveAttribute('href', route.tickerHref);
-    }
-    await expect(page.locator('.footer-locations-title')).toHaveText(route.city);
-    await expect(page.locator('.footer-brand p')).toHaveText(route.tagline);
-    await expect(page.locator('.footer-title[data-i18n="footer.explore"]')).toHaveText(route.explore);
-    await expect(page.locator('.footer-loc-label').first()).toHaveText(route.address);
-    await expect(page.locator('.footer-loc-hours-summary')).toContainText(route.hours);
-    await expect(page.locator('.footer-loc-map')).toHaveText(route.directions);
-    await expect(page.locator('.footer-loc-change')).toHaveText(route.changeLocation);
-    await expect(page.locator('.footer-copyright [data-i18n="footer.rights"]')).toHaveText(route.rights);
-    await expect(page.locator('.footer-developer-credit [data-i18n="footer.developedBy"]')).toHaveText(route.developedBy);
-    await expect(page.locator('.footer-developer-credit a'))
-      .toHaveAttribute('href', 'https://compatible.dev/');
-    await expect(page.locator('.footer-developer-credit a')).toHaveText('Compatible Dev');
-    await expect(page.locator('[data-cc="show-preferencesModal"]')).toHaveText(route.cookiePreferences);
-    if (route.firstDay) {
-      await expect(page.locator('.footer-hours-row').first().locator('span').first()).toHaveText(new RegExp('^' + route.firstDay + '\\b'));
-    }
-    if (route.status) {
-      await expect(page.locator('.footer-hours-row--note span').last()).toHaveText(route.status);
-    }
-
+// The translated announcement and footer text is a static check now: 'localized EU routes
+// translate their announcement and footer chrome' in scripts/static-smoke/eu-profile-pages.mjs.
+test('localized EU route footers fit the viewport', { tag: '@both' }, async ({ page }) => {
+  for (const route of ['/nl/antwerp', '/fr/brussels', '/es/eindhoven']) {
+    await page.goto(route);
     const layout = await page.locator('.footer').evaluate((footer) => ({
       clientWidth: footer.clientWidth,
       scrollWidth: footer.scrollWidth,
       viewportWidth: window.innerWidth,
     }));
-    expect(layout.clientWidth).toBeLessThanOrEqual(layout.viewportWidth);
-    expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth + 1);
+    expect(layout.clientWidth, route).toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.scrollWidth, route).toBeLessThanOrEqual(layout.clientWidth + 1);
   }
 });
-
 test('Brussels location ticker follows runtime language changes', async ({ page }) => {
   await page.goto('/brussels');
   await page.evaluate(() => window.TMI18n.ready);
@@ -632,7 +385,7 @@ test('Brussels location ticker follows runtime language changes', async ({ page 
   }
 });
 
-test('browser language produces a suggestion instead of a forced redirect', async ({ page }) => {
+test('browser language produces a suggestion instead of a forced redirect', { tag: '@both' }, async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'language', { configurable: true, get: () => 'nl-NL' });
     Object.defineProperty(navigator, 'languages', { configurable: true, get: () => ['nl-NL', 'en'] });
@@ -679,53 +432,11 @@ test('browser language produces a suggestion instead of a forced redirect', asyn
   }
 });
 
-test('EU navigation lists Europe before the United States', async ({ page }) => {
-  await page.goto('/');
-
-  await expect(page.locator('.location-overlay-left .location-group').first())
-    .toHaveAttribute('data-location-region', 'europe');
-  await expect(page.locator('.footer-locations-dropdown .footer-location-group').first())
-    .toHaveAttribute('data-location-region', 'europe');
-
-  const overlayOrder = await page.locator('.location-overlay-left .location-group')
-    .evaluateAll((groups) => groups.map((group) => group.getAttribute('data-location-region')));
-  const footerOrder = await page.locator('.footer-locations-dropdown .footer-location-group')
-    .evaluateAll((groups) => groups.map((group) => group.getAttribute('data-location-region')));
-  expect(overlayOrder).toEqual(['europe', 'us']);
-  expect(footerOrder).toEqual(['europe', 'us']);
-
-  const europeGroup = page.locator('.location-overlay-left .location-group[data-location-region="europe"]');
-  const usGroup = page.locator('.location-overlay-left .location-group[data-location-region="us"]');
-  await expect(europeGroup.locator('a[data-tm-location-slug="brussels"] .coming-soon-tag'))
-    .toHaveCount(0);
-  await expect(europeGroup.locator('a[data-tm-location-slug="eindhoven"] .coming-soon-tag'))
-    .toHaveText('NOW OPEN');
-  await expect(europeGroup.locator('a[data-tm-location-slug="eindhoven"]')).toHaveClass(/location-open-now/);
-  // Mission Rewards logins exist for US venues only, so the EU site has no account menu.
-  await expect(page.locator('#utilityAccountBtn')).toHaveCount(0);
-
-  // Dallas is open now, so it carries no tag, the same as on the US site.
-  const dallas = usGroup.locator('a[data-tm-location-slug="dallas"]');
-  await expect(dallas.locator('.coming-soon-tag')).toHaveCount(0);
-  await expect(dallas).toHaveClass(/location-open-now/);
-  await expect(dallas).toHaveAttribute('href', 'https://www.timemission.com/dallas');
-  await expect(usGroup.locator('.coming-soon-tag')).toHaveCount(3);
-  for (const slug of ['nashville', 'boston', 'scottsdale']) {
-    const location = usGroup.locator(`a[data-tm-location-slug="${slug}"]`);
-    await expect(location.locator('.coming-soon-tag')).toHaveText('Coming Soon');
-    await expect(location).toHaveAttribute('href', `https://www.timemission.com/${slug}`);
-    await expect(location).toHaveAttribute('data-tm-external-location', 'true');
-  }
-
-  await page.goto('/locations');
-  await expect(page.locator('.locations-list .loc-group').first())
-    .toHaveAttribute('data-location-region', 'europe');
-  await expect(page.locator('.loc-row[href="/eindhoven"] .loc-state')).toHaveText('NL');
-  await expect(page.locator('.loc-row.is-coming-soon .loc-coming-soon-tag')).toHaveCount(0);
-
+// The region order, venue tags and links are a static check now: 'EU navigation lists Europe
+// before the United States' in scripts/static-smoke/eu-profile-pages.mjs. The contact email
+// and the ticket picker are written by JavaScript, so they stay here.
+test('EU contact email and ticket picker follow the European venues', async ({ page }) => {
   await page.goto('/contact');
-  await expect(page.locator('#location optgroup').first()).toHaveAttribute('label', 'Europe');
-  await expect(page.locator('.general-contact a[href^="mailto:"]')).toHaveText('info@timemission.eu');
   for (const [location, email] of Object.entries({
     antwerp: 'antwerp@experience-factory.com',
     brussels: 'brussels@timemission.com',
@@ -740,9 +451,7 @@ test('EU navigation lists Europe before the United States', async ({ page }) => 
   const ticketValues = await page.locator('#ticketLocation option:not([value=""])')
     .evaluateAll((options) => options.slice(0, 3).map((option) => option.value));
   expect(ticketValues).toEqual(['antwerp', 'brussels', 'eindhoven']);
-  await expect(page.locator('.testimonial-card')).toHaveCount(0);
 });
-
 test('EU contact form lists only EU locations', async ({ page }) => {
   await page.goto('/contact');
 
@@ -843,7 +552,7 @@ test('EU keeps the built-in photos and loads the Instagram feed only after marke
   expect(feedRequests).toHaveLength(1);
 });
 
-test('the cookie bar fits the screen in Dutch and gives way to the booking bar after a choice', async ({ page, isMobile }) => {
+test('the cookie bar fits the screen in Dutch and gives way to the booking bar after a choice', { tag: '@both' }, async ({ page, isMobile }) => {
   // The consent library hides its banner from automated browsers; look like a visitor.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'webdriver', { get: () => false });
@@ -882,36 +591,12 @@ test('the cookie bar fits the screen in Dutch and gives way to the booking bar a
   }
 });
 
-test('US venue HTML and form artifacts are absent from the EU package', async () => {
-  const missingPaths = [
-    'houston.html',
-    'houston/spinandscore/rules.html',
-    'nl/houston.html',
-    'groups/inquire/manassas/default.html',
-    'group-form-thank-you/manassas/default.html',
-  ];
-  for (const relPath of missingPaths) {
-    expect(fs.existsSync(path.join(REPO_ROOT, 'dist', relPath)), relPath).toBe(false);
-  }
+// 'US venue HTML and form artifacts are absent from the EU package' and 'EU sends the US-only
+// Creator Program page to timemission.com' are static checks now: scripts/static-smoke/eu-package.mjs.
 
-  const redirects = fs.readFileSync(path.join(REPO_ROOT, 'dist', '_redirects'), 'utf8');
-  expect(redirects).toContain(
-    '/houston/spinandscore/rules https://www.timemission.com/houston/spinandscore/rules 301',
-  );
-  expect(redirects).toContain('/nl/houston https://www.timemission.com/houston 301');
-});
-
-test('EU sends the US-only Creator Program page to timemission.com', async () => {
-  for (const relPath of ['creators.html', 'nl/creators.html', 'philadelphia/creators.html', 'houston/holiday-party.html']) {
-    expect(fs.existsSync(path.join(REPO_ROOT, 'dist', relPath)), relPath).toBe(false);
-  }
-  const redirects = fs.readFileSync(path.join(REPO_ROOT, 'dist', '_redirects'), 'utf8');
-  expect(redirects).toContain('/creators https://www.timemission.com/creators 301');
-  expect(redirects).toContain('/es/creators https://www.timemission.com/es/creators 301');
-  expect(fs.readFileSync(path.join(REPO_ROOT, 'dist', 'sitemap.xml'), 'utf8')).not.toContain('/creators');
-});
-
-for (const prefix of ['', '/nl', '/fr', '/es']) {
+// The English, Dutch and French listings are static checks now: scripts/static-smoke/eu-profile-pages.mjs.
+// Spanish stays here because navigation-context.js adds /es to the timemission.com link at runtime.
+for (const prefix of ['/es']) {
   test(`EU Edison is open in ${prefix || 'English'} location listings`, async ({ page }) => {
     await page.goto(`${prefix}/locations`);
     await waitForLanguageRuntime(page);
@@ -929,7 +614,7 @@ for (const prefix of ['', '/nl', '/fr', '/es']) {
 
 for (const cta of ['.nav-right .btn-tickets', '.hero-cta a.btn-primary']) {
   // iDEAL payments fail inside the Roller overlay, so Book Now opens the checkout page itself.
-  test(`Eindhoven ${cta} opens the Roller checkout page`, async ({ page, context, isMobile }) => {
+  test(`Eindhoven ${cta} opens the Roller checkout page`, { tag: '@both' }, async ({ page, context, isMobile }) => {
     const checkout = 'https://ecom.roller.app/timemissioneindhoven/onlinecheckout/en/products';
     await context.route('https://ecom.roller.app/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Roller</title>' }));
     await page.goto('/eindhoven?code=OPEN50');
@@ -961,7 +646,7 @@ for (const cta of ['.nav-right .btn-tickets', '.hero-cta a.btn-primary']) {
     await expect(page.locator('#roller-checkout[data-checkout]')).toHaveCount(0);
   });
 
-  test(`Dutch Eindhoven ${cta} opens the Dutch Roller checkout`, async ({ page, context, isMobile }) => {
+  test(`Dutch Eindhoven ${cta} opens the Dutch Roller checkout`, { tag: '@both' }, async ({ page, context, isMobile }) => {
     await context.route('https://ecom.roller.app/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Roller</title>' }));
     await page.goto('/nl/eindhoven');
     await page.evaluate(async () => { await window.TM.ready; });

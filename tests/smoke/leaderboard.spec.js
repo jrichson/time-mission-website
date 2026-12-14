@@ -7,7 +7,7 @@ const scores = (location, page = 0, entries = [{ team: '<img src=x onerror=alert
 });
 test.beforeEach(async ({ page }) => { await prepareSmokePage(page); });
 
-test('first visit defaults to the US-wide board, renders literal names, searches loaded rows and keeps ranks across pages', async ({ page, isMobile }) => {
+test('first visit defaults to the US-wide board, renders literal names, searches loaded rows and keeps ranks across pages', { tag: '@both' }, async ({ page, isMobile }) => {
   const requests = [];
   await page.route('**/api/leaderboard?*', route => {
     const url = new URL(route.request().url());

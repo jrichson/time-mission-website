@@ -1,5 +1,4 @@
 const { test, expect } = require('@playwright/test');
-const expectedGroupTypes = require('../../src/data/site/groups.json').items.map((item) => item.id);
 const {
   REPO_ROOT,
   fingerprintAnalyticsLabels,
@@ -83,15 +82,7 @@ test('Houston and Philadelphia use their own Jotforms in the shared inquiry desi
   }
 });
 
-test('the shared inquiry design keeps the specialist phone for locations configured with it', async ({ page }) => {
-  await page.goto('/groups/inquire/manassas/corporate');
-
-  await expect(page.getByText('Rather talk it through?')).toBeVisible();
-  await expect(page.locator('[data-tm-analytics-cta="group_form_phone"]'))
-    .toHaveAttribute('href', 'tel:+18137735250');
-  await expect(page.locator('[data-tm-analytics-cta="group_form_phone"]'))
-    .toContainText('813-773-5250');
-});
+// 'the shared inquiry design keeps the specialist phone for locations configured with it' is a static check in scripts/static-smoke/us-groups.mjs.
 
 test('group cards open the selected location event form as a direct link', async ({ page }) => {
   await page.goto('/groups.html');
@@ -107,42 +98,7 @@ test('group cards open the selected location event form as a direct link', async
   await expect(page.getByRole('heading', { level: 1 })).toContainText('corporate event');
 });
 
-test('group event cards expose ticket booking and group inquiry triggers', async ({ page }) => {
-  await page.goto('/groups.html');
-
-  const cards = await page.locator('.event-type-card').evaluateAll((nodes) => nodes.map((card) => {
-    const ticket = card.querySelector('.event-type-actions .btn-tickets');
-    const inquiry = card.querySelector('.event-type-actions .ghost');
-    const actionKinds = Array.from(card.querySelectorAll('.event-type-actions a'))
-      .map((action) => action.getAttribute('data-tm-booking-kind') || '');
-    return {
-      actionKinds,
-      ticketIsTrigger: ticket?.hasAttribute('data-tm-booking-trigger') || false,
-      ticketKind: ticket?.getAttribute('data-tm-booking-kind') || '',
-      inquiryIsTrigger: inquiry?.hasAttribute('data-tm-booking-trigger') || false,
-      inquiryKind: inquiry?.getAttribute('data-tm-booking-kind') || '',
-      groupType: inquiry?.getAttribute('data-tm-group-type') || '',
-      ticketGroupType: ticket?.getAttribute('data-tm-group-type') || '',
-    };
-  }));
-
-  expect(cards.map((card) => card.groupType)).toEqual(expectedGroupTypes);
-  for (const card of cards) {
-    // Date night books regular tickets first; its inquiry is for double dates and groups.
-    const isDateNight = card.groupType === 'date-night';
-    const ticketKind = isDateNight ? 'tickets' : 'group-tickets';
-    expect(card.actionKinds).toEqual(isDateNight ? ['tickets', 'groups'] : ['groups', 'group-tickets']);
-    expect(card.ticketIsTrigger).toBe(true);
-    expect(card.ticketKind).toBe(ticketKind);
-    expect(card.ticketGroupType).toBe(card.groupType);
-    expect(card.inquiryIsTrigger).toBe(true);
-    expect(card.inquiryKind).toBe('groups');
-  }
-
-  const customEventCta = page.locator('.event-info-body .btn-link[data-tm-booking-kind="groups"]');
-  await expect(customEventCta).toContainText('Plan Your Event');
-  await expect(customEventCta).not.toHaveAttribute('data-tm-group-type', /./);
-});
+// 'group event cards expose ticket booking and group inquiry triggers' is a static check in scripts/static-smoke/us-groups.mjs.
 
 test('Philadelphia and Houston birthday and holiday cards use package CTAs', async ({ page }) => {
   await page.goto('/groups.html');
@@ -209,39 +165,7 @@ test('group page Book Now CTAs use group checkout when available', async ({ page
   await expect(page).toHaveURL(/\/groups\/corporate$/);
 });
 
-test('group CTAs resolve to each location data destination', async ({ page }) => {
-  await page.goto('/groups/corporate');
-  await expect.poll(() => page.evaluate(() => window.TM?.locations?.length || 0)).toBeGreaterThan(0);
-
-  for (const locationId of ['manassas', 'mount-prospect', 'orland-park']) {
-    const href = await page.evaluate((id) => window.TMBooking.getDestination({
-      kind: 'group-tickets',
-      locationId: id,
-    }), locationId);
-    expect(href).toBe(groupCheckoutUrl(locationId));
-  }
-
-  const houstonCorporate = await page.evaluate(() => window.TMBooking.getDestination({
-    kind: 'groups',
-    groupType: 'corporate',
-    locationId: 'houston',
-  }));
-  expect(houstonCorporate).toBe(groupFormUrl('houston', 'corporate'));
-
-  const philadelphiaCorporate = await page.evaluate(() => window.TMBooking.getDestination({
-    kind: 'groups',
-    groupType: 'corporate',
-    locationId: 'philadelphia',
-  }));
-  expect(philadelphiaCorporate).toBe(groupFormUrl('philadelphia', 'corporate'));
-
-  const orlandPrivateEvents = await page.evaluate(() => window.TMBooking.getDestination({
-    kind: 'groups',
-    groupType: 'private-events',
-    locationId: 'orland-park',
-  }));
-  expect(orlandPrivateEvents).toBe(groupFormUrl('orland-park', 'private-events'));
-});
+// 'group CTAs resolve to each location data destination' is covered by 'runtime group, gift-card, and waiver routing follows location data' in tests/browser-booking-contracts.test.mjs.
 
 test('main groups page inquiry CTAs use the default location form', async ({ page }) => {
   await page.goto('/groups.html');
@@ -280,10 +204,7 @@ test('on-site group inquiry carries Jotform attribution and tracks the call opti
   expect(phoneEvent.parameters.LINK_PATH).toBe('tel');
 });
 
-test('Mount Prospect submits the exact Pipedrive location option', async ({ page }) => {
-  await page.goto(groupFormUrl('mount-prospect', 'corporate'));
-  await expect(page.locator('[name="q21_location"]')).toHaveValue('Mt Prospect');
-});
+// 'Mount Prospect submits the exact Pipedrive location option' is a static check in scripts/static-smoke/us-groups.mjs.
 
 test('group inquiry deal titles use each CRM code and prefer organization over submitter', async ({ page }) => {
   const locationCodes = {
@@ -374,14 +295,7 @@ test('a new group type page routes its inquiry to the selected venue form for th
     .toHaveValue(/\/groups\/inquire\/houston\/bus-tours$/);
 });
 
-test('date night leads with regular tickets and keeps the group inquiry second', async ({ page }) => {
-  await page.goto('/groups/date-night');
-  const kinds = await page.locator('main [data-tm-booking-kind]').evaluateAll(
-    (nodes) => nodes.slice(0, 2).map((node) => node.getAttribute('data-tm-booking-kind')),
-  );
-  expect(kinds).toEqual(['tickets', 'groups']);
-  await expect(page.locator('main [data-tm-booking-kind="groups"]').first()).toContainText('Double Dates');
-});
+// 'date night leads with regular tickets and keeps the group inquiry second' is a static check in scripts/static-smoke/us-groups.mjs.
 
 test('group CTAs stay disabled when location data has blank group rows', async ({ page }) => {
   await page.goto('/groups/corporate');

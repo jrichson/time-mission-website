@@ -52,16 +52,7 @@ test('backup form stays hidden when Klaviyo renders its own form', async ({ page
   await expect(page.locator('[data-tm-klaviyo-backup="YsG3eB"]')).toBeHidden();
 });
 
-test('educator backup form asks for the school email', async ({ page }) => {
-  await page.route(KLAVIYO_SCRIPTS, (route) => route.abort('blockedbyclient'));
-
-  await page.goto('/houston/educators', { waitUntil: 'domcontentloaded' });
-  const backup = page.locator('[data-tm-klaviyo-backup="YsG3eB"]');
-  await expect(backup).toBeVisible({ timeout: 10000 });
-  await expect(backup.getByLabel('School Email (edu email) *')).toHaveAttribute('required', '');
-  await expect(backup.getByRole('button', { name: 'SIGN-UP FOR FIRST ACCESS' })).toBeVisible();
-  await expect(backup).not.toContainText('Msg & data rates');
-});
+// "educator backup form asks for the school email" is a static check in scripts/static-smoke/us-contact-forms.mjs.
 
 test('slow Klaviyo rendering shows a loading message, not the backup', async ({ page }) => {
   await page.route('https://static.klaviyo.com/onsite/js/klaviyo.js*', (route) => route.fulfill({
@@ -178,14 +169,4 @@ test('Staff QR sign-up page is noindex and shows the backup when Klaviyo is bloc
   });
 });
 
-test('Nashville sign-up is the staff QR page, not the free-ticket form', async ({ page }) => {
-  await page.route(KLAVIYO_SCRIPTS, (route) => route.abort('blockedbyclient'));
-  await page.goto('/nashville/signup');
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Join the Time Mission Nashville list');
-  await expect(page.locator('.klaviyo-form-VyQRqf')).toBeAttached();
-  await expect(page.locator('.klaviyo-form-XHnsxT')).toHaveCount(0);
-  const backup = page.locator('[data-tm-klaviyo-backup="VyQRqf"]');
-  await expect(backup).toBeVisible({ timeout: 2500 });
-  await expect(backup).toContainText('Reply STOP to unsubscribe');
-});
+// "Nashville sign-up is the staff QR page, not the free-ticket form" is a static check in scripts/static-smoke/us-contact-forms.mjs.

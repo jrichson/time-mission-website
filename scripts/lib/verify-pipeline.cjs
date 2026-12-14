@@ -16,7 +16,7 @@ const VERIFY_STEPS = [
   ['check:ticket-panel-parity', []],
   ['check:seo-output', []],
   ['check:schema-output', []],
-  ['check:img-alt-axe', []],
+  ['check:img-alt', []],
   ['check:hreflang-cluster', []],
   ['check:tap-targets', []],
   ['check:sitemap-output', []],
@@ -25,6 +25,7 @@ const VERIFY_STEPS = [
   ['check:geo-answer-blocks', []],
   ['check:rsl', []],
   ['check:nap-parity', []],
+  ['check:static-smoke', []],
   ['test:smoke', []],
   ['test:providers', []],
 ];

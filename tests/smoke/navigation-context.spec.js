@@ -46,7 +46,7 @@ for (const locale of locales) {
   });
 }
 
-test('language switch on a scoped article retains the venue and article', async ({ page, isMobile }) => {
+test('language switch on a scoped article retains the venue and article', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.goto(`/${venue}/blog`, { waitUntil: 'domcontentloaded' });
   await ready(page);
   const article = page.locator(`a[href^="/${venue}/blog/"]`).first();

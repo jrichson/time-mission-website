@@ -16,19 +16,7 @@ test.beforeEach(async ({ page }) => {
   await prepareSmokePage(page);
 });
 
-test('contact form uses configured submission endpoint', async ({ page }) => {
-  await page.goto('/contact');
-
-  const form = page.locator('form.contact-form');
-  await expect(form).toHaveAttribute('method', /post/i);
-  await expect(form).toHaveAttribute('action', /\/api\/contact$/i);
-  await expect(form).toHaveAttribute('data-tm-form', 'contact');
-  await expect(form.locator('[data-tm-turnstile]')).toHaveCount(1);
-  await expect(form.locator('input[name="email"]')).toHaveAttribute('required', '');
-  await expect(form.locator('input[name="phone"]')).toHaveAttribute('required', '');
-  await expect(form.locator('input[name="phone"]')).toHaveAttribute('autocomplete', 'tel');
-  await expect(form.locator('#phone-help')).toContainText('follow up about your inquiry');
-});
+// "contact form uses configured submission endpoint" is a static check in scripts/static-smoke/us-contact-forms.mjs.
 
 test('Nashville publishes its direct email on contact surfaces', async ({ page }) => {
   await page.goto('/contact#location=nashville&type=updates');

@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
   await prepareSiteSmoke(page);
 });
 
-test('homepage loads core navigation and booking panel', async ({ page, isMobile }) => {
+test('homepage loads core navigation and booking panel', { tag: '@both' }, async ({ page, isMobile }) => {
   test.slow();
 
   await gotoHome(page);
@@ -168,7 +168,7 @@ test('explicit US language URLs override the saved preference', async ({ page })
   await expect.poll(() => page.evaluate(() => localStorage.getItem('tm_language'))).toBe('en');
 });
 
-test('selected US language persists across location and FAQ navigation', async ({ page, isMobile }) => {
+test('selected US language persists across location and FAQ navigation', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.goto('/philadelphia');
   await waitForLanguageRuntime(page, true);
 
@@ -243,9 +243,4 @@ test('newsletter signup sections are hidden while acquisition is paused', async 
   }
 });
 
-test('historical .html URLs are served or redirected (preview vs production redirects)', async ({ request }) => {
-  // Cloudflare `_redirects` maps `/faq.html` -> `/faq` (301). `astro preview` may serve
-  // the built HTML at `/faq.html` with 200. Either behavior keeps old inbound links working.
-  const res = await request.get('/faq.html');
-  expect(res.status()).toBeLessThan(400);
-});
+// 'historical .html URLs are served or redirected (preview vs production redirects)' is a static check in scripts/static-smoke/us-site-shell.mjs.
