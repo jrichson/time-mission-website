@@ -7,26 +7,17 @@ import { migrations } from '../migrations/index';
 
 const migrationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../migrations');
 
-// Never registered, so it has never run. Registering it now would run it on the next CMS deploy
-// and overwrite Orland Park's current weekday hours, so it stays out until someone decides.
-const UNREGISTERED = new Set(['20260624_144500_orland_park_weekday_hours']);
-
 // Every other file in cms/migrations except index.ts is a migration named after its file.
 const migrationFiles = fs
   .readdirSync(migrationsDir)
   .filter((name) => name.endsWith('.ts') && name !== 'index.ts')
   .map((name) => name.replace(/\.ts$/, ''))
-  .filter((name) => !UNREGISTERED.has(name))
   .sort();
 
 describe('CMS migration registry', () => {
   it('finds the migration files', () => {
     expect(migrationFiles.length).toBeGreaterThan(100);
     for (const name of migrationFiles) expect(name).toMatch(/^\d{8}_\d{6}_[a-z0-9_]+$/);
-    for (const name of UNREGISTERED) {
-      expect(fs.existsSync(path.join(migrationsDir, `${name}.ts`)), name).toBe(true);
-      expect(migrations.map((migration) => migration.name)).not.toContain(name);
-    }
   });
 
   it('registers every migration file exactly once, under its file name', () => {
