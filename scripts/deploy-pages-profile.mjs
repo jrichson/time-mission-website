@@ -7,7 +7,9 @@ import {
   CMS_PRODUCTION,
   EU_D1_DATABASE_NAME,
   EU_PUBLIC_BUILD_DEFAULTS,
+  INDEXNOW_KEY,
 } from '../config/deployment-targets.mjs';
+import { resolveSiteProfile } from '../config/site-profiles.mjs';
 import {
   createCloudflareDeploymentArtifact,
   localWranglerBin,
@@ -17,6 +19,7 @@ import {
   translationReviewEnvironment,
 } from './lib/deployment-environment.mjs';
 import { d1DatabaseId } from './lib/release-guard.mjs';
+import { fetchLiveManifest, notifyIndexNow, readIndexNowManifest } from './lib/indexnow.mjs';
 import { mergeTmPublicBuildEnvFromDisk } from './tm-dotenv.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -145,11 +148,24 @@ try {
         ]
       : []),
   ];
+  // IndexNow compares against what was live before this deploy, so read that first.
+  // Set TM_INDEXNOW=off to deploy without notifying search engines.
+  const indexNow = !preview && process.env.TM_INDEXNOW !== 'off';
+  const siteOrigin = resolveSiteProfile({ TM_SITE_PROFILE: requestedProfile }).origin;
+  const previousManifest = indexNow ? await fetchLiveManifest(siteOrigin) : null;
   run(
     localWranglerBin(root),
     deployArgs,
     { cwd: artifact.workspaceDir },
   );
+  if (indexNow) {
+    await notifyIndexNow({
+      origin: siteOrigin,
+      key: INDEXNOW_KEY,
+      previous: previousManifest,
+      next: readIndexNowManifest(path.join(root, 'dist')),
+    });
+  }
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = Number.isInteger(error?.exitCode) ? error.exitCode : 1;

@@ -39,6 +39,15 @@ You need to be logged in to `wrangler` and `railway`. EU values that are public 
 - Every production artifact records its commit in `/data/site-profile.json`. `npm run verify:live -- --commit <sha>` checks it.
 - EU builds no longer rewrite the committed root `_headers`. Only US builds refresh it.
 
+## IndexNow
+
+After each production deploy, from a release or from the CMS deploy workflow, `scripts/deploy-pages-profile.mjs` tells [IndexNow](https://www.indexnow.org) (Bing, Yandex, Seznam, Naver, Yep) which sitemap pages changed, so they re-crawl them now. Google does not use IndexNow.
+
+- The build writes `dist/<key>.txt` (key in `config/deployment-targets.mjs`, public by design) and `dist/indexnow-manifest.json`, a fingerprint of every sitemap page (`scripts/write-indexnow-files.mjs`). The fingerprint ignores build dates, scripts, stylesheets and asset versions, so a release that changes none of a page's content does not submit it.
+- Before deploying, the script reads the live manifest; afterwards it submits only new or changed pages. With no live manifest (the first deploy) it submits every sitemap page.
+- It waits up to a minute for the key file to go live, and it never fails a deploy: a rejected or failed submission logs a warning. Previews are never submitted. Set `TM_INDEXNOW=off` to deploy without submitting.
+- Submissions show in Bing Webmaster Tools under IndexNow once the site is verified there.
+
 ## Rollback
 
 Roll a region back from the Cloudflare Pages dashboard (Deployments → previous production deployment → Rollback). Each deployment shows the commit it was built from. Roll the CMS back from Railway (Deployments → Redeploy a previous deployment). Payload migrations do not roll back automatically. Most content migrations here are forward-only by design.
