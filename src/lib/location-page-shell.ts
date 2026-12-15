@@ -9,7 +9,7 @@ import { applyLocationPageCopy, locationPageFaqItems, type LocationFaqItem } fro
 import { locationTeamSize } from './location-team-size';
 import { applyTmMediaBase } from './tm-media';
 import { LOCAL_GROUP_TYPES, hasLocalGroupPage, localGroupPath } from './local-venue-pages';
-import routes from '../data/routes.json';
+import routes from './route-registry.mjs';
 import indexMainRaw from '../partials/index-main.frag.txt?raw';
 import { activeSiteProfile, routeServesProfile } from './site-profile';
 import { SEO_LANDING_SUBPAGE_LABELS } from './seo-landing/pages.mjs';

@@ -6,11 +6,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publicLocationsForProfile, resolveSiteProfile } from '../config/site-profiles.mjs';
+import { routeRegistry } from '../src/lib/route-registry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const pagesDir = path.join(root, 'src', 'pages');
-const routesPath = path.join(root, 'src', 'data', 'routes.json');
 const locationsPath = path.join(root, 'data', 'locations.json');
 const outPath = path.join(root, 'src', 'data', 'site', 'astro-rendered-output-files.json');
 const specialStaticOutputFiles = new Set([
@@ -50,7 +50,7 @@ const astroRels = walkAstroFiles(pagesDir);
 const dynamicLandingModules = astroRels.filter(hasDynamicSegment).sort();
 const staticAstroRels = astroRels.filter((rel) => !hasDynamicSegment(rel));
 
-const registry = JSON.parse(fs.readFileSync(routesPath, 'utf8'));
+const registry = routeRegistry;
 const locationsDocument = JSON.parse(fs.readFileSync(locationsPath, 'utf8'));
 const siteProfile = resolveSiteProfile(process.env);
 const profiledLocationsDocument = {

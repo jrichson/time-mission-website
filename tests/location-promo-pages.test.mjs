@@ -3,6 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
+import { normalizeRouteRegistry, routeRegistry } from '../src/lib/route-registry.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 
@@ -12,7 +14,7 @@ function read(relativePath) {
 
 describe('location campaign pages', () => {
   it('gives each open location an unlisted, noindex staff sign-up page for QR codes', () => {
-    const routes = JSON.parse(read('src/data/routes.json'));
+    const routes = routeRegistry;
     const robots = JSON.parse(read('src/data/site/seo-robots.json'));
     const locations = JSON.parse(read('data/locations.json')).locations;
     const staffForms = {
@@ -41,7 +43,7 @@ describe('location campaign pages', () => {
   });
 
   it('retires the Dallas free-ticket page while keeping paid booking now that Dallas is open', () => {
-    const routes = JSON.parse(read('src/data/routes.json'));
+    const routes = routeRegistry;
     const dallas = JSON.parse(read('data/locations.json')).locations.find((location) => location.slug === 'dallas');
     // /dallas/signup is now the unlisted staff QR page, not the free-ticket form.
     expect(read('src/pages/dallas/signup.astro')).not.toContain('QYqsMS');
@@ -69,7 +71,7 @@ describe('location campaign pages', () => {
   });
 
   it('retires every School Night page to its location homepage', () => {
-    const routes = JSON.parse(read('src/data/routes.json'));
+    const routes = routeRegistry;
     const redirects = read('_redirects');
     const retirement = read('cms/migrations/20260930_100000_school_night_retirement.ts');
     const snapshot = read('cms/migration-data/20260930_educators_december_extension_snapshot.ts');
@@ -193,7 +195,7 @@ describe('location campaign pages', () => {
   it('wires every opening offer page into routes, SEO, Spanish copy, images and its ticker', async () => {
     const { openingOfferCopy, openingOfferSpanish, openingOfferTicker, openingOfferImagePath, openingOfferImageWidths } =
       await import('../src/lib/opening-offer-copy.mjs');
-    const routes = JSON.parse(read('src/data/routes.json')).routes;
+    const routes = routeRegistry.routes;
     const seo = JSON.parse(read('src/data/site/seo-routes.json'));
     const outputs = JSON.parse(read('src/data/site/astro-rendered-output-files.json')).outputFiles;
     const pageI18n = JSON.parse(read('src/data/site/page-i18n.json'));
@@ -258,6 +260,13 @@ describe('location campaign pages', () => {
     expect(page).not.toContain('hasImage');
     expect(JSON.parse(plan.files.get('src/data/site/seo-routes.json'))[`/${target.slug}/grand-opening`].title)
       .toMatch(/^25% Off Tickets: Grand Opening \| Time Mission /);
+    // The new route is stored minimal; the route loader fills id, outputFile, redirectSources, sitemap and status.
+    const plannedRoutes = JSON.parse(plan.files.get('src/data/routes.json')).routes;
+    expect(plannedRoutes).toContainEqual({ canonicalPath: `/${target.slug}/grand-opening` });
+    expect(normalizeRouteRegistry({ routes: plannedRoutes }).routes).toContainEqual(expect.objectContaining({
+      id: `${target.slug}-grand-opening`,
+      outputFile: `${target.slug}/grand-opening.html`,
+    }));
     expect(plan.files.get('data/locations.json')).toContain('"ticker": "OPENING OFFER: 25% OFF TICKETS"');
     expect(plan.files.get('src/layouts/SiteLayout.astro')).toContain(`'${target.slug}'`);
     const snapshot = [...plan.files.keys()].find((rel) => rel.endsWith('_opening_offer_snapshot.ts'));

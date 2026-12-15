@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BlogPosts } from '../cms/collections/BlogPosts.js';
 import { Media } from '../cms/collections/Media.js';
+import { routeRegistry } from '../src/lib/route-registry.mjs';
 import {
   previewBlogPostBodyHtml,
   previewBlogPostDateLabel,
@@ -444,7 +445,7 @@ describe('CMS blog posts', () => {
   });
 
   it('keeps the production blog launch discoverable and deployment-gated', () => {
-    const routes = JSON.parse(read('src/data/routes.json'));
+    const routes = routeRegistry;
     const navigation = JSON.parse(read('src/data/site/navigation.json'));
     const footer = JSON.parse(read('src/data/site/footer.json'));
     const blogRoute = routes.routes.find((route: { id?: string }) => route.id === 'blog');

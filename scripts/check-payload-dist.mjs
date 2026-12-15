@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 import { validatedCmsOriginBase, PAYLOAD_FETCH_TIMEOUT_MS } from './lib/payload-origin.mjs';
+import { routeRegistry } from '../src/lib/route-registry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -70,7 +71,7 @@ try {
   process.exit(1);
 }
 
-const registry = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'routes.json'), 'utf8'));
+const registry = routeRegistry;
 const prefixRaw = registry._meta?.dynamicLandingPrefix || '/c';
 const prefix = prefixRaw.startsWith('/') ? prefixRaw : `/${prefixRaw}`;
 

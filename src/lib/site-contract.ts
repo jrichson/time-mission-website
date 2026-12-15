@@ -9,7 +9,7 @@ import { locationsFingerprintFromRecords } from './locations-fingerprint';
 import { locationScopedCanonicalPaths } from './public-url-surface';
 import { activeSiteProfile } from './site-profile';
 import navigation from '../../config/navigation-routes.json';
-import routesRegistry from '../data/routes.json';
+import routesRegistry from './route-registry.mjs';
 
 type NavigationPolicy = typeof navigation & { aliases: Record<string, string>; locationAliases: Record<string, string>; externalLocationUrls: Record<string, string> };
 import { ticketPanelSelectOptions, type TicketPanelOption } from './ticket-options';

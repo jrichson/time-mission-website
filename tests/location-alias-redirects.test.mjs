@@ -6,10 +6,11 @@ import { describe, expect, it } from 'vitest';
 
 import { resolveSiteProfile } from '../config/site-profiles.mjs';
 import { buildLocationRouteManifest } from '../scripts/lib/location-route-manifest.mjs';
+import { routeRegistry } from '../src/lib/route-registry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { LOCATION_ROUTE_ENTRIES } = buildLocationRouteManifest(resolveSiteProfile({ TM_SITE_PROFILE: 'us' }));
-const registry = JSON.parse(fs.readFileSync(path.join(root, 'src/data/routes.json'), 'utf8'));
+const registry = routeRegistry;
 const redirectRows = new Map(
   fs.readFileSync(path.join(root, '_redirects'), 'utf8')
     .split('\n')

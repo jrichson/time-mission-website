@@ -3,12 +3,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
+import { routeRegistry } from '../src/lib/route-registry.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 
 describe('CMS existing-page seed migration', () => {
   it('covers every route registry canonical path', () => {
-    const routes = JSON.parse(fs.readFileSync(path.join(root, 'src/data/routes.json'), 'utf8')).routes;
+    const routes = routeRegistry.routes;
     const migrationFiles = [
       'cms/migration-data/20261001_scottsdale_snapshot.ts',
       'cms/migration-data/20261025_leaderboard_page_snapshot.ts',

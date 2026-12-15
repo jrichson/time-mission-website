@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { allLocations } from '../data/locations';
-import routes from '../data/routes.json';
+import routes from '../lib/route-registry.mjs';
 import { activeSiteProfile, isInternalLocation } from '../lib/site-profile';
 
 export const prerender = true;
