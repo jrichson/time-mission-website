@@ -5,8 +5,6 @@
 # Retired duplicate location CSS assets. Keep old cache-era CSS URLs working
 # while current pages use the canonical shared files from location-page-assets.json.
 /css/page-antwerp.css /css/page-west-nyack.css 200
-/css/page-lincoln.css /css/page-mount-prospect.css 200
-/css/page-manassas.css /css/page-west-nyack.css 200
 
 # Legacy logo filename. Keep old asset URL working while the site exposes a
 # descriptive crawlable logo filename for image search.

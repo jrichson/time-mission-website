@@ -1,10 +1,8 @@
 ---
 import OpenLocationPageShell from '../components/OpenLocationPageShell.astro';
-import mountProspectMainRaw from '../partials/mount-prospect-main.frag.txt?raw';
 import { buildOpenLocationPage } from '../lib/location-page-shell';
 
-const slug = 'mount-prospect';
-const cityPage = buildOpenLocationPage({ slug, mainRaw: mountProspectMainRaw });
+const cityPage = buildOpenLocationPage({ slug: 'mount-prospect' });
 ---
 
 <OpenLocationPageShell cityPage={cityPage} />

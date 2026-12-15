@@ -7,14 +7,14 @@
     "edison": "/css/page-houston.css",
     "eindhoven": "/css/page-houston.css",
     "houston": "/css/page-houston.css",
-    "lincoln": "/css/page-mount-prospect.css",
-    "manassas": "/css/page-west-nyack.css",
-    "mount-prospect": "/css/page-mount-prospect.css",
+    "lincoln": "/css/page-houston.css",
+    "manassas": "/css/page-houston.css",
+    "mount-prospect": "/css/page-houston.css",
     "nashville": "/css/page-houston.css",
     "orland-park": "/css/page-houston.css",
-    "philadelphia": "/css/page-philadelphia.css",
+    "philadelphia": "/css/page-houston.css",
     "scottsdale": "/css/page-houston.css",
-    "west-nyack": "/css/page-west-nyack.css"
+    "west-nyack": "/css/page-houston.css"
   },
   "lang": {
     "antwerp": "nl-BE",

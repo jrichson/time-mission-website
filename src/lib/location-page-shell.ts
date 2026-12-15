@@ -11,6 +11,8 @@ import { applyTmMediaBase } from './tm-media';
 import { LOCAL_GROUP_TYPES, hasLocalGroupPage, localGroupPath } from './local-venue-pages';
 import routes from '../data/routes.json';
 import indexMainRaw from '../partials/index-main.frag.txt?raw';
+import locationMainRaw from '../partials/houston-main.frag.txt?raw';
+import venueReviews from '../data/venue-reviews.json';
 import { activeSiteProfile, routeServesProfile } from './site-profile';
 import { SEO_LANDING_SUBPAGE_LABELS } from './seo-landing/pages.mjs';
 
@@ -90,7 +92,34 @@ export function heroTaglineHtml(location: LocationRecord): string {
         + '</div>';
 }
 
-function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): { html: string; faqItems: LocationFaqItem[] } {
+interface VenueReview {
+    author: string;
+    text: string;
+}
+
+// Real guest reviews by venue. A venue without any shows no review section.
+export function reviewsSectionHtml(location: LocationRecord): string {
+    const reviews: VenueReview[] = (venueReviews as Record<string, VenueReview[]>)[location.slug] ?? [];
+    if (reviews.length === 0) return '';
+    const cards = reviews.map((review) => `            <div class="testimonial-card">
+                <div class="testimonial-rating" role="img" aria-label="5 out of 5 stars">★★★★★</div>
+                <p class="testimonial-text">“${escapeHtml(review.text)}”</p>
+                <div class="testimonial-author">
+                    <span class="author-name">${escapeHtml(review.author)}</span>
+                    <span class="author-location">${escapeHtml(location.shortName)}</span>
+                </div>
+            </div>
+`).join('\n');
+    return `    <!-- Testimonials -->
+    <section class="testimonials" id="reviews">
+        <div class="testimonials-scroll" role="region" tabindex="0" aria-label="Guest testimonials">
+${cards}        </div>
+    </section>
+
+`;
+}
+
+function withLocationTemplateTokens(mainRaw: string, location: LocationRecord, extraSectionsHtml: string): { html: string; faqItems: LocationFaqItem[] } {
     if (!mainRaw.includes('{{')) return { html: mainRaw, faqItems: [] };
 
     const isBookable = hasTicketBooking(location);
@@ -122,6 +151,8 @@ function withLocationTemplateTokens(mainRaw: string, location: LocationRecord): 
     resolved = replaceToken(resolved, 'FINAL_CTA_TITLE', finalCtaTitle);
     resolved = replaceToken(resolved, 'FINAL_CTA_TEXT', finalCtaText);
     resolved = replaceRawToken(resolved, 'HERO_TAGLINE_HTML', heroTaglineHtml(location));
+    resolved = replaceRawToken(resolved, 'LOCATION_REVIEWS_SECTION', reviewsSectionHtml(location));
+    resolved = replaceRawToken(resolved, 'LOCATION_EXTRA_SECTIONS', extraSectionsHtml);
     // The two-line subtext replaces the hero paragraph on US venue pages, as on the homepage.
     if (location.region === 'us') resolved = resolved.replace(/<p class="hero-subtitle">[\s\S]*?<\/p>\s*/, '');
     return { html: resolved, faqItems: pageCopy.faqItems };
@@ -255,16 +286,20 @@ export function withLiveSocialFeed(html: string): string {
     return html.replace(UGC_SECTION_RE, () => HOME_UGC_SECTION);
 }
 
+// Open venues share one page template. `extraSectionsHtml` adds a venue's own sections
+// after the missions carousel; `mainRaw` is only for a venue that keeps its own page.
 export function buildOpenLocationPage({
-    mainRaw,
     slug,
+    extraSectionsHtml = '',
+    mainRaw = locationMainRaw,
 }: {
-    mainRaw: string;
     slug: string;
+    extraSectionsHtml?: string;
+    mainRaw?: string;
 }) {
     const location = locationBySlug(slug);
     const canonicalPath = `/${slug}`;
-    const main = withLocationTemplateTokens(mainRaw, location);
+    const main = withLocationTemplateTokens(mainRaw, location, extraSectionsHtml);
     return {
         canonicalPath,
         ld: locationJsonLd(location, main.faqItems),

@@ -90,7 +90,7 @@ export const checks = [
       const menuLink = philadelphia.$('#locationDropdown a[data-tm-location-slug="philadelphia"]');
       assert.ok(menuLink, 'Philadelphia is in the location menu');
       assert.equal(philadelphia.$$('.coming-soon-tag').filter((tag) => isInside(tag, menuLink)).length, 0, 'menu badge');
-      const hero = only(philadelphia, '.hero-cta .btn-tickets');
+      const hero = only(philadelphia, '.hero-cta .btn-location-book');
       assert.equal(attr(hero, 'href'), '#');
       assert.equal(attr(hero, 'data-tm-booking-trigger'), '');
       assert.equal(attr(hero, 'data-tm-booking-url'), checkoutUrl);
