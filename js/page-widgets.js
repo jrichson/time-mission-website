@@ -20,7 +20,6 @@
     var initTestimonialsSimple = requireWidget('initTestimonialsSimple');
     var initTestimonialsTransform = requireWidget('initTestimonialsTransform');
     var initPressTicker = requireWidget('initPressTicker');
-    var initRevealOnScroll = requireWidget('initRevealOnScroll');
 
     function localizedLocationName(value, slug) {
         var fallback = String(value || '');
@@ -61,7 +60,6 @@
         if (opts.testimonials === 'transform') initTestimonialsTransform();
         else initTestimonialsSimple();
         initPressTicker();
-        initRevealOnScroll();
     }
 
     function initCity(config) {

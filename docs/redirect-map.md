@@ -2,7 +2,7 @@
 
 Canonical routing for Time Mission uses **clean extensionless paths with no trailing slash** (except the root `/`). Historical `.html` sources and marketing shortcuts redirect **one hop** to those canonical URLs via `_redirects` (Netlify / Cloudflare Pages format). Location-name and venue-alternate inputs also normalize through a Cloudflare Pages Function so case and dashes do not create duplicate location URLs.
 
-See also: `src/data/routes.json` (machine-readable registry), `_redirects` (deployed rules), `functions/[[path]].js` (case/dash location normalization), and `npm run check:routes`.
+See also: `src/data/routes.json` (machine-readable registry), `_redirects` (deployed rules), and `npm run check:routes`.
 
 ## Cloudflare Pages Primary Behavior
 
@@ -87,7 +87,6 @@ Automated drift checks:
 
 ```bash
 npm run check:routes -- --redirects
-npm run check:sitemap
 npm run check:routes -- --sitemap
 ```
 

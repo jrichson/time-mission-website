@@ -260,39 +260,6 @@
 }
 
 /* Shared press ticker */
-.press-banner {
-    overflow: hidden;
-    padding: 4rem 2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    background: var(--dark);
-}
-
-.press-label {
-    margin-bottom: 2rem;
-    color: var(--gray);
-    font-family: var(--tech);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-align: center;
-    text-transform: uppercase;
-}
-
-.press-ticker {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
-    -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
-}
-
-.press-logos {
-    display: flex;
-    gap: 4rem;
-    width: max-content;
-    will-change: transform;
-}
 
 .press-logo {
     width: auto;
@@ -302,31 +269,12 @@
     transition: opacity var(--motion-standard) ease, filter var(--motion-standard) ease;
 }
 
-.press-logo-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 120px;
-    height: 32px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--gray);
-    font-size: 0.7rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    transition: background var(--motion-standard) ease, color var(--motion-standard) ease;
-}
-
 @media (hover: hover) {
     .press-logo:hover {
         opacity: 1;
         filter: grayscale(0%) brightness(1);
     }
 
-    .press-logo-placeholder:hover {
-        background: rgba(255, 255, 255, 0.15);
-        color: var(--white);
-    }
 }
 
 @media (max-width: 768px) {

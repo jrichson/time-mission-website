@@ -132,10 +132,6 @@ export function locationSignupUrl(
     return /^\/[a-z0-9/-]+$/.test(url) ? url : '';
 }
 
-export function locationMarket(loc: Pick<LocationRecord, 'address'>): string {
-    return [loc.address.city, loc.address.state || loc.address.country].filter(Boolean).join(', ');
-}
-
 export function locationHoursRows(
     loc: Pick<LocationRecord, 'hours' | 'specialHours' | 'status' | 'timeZone'> | null | undefined,
     now = new Date(),

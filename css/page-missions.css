@@ -473,26 +473,9 @@
             transform: translateX(4px);
         }
 
-        .portal-card.featured {
-            grid-column: span 2;
-            aspect-ratio: 16/9;
-        }
-
-        .portal-card.featured .portal-title {
-            font-size: 3rem;
-        }
-
-        .portal-card.featured .portal-desc {
-            -webkit-line-clamp: 3;
-            max-width: 450px;
-        }
-
         @media (max-width: 1024px) {
             .portals-grid {
                 grid-template-columns: repeat(2, 1fr);
-            }
-            .portal-card.featured {
-                grid-column: span 2;
             }
         }
 
@@ -522,13 +505,6 @@
             }
             .portal-card {
                 aspect-ratio: 4/5;
-            }
-            .portal-card.featured {
-                grid-column: span 1;
-                aspect-ratio: 4/5;
-            }
-            .portal-card.featured .portal-title {
-                font-size: 2rem;
             }
             .filter-section {
                 position: static;
@@ -678,39 +654,6 @@
         .portal-card.reveal:nth-child(8) { transition-delay: 0.1s; }
         .portal-card.reveal:nth-child(9) { transition-delay: 0.15s; }
         .portal-card.reveal:nth-child(10) { transition-delay: 0.05s; }
-
-
-        .portal-card.placeholder-img img {
-            display: none;
-        }
-        .portal-card.placeholder-img::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(ellipse at 30% 70%, rgba(255, 107, 44, 0.15) 0%, transparent 60%),
-                radial-gradient(ellipse at 70% 30%, rgba(0, 229, 255, 0.08) 0%, transparent 50%),
-                linear-gradient(180deg, rgba(30, 30, 35, 1) 0%, rgba(18, 18, 22, 1) 100%);
-            z-index: 0;
-        }
-        .portal-card.placeholder-img .portal-overlay {
-            z-index: 1;
-            background: linear-gradient(
-                180deg,
-                transparent 0%,
-                rgba(13, 13, 13, 0.3) 40%,
-                rgba(13, 13, 13, 0.95) 100%
-            );
-        }
-        .portal-card .portal-era {
-            font-family: var(--tech); font-weight: 600;
-            font-size: 0.7rem;
-            letter-spacing: 0.15em;
-            color: var(--orange);
-            opacity: 0.7;
-            text-transform: uppercase;
-            margin-bottom: 0.3rem;
-        }
 
         .portals-empty {
             grid-column: 1 / -1;

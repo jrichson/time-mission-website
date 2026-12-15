@@ -77,14 +77,6 @@ function locationPrimaryCtaAttrs(location: LocationRecord): string {
 }
 
 /**
- * One-line hero tagline shown on phones in place of the subtitle (css/hero-mobile.css).
- * US pages only: EU pages have no approved translations for it yet, so they keep the subtitle.
- */
-export function heroTaglineText(location: LocationRecord): string {
-    return `${location.shortName}'s Real-Life Video Game`;
-}
-
-/**
  * One-line hero subtext, the same as the homepage (css/hero-subtext.css). US pages only.
  * Line 2 carries the venue's own team size (Lincoln is 2-4), so it skips the homepage i18n key.
  */

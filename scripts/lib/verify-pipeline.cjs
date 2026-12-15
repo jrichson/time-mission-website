@@ -2,10 +2,9 @@
 
 const VERIFY_STEPS = [
   ['check', []],
+  // build:astro already runs check-site-profile-output, check-navigation-output
+  // and check-csp-hashes as its last steps, so they are not repeated here.
   ['build:astro', []],
-  ['check:site-profile-output', []],
-  ['check:navigation-output', []],
-  ['check:csp-hashes', []],
   ['check:best-practices', ['--', '--dist']],
   ['check:routes', ['--', '--dist']],
   ['check:links', ['--', '--dist']],

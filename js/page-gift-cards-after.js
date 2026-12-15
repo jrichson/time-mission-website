@@ -5,18 +5,6 @@
         var journey = window.TMBookingJourney;
         return journey && typeof journey.decorateOutboundUrl === 'function' ? journey.decorateOutboundUrl(url) : url;
     }
-    var revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-    if ('IntersectionObserver' in window) {
-        var revealObserver = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) entry.target.classList.add('visible');
-            });
-        }, { threshold: 0.1 });
-        revealItems.forEach(function (el) { revealObserver.observe(el); });
-    } else {
-        revealItems.forEach(function (el) { el.classList.add('visible'); });
-    }
-
     document.querySelectorAll('.faq-item .faq-question').forEach(function (question) {
         question.addEventListener('click', function () {
             var item = question.closest('.faq-item');

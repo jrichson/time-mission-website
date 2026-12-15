@@ -2,7 +2,7 @@
 
 The US site publishes English (unprefixed) and Spanish (`/es`). The EU site publishes English (unprefixed), Dutch (`/nl`), French (`/fr`), and Spanish (`/es`). Selecting a venue must not select a different language.
 
-`js/navigation-context.js` supplies `TMNavigation.href()` for browser navigation. The embedded site contract supplies the route aliases, venue roster, and dynamic route families from `config/navigation-routes.json`. `functions/_shared/location-route-normalizer.mjs` serves scoped URLs using the generated route manifest.
+`js/navigation-context.js` supplies `TMNavigation.href()` for browser navigation. The embedded site contract supplies the route aliases, venue roster, and dynamic route families from `config/navigation-routes.json`.
 
 | Destination | Language and venue behavior |
 | --- | --- |

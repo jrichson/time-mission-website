@@ -314,24 +314,10 @@
     border-radius: 10px;
 }
 
-.mobile-mega-card-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    min-width: 0;
-}
-
 .mobile-mega-card-title {
     color: var(--white);
     font-size: 0.95rem;
     font-weight: 600;
-}
-
-.mobile-mega-card-text {
-    color: var(--gray-light);
-    font-size: 0.8rem;
-    font-weight: 400;
-    line-height: 1.35;
 }
 
 .mobile-mega-links {
@@ -413,20 +399,6 @@
 
 .mega-card--all:hover .mega-card-all-cta {
     transform: translateX(4px);
-}
-
-.mobile-mega-all-thumb {
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 84px;
-    height: 60px;
-    border-radius: 10px;
-    background: var(--gradient-tm26);
-    color: var(--white);
-    font-family: var(--display);
-    font-size: 1.3rem;
-    font-weight: 700;
 }
 
 /* View All tile: no photo zoom/overlay on hover; the button flows like the other gradient buttons */

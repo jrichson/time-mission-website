@@ -11,31 +11,28 @@ Order is fixed in `scripts/lib/cloudflare-artifact-contract.cjs` and exposed thr
 | Step | Command | Purpose |
 | --- | --- | --- |
 | 1 | `npm run check` | Source checks, unit tests, route artifacts, architecture policies, analytics/consent, SEO catalogs |
-| 2 | `npm run build:astro` | Sync static assets, run `astro build`, prune excluded artifacts, minify assets, bundle CSS, inject CSP hashes |
-| 3 | `npm run check:site-profile-output` | Regional artifact identity, canonical, locale, redirect, and location isolation |
-| 3a | `npm run check:navigation-output` | Every generated page's internal links, supported language, venue context, and serving target across the regional location roster |
-| 4 | `npm run check:csp-hashes` | CSP inline hash parity after build |
-| 5 | `npm run check:best-practices -- --dist` | Built security headers, CSP placeholder leakage, source maps, and mixed-content HTML attributes |
-| 6 | `npm run check:routes -- --dist` | Route registry vs built output |
-| 7 | `npm run check:links -- --dist` | Built internal link and asset targets |
-| 8 | `npm run check:astro-dist` | Astro dist manifest and hosting expectations |
-| 9 | `npm run check:analytics-output` | Built GTM placement |
-| 10 | `npm run check:css-bundles` | Built stylesheet bundling |
-| 11 | `npm run check:payload-dist` | Payload landing and blog-post dist artifacts when CMS origin is configured |
-| 12 | `npm run check:ticket-panel-parity` | Ticket panel markup parity vs built output |
-| 13 | `npm run check:seo-output` | Built HTML SEO metadata vs catalog |
-| 14 | `npm run check:schema-output` | JSON-LD in `dist/` |
-| 15 | `npm run check:img-alt` | Built image alt text, read from the HTML files (no browser) |
-| 16 | `npm run check:hreflang-cluster` | Hreflang cluster integrity |
-| 17 | `npm run check:tap-targets` | CSS tap-target sizing |
-| 18 | `npm run check:sitemap-output` | Generated sitemap vs routes |
-| 19 | `npm run check:robots-ai` | `robots.txt` AI crawler rules |
-| 20 | `npm run check:llms-txt` | `llms.txt` output |
-| 21 | `npm run check:geo-answer-blocks` | Visible GEO answer blocks plus primary media schema |
-| 22 | `npm run check:rsl` | RSL license file, `robots.txt` License directive, and built `_headers` license discovery |
-| 23 | `npm run check:nap-parity` | NAP / schema vs location data |
-| 24 | `npm run check:static-smoke` | Smoke checks that only read the built pages (`scripts/static-smoke/`), no browser |
-| 25 | `npm run test:smoke` | Playwright browser flows and visual baselines. Each test runs on desktop; tests tagged `@both` also run on a phone, `@mobile-only` only on a phone |
+| 2 | `npm run build:astro` | Sync static assets, run `astro build`, prune excluded artifacts, minify assets, bundle CSS, inject CSP hashes, then run `check:site-profile-output`, `check:navigation-output` and `check:csp-hashes` against the result |
+| 3 | `npm run check:best-practices -- --dist` | Built security headers, CSP placeholder leakage, source maps, and mixed-content HTML attributes |
+| 4 | `npm run check:routes -- --dist` | Route registry vs built output |
+| 5 | `npm run check:links -- --dist` | Built internal link and asset targets |
+| 6 | `npm run check:astro-dist` | Astro dist manifest and hosting expectations |
+| 7 | `npm run check:analytics-output` | Built GTM placement |
+| 8 | `npm run check:css-bundles` | Built stylesheet bundling |
+| 9 | `npm run check:payload-dist` | Payload landing and blog-post dist artifacts when CMS origin is configured |
+| 10 | `npm run check:ticket-panel-parity` | Ticket panel markup parity vs built output |
+| 11 | `npm run check:seo-output` | Built HTML SEO metadata vs catalog |
+| 12 | `npm run check:schema-output` | JSON-LD in `dist/` |
+| 13 | `npm run check:img-alt` | Built image alt text, read from the HTML files (no browser) |
+| 14 | `npm run check:hreflang-cluster` | Hreflang cluster integrity |
+| 15 | `npm run check:tap-targets` | CSS tap-target sizing |
+| 16 | `npm run check:sitemap-output` | Generated sitemap vs routes |
+| 17 | `npm run check:robots-ai` | `robots.txt` AI crawler rules |
+| 18 | `npm run check:llms-txt` | `llms.txt` output |
+| 19 | `npm run check:geo-answer-blocks` | Visible GEO answer blocks plus primary media schema |
+| 20 | `npm run check:rsl` | RSL license file, `robots.txt` License directive, and built `_headers` license discovery |
+| 21 | `npm run check:nap-parity` | NAP / schema vs location data |
+| 22 | `npm run check:static-smoke` | Smoke checks that only read the built pages (`scripts/static-smoke/`), no browser |
+| 23 | `npm run test:smoke` | Playwright browser flows and visual baselines. Each test runs on desktop; tests tagged `@both` also run on a phone, `@mobile-only` only on a phone |
 
 Put a smoke check that only reads built HTML, headers or data files in `scripts/static-smoke/`, not in a Playwright spec. Tag a Playwright test `@both` only when its result depends on the screen size.
 

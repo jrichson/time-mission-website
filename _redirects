@@ -14,8 +14,6 @@
 
 # Case-variant location URLs (audit SEO #12 — duplicate-content risk)
 # Redirect title-case and all-caps spellings to canonical lowercase slug.
-# Arbitrary mixed-case and dash-insensitive location inputs are normalized by
-# the Cloudflare Pages Function in functions/[[path]].js.
 /Manassas /manassas 301
 /MANASSAS /manassas 301
 /Lincoln /lincoln 301

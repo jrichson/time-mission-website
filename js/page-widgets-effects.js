@@ -69,35 +69,5 @@
         runWhenVisible(logosContainer, startTicker, stopTicker, '200px 0px');
     }
 
-    // ==========================================
-    // REVEAL ON SCROLL — stat-card gets a 200ms delayed .animated class
-    // ==========================================
-    function initRevealOnScroll() {
-        var observerOptions = {
-            root: null,
-            rootMargin: '0px',
-            threshold: 0.1
-        };
-
-        var observer = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    // Trigger counter wheel animation
-                    if (entry.target.classList.contains('stat-card')) {
-                        setTimeout(function () {
-                            entry.target.classList.add('animated');
-                        }, 200);
-                    }
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.reveal').forEach(function (el) {
-            observer.observe(el);
-        });
-    }
-
     widgets.initPressTicker = initPressTicker;
-    widgets.initRevealOnScroll = initRevealOnScroll;
 })();
