@@ -22,9 +22,7 @@ const manifestRaw = fs.readFileSync(
   'utf8',
 );
 const { outputFiles } = JSON.parse(manifestRaw);
-const routesDocument = JSON.parse(
-  fs.readFileSync(path.join(root, 'src', 'data', 'routes.json'), 'utf8'),
-);
+const routesDocument = require('../src/lib/route-registry.mjs').routeRegistry;
 const profile = resolveSiteProfile(process.env);
 
 const distDir = path.join(root, 'dist');

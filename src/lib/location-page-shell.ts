@@ -9,7 +9,7 @@ import { applyLocationPageCopy, locationPageFaqItems, type LocationFaqItem } fro
 import { locationTeamSize } from './location-team-size';
 import { applyTmMediaBase } from './tm-media';
 import { LOCAL_GROUP_TYPES, hasLocalGroupPage, localGroupPath } from './local-venue-pages';
-import routes from '../data/routes.json';
+import routes from './route-registry.mjs';
 import indexMainRaw from '../partials/index-main.frag.txt?raw';
 import locationMainRaw from '../partials/houston-main.frag.txt?raw';
 import venueReviews from '../data/venue-reviews.json';

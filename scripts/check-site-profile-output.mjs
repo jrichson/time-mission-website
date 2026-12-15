@@ -19,11 +19,12 @@ import {
   localeHtmlLang,
   locationForCanonicalPath,
 } from './lib/regional-html-routes.mjs';
+import { routeRegistry } from '../src/lib/route-registry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
 const profile = resolveSiteProfile(process.env);
-const routesDocument = readJson(path.join(root, 'src/data/routes.json'));
+const routesDocument = routeRegistry;
 const locationsDocument = readJson(path.join(root, 'data/locations.json'));
 const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
 const errors = [];

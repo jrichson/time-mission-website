@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publicLocationsForProfile, resolveSiteProfile, routeServesProfile } from '../../config/site-profiles.mjs';
+import { routeRegistry } from '../../src/lib/route-registry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -21,7 +22,7 @@ function normalizePath(value) {
 }
 
 export function buildLocationRouteManifest(profile = resolveSiteProfile(process.env)) {
-  const registry = readJson('src/data/routes.json');
+  const registry = routeRegistry;
   const locations = publicLocationsForProfile(readJson('data/locations.json').locations || [], profile);
   const navigation = readJson('config/navigation-routes.json');
 

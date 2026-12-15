@@ -20,8 +20,10 @@ const {
   registrySitemapUrls,
 } = require('../../src/lib/public-url-surface.ts');
 
+const { normalizeRouteRegistry } = require('../../src/lib/route-registry.mjs');
+
 function loadRouteRegistry(root) {
-  return loadJson(root, 'src/data/routes.json');
+  return normalizeRouteRegistry(loadJson(root, 'src/data/routes.json'));
 }
 
 function expectedSitemapUrls(registry) {

@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { minimizeRoute } from '../src/lib/route-registry.mjs';
 
 import { seoLandingPhoto } from '../src/lib/seo-landing/photos.mjs';
 import {
@@ -111,8 +112,9 @@ for (const page of pages) {
         siteProfiles: ['us'],
     };
     const index = registry.routes.findIndex((route) => route.canonicalPath === page.canonicalPath);
-    if (index === -1) registry.routes.push(row);
-    else registry.routes[index] = { ...registry.routes[index], ...row };
+    // Stored minimal (src/lib/route-registry.mjs): values the path implies are dropped.
+    if (index === -1) registry.routes.push(minimizeRoute(row));
+    else registry.routes[index] = minimizeRoute({ ...registry.routes[index], ...row });
 }
 writeIfChanged(paths.routes, jsonText(registry), 'update src/data/routes.json');
 

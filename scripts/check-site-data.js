@@ -3,7 +3,6 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const siteDir = path.join(root, 'src', 'data', 'site');
-const routesPath = path.join(root, 'src', 'data', 'routes.json');
 
 const errors = [];
 
@@ -53,7 +52,7 @@ function assertLabelValues(obj, pathPrefix) {
   }
 }
 
-const routesData = loadJson(path.relative(root, routesPath));
+const routesData = require('../src/lib/route-registry.mjs').routeRegistry;
 if (!routesData || errors.length) {
   console.error('Site data check failed:');
   for (const e of errors) console.error(`- ${e}`);

@@ -18,7 +18,7 @@ function resolveRobotsForRoute(canonicalPath, table) {
   return 'index,follow';
 }
 
-const routes = loadJson('src/data/routes.json');
+const routes = require('../src/lib/route-registry.mjs').routeRegistry;
 const robotsFile = loadJson('src/data/site/seo-robots.json');
 const distDir = path.join(root, 'dist');
 const specialRobotsOutputs = new Map([['/404', '404.html']]);

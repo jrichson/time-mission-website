@@ -7,7 +7,8 @@ const {
   compilePublicUrlSurface,
   verifySitemapLocs,
 } = require('./lib/route-artifacts');
-const { normalizeCanonicalPath } = require('./lib/validation-core');
+const { loadJson, normalizeCanonicalPath } = require('./lib/validation-core');
+const { DERIVED_ROUTE_FIELDS, minimizeRoute } = require('../src/lib/route-registry.mjs');
 const {
   isInternalLocation,
   resolveSiteProfile,
@@ -158,6 +159,30 @@ function parseRedirects(content) {
 
 function redirectRowKey(source, target, status) {
   return `${source}\t${target}\t${status}`;
+}
+
+/**
+ * routes.json stores each route minimal: canonicalPath plus only the fields that differ from
+ * what src/lib/route-registry.mjs derives. A stored default (say "status": 301) is an error,
+ * so the file cannot drift back to the long form.
+ */
+function validateStoredRoutes(stored, errors) {
+  if (!stored || !Array.isArray(stored.routes)) return;
+  for (const row of stored.routes) {
+    if (!row || typeof row.canonicalPath !== 'string') {
+      errors.push('every stored route needs a canonicalPath string');
+      continue;
+    }
+    const minimal = minimizeRoute(row);
+    for (const key of DERIVED_ROUTE_FIELDS) {
+      if (key in row && !(key in minimal)) {
+        errors.push(`routes.json "${row.canonicalPath}" stores the default ${key}; remove it (the route loader fills it)`);
+      }
+    }
+    if ('sitemap' in row && typeof row.sitemap !== 'boolean') {
+      errors.push(`routes.json "${row.canonicalPath}" sitemap must be written as false or left out`);
+    }
+  }
 }
 
 function validateRegistry(registry, errors) {
@@ -443,7 +468,10 @@ function main() {
     process.exit(1);
   }
 
-  if (modes.registry) validateRegistry(registry, errors);
+  if (modes.registry) {
+    validateStoredRoutes(loadJson(root, 'src/data/routes.json'), errors);
+    validateRegistry(registry, errors);
+  }
   if (modes.redirects) validateRedirects(registry, errors);
   if (modes.sitemap) validateSitemap(registry, errors);
   if (modes.sources) validateSources(registry, scope, errors);

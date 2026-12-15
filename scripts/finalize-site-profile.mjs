@@ -28,11 +28,12 @@ import {
 import { localizeHoursCopy } from './lib/hours-copy.mjs';
 import { factTranslations, localizeFactCopy } from './lib/local-facts.mjs';
 import { groupPageTranslations, readLocalGroupPages } from './lib/local-group-pages.mjs';
+import { routeRegistry } from '../src/lib/route-registry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
 const profile = resolveSiteProfile(process.env);
-const routesDocument = JSON.parse(fs.readFileSync(path.join(root, 'src/data/routes.json'), 'utf8'));
+const routesDocument = routeRegistry;
 const locationsDocument = JSON.parse(fs.readFileSync(path.join(root, 'data/locations.json'), 'utf8'));
 const i18n = JSON.parse(fs.readFileSync(path.join(root, 'src/data/site/i18n.json'), 'utf8'));
 const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
