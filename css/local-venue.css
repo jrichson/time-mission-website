@@ -331,6 +331,23 @@
     text-decoration: none;
 }
 
+/* In the title card the strip is a <p>, which the card's grid would stack on the description:
+   give it its own full-width row under the buttons (and award seals) instead. */
+body .tm-page-header .hero-content > p.local-strip {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    justify-content: flex-start;
+    max-width: none !important;
+    margin: 1.5rem 0 0 !important;
+}
+
+@media (max-width: 900px) {
+    body .tm-page-header .hero-content > p.local-strip {
+        grid-row: auto;
+        margin: 0 0 1.25rem !important;
+    }
+}
+
 a.local-strip-item {
     min-height: var(--target-min);
 }
