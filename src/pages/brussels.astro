@@ -1,12 +1,8 @@
 ---
 import OpenLocationPageShell from '../components/OpenLocationPageShell.astro';
-import locationMainRaw from '../partials/houston-main.frag.txt?raw';
 import { buildOpenLocationPage } from '../lib/location-page-shell';
 
-const slug = 'brussels';
-// These shared-template testimonials are not verified Brussels reviews.
-const locationMain = locationMainRaw.replace(/    <!-- Testimonials -->\s*<section class="testimonials"[\s\S]*?<\/section>\s*/, '');
-const cityPage = buildOpenLocationPage({ slug, mainRaw: locationMain });
+const cityPage = buildOpenLocationPage({ slug: 'brussels' });
 ---
 
 <OpenLocationPageShell cityPage={cityPage} />

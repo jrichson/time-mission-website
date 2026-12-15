@@ -1,10 +1,8 @@
 ---
 import OpenLocationPageShell from '../components/OpenLocationPageShell.astro';
-import houstonMainRaw from '../partials/houston-main.frag.txt?raw';
 import { buildOpenLocationPage } from '../lib/location-page-shell';
 
-const slug = 'houston';
-const cityPage = buildOpenLocationPage({ slug, mainRaw: houstonMainRaw });
+const cityPage = buildOpenLocationPage({ slug: 'houston' });
 ---
 
 <OpenLocationPageShell cityPage={cityPage} />

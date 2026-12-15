@@ -166,7 +166,7 @@ describe('ticket prices', () => {
     });
 
     it('keeps the venue paragraph, prices and rating off the venue pages', () => {
-        for (const partial of ['antwerp', 'philadelphia', 'west-nyack', 'mount-prospect', 'lincoln', 'manassas', 'houston']) {
+        for (const partial of ['antwerp', 'houston']) {
             expect(read(`src/partials/${partial}-main.frag.txt`)).not.toMatch(/\{\{LOCATION_(INTRO|RATING|PRICES)\}\}/);
         }
     });

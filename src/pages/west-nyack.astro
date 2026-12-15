@@ -1,10 +1,8 @@
 ---
 import OpenLocationPageShell from '../components/OpenLocationPageShell.astro';
-import westNyackMainRaw from '../partials/west-nyack-main.frag.txt?raw';
 import { buildOpenLocationPage } from '../lib/location-page-shell';
 
-const slug = 'west-nyack';
-const cityPage = buildOpenLocationPage({ slug, mainRaw: westNyackMainRaw });
+const cityPage = buildOpenLocationPage({ slug: 'west-nyack' });
 ---
 
 <OpenLocationPageShell cityPage={cityPage} />

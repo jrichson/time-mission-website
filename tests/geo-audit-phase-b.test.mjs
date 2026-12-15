@@ -54,10 +54,8 @@ describe('venue titles', () => {
     it('leaves Manassas alone', () => {
         expect(seoRoutes['/manassas'].title).toBe('Time Mission Manassas, VA – 25+ Interactive Mission Rooms');
         expect(LOCATION_LANDMARK_TITLES_SNAPSHOT.some((page) => page.path === '/manassas')).toBe(false);
-        expect(bySlug('manassas').pageH1).toBeUndefined();
-        expect(read('src/partials/manassas-main.frag.txt')).toContain(
-            '<span class="visually-hidden hero-h1-seo">Time Mission Manassas — 25+ Interactive Mission Rooms.</span>',
-        );
+        // Its H1 keeps the wording it had before the venue pages shared one template: no landmark.
+        expect(locationPageH1(bySlug('manassas'), 'Now Open')).toBe('Time Mission Manassas — 25+ Interactive Mission Rooms.');
     });
 });
 
@@ -95,14 +93,10 @@ describe('venue H1 and About page paragraph', () => {
         expect(locationPageH1(location, 'Coming Soon')).toBe(`${location.shortName} — 25+ Interactive Mission Rooms Coming Soon.`);
     });
 
-    it('fills every token in each venue partial', () => {
-        const partials = {
-            philadelphia: 'philadelphia', 'west-nyack': 'west-nyack', 'mount-prospect': 'mount-prospect',
-            lincoln: 'lincoln', manassas: 'manassas', houston: 'houston', 'orland-park': 'houston',
-            edison: 'houston', dallas: 'houston', boston: 'houston',
-        };
-        for (const [slug, partial] of Object.entries(partials)) {
-            const { html } = applyLocationPageCopy(read(`src/partials/${partial}-main.frag.txt`), bySlug(slug), 'Now Open');
+    it('fills every token in the venue page template', () => {
+        const template = read('src/partials/houston-main.frag.txt');
+        for (const slug of ['philadelphia', 'west-nyack', 'mount-prospect', 'lincoln', 'manassas', 'houston', 'orland-park', 'edison', 'dallas', 'boston']) {
+            const { html } = applyLocationPageCopy(template, bySlug(slug), 'Now Open');
             expect(html).not.toMatch(/\{\{LOCATION_(H1|FAQ_ITEMS)\}\}/);
             expect(html.match(/<h1/g)).toHaveLength(1);
         }
@@ -123,7 +117,7 @@ describe('venue FAQ block', () => {
 
     it('marks up exactly the questions the page shows and ties them to the venue', () => {
         const location = bySlug('mount-prospect');
-        const { html, faqItems } = applyLocationPageCopy(read('src/partials/mount-prospect-main.frag.txt'), location, 'Now Open');
+        const { html, faqItems } = applyLocationPageCopy(read('src/partials/houston-main.frag.txt'), location, 'Now Open');
         const graph = buildLocationGraph('mount-prospect', '/mount-prospect', [], faqItems);
         const [faq] = nodesOfType(graph, 'FAQPage');
         const [business] = nodesOfType(graph, 'EntertainmentBusiness');
@@ -196,20 +190,22 @@ describe('Google profile link and containing place', () => {
 });
 
 describe('Philadelphia escape-room section', () => {
-    const section = (partial) => read(`src/partials/${partial}-main.frag.txt`).match(/<section class="welcome escape-alternative"[\s\S]*?<\/section>/)?.[0];
+    const section = (file) => read(file).match(/<section class="welcome escape-alternative"[\s\S]*?<\/section>/)?.[0];
+    const philadelphiaSection = () => section('src/partials/philadelphia-escape-room.frag.txt');
 
     it('is 80 to 120 words and names no competitor', () => {
-        const paragraphs = [...section('philadelphia').matchAll(/<p class="welcome-text">([\s\S]*?)<\/p>/g)].map((match) => match[1]);
+        const paragraphs = [...philadelphiaSection().matchAll(/<p class="welcome-text">([\s\S]*?)<\/p>/g)].map((match) => match[1]);
         const words = wordCount(paragraphs.join(' '));
         expect(words).toBeGreaterThanOrEqual(80);
         expect(words).toBeLessThanOrEqual(120);
-        expect(section('philadelphia')).toContain('AN ESCAPE ROOM ALTERNATIVE IN CENTER CITY');
+        expect(philadelphiaSection()).toContain('AN ESCAPE ROOM ALTERNATIVE IN CENTER CITY');
         for (const paragraph of paragraphs) expect(spanish[paragraph]).toBeTruthy();
     });
 
     it('appears on no other venue page', () => {
-        for (const partial of ['west-nyack', 'mount-prospect', 'lincoln', 'manassas', 'houston']) {
-            expect(section(partial)).toBeUndefined();
-        }
+        expect(section('src/partials/houston-main.frag.txt')).toBeUndefined();
+        const pagesUsingIt = fs.readdirSync('src/pages').filter((file) => file.endsWith('.astro')
+            && read(`src/pages/${file}`).includes('philadelphia-escape-room.frag.txt'));
+        expect(pagesUsingIt).toEqual(['philadelphia.astro']);
     });
 });
