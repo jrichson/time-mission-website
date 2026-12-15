@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import hoursCopy from '../cms/lib/hours-copy-i18n.js';
+import hoursCopy from '../lib/hours-copy-i18n.js';
 import {
   holidayRowName,
   hoursFromYext,
@@ -10,8 +10,8 @@ import {
   planYextHours,
   type SpecialRow,
   type YextHours,
-} from '../cms/lib/yext-hours';
-import { fetchYextEntities, hasSyncToken, runYextHoursSync } from '../cms/lib/yext-sync';
+} from '../lib/yext-hours';
+import { fetchYextEntities, hasSyncToken, runYextHoursSync } from '../lib/yext-sync';
 
 const open = (start: string, end: string) => ({ openIntervals: [{ end, start }] });
 

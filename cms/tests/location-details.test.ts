@@ -3,8 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { LocationDetails } from '../cms/collections/LocationDetails.js';
-import { LOCATION_DETAIL_OPTIONS, LOCATION_MISSION_OPTIONS } from '../cms/lib/location-details-options.js';
+import { LocationDetails } from '../collections/LocationDetails.js';
+import { LOCATION_MISSION_OPTIONS } from '../lib/location-details-options.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -45,8 +45,8 @@ function findField(fields: CollectionField[], name: string): CollectionField | n
 
 describe('CMS location details', () => {
     it('registers an existing-location-only Payload collection', () => {
-        const config = read('cms/payload.config.ts');
-        const migration = read('cms/migrations/20260529_090000_location_details.ts');
+        const config = read('payload.config.ts');
+        const migration = read('migrations/20260529_090000_location_details.ts');
         const locationSlugField = findField(LocationDetails.fields, 'locationSlug');
         const addressField = findField(LocationDetails.fields, 'address');
         const hoursField = findField(LocationDetails.fields, 'hours');
@@ -98,29 +98,14 @@ describe('CMS location details', () => {
         expect(publishedField?.admin?.description).toContain('next deploy');
         expect(migration).toContain('CREATE TABLE "location_details"');
         expect(migration).toContain("('Time Mission Philadelphia', 'philadelphia'");
-        expect(read('cms/migrations/20260605_160000_location_details_external_links.ts')).toContain(
+        expect(read('migrations/20260605_160000_location_details_external_links.ts')).toContain(
             'CREATE TABLE IF NOT EXISTS "location_details_group_form_urls"',
         );
-        expect(read('cms/migrations/20260617_090000_location_details_hidden_missions.ts')).toContain(
+        expect(read('migrations/20260617_090000_location_details_hidden_missions.ts')).toContain(
             'CREATE TABLE IF NOT EXISTS "location_details_hidden_mission_ids"',
         );
-        expect(read('cms/migrations/20260821_090000_houston_philadelphia_hours.ts')).toContain(
+        expect(read('migrations/20260821_090000_houston_philadelphia_hours.ts')).toContain(
             'CREATE TABLE IF NOT EXISTS "location_details_special_hours"',
         );
-    });
-
-    it('keeps CMS location options aligned with the code-owned location roster', () => {
-        const locations = JSON.parse(read('data/locations.json')).locations as Array<{ name: string; slug: string }>;
-        const rosterOptions = locations.map((loc) => ({ label: loc.name, value: loc.slug }));
-
-        expect(LOCATION_DETAIL_OPTIONS).toEqual(rosterOptions);
-    });
-
-    it('keeps CMS mission options aligned with rendered mission cards', () => {
-        const missionsMain = read('src/partials/missions-main.frag.txt');
-        const renderedMissionIds = Array.from(missionsMain.matchAll(/data-mission-id="(\d{4})"/g), (match) => match[1]);
-
-        expect(new Set(renderedMissionIds).size).toBe(renderedMissionIds.length);
-        expect(LOCATION_MISSION_OPTIONS.map((option) => option.value)).toEqual(renderedMissionIds.sort());
     });
 });

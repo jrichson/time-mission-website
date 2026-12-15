@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { AnnouncementBanners } from '../cms/collections/AnnouncementBanners.js';
-import { BlogPosts } from '../cms/collections/BlogPosts.js';
-import { Landings } from '../cms/collections/Landings.js';
-import { LocationDetails } from '../cms/collections/LocationDetails.js';
-import { SitePages } from '../cms/collections/SitePages.js';
-import { Users, canTriggerCmsDeploy } from '../cms/collections/Users.js';
+import { AnnouncementBanners } from '../collections/AnnouncementBanners.js';
+import { BlogPosts } from '../collections/BlogPosts.js';
+import { Landings } from '../collections/Landings.js';
+import { LocationDetails } from '../collections/LocationDetails.js';
+import { SitePages } from '../collections/SitePages.js';
+import { Users, canTriggerCmsDeploy } from '../collections/Users.js';
 
 const originalOwnerEmail = process.env.CMS_OWNER_EMAIL;
 

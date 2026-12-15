@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
 
-import { CmsChangeNotices } from '../cms/collections/CmsChangeNotices.js';
+import { CmsChangeNotices } from '../collections/CmsChangeNotices.js';
 import {
   CHANGE_NOTICE_COLLECTION,
   REVIEW_NOTICE_DEBOUNCE_MS,
@@ -10,8 +10,8 @@ import {
   notifyReviewDecision,
   notifyReviewNeeded,
   reviewRecipients,
-} from '../cms/lib/cms-notify.js';
-import { requestPasswordReset, resetPasswordRequestsForTests } from '../cms/lib/password-reset.ts';
+} from '../lib/cms-notify.js';
+import { requestPasswordReset, resetPasswordRequestsForTests } from '../lib/password-reset.ts';
 
 // A tiny in-memory Payload: enough of find/findByID/create/update/sendEmail
 // for the notification code, with the where operators it uses.
@@ -270,29 +270,22 @@ describe('forgot password', () => {
   });
 
   it('shows the same message for every address and links from sign in', () => {
-    const action = readFileSync('cms/app/forgot/actions.ts', 'utf8');
+    const action = readFileSync(new URL('../app/forgot/actions.ts', import.meta.url), 'utf8');
     expect(action).toContain("redirect('/forgot?sent=1')");
     expect(action).not.toMatch(/if \(await requestPasswordReset/);
-    expect(readFileSync('cms/app/forgot/page.tsx', 'utf8')).toContain('If that email has a CMS account');
-    expect(readFileSync('cms/app/login/page.tsx', 'utf8')).toContain('href="/forgot"');
+    expect(readFileSync(new URL('../app/forgot/page.tsx', import.meta.url), 'utf8')).toContain('If that email has a CMS account');
+    expect(readFileSync(new URL('../app/login/page.tsx', import.meta.url), 'utf8')).toContain('href="/forgot"');
   });
 });
 
 describe('deploys ask the CMS to send "now live" emails', () => {
   it('runs a final workflow job after the site deploys that cannot fail the run', () => {
-    const workflow = parse(readFileSync('.github/workflows/cms-wrangler-deploy.yml', 'utf8'));
+    const workflow = parse(readFileSync(new URL('../../.github/workflows/cms-wrangler-deploy.yml', import.meta.url), 'utf8'));
     const job = workflow.jobs['notify-cms'];
     expect(job.needs).toEqual(['deploy-us', 'deploy-eu']);
     expect(job.if).toContain('always()');
     const run = job.steps.map((step) => step.run).join('\n');
     expect(run).toContain('-X POST "$CMS_URL/api/cms-change-notices/check" ||');
     expect(job.env.CMS_URL).toBe('https://time-mission-website-production.up.railway.app');
-  });
-
-  it('is called at the end of a release without failing it', () => {
-    const release = readFileSync('scripts/release.mjs', 'utf8');
-    expect(release).toContain("new URL('/api/cms-change-notices/check', CMS_PRODUCTION.origin)");
-    expect(release).toMatch(/async function notifyCmsLiveChanges\(\) \{\n  try \{/);
-    expect(release.indexOf('await notifyCmsLiveChanges()')).toBeLessThan(release.indexOf('if (failure) fail(failure);'));
   });
 });

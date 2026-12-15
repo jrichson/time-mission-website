@@ -319,6 +319,9 @@ async function main() {
     }));
 
     if (cms.deploy) {
+      // The site checks run these again later, but only after the CMS is already live.
+      step('Testing the CMS');
+      await runLabelled(profiles[0], npm, ['test', '--prefix', 'cms'], { cwd: worktrees.get(profiles[0]) });
       step('Deploying the CMS');
       await deployCms(worktrees.get(profiles[0]));
       deployed.push('cms');

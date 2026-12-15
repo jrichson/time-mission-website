@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { markCmsDeployNeeded } from '../cms/lib/cms-deploy-gate.js';
-import { plainTextLexicalState } from '../cms/lib/blog-authoring';
+import { markCmsDeployNeeded } from '../lib/cms-deploy-gate.js';
+import { plainTextLexicalState } from '../lib/blog-authoring';
 
 const { payload, user } = vi.hoisted(() => ({
   payload: { find: vi.fn(), findByID: vi.fn(), update: vi.fn(), create: vi.fn() },
   user: { id: 1, collection: 'users', role: 'admin' },
 }));
 
-vi.mock('../cms/lib/cms-auth', () => ({
+vi.mock('../lib/cms-auth', () => ({
   requireCmsUser: vi.fn(async () => ({ payload, user })),
 }));
 
-import { saveBlogPost } from '../cms/app/blog/actions';
+import { saveBlogPost } from '../app/blog/actions';
 
 beforeEach(() => {
   vi.clearAllMocks();

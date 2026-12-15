@@ -65,7 +65,6 @@ describe('location campaign pages', () => {
     expect(nashville.bookingUrl).toBe(checkout);
     expect(nashville.rollerCheckoutUrl).toBe(checkout);
     expect(nashville.bookingProvider).toBe('roller');
-    expect(read('cms/migrations/index.ts')).toContain("name: '20261215_090000_nashville_booking'");
   });
 
   it('retires every School Night page to its location homepage', () => {

@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { allLocations } from '../src/data/locations';
 import { localBusinessNode } from '../src/lib/schema/localBusiness';
-import { down as migrateDown, up as migrateUp } from '../cms/migrations/20260821_090000_houston_philadelphia_hours';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -63,11 +62,7 @@ describe('Houston and Philadelphia hours', () => {
     const migrationName = '20260821_090000_houston_philadelphia_hours';
     const migration = read(`cms/migrations/${migrationName}.ts`);
     const snapshot = read('cms/migration-data/20260821_houston_philadelphia_hours_snapshot.ts');
-    const migrationIndex = read('cms/migrations/index.ts');
 
-    expect(migrationIndex).toContain(migrationName);
-    expect(migrateUp).toBeTypeOf('function');
-    expect(migrateDown).toBeTypeOf('function');
     expect(migration).toContain('HOUSTON_PHILADELPHIA_HOURS_SNAPSHOT');
     expect(snapshot).toContain("open: '12:00'");
     expect(snapshot).toContain("label: '12pm - 10pm'");

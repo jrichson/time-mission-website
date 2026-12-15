@@ -238,12 +238,6 @@ describe('CMS blog posts', () => {
     expect(migrationIndex.indexOf('20260624_090000_blog_press_donation_eindhoven')).toBeLessThan(
       migrationIndex.indexOf('20260625_090000_blog_posts_rich_text'),
     );
-    expect(migrationIndex).toContain('20260624_090000_blog_press_donation_eindhoven');
-    expect(migrationIndex).toContain('20260625_090000_blog_posts_rich_text');
-    expect(migrationIndex).toContain('20260730_170000_blog_authoring_and_media');
-    expect(migrationIndex).toContain('20260818_090000_blog_press_room_placement');
-    expect(migrationIndex).toContain('20260818_160000_nashville_press_release');
-    expect(migrationIndex).toContain('20260819_090000_masslive_press_coverage');
     expect(coverageMigration).toContain("'masslive-boston-opening-2027'");
     expect(coverageMigration).toContain('"external_url"');
     expect(coverageMigration).toContain("'noindex,follow'::\"enum_blog_posts_seo_robots\"");

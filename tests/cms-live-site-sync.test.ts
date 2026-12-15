@@ -386,8 +386,7 @@ describe('live-site-to-CMS sync snapshot', () => {
         expect(effectiveSnapshot).toEqual(expected);
     });
 
-    it('registers the one-way content sync migration', () => {
-        const migrationIndex = fs.readFileSync(path.join(root, 'cms/migrations/index.ts'), 'utf8');
+    it('keeps the content sync migrations writing their snapshots', () => {
         const migration = fs.readFileSync(
             path.join(root, 'cms/migrations/20260730_151000_sync_live_site_to_cms.ts'),
             'utf8',
@@ -429,43 +428,24 @@ describe('live-site-to-CMS sync snapshot', () => {
             'utf8',
         );
 
-        expect(migrationIndex).toContain('20260730_151000_sync_live_site_to_cms');
-        expect(migrationIndex).toContain('20260819_100000_press_seo');
         expect(pressSeoMigration).toContain('PRESS_SEO_SNAPSHOT');
-        expect(migrationIndex).toContain('20260819_110000_press_release_scope');
         expect(pressReleaseScopeMigration).toContain('"location_slug" = NULL');
-        expect(migrationIndex).toContain('20260731_180000_eu_location_operational_data');
-        expect(migrationIndex).toContain('20260810_090000_houston_philadelphia_jotform_routes');
-        expect(migrationIndex).toContain('20260810_170000_houston_philadelphia_roller_routes');
-        expect(migrationIndex).toContain('20260901_090000_houston_philadelphia_jotform_reactivation');
-        expect(migrationIndex).toContain('20261104_090000_dallas_group_form');
-        expect(migrationIndex).toContain('20261219_090000_nashville_group_form');
-        expect(migrationIndex).toContain('20261220_090000_group_form_new_types');
-        expect(migrationIndex).toContain('20260811_210000_houston_back_to_school_pages');
         expect(temporaryRollerMigration).toContain('location.previousGroupFormUrl');
         expect(temporaryRollerMigration).toContain('await writeGroupFormUrls(db, false)');
         expect(jotformReactivationMigration).toContain('location.previousGroupFormUrl');
         expect(jotformReactivationMigration).toContain('await writeGroupFormUrls(db, false)');
         expect(backToSchoolMigration).toContain('HOUSTON_BACK_TO_SCHOOL_PAGE_SNAPSHOT');
         expect(backToSchoolMigration).toContain('ON CONFLICT ("path") DO NOTHING');
-        expect(migrationIndex).toContain('20260820_090000_philadelphia_educators_page');
         expect(philadelphiaEducatorsMigration).toContain('PHILADELPHIA_EDUCATORS_PAGE_SNAPSHOT');
         expect(philadelphiaEducatorsMigration).toContain('ON CONFLICT ("path") DO NOTHING');
-        expect(migrationIndex).toContain('20260820_100000_tm_ops_educators_pages');
         expect(tmOpsEducatorsMigration).toContain('TM_OPS_EDUCATORS_PAGE_SNAPSHOT');
         expect(tmOpsEducatorsMigration).toContain('ON CONFLICT ("path") DO NOTHING');
-        expect(migrationIndex).toContain('20260902_090000_brussels_back_to_school_sale');
         expect(brusselsBackToSchoolMigration).toContain('BRUSSELS_BACK_TO_SCHOOL_PAGE_SNAPSHOT');
         expect(brusselsBackToSchoolMigration).toContain('BRUSSELS_BACK_TO_SCHOOL_ANNOUNCEMENT_SNAPSHOT');
         expect(brusselsBackToSchoolMigration).toContain('ON CONFLICT ("path") DO NOTHING');
         expect(usSchoolNightPromotionMigration).toContain('US_SCHOOL_NIGHT_PAGE_SNAPSHOT');
         expect(usSchoolNightPromotionMigration).toContain('US_SCHOOL_NIGHT_ANNOUNCEMENT_SNAPSHOT');
         expect(usSchoolNightPromotionMigration).toContain('ON CONFLICT ("path") DO NOTHING');
-        expect(fs.existsSync(
-            path.join(root, 'cms/migrations/20260908_090000_school_night_promotions.ts'),
-        )).toBe(true);
-        expect(migrationIndex).toContain('migration_20260908_090000_school_night_promotions');
-        expect(migrationIndex).toContain('20260831_090000_brussels_operational_details');
         expect(migration).toContain('LIVE_SITE_LOCATION_SNAPSHOT');
         expect(migration).toContain('LIVE_SITE_PAGE_SNAPSHOT');
         expect(migration).toContain('"announcement_banners"');

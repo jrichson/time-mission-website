@@ -9,6 +9,7 @@
     "start": "npm run migrate && next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "audit": "npm audit --audit-level=moderate",
     "migrate": "payload migrate",
     "payload": "payload",

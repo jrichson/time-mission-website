@@ -9,8 +9,8 @@ import {
   runOutcomesById,
   triggerCmsDeploy,
   triggerSystemDeploy,
-} from '../cms/lib/cms-deploy-gate.js';
-import { CmsDeploys } from '../cms/collections/CmsDeploys.js';
+} from '../lib/cms-deploy-gate.js';
+import { CmsDeploys } from '../collections/CmsDeploys.js';
 
 const originalHook = process.env.CLOUDFLARE_PAGES_DEPLOY_HOOK_URL;
 const originalProvider = process.env.CMS_DEPLOY_PROVIDER;
@@ -195,7 +195,7 @@ describe('CMS deploy gate', () => {
         method: 'POST',
       }),
     );
-    const workflow = parse(readFileSync(new URL('../.github/workflows/cms-wrangler-deploy.yml', import.meta.url), 'utf8'));
+    const workflow = parse(readFileSync(new URL('../../.github/workflows/cms-wrangler-deploy.yml', import.meta.url), 'utf8'));
     const declaredInputs = workflow.on.workflow_dispatch.inputs;
     const dispatchedInputs = JSON.parse(dispatchCalls(fetchSpy)[0][1].body).inputs;
     expect(Object.keys(dispatchedInputs).filter((name) => !(name in declaredInputs))).toEqual([]);
@@ -395,7 +395,7 @@ describe('deploy log', () => {
 });
 
 describe('CMS deploy workflow', () => {
-  const workflow = parse(readFileSync(new URL('../.github/workflows/cms-wrangler-deploy.yml', import.meta.url), 'utf8'));
+  const workflow = parse(readFileSync(new URL('../../.github/workflows/cms-wrangler-deploy.yml', import.meta.url), 'utf8'));
 
   it('names each run with the reason, so the CMS can find its outcome', () => {
     expect(workflow['run-name']).toContain('inputs.reason');

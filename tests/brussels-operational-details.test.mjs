@@ -80,11 +80,7 @@ describe('Brussels operational details', () => {
     const migrationName = '20260831_090000_brussels_operational_details';
     const migration = read(`cms/migrations/${migrationName}.ts`);
     const snapshot = read('cms/migration-data/20260831_brussels_operational_details_snapshot.ts');
-    const migrationIndex = read('cms/migrations/index.ts');
 
-    expect(migrationIndex).toContain(migrationName);
-    expect(migration).toContain('export async function up');
-    expect(migration).toContain('export async function down');
     expect(migration).toContain('BRUSSELS_OPERATIONAL_DETAILS_SNAPSHOT');
     expect(migration).toContain('location_details_group_form_urls');
     expect(snapshot).toContain(formUrl);

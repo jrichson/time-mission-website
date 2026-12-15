@@ -7,8 +7,8 @@ import {
   labelFromTimes,
   resolveHoursLabel,
   timesInLabel,
-} from '../cms/lib/hours-labels';
-import hoursCopy from '../cms/lib/hours-copy-i18n.js';
+} from '../lib/hours-labels';
+import hoursCopy from '../lib/hours-copy-i18n.js';
 
 describe('hours labels written from the times', () => {
   it('uses the house style already on the site', () => {
