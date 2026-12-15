@@ -40,7 +40,7 @@ export interface LazyRuntimeScript {
 
 export const publicRuntimeScripts: RuntimeScript[] = [
     { id: 'navigationContext', src: '/js/navigation-context.js', version: 1 },
-    { id: 'progressive', src: '/js/site-progressive.js', version: 2 },
+    { id: 'progressive', src: '/js/site-progressive.js', version: 3 },
     { id: 'language', src: '/js/language-switcher.js', version: 7 },
     { id: 'consent', src: '/js/consent-bridge.js', version: 1 },
     { id: 'analytics', src: '/js/analytics.js', version: 3 },

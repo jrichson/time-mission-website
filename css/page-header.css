@@ -129,6 +129,11 @@ body .tm-page-header .hero-title {
     font-size: clamp(2.2rem, 4.2vw, 3.6rem) !important;
     line-height: 1.02 !important;
     text-wrap: balance;
+    /* site-progressive.js shrinks a title whose longest word is wider than its column
+       (CORPORATE on wide screens). Long Dutch compounds carry a soft hyphen in page-i18n.json. Words only
+       break when nothing else fits. */
+    overflow-wrap: break-word;
+    hyphens: manual;
     text-align: left !important;
 }
 
