@@ -234,33 +234,9 @@
         _readyResolve();
     }
 
-    function compactLocationSlug(value) {
-        try {
-            value = decodeURIComponent(String(value || ''));
-        } catch (e) {
-            value = String(value || '');
-        }
-        return value.toLowerCase().trim().replace(/\.html$/i, '').replace(/-/g, '');
-    }
-
+    // navigation-context.js loads before this script on every page and sets TMNavigation.
     function getUrlLocationSlug() {
-        if (window.TMNavigation) return window.TMNavigation.currentLocation();
-        const segments = ((window.location && window.location.pathname) || '')
-            .split('/')
-            .filter(Boolean);
-        const profile = window.__TM_SITE_PROFILE__ || {};
-        if (profile.localizedRoutes && Array.isArray(profile.locales)
-            && profile.locales.includes(segments[0])) segments.shift();
-        const firstSegment = segments[0] || '';
-        if (!firstSegment || !TM.locations.length) return '';
-        const compactSegment = compactLocationSlug(firstSegment);
-        const loc = TM.locations.find((entry) => {
-            return compactLocationSlug(entry.id) === compactSegment
-                || compactLocationSlug(entry.slug) === compactSegment
-                || compactLocationSlug(entry.shortName) === compactSegment
-                || compactLocationSlug(entry.name) === compactSegment;
-        });
-        return loc ? normalizeLocationId(loc.id || loc.slug || firstSegment) : '';
+        return window.TMNavigation.currentLocation();
     }
 
     function getPageLocationSlug() {

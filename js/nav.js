@@ -152,27 +152,6 @@
         };
     }
 
-    function getCurrentLocationSlug() {
-        const context = getLocationContext();
-        const loc = context && typeof context.getCurrent === 'function' ? context.getCurrent() : null;
-        if (!loc) return '';
-        if (loc.externalUrl) return '';
-        return normalizeLocation(loc.slug || loc.id || loc.shortName || loc.name || '');
-    }
-
-    function isKnownLocationPath(pathname) {
-        const firstSegment = normalizeHrefPath(pathname).split('/')[1] || '';
-        if (!firstSegment) return false;
-        const compactSegment = compactLocation(firstSegment);
-        const known = (window.TM && Array.isArray(window.TM.locations)) ? window.TM.locations : [];
-        return known.some(function (loc) {
-            return compactLocation(loc.id) === compactSegment
-                || compactLocation(loc.slug) === compactSegment
-                || compactLocation(loc.shortName) === compactSegment
-                || compactLocation(loc.name) === compactSegment;
-        });
-    }
-
     function getScopedCanonicalPath(pathname) {
         return scopedPathByCompact[compactPath(pathname)] || '';
     }
@@ -195,19 +174,10 @@
 
     function currentScopedCanonicalPath() {
         const localizedPath = localizedPathContext(window.location.pathname || '/');
-        if (window.TMNavigation) {
-            const path = getPathWithoutLocationPrefix(localizedPath.pathname);
-            const policy = (window.__TM_SITE_CONTRACT__.runtime || {}).navigation || {};
-            if ((policy.dynamicSharedPrefixes || []).some(prefix => path.startsWith(prefix + '/'))) return path;
-            return getScopedCanonicalPath(path);
-        }
-        if (siteProfile.localizedRoutes
-            && localizedPath.localePrefix
-            && !isKnownLocationPath(localizedPath.pathname)) {
-            return '';
-        }
-        const withoutLocation = getPathWithoutLocationPrefix(localizedPath.pathname);
-        return getScopedCanonicalPath(withoutLocation);
+        const path = getPathWithoutLocationPrefix(localizedPath.pathname);
+        const policy = (window.__TM_SITE_CONTRACT__.runtime || {}).navigation || {};
+        if ((policy.dynamicSharedPrefixes || []).some(prefix => path.startsWith(prefix + '/'))) return path;
+        return getScopedCanonicalPath(path);
     }
 
     function currentSearchForLocationSelection(slug) {
@@ -264,67 +234,9 @@
         });
     }
 
-    function shouldSkipLocationScopedLink(link, url) {
-        if (!link || !url) return true;
-        const rawHref = (link.getAttribute('href') || '').trim();
-        if (!rawHref || rawHref.charAt(0) === '#') return true;
-        if (/^(mailto|tel|sms|javascript):/i.test(rawHref)) return true;
-        if (url.origin !== window.location.origin) return true;
-        if (link.hasAttribute('download')) return true;
-        const target = (link.getAttribute('target') || '').toLowerCase();
-        if (target && target !== '_self') return true;
-        if (link.hasAttribute('data-tm-no-location-scope')) return true;
-        if (link.dataset && (link.dataset.city || link.dataset.tmLocationSlug)) return true;
-        if (link.hasAttribute('data-tm-href') || link.hasAttribute('data-tm-booking-kind')) return true;
-        if (link.classList && (
-            link.classList.contains('btn-tickets')
-            || link.classList.contains('btn-book-now')
-            || link.classList.contains('footer-loc-map')
-            || link.classList.contains('footer-loc-phone')
-            || link.classList.contains('location-info-book')
-        )) return true;
-        if (typeof link.closest === 'function' && link.closest('.footer-location-list')) return true;
-        const pathname = localizedPathContext(url.pathname).pathname;
-        if (/^\/(assets|css|data|fonts|js|api|c)\b/i.test(pathname)) return true;
-        if (/^\/(_headers|_redirects|favicon\.ico|license\.xml|robots\.txt|sitemap\.xml|llms\.txt|ai-context\.md|pricing\.md)$/i.test(pathname)) return true;
-        return isKnownLocationPath(pathname);
-    }
-
+    // navigation-context.js loads before this script on every page and sets TMNavigation.
     function updateLocationScopedLinks() {
-        if (window.TMNavigation) {
-            window.TMNavigation.refresh();
-            return;
-        }
-        const slug = getCurrentLocationSlug();
-        document.querySelectorAll('a[href]').forEach(function (link) {
-            let baseHref = link.getAttribute('data-tm-location-base-href') || link.getAttribute('href') || '';
-
-            let url;
-            try {
-                url = new URL(baseHref, window.location.origin);
-            } catch (e) {
-                return;
-            }
-
-            if (shouldSkipLocationScopedLink(link, url)) {
-                return;
-            }
-
-            if (!link.getAttribute('data-tm-location-base-href')) {
-                link.setAttribute('data-tm-location-base-href', baseHref);
-            }
-
-            const localizedPath = localizedPathContext(url.pathname);
-            const canonicalPath = getScopedCanonicalPath(localizedPath.pathname);
-            if (!slug || !canonicalPath) {
-                link.setAttribute('href', baseHref);
-                return;
-            }
-
-            const scopedPath = canonicalPath === '/' ? '/' + slug : '/' + slug + canonicalPath;
-            const localePrefix = localizedPathContext(window.location.pathname || '/').localePrefix;
-            link.setAttribute('href', localePrefix + scopedPath + url.search + url.hash);
-        });
+        window.TMNavigation.refresh();
     }
 
     // Mobile menu toggle

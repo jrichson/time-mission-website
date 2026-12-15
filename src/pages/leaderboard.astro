@@ -13,7 +13,7 @@ const ld = serializeGraph(buildSimpleGraph([
 
 <SiteLayout canonicalPath={page.canonicalPath} bodyClass="has-noise leaderboard-page">
     <Fragment slot="head-extra">
-        <link rel="stylesheet" href="/css/leaderboard.css?v=6" />
+        <link rel="stylesheet" href="/css/leaderboard.css" />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={ld}></script>

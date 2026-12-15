@@ -1,1 +1,1 @@
-export { monitorStatus as onRequest } from '../_shared/csp-monitor.mjs';
+export { monitorStatus as onRequest } from '../_shared/monitor-status.mjs';

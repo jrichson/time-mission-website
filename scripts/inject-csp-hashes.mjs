@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { walkDeployFiles } from './lib/cloudflare-artifact-policy.mjs';
 import { resolveSiteProfile } from '../config/site-profiles.mjs';
-import * as routeManifest from '../functions/_shared/location-route-manifest.mjs';
+import { buildLocationRouteManifest } from './lib/location-route-manifest.mjs';
 import { applyStaticSecurity, materializeLocationPages } from './lib/static-pages-output.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -83,7 +83,7 @@ fs.mkdirSync(path.join(distDir, 'data'), { recursive: true });
 fs.writeFileSync(path.join(distDir, 'data/content-security-policy.json'), JSON.stringify({ policy }) + '\n');
 fs.writeFileSync(distHeadersPath, staticHeaders, 'utf8');
 applyStaticSecurity(distDir, policy);
-const staticLocationPages = materializeLocationPages(distDir, routeManifest);
+const staticLocationPages = materializeLocationPages(distDir, buildLocationRouteManifest());
 // The committed root _headers mirrors the US artifact only. Other profiles
 // would otherwise leave their origin and hashes in the working tree.
 if (siteProfile.id === 'us') fs.copyFileSync(distHeadersPath, rootHeadersPath);

@@ -33,8 +33,7 @@ the old ticker text.
 
 ## Then
 
-1. `npx vitest run` and `npm run build:us`. Commit `functions/_shared/location-route-manifest.mjs`,
-   which the build updates.
+1. `npx vitest run` and `npm run build:us`.
 2. Open a PR, merge it, and run the full release (`npm run release`), since it includes a CMS migration.
 3. Ask Google to index the page: resubmit the sitemap, or use **Request indexing** in Search Console.
 

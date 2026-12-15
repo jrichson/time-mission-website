@@ -320,7 +320,7 @@ async function main() {
     fs.mkdirSync(path.dirname(path.join(defaultRoot, rel)), { recursive: true });
     fs.writeFileSync(path.join(defaultRoot, rel), content);
   }
-  console.log(`\nDone. Next: npx vitest run && npm run build:us (the build also updates functions/_shared/location-route-manifest.mjs; commit it), then open a PR. The release needs the CMS step (migration ${plan.migration}).`);
+  console.log(`\nDone. Next: npx vitest run && npm run build:us, then open a PR. The release needs the CMS step (migration ${plan.migration}).`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

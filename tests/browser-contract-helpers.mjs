@@ -125,7 +125,14 @@ function createBrowserContext(extraWindow = {}) {
   return { context, window, document };
 }
 
+// On every page navigation-context.js loads before these scripts (public-runtime-contract.ts),
+// and they rely on the window.TMNavigation it sets.
+const NEEDS_NAVIGATION_CONTEXT = new Set(['js/locations.js', 'js/nav.js']);
+
 function runScript(rel, context) {
+  if (NEEDS_NAVIGATION_CONTEXT.has(rel) && !context.window.TMNavigation) {
+    runScript('js/navigation-context.js', context);
+  }
   vm.runInNewContext(readScript(rel), context, { filename: rel });
 }
 

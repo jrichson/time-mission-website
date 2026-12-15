@@ -106,13 +106,10 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 1rem 2rem;
             border-radius: 100px;
             font-family: var(--tech);
-            font-size: 0.85rem;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
             text-decoration: none;
             transition:
                 transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
@@ -124,7 +121,6 @@
         .hero-cta .btn-primary {
             background: var(--gradient-primary);
             background-origin: border-box;
-            color: var(--black);
             box-shadow: 0 4px 15px rgba(239, 75, 35, 0.4);
         }
 
@@ -157,12 +153,8 @@
             .hero-cta { gap: var(--space-gutter); }
             .hero-cta .btn-primary,
             .hero-cta .btn-secondary {
-                min-height: 44px;
-                padding: 0.85rem 1.25rem;
-                font-size: 0.75rem;
                 white-space: normal;
                 text-align: center;
-                line-height: 1.2;
             }
         }
 
@@ -547,13 +539,10 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 1rem 2rem;
             border-radius: 100px;
             font-family: var(--tech);
-            font-size: 0.85rem;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
             text-decoration: none;
             transition:
                 transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
@@ -565,7 +554,6 @@
         .event-page-cta-buttons .btn-primary {
             background: var(--gradient-primary);
             background-origin: border-box;
-            color: var(--black);
             box-shadow: 0 4px 15px rgba(239, 75, 35, 0.4);
         }
 
@@ -692,11 +680,9 @@
             .event-page-cta-buttons .btn-primary,
             .event-page-cta-buttons .btn-secondary {
                 width: 100%;
-                min-height: 44px;
                 justify-content: center;
                 white-space: normal;
                 text-align: center;
-                line-height: 1.2;
             }
         }
 

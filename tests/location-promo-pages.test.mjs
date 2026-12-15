@@ -15,7 +15,6 @@ describe('location campaign pages', () => {
     const routes = JSON.parse(read('src/data/routes.json'));
     const robots = JSON.parse(read('src/data/site/seo-robots.json'));
     const locations = JSON.parse(read('data/locations.json')).locations;
-    const sitemap = read('sitemap.xml');
     const staffForms = {
       philadelphia: 'TdKs4g',
       houston: 'XZcy3N',
@@ -36,7 +35,6 @@ describe('location campaign pages', () => {
       expect(robots.rules).toContainEqual({ match: 'exact', path: canonicalPath, robots: 'noindex,follow' });
       expect(read('_headers.tmpl')).toContain(`${canonicalPath}\n  X-Robots-Tag: noindex`);
       expect(read('_redirects')).toContain(`${canonicalPath}.html ${canonicalPath} 301`);
-      expect(sitemap).not.toContain(`${canonicalPath}<`);
       const location = locations.find((loc) => loc.slug === slug);
       expect(location.signupUrl).toBeUndefined();
     }

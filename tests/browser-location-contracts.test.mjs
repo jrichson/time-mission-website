@@ -34,7 +34,7 @@ describe('browser location state contracts', () => {
     const authored = markupCta(label);
     const nav = markupCta('Book Now', true);
     const { context, window, document } = createBrowserContext({
-      TM_DATA: { locations: [{ id: 'open', slug: 'open', status: 'open', bookingUrl: 'https://checkout.example/tickets' }] },
+      TM_DATA: { locations: [{ id: 'houston', slug: 'houston', status: 'open', bookingUrl: 'https://checkout.example/tickets' }] },
       __TM_I18N__: {
         defaultLanguage: 'en',
         languages: [{ code: 'en' }, { code: 'es' }],
@@ -44,7 +44,7 @@ describe('browser location state contracts', () => {
         },
       },
     });
-    window.location.pathname = '/open';
+    window.location.pathname = '/houston';
     document.documentElement = { lang: 'en', dataset: {} };
     document.querySelectorAll = (selector) => {
       if (selector === '.btn-tickets, .btn-book-now') return [authored.cta, nav.cta];

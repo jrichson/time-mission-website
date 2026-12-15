@@ -173,8 +173,6 @@
             .section-title { font-size: 1.85rem; }
             .cta-section { padding: 3rem 1rem; }
             .btn-tickets {
-                min-height: 48px; /* preserve .btn-tickets desktop floor on small mobile */
-                padding: 0.6rem 1.1rem;
                 font-size: 0.75rem;
             }
         }
