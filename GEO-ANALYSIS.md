@@ -21,7 +21,7 @@ Scope: public-facing Astro site only. CMS authoring/admin surfaces are out of sc
 | Google AI Overviews | 91/100 | Strong: traditional SEO, structured data, sitemap, SSR, FAQ/schema, crawlability, and visible answer-first passages. | Keep high-priority pages fresh and monitor Search Console query coverage. |
 | ChatGPT Search | 83/100 | Strong technical extractability and clearer entity copy; weaker entity graph because ChatGPT often leans on third-party sources. | Build/claim entity sources: Wikipedia/Wikidata where eligible, YouTube/video profiles, and PR citations. |
 | Perplexity | 81/100 | Better source structure, visible answer blocks, crawler access, and media schema; community-validation footprint remains weak. | Generate credible community and third-party discussion signals without spam. |
-| Bing Copilot | 88/100 | Bingbot is explicitly allowed, sitemap is clean, and answer-first public pages are easier to extract. | Add IndexNow submission workflow once a Bing/IndexNow key is available. |
+| Bing Copilot | 88/100 | Bingbot is explicitly allowed, sitemap is clean, and answer-first public pages are easier to extract. | Done: every production deploy submits changed pages to IndexNow (see docs/releasing.md). |
 
 ## 3. AI Crawler Access Status
 

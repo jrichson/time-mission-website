@@ -74,6 +74,8 @@ const steps = [
   { label: 'Minify copied CSS and JS', ...nodeStep('scripts/minify-dist-assets.mjs') },
   { label: 'Bundle route CSS', ...nodeStep('scripts/bundle-dist-css.mjs') },
   { label: 'Inject CSP hashes', ...nodeStep('scripts/inject-csp-hashes.mjs') },
+  // Last HTML change is above; this fingerprints the final pages for IndexNow.
+  { label: 'Write IndexNow key and page manifest', ...nodeStep('scripts/write-indexnow-files.mjs') },
   { label: 'Verify pages exist without Workers', ...nodeStep('scripts/check-navigation-output.mjs') },
   { label: 'Verify static CSP and sparse Worker routing', ...nodeStep('scripts/check-csp-hashes.js') },
   { label: 'Verify agent search wiring', ...nodeStep('scripts/check-agent-search.mjs') },

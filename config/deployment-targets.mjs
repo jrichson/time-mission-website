@@ -29,3 +29,10 @@ export const EU_PUBLIC_BUILD_DEFAULTS = {
 export const EU_D1_DATABASE_NAME = 'time-mission-forms-eu';
 
 export const RELEASE_PROFILES = ['us', 'eu'];
+
+/**
+ * IndexNow key (https://www.indexnow.org). Public by design: each site serves it
+ * at /<key>.txt so Bing and the other IndexNow engines can confirm submissions
+ * come from the site owner. Both sites share it.
+ */
+export const INDEXNOW_KEY = '93d0ea656d6e5762fe0d76c51d832a55';
