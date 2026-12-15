@@ -130,12 +130,6 @@ body:has(.mobile-menu.open) {
         box-shadow: 0 4px 20px rgba(239, 75, 35, 0.4);
     }
 
-    .mobile-menu-language {
-        display: flex;
-        justify-content: center;
-        padding-top: 1.5rem;
-    }
-
     .language-switcher--desktop {
         display: none;
     }
@@ -182,7 +176,6 @@ body:has(.mobile-menu.open) {
         transform: scale(0.98);
     }
 
-
     /* The location selector's Book Now is redundant with the bottom TICKETS bar */
     .location-dropdown .location-info-actions {
         display: none !important;
@@ -203,7 +196,6 @@ body:has(.mobile-menu.open) {
         transform: none;
     }
 }
-
 
 /* Phones: BOOK NOW sits in the nav and TICKETS in the bottom bar, so the hero keeps only Explore Missions */
 @media (max-width: 768px) {

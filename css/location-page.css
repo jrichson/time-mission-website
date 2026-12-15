@@ -78,48 +78,6 @@
             margin-top: 5rem;
         }
 
-.hero-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.75rem;
-            background: rgba(255, 107, 44, 0.15);
-            border: 1px solid rgba(255, 107, 44, 0.3);
-            padding: 0.5rem 1rem;
-            border-radius: 100px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--orange);
-            margin-bottom: 2rem;
-            animation: fadeInUp 0.8s ease 0.2s both;
-        }
-
-.hero-eyebrow .pulse {
-            width: 8px;
-            height: 8px;
-            background: var(--orange);
-            border-radius: 50%;
-            animation: pulse 2s ease infinite;
-        }
-
-.hero-eyebrow .tagline-text::after {
-            content: '|';
-            animation: blink-cursor 0.7s step-end infinite;
-            color: var(--cyan);
-            font-weight: 400;
-            margin-left: 2px;
-        }
-
-.hero-eyebrow .tagline-text.no-cursor::after {
-            display: none;
-        }
-
-@keyframes blink-cursor {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-
 .hero-title {
             font-family: var(--display);
             text-transform: var(--display-case, none);
@@ -176,9 +134,6 @@
 @media (max-width: 768px) {
             .hero-content {
                 margin-top: 0;
-            }
-            .hero-eyebrow {
-                margin-bottom: 1.5rem;
             }
             .hero-title {
                 font-size: clamp(3rem, 10vw, 8rem);
@@ -354,11 +309,6 @@
 @keyframes fadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
-        }
-
-@keyframes lineDraw {
-            from { transform: scaleX(0); opacity: 0; }
-            to { transform: scaleX(1); opacity: 1; }
         }
 
 .welcome-content {

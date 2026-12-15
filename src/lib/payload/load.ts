@@ -11,7 +11,6 @@ import {
 } from './cms-origin';
 import type { PayloadLandingSurface } from './landing-contract';
 import type { PayloadLandingSourceChannel } from './landing-contract';
-import type { PayloadLocationDetailsDoc } from './location-details-contract';
 import { fetchPayloadCollection } from './read-adapter';
 import { mergePressReleaseFallbackPosts } from '../../data/site/press-release-posts';
 export {
@@ -236,21 +235,6 @@ export async function getPublishedAnnouncementBanners(origin?: string): Promise<
     return fetchPayloadCollection<PayloadAnnouncementBannerDoc>({
         collection: 'announcement-banners',
         optionalLabel: 'announcement banners',
-        origin: readOrigin.base,
-    });
-}
-
-/**
- * Published location details are optional during CMS rollout.
- * Missing CMS data must not block the public build; the code-owned location JSON remains the fallback.
- */
-export async function getPublishedLocationDetails(origin?: string): Promise<PayloadLocationDetailsDoc[]> {
-    const readOrigin = publishedCmsOrigin({ label: 'location details', optional: true, origin });
-    if (!readOrigin) return [];
-
-    return fetchPayloadCollection<PayloadLocationDetailsDoc>({
-        collection: 'location-details',
-        optionalLabel: 'location details',
         origin: readOrigin.base,
     });
 }

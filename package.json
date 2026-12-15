@@ -9,7 +9,6 @@
   "scripts": {
     "check:locations": "node scripts/check-location-contracts.js",
     "check:astro": "astro check",
-    "check:sitemap": "node scripts/check-sitemap.js",
     "check:components": "node scripts/check-components.js",
     "check:img-alt": "node scripts/check-img-alt.js",
     "check:static-smoke": "node scripts/check-static-smoke.mjs",
@@ -58,7 +57,7 @@
     "generate:group-page-i18n": "node scripts/generate-group-page-i18n.mjs",
     "check:group-page-i18n": "node scripts/generate-group-page-i18n.mjs --check",
     "test:unit": "vitest run",
-    "check": "npm run compile:routes && npm run check:astro && npm run test:unit && npm run check:locations && npm run check:group-page-i18n && npm run check:sitemap && npm run check:components && npm run check:booking && npm run check:a11y && npm run check:links && npm run check:routes && npm run check:site-data && npm run check:location-routes && npm run check:locations-architecture && npm run check:component-usage && npm run check:site-contract && npm run check:verify-pipeline && npm run check:analytics && npm run check:consent && npm run check:seo-catalog && npm run check:seo-robots && npm run check:mobile-performance && npm run check:best-practices && npm run check:hero-media",
+    "check": "npm run compile:routes && npm run check:astro && npm run test:unit && npm run check:locations && npm run check:group-page-i18n && npm run check:components && npm run check:booking && npm run check:a11y && npm run check:links && npm run check:routes && npm run check:site-data && npm run check:location-routes && npm run check:locations-architecture && npm run check:component-usage && npm run check:site-contract && npm run check:verify-pipeline && npm run check:analytics && npm run check:consent && npm run check:seo-catalog && npm run check:seo-robots && npm run check:mobile-performance && npm run check:best-practices && npm run check:hero-media",
     "verify:sources": "npm run check",
     "test:smoke": "playwright test",
     "test": "npm run test:smoke",

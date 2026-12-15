@@ -635,11 +635,6 @@
             z-index: 1;
         }
 
-        /* Connectors removed */
-        .step-connector {
-            display: none;
-        }
-
         .step-text {
             display: flex;
             flex-direction: column;
@@ -763,10 +758,6 @@
 
             .step-node span {
                 font-size: 1.5rem;
-            }
-
-            .step-connector {
-                display: none;
             }
 
             .step-text {

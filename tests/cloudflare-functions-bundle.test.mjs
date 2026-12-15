@@ -26,7 +26,6 @@ describe('Cloudflare Pages Functions bundle', () => {
       absWorkingDir: tempRoot,
       bundle: true,
       entryPoints: [
-        'functions/[[path]].js',
         'functions/api/contact.js',
         'functions/api/newsletter.js',
         'functions/api/klaviyo-signup.js',

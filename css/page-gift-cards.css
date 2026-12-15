@@ -272,9 +272,6 @@
                 order: -1;
             }
 
-            .steps-grid {
-                grid-template-columns: 1fr;
-            }
         }
 
 /* Full-width photo backdrop behind the gift card hero */
