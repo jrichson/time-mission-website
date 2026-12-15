@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { resolveSiteProfile } from '../config/site-profiles.mjs';
 import { artifactLanguageDigest } from './lib/i18n-artifact-approval.mjs';
+import { routeRegistry } from '../src/lib/route-registry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const profileId = String(process.argv[2] || '').trim().toLowerCase();
@@ -26,7 +27,7 @@ if (marker.profile !== profile.id || marker.origin !== profile.origin) {
   process.exit(1);
 }
 
-const routes = JSON.parse(fs.readFileSync(path.join(root, 'src/data/routes.json'), 'utf8')).routes || [];
+const routes = routeRegistry.routes;
 const approvalPath = path.join(root, 'src/data/site/i18n-approval.json');
 const approvals = JSON.parse(fs.readFileSync(approvalPath, 'utf8'));
 approvals[profile.id] ||= {};

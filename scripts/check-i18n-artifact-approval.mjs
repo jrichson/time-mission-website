@@ -13,13 +13,14 @@ import {
 import { compileRegionalHtmlRoutes } from './lib/regional-html-routes.mjs';
 import pageI18n from '../src/data/site/page-i18n.json' with { type: 'json' };
 import { preservedSourceTermsFor } from './lib/page-i18n.mjs';
+import { routeRegistry } from '../src/lib/route-registry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
 const profile = resolveSiteProfile(process.env);
 const strict = /^(1|true)$/i.test(String(process.env.TM_REQUIRE_TRANSLATION_APPROVAL || ''));
 const approvals = JSON.parse(fs.readFileSync(path.join(root, 'src/data/site/i18n-approval.json'), 'utf8'));
-const routes = JSON.parse(fs.readFileSync(path.join(root, 'src/data/routes.json'), 'utf8')).routes || [];
+const routes = routeRegistry.routes;
 const errors = [];
 
 if (strict && profile.localizedRoutes) {

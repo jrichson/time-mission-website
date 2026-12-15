@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { allLocations, type LocationRecord } from '../data/locations';
-import routes from '../data/routes.json';
+import routes from '../lib/route-registry.mjs';
 import faqsData from '../data/site/faqs.json';
 import groupsData from '../data/site/groups.json';
 import seoRoutes from '../data/site/seo-routes.json';

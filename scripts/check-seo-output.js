@@ -24,7 +24,7 @@ function resolveRobotsForRoute(canonicalPath, table) {
   return 'index,follow';
 }
 
-const routesData = loadJson('src/data/routes.json');
+const routesData = require('../src/lib/route-registry.mjs').routeRegistry;
 const seoRoutes = loadJson('src/data/site/seo-routes.json');
 const robotsTable = loadJson('src/data/site/seo-robots.json');
 const locationsDocument = loadJson('data/locations.json');

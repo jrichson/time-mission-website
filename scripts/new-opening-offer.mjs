@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { minimizeRoute, routeIdFor } from '../src/lib/route-registry.mjs';
 
 import {
   openingOfferCopy,
@@ -105,17 +106,12 @@ import OpeningOfferPage from '../../components/OpeningOfferPage.astro';
   // Route, after the location's other routes
   const routes = readJson(root, 'src/data/routes.json');
   const list = routes.routes;
-  let at = list.findIndex((route) => route.id === slug);
+  const idAt = (index) => (list[index] ? list[index].id ?? routeIdFor(list[index].canonicalPath) : undefined);
+  let at = list.findIndex((_, index) => idAt(index) === slug);
   if (at === -1) throw new Error(`No route with id "${slug}" in src/data/routes.json.`);
-  while (list[at + 1]?.id?.startsWith(`${slug}-`)) at += 1;
-  list.splice(at + 1, 0, {
-    id: `${slug}-grand-opening`,
-    canonicalPath,
-    redirectSources: [`${canonicalPath}.html`],
-    outputFile: `${slug}/grand-opening.html`,
-    sitemap: true,
-    status: 301,
-  });
+  while (idAt(at + 1)?.startsWith(`${slug}-`)) at += 1;
+  // Stored minimal: id, outputFile, redirectSources, sitemap and status all follow from the path.
+  list.splice(at + 1, 0, minimizeRoute({ canonicalPath }));
   files.set('src/data/routes.json', json(routes));
 
   const outputs = readJson(root, 'src/data/site/astro-rendered-output-files.json');

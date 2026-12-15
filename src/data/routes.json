@@ -31,1434 +31,592 @@
   ],
   "routes": [
     {
-      "id": "home",
-      "canonicalPath": "/",
-      "redirectSources": [
-        "/index.html"
-      ],
-      "outputFile": "index.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/"
     },
     {
-      "id": "about",
-      "canonicalPath": "/about",
-      "redirectSources": [
-        "/about.html"
-      ],
-      "outputFile": "about.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/about"
     },
     {
-      "id": "missions",
       "canonicalPath": "/missions",
       "redirectSources": [
         "/missions.html",
         "/experiences.html"
-      ],
-      "outputFile": "missions.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "groups",
-      "canonicalPath": "/groups",
-      "redirectSources": [
-        "/groups.html"
-      ],
-      "outputFile": "groups.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups"
     },
     {
-      "id": "groups-bachelor-ette",
-      "canonicalPath": "/groups/bachelor-ette",
-      "redirectSources": [
-        "/groups/bachelor-ette.html"
-      ],
-      "outputFile": "groups/bachelor-ette.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/bachelor-ette"
     },
     {
-      "id": "groups-birthdays",
-      "canonicalPath": "/groups/birthdays",
-      "redirectSources": [
-        "/groups/birthdays.html"
-      ],
-      "outputFile": "groups/birthdays.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/birthdays"
     },
     {
-      "id": "groups-corporate",
-      "canonicalPath": "/groups/corporate",
-      "redirectSources": [
-        "/groups/corporate.html"
-      ],
-      "outputFile": "groups/corporate.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/corporate"
     },
     {
-      "id": "groups-field-trips",
-      "canonicalPath": "/groups/field-trips",
-      "redirectSources": [
-        "/groups/field-trips.html"
-      ],
-      "outputFile": "groups/field-trips.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/field-trips"
     },
     {
-      "id": "groups-holidays",
-      "canonicalPath": "/groups/holidays",
-      "redirectSources": [
-        "/groups/holidays.html"
-      ],
-      "outputFile": "groups/holidays.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/holidays"
     },
     {
-      "id": "groups-private-events",
-      "canonicalPath": "/groups/private-events",
-      "redirectSources": [
-        "/groups/private-events.html"
-      ],
-      "outputFile": "groups/private-events.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/private-events"
     },
     {
-      "id": "groups-bus-tours",
-      "canonicalPath": "/groups/bus-tours",
-      "redirectSources": [
-        "/groups/bus-tours.html"
-      ],
-      "outputFile": "groups/bus-tours.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/bus-tours"
     },
     {
-      "id": "groups-date-night",
-      "canonicalPath": "/groups/date-night",
-      "redirectSources": [
-        "/groups/date-night.html"
-      ],
-      "outputFile": "groups/date-night.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/date-night"
     },
     {
-      "id": "groups-family-gatherings",
-      "canonicalPath": "/groups/family-gatherings",
-      "redirectSources": [
-        "/groups/family-gatherings.html"
-      ],
-      "outputFile": "groups/family-gatherings.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/family-gatherings"
     },
     {
-      "id": "groups-team-building",
-      "canonicalPath": "/groups/team-building",
-      "redirectSources": [
-        "/groups/team-building.html"
-      ],
-      "outputFile": "groups/team-building.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/team-building"
     },
     {
-      "id": "groups-youth-groups",
-      "canonicalPath": "/groups/youth-groups",
-      "redirectSources": [
-        "/groups/youth-groups.html"
-      ],
-      "outputFile": "groups/youth-groups.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/groups/youth-groups"
     },
     {
-      "id": "gift-cards",
-      "canonicalPath": "/gift-cards",
-      "redirectSources": [
-        "/gift-cards.html"
-      ],
-      "outputFile": "gift-cards.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/gift-cards"
     },
     {
-      "id": "donation",
-      "canonicalPath": "/donation",
-      "redirectSources": [
-        "/donation.html"
-      ],
-      "outputFile": "donation.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/donation"
     },
     {
-      "id": "leaderboard",
-      "canonicalPath": "/leaderboard",
-      "redirectSources": [
-        "/leaderboard.html"
-      ],
-      "outputFile": "leaderboard.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/leaderboard"
     },
     {
-      "id": "blog",
       "canonicalPath": "/blog",
-      "redirectSources": [
-        "/blog.html"
-      ],
-      "outputFile": "blog.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "faq",
-      "canonicalPath": "/faq",
-      "redirectSources": [
-        "/faq.html"
-      ],
-      "outputFile": "faq.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/faq"
     },
     {
-      "id": "contact",
-      "canonicalPath": "/contact",
-      "redirectSources": [
-        "/contact.html"
-      ],
-      "outputFile": "contact.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/contact"
     },
     {
-      "id": "contact-thank-you",
       "canonicalPath": "/contact-thank-you",
-      "redirectSources": [
-        "/contact-thank-you.html"
-      ],
-      "outputFile": "contact-thank-you.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "press",
-      "canonicalPath": "/press",
-      "redirectSources": [
-        "/press.html"
-      ],
-      "outputFile": "press.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/press"
     },
     {
-      "id": "press-releases",
-      "canonicalPath": "/press/releases",
-      "redirectSources": [
-        "/press/releases.html"
-      ],
-      "outputFile": "press/releases.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/press/releases"
     },
     {
-      "id": "press-images",
-      "canonicalPath": "/press/images",
-      "redirectSources": [
-        "/press/images.html"
-      ],
-      "outputFile": "press/images.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/press/images"
     },
     {
-      "id": "press-in-the-news",
-      "canonicalPath": "/press/in-the-news",
-      "redirectSources": [
-        "/press/in-the-news.html"
-      ],
-      "outputFile": "press/in-the-news.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/press/in-the-news"
     },
     {
-      "id": "press-brand-guidelines",
-      "canonicalPath": "/press/brand-guidelines",
-      "redirectSources": [
-        "/press/brand-guidelines.html"
-      ],
-      "outputFile": "press/brand-guidelines.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/press/brand-guidelines"
     },
     {
-      "id": "locations",
       "canonicalPath": "/locations",
       "redirectSources": [
         "/locations.html",
         "/locations/index.html"
-      ],
-      "outputFile": "locations.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "philadelphia",
       "canonicalPath": "/philadelphia",
-      "locationAlternate": "philly",
-      "redirectSources": [
-        "/philadelphia.html"
-      ],
-      "outputFile": "philadelphia.html",
-      "sitemap": true,
-      "status": 301
+      "locationAlternate": "philly"
     },
     {
-      "id": "philadelphia-educators",
       "canonicalPath": "/philadelphia/educators",
       "redirectSources": [
         "/philadelphia/educators.html",
         "/philadelphia/teachers",
         "/philadelphia/teachers.html"
-      ],
-      "outputFile": "philadelphia/educators.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "houston",
       "canonicalPath": "/houston",
-      "locationAlternate": "marq-e",
-      "redirectSources": [
-        "/houston.html"
-      ],
-      "outputFile": "houston.html",
-      "sitemap": true,
-      "status": 301
+      "locationAlternate": "marq-e"
     },
     {
-      "id": "houston-educators",
       "canonicalPath": "/houston/educators",
       "redirectSources": [
         "/houston/educators.html",
         "/houston/teachers",
         "/houston/teachers.html"
-      ],
-      "outputFile": "houston/educators.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "houston-spinandscore-rules",
-      "canonicalPath": "/houston/spinandscore/rules",
-      "redirectSources": [
-        "/houston/spinandscore/rules.html"
-      ],
-      "outputFile": "houston/spinandscore/rules.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/houston/spinandscore/rules"
     },
     {
-      "id": "mount-prospect",
       "canonicalPath": "/mount-prospect",
       "locationAlternate": "mt-prospect",
       "locationCompatibilitySources": [
         "mountprospect"
-      ],
-      "redirectSources": [
-        "/mount-prospect.html"
-      ],
-      "outputFile": "mount-prospect.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "mount-prospect-educators",
       "canonicalPath": "/mount-prospect/educators",
       "redirectSources": [
         "/mount-prospect/educators.html",
         "/mount-prospect/teachers",
         "/mount-prospect/teachers.html"
-      ],
-      "outputFile": "mount-prospect/educators.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "west-nyack",
       "canonicalPath": "/west-nyack",
       "locationAlternate": "palisades-center",
       "locationCompatibilitySources": [
         "westnyack",
         "palisades"
-      ],
-      "redirectSources": [
-        "/west-nyack.html"
-      ],
-      "outputFile": "west-nyack.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "lincoln",
       "canonicalPath": "/lincoln",
       "locationAlternate": "r1-indoor-karting",
       "locationCompatibilitySources": [
         "providence"
-      ],
-      "redirectSources": [
-        "/lincoln.html"
-      ],
-      "outputFile": "lincoln.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "manassas",
       "canonicalPath": "/manassas",
-      "locationAlternate": "manassas-mall",
-      "redirectSources": [
-        "/manassas.html"
-      ],
-      "outputFile": "manassas.html",
-      "sitemap": true,
-      "status": 301
+      "locationAlternate": "manassas-mall"
     },
     {
-      "id": "manassas-educators",
       "canonicalPath": "/manassas/educators",
       "redirectSources": [
         "/manassas/educators.html",
         "/manassas/teachers",
         "/manassas/teachers.html"
-      ],
-      "outputFile": "manassas/educators.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "antwerp",
       "canonicalPath": "/antwerp",
       "locationAlternate": "experience-factory-antwerp",
       "externalUrl": "https://timemission.eu/antwerp",
-      "redirectSources": [
-        "/antwerp.html"
-      ],
-      "outputFile": "antwerp.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "orland-park",
       "canonicalPath": "/orland-park",
       "locationCompatibilitySources": [
         "orlandpark"
-      ],
-      "redirectSources": [
-        "/orland-park.html"
-      ],
-      "outputFile": "orland-park.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "orland-park-educators",
       "canonicalPath": "/orland-park/educators",
       "redirectSources": [
         "/orland-park/educators.html",
         "/orland-park/teachers",
         "/orland-park/teachers.html"
-      ],
-      "outputFile": "orland-park/educators.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "eindhoven",
-      "canonicalPath": "/eindhoven",
-      "redirectSources": [
-        "/eindhoven.html"
-      ],
-      "outputFile": "eindhoven.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/eindhoven"
     },
     {
-      "id": "scottsdale",
-      "canonicalPath": "/scottsdale",
-      "redirectSources": [
-        "/scottsdale.html"
-      ],
-      "outputFile": "scottsdale.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/scottsdale"
     },
     {
-      "id": "dallas",
-      "canonicalPath": "/dallas",
-      "redirectSources": [
-        "/dallas.html"
-      ],
-      "outputFile": "dallas.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/dallas"
     },
     {
-      "id": "nashville",
-      "canonicalPath": "/nashville",
-      "redirectSources": [
-        "/nashville.html"
-      ],
-      "outputFile": "nashville.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/nashville"
     },
     {
-      "id": "boston",
-      "canonicalPath": "/boston",
-      "redirectSources": [
-        "/boston.html"
-      ],
-      "outputFile": "boston.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/boston"
     },
     {
-      "id": "edison",
-      "canonicalPath": "/edison",
-      "redirectSources": [
-        "/edison.html"
-      ],
-      "outputFile": "edison.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/edison"
     },
     {
-      "id": "brussels",
       "canonicalPath": "/brussels",
       "locationAlternate": "terminal1",
       "externalUrl": "https://timemission.eu/brussels",
-      "redirectSources": [
-        "/brussels.html"
-      ],
-      "outputFile": "brussels.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "brussels-back-to-school-sale",
       "canonicalPath": "/brussels/back-to-school-sale",
       "externalUrl": "https://timemission.eu/brussels/back-to-school-sale",
-      "redirectSources": [
-        "/brussels/back-to-school-sale.html"
-      ],
-      "outputFile": "brussels/back-to-school-sale.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "brussels-late-night-special",
       "canonicalPath": "/brussels/late-night-special",
       "externalUrl": "https://timemission.eu/brussels/late-night-special",
-      "redirectSources": [
-        "/brussels/late-night-special.html"
-      ],
-      "outputFile": "brussels/late-night-special.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "privacy",
-      "canonicalPath": "/privacy",
-      "redirectSources": [
-        "/privacy.html"
-      ],
-      "outputFile": "privacy.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/privacy"
     },
     {
-      "id": "terms",
-      "canonicalPath": "/terms",
-      "redirectSources": [
-        "/terms.html"
-      ],
-      "outputFile": "terms.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/terms"
     },
     {
-      "id": "code-of-conduct",
-      "canonicalPath": "/code-of-conduct",
-      "redirectSources": [
-        "/code-of-conduct.html"
-      ],
-      "outputFile": "code-of-conduct.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/code-of-conduct"
     },
     {
-      "id": "cookies",
-      "canonicalPath": "/cookies",
-      "redirectSources": [
-        "/cookies.html"
-      ],
-      "outputFile": "cookies.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/cookies"
     },
     {
-      "id": "accessibility",
-      "canonicalPath": "/accessibility",
-      "redirectSources": [
-        "/accessibility.html"
-      ],
-      "outputFile": "accessibility.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/accessibility"
     },
     {
-      "id": "licensing",
-      "canonicalPath": "/licensing",
-      "redirectSources": [
-        "/licensing.html"
-      ],
-      "outputFile": "licensing.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/licensing"
     },
     {
-      "id": "waiver",
-      "canonicalPath": "/waiver",
-      "redirectSources": [
-        "/waiver.html"
-      ],
-      "outputFile": "waiver.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/waiver"
     },
     {
-      "id": "nashville-educators",
       "canonicalPath": "/nashville/educators",
       "redirectSources": [
         "/nashville/educators.html",
         "/nashville/teachers",
         "/nashville/teachers.html"
-      ],
-      "outputFile": "nashville/educators.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "dallas-educators",
       "canonicalPath": "/dallas/educators",
       "redirectSources": [
         "/dallas/educators.html",
         "/dallas/teachers",
         "/dallas/teachers.html"
-      ],
-      "outputFile": "dallas/educators.html",
-      "sitemap": true,
-      "status": 301
+      ]
     },
     {
-      "id": "creators",
       "canonicalPath": "/creators",
-      "redirectSources": [
-        "/creators.html"
-      ],
-      "outputFile": "creators.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "philadelphia-creators",
-      "canonicalPath": "/philadelphia/creators",
-      "redirectSources": [
-        "/philadelphia/creators.html"
-      ],
-      "outputFile": "philadelphia/creators.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/philadelphia/creators"
     },
     {
-      "id": "houston-creators",
-      "canonicalPath": "/houston/creators",
-      "redirectSources": [
-        "/houston/creators.html"
-      ],
-      "outputFile": "houston/creators.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/houston/creators"
     },
     {
-      "id": "dallas-creators",
-      "canonicalPath": "/dallas/creators",
-      "redirectSources": [
-        "/dallas/creators.html"
-      ],
-      "outputFile": "dallas/creators.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/dallas/creators"
     },
     {
-      "id": "orland-park-creators",
-      "canonicalPath": "/orland-park/creators",
-      "redirectSources": [
-        "/orland-park/creators.html"
-      ],
-      "outputFile": "orland-park/creators.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/orland-park/creators"
     },
     {
-      "id": "mount-prospect-creators",
-      "canonicalPath": "/mount-prospect/creators",
-      "redirectSources": [
-        "/mount-prospect/creators.html"
-      ],
-      "outputFile": "mount-prospect/creators.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/mount-prospect/creators"
     },
     {
-      "id": "manassas-creators",
-      "canonicalPath": "/manassas/creators",
-      "redirectSources": [
-        "/manassas/creators.html"
-      ],
-      "outputFile": "manassas/creators.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/manassas/creators"
     },
     {
-      "id": "nashville-creators",
-      "canonicalPath": "/nashville/creators",
-      "redirectSources": [
-        "/nashville/creators.html"
-      ],
-      "outputFile": "nashville/creators.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/nashville/creators"
     },
     {
-      "id": "nashville-signup",
       "canonicalPath": "/nashville/signup",
-      "redirectSources": [
-        "/nashville/signup.html"
-      ],
-      "outputFile": "nashville/signup.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "nashville-grand-opening",
-      "canonicalPath": "/nashville/grand-opening",
-      "redirectSources": [
-        "/nashville/grand-opening.html"
-      ],
-      "outputFile": "nashville/grand-opening.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/nashville/grand-opening"
     },
     {
-      "id": "west-nyack-creators",
-      "canonicalPath": "/west-nyack/creators",
-      "redirectSources": [
-        "/west-nyack/creators.html"
-      ],
-      "outputFile": "west-nyack/creators.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/west-nyack/creators"
     },
     {
-      "id": "lincoln-creators",
-      "canonicalPath": "/lincoln/creators",
-      "redirectSources": [
-        "/lincoln/creators.html"
-      ],
-      "outputFile": "lincoln/creators.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/lincoln/creators"
     },
     {
-      "id": "philadelphia-holiday-party",
-      "canonicalPath": "/philadelphia/holiday-party",
-      "redirectSources": [
-        "/philadelphia/holiday-party.html"
-      ],
-      "outputFile": "philadelphia/holiday-party.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/philadelphia/holiday-party"
     },
     {
-      "id": "houston-holiday-party",
-      "canonicalPath": "/houston/holiday-party",
-      "redirectSources": [
-        "/houston/holiday-party.html"
-      ],
-      "outputFile": "houston/holiday-party.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/houston/holiday-party"
     },
     {
-      "id": "orland-park-holiday-party",
-      "canonicalPath": "/orland-park/holiday-party",
-      "redirectSources": [
-        "/orland-park/holiday-party.html"
-      ],
-      "outputFile": "orland-park/holiday-party.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/orland-park/holiday-party"
     },
     {
-      "id": "mount-prospect-holiday-party",
-      "canonicalPath": "/mount-prospect/holiday-party",
-      "redirectSources": [
-        "/mount-prospect/holiday-party.html"
-      ],
-      "outputFile": "mount-prospect/holiday-party.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/mount-prospect/holiday-party"
     },
     {
-      "id": "manassas-holiday-party",
-      "canonicalPath": "/manassas/holiday-party",
-      "redirectSources": [
-        "/manassas/holiday-party.html"
-      ],
-      "outputFile": "manassas/holiday-party.html",
-      "sitemap": true,
-      "status": 301
+      "canonicalPath": "/manassas/holiday-party"
     },
     {
-      "id": "philadelphia-signup",
       "canonicalPath": "/philadelphia/signup",
-      "redirectSources": [
-        "/philadelphia/signup.html"
-      ],
-      "outputFile": "philadelphia/signup.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "houston-signup",
       "canonicalPath": "/houston/signup",
-      "redirectSources": [
-        "/houston/signup.html"
-      ],
-      "outputFile": "houston/signup.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "manassas-signup",
       "canonicalPath": "/manassas/signup",
-      "redirectSources": [
-        "/manassas/signup.html"
-      ],
-      "outputFile": "manassas/signup.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "mount-prospect-signup",
       "canonicalPath": "/mount-prospect/signup",
-      "redirectSources": [
-        "/mount-prospect/signup.html"
-      ],
-      "outputFile": "mount-prospect/signup.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "orland-park-signup",
       "canonicalPath": "/orland-park/signup",
-      "redirectSources": [
-        "/orland-park/signup.html"
-      ],
-      "outputFile": "orland-park/signup.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "dallas-signup",
       "canonicalPath": "/dallas/signup",
-      "redirectSources": [
-        "/dallas/signup.html"
-      ],
-      "outputFile": "dallas/signup.html",
-      "sitemap": false,
-      "status": 301
+      "sitemap": false
     },
     {
-      "id": "time-mission-vs-escape-rooms",
       "canonicalPath": "/time-mission-vs-escape-rooms",
-      "redirectSources": [
-        "/time-mission-vs-escape-rooms.html"
-      ],
-      "outputFile": "time-mission-vs-escape-rooms.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "chicago",
       "canonicalPath": "/chicago",
-      "redirectSources": [
-        "/chicago.html"
-      ],
-      "outputFile": "chicago.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "mount-prospect-things-to-do",
       "canonicalPath": "/mount-prospect/things-to-do",
-      "redirectSources": [
-        "/mount-prospect/things-to-do.html"
-      ],
-      "outputFile": "mount-prospect/things-to-do.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "mount-prospect-kids-and-family",
       "canonicalPath": "/mount-prospect/kids-and-family",
-      "redirectSources": [
-        "/mount-prospect/kids-and-family.html"
-      ],
-      "outputFile": "mount-prospect/kids-and-family.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "mount-prospect-birthday-parties",
       "canonicalPath": "/mount-prospect/birthday-parties",
-      "redirectSources": [
-        "/mount-prospect/birthday-parties.html"
-      ],
-      "outputFile": "mount-prospect/birthday-parties.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "philadelphia-things-to-do",
       "canonicalPath": "/philadelphia/things-to-do",
-      "redirectSources": [
-        "/philadelphia/things-to-do.html"
-      ],
-      "outputFile": "philadelphia/things-to-do.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "philadelphia-kids-and-family",
       "canonicalPath": "/philadelphia/kids-and-family",
-      "redirectSources": [
-        "/philadelphia/kids-and-family.html"
-      ],
-      "outputFile": "philadelphia/kids-and-family.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "philadelphia-birthday-parties",
       "canonicalPath": "/philadelphia/birthday-parties",
-      "redirectSources": [
-        "/philadelphia/birthday-parties.html"
-      ],
-      "outputFile": "philadelphia/birthday-parties.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "west-nyack-things-to-do",
       "canonicalPath": "/west-nyack/things-to-do",
-      "redirectSources": [
-        "/west-nyack/things-to-do.html"
-      ],
-      "outputFile": "west-nyack/things-to-do.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "west-nyack-kids-and-family",
       "canonicalPath": "/west-nyack/kids-and-family",
-      "redirectSources": [
-        "/west-nyack/kids-and-family.html"
-      ],
-      "outputFile": "west-nyack/kids-and-family.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "west-nyack-birthday-parties",
       "canonicalPath": "/west-nyack/birthday-parties",
-      "redirectSources": [
-        "/west-nyack/birthday-parties.html"
-      ],
-      "outputFile": "west-nyack/birthday-parties.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "lincoln-things-to-do",
       "canonicalPath": "/lincoln/things-to-do",
-      "redirectSources": [
-        "/lincoln/things-to-do.html"
-      ],
-      "outputFile": "lincoln/things-to-do.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "lincoln-kids-and-family",
       "canonicalPath": "/lincoln/kids-and-family",
-      "redirectSources": [
-        "/lincoln/kids-and-family.html"
-      ],
-      "outputFile": "lincoln/kids-and-family.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "lincoln-birthday-parties",
       "canonicalPath": "/lincoln/birthday-parties",
-      "redirectSources": [
-        "/lincoln/birthday-parties.html"
-      ],
-      "outputFile": "lincoln/birthday-parties.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "manassas-things-to-do",
       "canonicalPath": "/manassas/things-to-do",
-      "redirectSources": [
-        "/manassas/things-to-do.html"
-      ],
-      "outputFile": "manassas/things-to-do.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "manassas-kids-and-family",
       "canonicalPath": "/manassas/kids-and-family",
-      "redirectSources": [
-        "/manassas/kids-and-family.html"
-      ],
-      "outputFile": "manassas/kids-and-family.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "manassas-birthday-parties",
       "canonicalPath": "/manassas/birthday-parties",
-      "redirectSources": [
-        "/manassas/birthday-parties.html"
-      ],
-      "outputFile": "manassas/birthday-parties.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "houston-things-to-do",
       "canonicalPath": "/houston/things-to-do",
-      "redirectSources": [
-        "/houston/things-to-do.html"
-      ],
-      "outputFile": "houston/things-to-do.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "houston-kids-and-family",
       "canonicalPath": "/houston/kids-and-family",
-      "redirectSources": [
-        "/houston/kids-and-family.html"
-      ],
-      "outputFile": "houston/kids-and-family.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "houston-birthday-parties",
       "canonicalPath": "/houston/birthday-parties",
-      "redirectSources": [
-        "/houston/birthday-parties.html"
-      ],
-      "outputFile": "houston/birthday-parties.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "orland-park-things-to-do",
       "canonicalPath": "/orland-park/things-to-do",
-      "redirectSources": [
-        "/orland-park/things-to-do.html"
-      ],
-      "outputFile": "orland-park/things-to-do.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "orland-park-kids-and-family",
       "canonicalPath": "/orland-park/kids-and-family",
-      "redirectSources": [
-        "/orland-park/kids-and-family.html"
-      ],
-      "outputFile": "orland-park/kids-and-family.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "orland-park-birthday-parties",
       "canonicalPath": "/orland-park/birthday-parties",
-      "redirectSources": [
-        "/orland-park/birthday-parties.html"
-      ],
-      "outputFile": "orland-park/birthday-parties.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "edison-things-to-do",
       "canonicalPath": "/edison/things-to-do",
-      "redirectSources": [
-        "/edison/things-to-do.html"
-      ],
-      "outputFile": "edison/things-to-do.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "edison-kids-and-family",
       "canonicalPath": "/edison/kids-and-family",
-      "redirectSources": [
-        "/edison/kids-and-family.html"
-      ],
-      "outputFile": "edison/kids-and-family.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "edison-birthday-parties",
       "canonicalPath": "/edison/birthday-parties",
-      "redirectSources": [
-        "/edison/birthday-parties.html"
-      ],
-      "outputFile": "edison/birthday-parties.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "dallas-things-to-do",
       "canonicalPath": "/dallas/things-to-do",
-      "redirectSources": [
-        "/dallas/things-to-do.html"
-      ],
-      "outputFile": "dallas/things-to-do.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "dallas-kids-and-family",
       "canonicalPath": "/dallas/kids-and-family",
-      "redirectSources": [
-        "/dallas/kids-and-family.html"
-      ],
-      "outputFile": "dallas/kids-and-family.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "dallas-birthday-parties",
       "canonicalPath": "/dallas/birthday-parties",
-      "redirectSources": [
-        "/dallas/birthday-parties.html"
-      ],
-      "outputFile": "dallas/birthday-parties.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "philadelphia-bonus-offer",
       "canonicalPath": "/philadelphia/bonus-offer",
-      "redirectSources": [
-        "/philadelphia/bonus-offer.html"
-      ],
-      "outputFile": "philadelphia/bonus-offer.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "houston-bonus-offer",
       "canonicalPath": "/houston/bonus-offer",
-      "redirectSources": [
-        "/houston/bonus-offer.html"
-      ],
-      "outputFile": "houston/bonus-offer.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "dallas-bonus-offer",
       "canonicalPath": "/dallas/bonus-offer",
-      "redirectSources": [
-        "/dallas/bonus-offer.html"
-      ],
-      "outputFile": "dallas/bonus-offer.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "orland-park-bonus-offer",
       "canonicalPath": "/orland-park/bonus-offer",
-      "redirectSources": [
-        "/orland-park/bonus-offer.html"
-      ],
-      "outputFile": "orland-park/bonus-offer.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "manassas-bonus-offer",
       "canonicalPath": "/manassas/bonus-offer",
-      "redirectSources": [
-        "/manassas/bonus-offer.html"
-      ],
-      "outputFile": "manassas/bonus-offer.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "mount-prospect-bonus-offer",
       "canonicalPath": "/mount-prospect/bonus-offer",
-      "redirectSources": [
-        "/mount-prospect/bonus-offer.html"
-      ],
-      "outputFile": "mount-prospect/bonus-offer.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "philadelphia-promos",
       "canonicalPath": "/philadelphia/promos",
-      "redirectSources": [
-        "/philadelphia/promos.html"
-      ],
-      "outputFile": "philadelphia/promos.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "houston-promos",
       "canonicalPath": "/houston/promos",
-      "redirectSources": [
-        "/houston/promos.html"
-      ],
-      "outputFile": "houston/promos.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "dallas-promos",
       "canonicalPath": "/dallas/promos",
-      "redirectSources": [
-        "/dallas/promos.html"
-      ],
-      "outputFile": "dallas/promos.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "orland-park-promos",
       "canonicalPath": "/orland-park/promos",
-      "redirectSources": [
-        "/orland-park/promos.html"
-      ],
-      "outputFile": "orland-park/promos.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "manassas-promos",
       "canonicalPath": "/manassas/promos",
-      "redirectSources": [
-        "/manassas/promos.html"
-      ],
-      "outputFile": "manassas/promos.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "mount-prospect-promos",
       "canonicalPath": "/mount-prospect/promos",
-      "redirectSources": [
-        "/mount-prospect/promos.html"
-      ],
-      "outputFile": "mount-prospect/promos.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "scottsdale-signup",
       "canonicalPath": "/scottsdale/signup",
-      "redirectSources": [
-        "/scottsdale/signup.html"
-      ],
-      "outputFile": "scottsdale/signup.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]
     },
     {
-      "id": "boston-signup",
       "canonicalPath": "/boston/signup",
-      "redirectSources": [
-        "/boston/signup.html"
-      ],
-      "outputFile": "boston/signup.html",
-      "sitemap": true,
-      "status": 301,
       "siteProfiles": [
         "us"
       ]

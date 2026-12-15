@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { allLocations } from '../data/locations';
-import routes from '../data/routes.json';
+import routes from '../lib/route-registry.mjs';
 import { cmsBuildStrict } from '../lib/payload/cms-origin';
 import {
     blogLocationCanonicalPath,

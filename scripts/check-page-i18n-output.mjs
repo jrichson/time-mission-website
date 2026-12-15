@@ -12,11 +12,12 @@ import {
   preservedSourceTermsFor,
 } from './lib/page-i18n.mjs';
 import { compileRegionalHtmlRoutes } from './lib/regional-html-routes.mjs';
+import { routeRegistry } from '../src/lib/route-registry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
 const profile = resolveSiteProfile(process.env);
-const routes = JSON.parse(fs.readFileSync(path.join(root, 'src/data/routes.json'), 'utf8')).routes || [];
+const routes = routeRegistry.routes;
 const errors = [];
 let checkedRoutes = 0;
 let checkedEntries = 0;
