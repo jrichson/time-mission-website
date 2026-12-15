@@ -549,8 +549,6 @@
             }
             .hero-cta .btn-primary,
             .hero-cta .btn-secondary {
-                padding: 0.85rem 1.25rem;
-                font-size: 0.75rem;
                 white-space: nowrap;
             }
         }
@@ -595,16 +593,12 @@
             gap: 0.75rem;
             background: var(--gradient-primary);
             background-origin: border-box;
-            color: var(--black);
-            padding: 1rem 2rem;
             text-decoration: none;
             font-family: var(--tech);
-            font-size: 0.85rem;
             font-weight: 600;
             border-radius: 100px;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
             box-shadow: 0 4px 20px rgba(239, 75, 35, 0.5);
         }
 
@@ -619,12 +613,9 @@
             gap: 0.5rem;
             background: transparent;
             color: var(--white);
-            padding: 1rem 2rem;
             border-radius: 100px;
             font-family: var(--tech);
             font-weight: 600;
-            font-size: 0.85rem;
-            letter-spacing: 0.08em;
             text-transform: uppercase;
             text-decoration: none;
             border: 2px solid rgba(255, 255, 255, 0.3);

@@ -12,7 +12,7 @@ import {
   resolveSiteProfile,
   routeServesProfile,
 } from '../config/site-profiles.mjs';
-import { LOCATION_ROUTE_ENTRIES } from '../functions/_shared/location-route-manifest.mjs';
+import { buildLocationRouteManifest } from './lib/location-route-manifest.mjs';
 import {
   compileRegionalHtmlRoutes,
   hreflangAlternates,
@@ -136,13 +136,13 @@ function checkLocationIsolation() {
 
 function checkLocationRouteManifest() {
   const publicLocations = publicLocationsForProfile(locations, profile);
-  const entryByPath = new Map(LOCATION_ROUTE_ENTRIES.map((entry) => [entry.canonicalPath, entry]));
+  const entryByPath = new Map(buildLocationRouteManifest(profile).LOCATION_ROUTE_ENTRIES.map((entry) => [entry.canonicalPath, entry]));
 
   for (const location of publicLocations) {
     const canonicalPath = `/${location.slug}`;
     const entry = entryByPath.get(canonicalPath);
     if (!entry) {
-      errors.push(`${canonicalPath}: missing from the Cloudflare location route manifest`);
+      errors.push(`${canonicalPath}: missing from the location route manifest`);
       continue;
     }
 

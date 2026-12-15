@@ -200,13 +200,9 @@
             gap: 0.5rem;
             background: var(--gradient-primary);
             background-origin: border-box;
-            color: var(--black);
-            padding: 1rem 2rem;
             border-radius: 100px;
             font-family: var(--tech);
             font-weight: 600;
-            font-size: 0.9rem;
-            letter-spacing: 0.08em;
             text-transform: uppercase;
             text-decoration: none;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -224,12 +220,9 @@
             gap: 0.5rem;
             background: transparent;
             color: var(--white);
-            padding: 1rem 2rem;
             border-radius: 100px;
             font-family: var(--tech);
             font-weight: 600;
-            font-size: 0.9rem;
-            letter-spacing: 0.08em;
             text-transform: uppercase;
             text-decoration: none;
             border: 2px solid rgba(255, 255, 255, 0.3);
@@ -933,8 +926,6 @@
 
             .hero-cta .btn-primary,
             .hero-cta .btn-secondary {
-                padding: 0.85rem 1.25rem;
-                font-size: 0.75rem;
                 white-space: nowrap;
             }
         }

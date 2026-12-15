@@ -297,9 +297,6 @@
     gap: 0.5rem;
     background: var(--gradient-primary);
     background-origin: border-box;
-    color: var(--black);
-    padding: 0.75rem 1.5rem;
-    min-height: var(--target-comfortable);
     text-decoration: none;
     font-family: var(--tech);
     font-size: 0.85rem;
@@ -317,7 +314,6 @@
 /* Nav BOOK button: short label, so give it more presence */
 .nav .btn-tickets {
     --button-current-padding-x: 2.25rem;
-    padding: 0.8rem 2.25rem;
     font-size: 1rem;
     letter-spacing: 0.08em;
 }
@@ -429,15 +425,12 @@
     .btn-tickets {
         --button-current-padding-y: 0.5rem;
         --button-current-padding-x: 1rem;
-        min-height: var(--target-min);
-        padding: 0.5rem 1rem;
         font-size: 0.75rem;
         white-space: nowrap;
     }
 
     .nav .btn-tickets {
         --button-current-padding-x: 1.6rem;
-        padding: 0.55rem 1.6rem;
         font-size: 0.9rem;
     }
 }
@@ -504,8 +497,6 @@
 
     .btn-tickets {
         --button-current-padding-x: var(--button-padding-x-tight);
-        min-height: var(--target-comfortable);
-        padding: 0.5rem 0.75rem;
         font-size: 0.7rem;
         letter-spacing: 0.02em;
     }
@@ -513,8 +504,6 @@
     .nav .btn-tickets,
     .nav.has-location .btn-tickets {
         --button-current-padding-x: 1.4rem;
-        padding-right: 1.4rem;
-        padding-left: 1.4rem;
         font-size: 0.85rem;
     }
 
@@ -546,16 +535,12 @@
 
     .btn-tickets {
         --button-current-padding-x: 0.65rem;
-        padding-left: 0.65rem;
-        padding-right: 0.65rem;
         font-size: 0.7rem;
     }
 
     .nav .btn-tickets,
     .nav.has-location .btn-tickets {
         --button-current-padding-x: 1.2rem;
-        padding-left: 1.2rem;
-        padding-right: 1.2rem;
         font-size: 0.8rem;
     }
 

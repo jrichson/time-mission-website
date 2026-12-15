@@ -157,21 +157,15 @@
     justify-content: center;
     gap: var(--button-gap);
     width: 100%;
-    padding: var(--button-padding-y) var(--button-padding-x);
     background: var(--gradient-primary);
     background-origin: border-box;
-    color: var(--black);
     text-decoration: none;
     font-family: var(--display);
     text-transform: var(--display-case, none);
-    line-height: var(--display-leading, normal);
     font-weight: var(--display-weight, 400);
-    font-size: 1.3rem;
-    letter-spacing: var(--display-tracking, 0.02em);
     border-radius: var(--button-radius-pill);
     text-align: center;
     overflow-wrap: anywhere;
-    padding-inline: min(var(--button-padding-x), 5vw);
     transition:
         transform var(--motion-standard) ease,
         box-shadow var(--motion-standard) ease;

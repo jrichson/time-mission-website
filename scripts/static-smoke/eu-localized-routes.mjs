@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { LOCATION_ROUTE_ENTRIES } from '../../functions/_shared/location-route-manifest.mjs';
+import { resolveSiteProfile } from '../../config/site-profiles.mjs';
+import { buildLocationRouteManifest } from '../lib/location-route-manifest.mjs';
 import { DIST, page, text } from './dom.mjs';
 
 function localizedHtmlRoutes(locale) {
@@ -31,7 +32,7 @@ export const checks = [
     run() {
       const expectedRoutes = localizedHtmlRoutes('nl');
       // Venue-prefixed copies of shared pages (e.g. /nl/eindhoven/faq) are rendered too.
-      const venuePaths = LOCATION_ROUTE_ENTRIES.filter((entry) => !entry.externalUrl).map((entry) => entry.canonicalPath);
+      const venuePaths = buildLocationRouteManifest(resolveSiteProfile({ TM_SITE_PROFILE: 'eu' })).LOCATION_ROUTE_ENTRIES.filter((entry) => !entry.externalUrl).map((entry) => entry.canonicalPath);
       const isVenueCopy = (route) => venuePaths.some((venue) => (
         route.startsWith(`${venue}/`) && expectedRoutes.includes(route.slice(venue.length))
       ));

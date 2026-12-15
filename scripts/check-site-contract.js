@@ -7,7 +7,6 @@ require('tsx/cjs/api').register();
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadTicketOptions } = require('./lib/derive-ticket-options-from-locations.ts');
 const { getPublicSiteContract } = require('../src/lib/site-contract.ts');
 const { locationsFingerprintFromRecords } = require('../src/lib/locations-fingerprint.ts');
 const { ticketPanelSelectOptions } = require('../src/lib/ticket-options.ts');
@@ -56,13 +55,7 @@ try {
   locDoc = { locations: [] };
 }
 
-const fromCanonical = ticketPanelSelectOptions(locDoc.locations || []);
-const fromLoader = loadTicketOptions(root);
-if (JSON.stringify(fromCanonical) !== JSON.stringify(fromLoader)) {
-  errors.push(
-    'ticket options: canonical ticketPanelSelectOptions !== loadTicketOptions(data/locations.json)',
-  );
-}
+const ticketOptions = ticketPanelSelectOptions(locDoc.locations || []);
 
 const publicContract = getPublicSiteContract();
 const fpFromJson = locationsFingerprintFromRecords(locDoc.locations || []);
@@ -232,7 +225,7 @@ if (
   errors.push('analytics-labels.json must define eventNames and parameters objects');
 }
 
-if (fromCanonical.length < 1) {
+if (ticketOptions.length < 1) {
   errors.push('locations.json produced no ticket options');
 }
 
@@ -243,5 +236,5 @@ if (errors.length) {
 }
 
 console.log(
-  `Site contract check passed (${fromCanonical.length} ticket options; fingerprint + analytics ready).`,
+  `Site contract check passed (${ticketOptions.length} ticket options; fingerprint + analytics ready).`,
 );

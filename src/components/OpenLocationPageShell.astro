@@ -40,7 +40,7 @@ const isTemporarilyClosed = cityPage.location.status === 'temporarily-closed';
 >
     <Fragment slot="head-extra">
         <LocationPageHeadLinks pageCss={pageCss} venueFacts={hasVenueFacts(cityPage.location)} />
-        {isTemporarilyClosed && <link rel="stylesheet" href="/css/temporary-closure.css?v=1" />}
+        {isTemporarilyClosed && <link rel="stylesheet" href="/css/temporary-closure.css" />}
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={cityPage.ld}></script>

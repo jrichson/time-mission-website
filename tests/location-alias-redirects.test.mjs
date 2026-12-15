@@ -4,9 +4,11 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { LOCATION_ROUTE_ENTRIES } from '../functions/_shared/location-route-manifest.mjs';
+import { resolveSiteProfile } from '../config/site-profiles.mjs';
+import { buildLocationRouteManifest } from '../scripts/lib/location-route-manifest.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { LOCATION_ROUTE_ENTRIES } = buildLocationRouteManifest(resolveSiteProfile({ TM_SITE_PROFILE: 'us' }));
 const registry = JSON.parse(fs.readFileSync(path.join(root, 'src/data/routes.json'), 'utf8'));
 const redirectRows = new Map(
   fs.readFileSync(path.join(root, '_redirects'), 'utf8')

@@ -119,8 +119,8 @@ describe('css architecture contract', () => {
     }
 
     const indexPage = read('src/pages/index.astro');
-    const linkedAssets = [...indexPage.matchAll(/href="(\/css\/page-index(?:-[a-z-]+)?\.css\?v=\d+)"/g)]
-      .map((match) => match[1].split('?')[0]);
+    const linkedAssets = [...indexPage.matchAll(/href="(\/css\/page-index(?:-[a-z-]+)?\.css)"/g)]
+      .map((match) => match[1]);
 
     expect(linkedAssets).toEqual([
       '/css/page-index.css',

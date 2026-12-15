@@ -23,7 +23,7 @@ const ld = serializeGraph(buildSimpleGraph([
 
 <SiteLayout canonicalPath={page.canonicalPath} bodyClass="has-noise tm-promos-page" bodyDataLocation={location.slug}>
     <Fragment slot="head-extra">
-        <link rel="stylesheet" href="/css/page-promos-hub.css?v=1" />
+        <link rel="stylesheet" href="/css/page-promos-hub.css" />
     </Fragment>
     <Fragment slot="json-ld">
         <script type="application/ld+json" is:inline set:html={ld}></script>

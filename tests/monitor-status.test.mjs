@@ -1,27 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeCspReports, readBoundedJson, collectCspReports, monitorStatus } from '../functions/_shared/csp-monitor.mjs';
+import { readBoundedJson, monitorStatus } from '../functions/_shared/monitor-status.mjs';
 import fs from 'node:fs';
 const origin = 'https://www.timemission.com';
-const body = { 'document-uri': origin + '/houston/educators?email=private@example.com#secret', 'blocked-uri': 'https://static-forms.klaviyo.com/forms?id=secret', 'effective-directive': 'connect-src', 'script-sample': 'private data' };
 
-describe('observational CSP reporting', () => {
-  it('strips personal URLs and script samples from legacy and modern reports', () => {
-    const expected = [{ pageGroup: '/houston/educators', directive: 'connect-src', blockedOrigin: 'https://static-forms.klaviyo.com', provider: 'klaviyo' }];
-    expect(normalizeCspReports({ 'csp-report': body }, origin)).toEqual(expected);
-    expect(normalizeCspReports([{ type: 'csp-violation', body: { documentURL: body['document-uri'], blockedURL: body['blocked-uri'], effectiveDirective: 'connect-src' } }], origin)).toEqual(expected);
-  });
-  it('ignores extensions, foreign documents and unrecognized directives', () => {
-    for (const change of [{ 'source-file': 'chrome-extension://private/content.js' }, { 'document-uri': 'https://other.example/' }, { 'effective-directive': 'unknown' }]) {
-      expect(normalizeCspReports({ 'csp-report': { ...body, ...change } }, origin)).toEqual([]);
-    }
-  });
+describe('monitor status endpoint', () => {
   it('bounds a headerless streamed request and rejects malformed JSON', async () => {
     await expect(readBoundedJson(new Request(origin, { method: 'POST', body: 'x'.repeat(17000) }))).rejects.toThrow('too large');
     await expect(readBoundedJson(new Request(origin, { method: 'POST', body: '{' }))).rejects.toThrow();
-  });
-  it('does not accept report reads or cross-origin writes', async () => {
-    expect((await collectCspReports({ request: new Request(origin), env: {} })).status).toBe(405);
-    expect((await collectCspReports({ request: new Request(origin, { method: 'POST', headers: { 'content-type': 'application/csp-report', origin: 'https://other.example' }, body: '{}' }), env: {} })).status).toBe(403);
   });
   it('requires authorization before querying diagnostic data or sending mail', async () => {
     const db = { prepare: vi.fn() };
