@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { AnnouncementBanners } from '../cms/collections/AnnouncementBanners.js';
-import { BlogPosts } from '../cms/collections/BlogPosts.js';
-import { LocationDetails } from '../cms/collections/LocationDetails.js';
-import { Media } from '../cms/collections/Media.js';
-import { Users } from '../cms/collections/Users.js';
-import { pendingReviewCount } from '../cms/lib/cms-deploy-gate.js';
-import { venueManagerCan } from '../cms/lib/venue-scope.js';
+import { AnnouncementBanners } from '../collections/AnnouncementBanners.js';
+import { BlogPosts } from '../collections/BlogPosts.js';
+import { LocationDetails } from '../collections/LocationDetails.js';
+import { Media } from '../collections/Media.js';
+import { Users } from '../collections/Users.js';
+import { pendingReviewCount } from '../lib/cms-deploy-gate.js';
+import { venueManagerCan } from '../lib/venue-scope.js';
 
 const manager = { collection: 'users', id: 7, role: 'venue_manager', venues: ['manassas'] };
 const editor = { collection: 'users', id: 3, role: 'editor' };
@@ -194,7 +194,7 @@ describe('venue managers cannot change page copy or any other collection', () =>
     // Loading the config needs these set; nothing connects to a database here.
     process.env.PAYLOAD_SECRET ||= 'x'.repeat(40);
     process.env.DATABASE_URL ||= 'postgres://localhost/unused';
-    const { default: config } = await import('../cms/payload.config.ts');
+    const { default: config } = await import('../payload.config.ts');
     const resolved = await config;
     const slugs = resolved.collections.map((collection) => collection.slug);
     expect(slugs).toEqual(expect.arrayContaining(['landings', 'site-pages', 'users', 'user-invites', 'cms-deploys', 'local-facts']));

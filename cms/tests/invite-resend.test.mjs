@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { INVITE_TOKEN_EXPIRATION_MS } from '../cms/collections/UserInvites.js';
-import { inviteState, resendInvite } from '../cms/lib/invite-resend.js';
+import { INVITE_TOKEN_EXPIRATION_MS } from '../collections/UserInvites.js';
+import { inviteState, resendInvite } from '../lib/invite-resend.js';
 
 const NOW = Date.parse('2026-12-06T12:00:00Z');
 const hoursAgo = (hours) => new Date(NOW - hours * 60 * 60 * 1000).toISOString();

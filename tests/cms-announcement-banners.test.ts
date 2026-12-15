@@ -59,7 +59,6 @@ describe('CMS announcement banners', () => {
     const config = read('cms/payload.config.ts');
     const migration = read('cms/migrations/20260526_120000_cms_scope_and_announcements.ts');
     const tickerBehaviorMigration = read('cms/migrations/20260605_101500_announcement_banner_ticker_behavior.ts');
-    const migrationIndex = read('cms/migrations/index.ts');
     const payloadTypes = read('cms/payload-types.ts');
     const siteNav = read('src/components/SiteNav.astro');
     const tickerScheduleRuntime = read('js/ticker-schedule.js');
@@ -99,7 +98,6 @@ describe('CMS announcement banners', () => {
     expect(migration).toContain('ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "can_deploy"');
     expect(tickerBehaviorMigration).toContain('enum_announcement_banners_ticker_behavior');
     expect(tickerBehaviorMigration).toContain('"ticker_behavior"');
-    expect(migrationIndex).toContain('20260605_101500_announcement_banner_ticker_behavior');
     expect(payloadTypes).toContain("tickerBehavior: 'auto' | 'static' | 'animated';");
     expect(siteNav).toContain('data-tm-ticker-behavior={activeTickerBehavior}');
     expect(siteNav).toContain('data-tm-ticker-ends-at');

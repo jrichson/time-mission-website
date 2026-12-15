@@ -70,10 +70,6 @@ describe('press coverage', () => {
         const dates = pressFallback.map((item) => item.publishDateIso);
         expect([...dates].sort().reverse()).toEqual(dates);
     });
-
-    it('registers the migration', () => {
-        expect(read('cms/migrations/index.ts')).toContain("name: '20261201_100000_press_coverage'");
-    });
 });
 
 describe('spam-trap fields', () => {

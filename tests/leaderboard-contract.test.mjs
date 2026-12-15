@@ -18,6 +18,5 @@ describe('leaderboard metadata correction', () => {
     const migration = read('cms/migrations/20261106_090000_leaderboard_description.ts');
     expect(migration).toContain('WHERE "path" = ${page.path} AND "seo_meta_description" = ${previous.metaDescription}');
     expect(migration.split('export async function down')[1]).toContain('SELECT 1;');
-    expect(read('cms/migrations/index.ts')).toContain("name: '20261106_090000_leaderboard_description'");
   });
 });

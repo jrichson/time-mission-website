@@ -3,10 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { AnnouncementBanners } from '../cms/collections/AnnouncementBanners.js';
-import { BlogPosts } from '../cms/collections/BlogPosts.js';
-import { LocationDetails } from '../cms/collections/LocationDetails.js';
-import { SitePages } from '../cms/collections/SitePages.js';
+import { AnnouncementBanners } from '../collections/AnnouncementBanners.js';
+import { BlogPosts } from '../collections/BlogPosts.js';
+import { LocationDetails } from '../collections/LocationDetails.js';
+import { SitePages } from '../collections/SitePages.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -17,17 +17,17 @@ function read(rel: string): string {
 
 describe('CMS admin experience', () => {
   it('makes custom Mission Control the only editor-facing admin', () => {
-    const home = read('cms/app/page.tsx');
-    const proxy = read('cms/proxy.ts');
-    const login = read('cms/app/login/page.tsx');
-    const setup = read('cms/app/setup/page.tsx');
-    const blog = read('cms/app/blog/page.tsx');
-    const announcements = read('cms/app/announcements/page.tsx');
-    const search = read('cms/app/search/page.tsx');
-    const access = read('cms/app/access/page.tsx');
-    const payloadAdmin = read('cms/app/(payload)/admin/[[...segments]]/page.tsx');
-    const payloadLayout = read('cms/app/(payload)/layout.tsx');
-    const nextConfig = read('cms/next.config.mjs');
+    const home = read('app/page.tsx');
+    const proxy = read('proxy.ts');
+    const login = read('app/login/page.tsx');
+    const setup = read('app/setup/page.tsx');
+    const blog = read('app/blog/page.tsx');
+    const announcements = read('app/announcements/page.tsx');
+    const search = read('app/search/page.tsx');
+    const access = read('app/access/page.tsx');
+    const payloadAdmin = read('app/(payload)/admin/[[...segments]]/page.tsx');
+    const payloadLayout = read('app/(payload)/layout.tsx');
+    const nextConfig = read('next.config.mjs');
 
     expect(proxy).toContain('export function proxy');
     expect(proxy).toContain("matcher: ['/admin/:path*']");
@@ -61,9 +61,9 @@ describe('CMS admin experience', () => {
   });
 
   it('provides an atomic bulk workspace for location operations', () => {
-    const bulkPage = read('cms/app/locations/bulk/page.tsx');
-    const bulkStyles = read('cms/app/locations/bulk/page.module.css');
-    const guides = read('cms/components/AdminCollectionGuides.tsx');
+    const bulkPage = read('app/locations/bulk/page.tsx');
+    const bulkStyles = read('app/locations/bulk/page.module.css');
+    const guides = read('components/AdminCollectionGuides.tsx');
 
     expect(bulkPage).toContain('Save changes');
     expect(bulkPage).toContain('payload.db.beginTransaction()');
@@ -114,10 +114,10 @@ describe('CMS admin experience', () => {
   });
 
   it('uses responsive custom task workspaces instead of native collection forms', () => {
-    const blogStyles = read('cms/app/blog/blog.module.css');
-    const authoringStyles = read('cms/components/BlogAuthoringForm.module.css');
-    const announcementStyles = read('cms/app/announcements/page.module.css');
-    const searchStyles = read('cms/app/search/page.module.css');
+    const blogStyles = read('app/blog/blog.module.css');
+    const authoringStyles = read('components/BlogAuthoringForm.module.css');
+    const announcementStyles = read('app/announcements/page.module.css');
+    const searchStyles = read('app/search/page.module.css');
 
     for (const stylesheet of [blogStyles, authoringStyles, announcementStyles, searchStyles]) {
       expect(stylesheet).toContain(':focus-visible');
@@ -129,7 +129,7 @@ describe('CMS admin experience', () => {
   });
 
   it('shows editor-facing list states instead of raw booleans', () => {
-    const cells = read('cms/components/AdminListCells.tsx');
+    const cells = read('components/AdminListCells.tsx');
 
     expect(cells).toContain("'Approved'");
     expect(cells).toContain("'Draft'");

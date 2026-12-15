@@ -10,7 +10,7 @@ Order is fixed in `scripts/lib/cloudflare-artifact-contract.cjs` and exposed thr
 
 | Step | Command | Purpose |
 | --- | --- | --- |
-| 1 | `npm run check` | Source checks, unit tests, route artifacts, architecture policies, analytics/consent, SEO catalogs |
+| 1 | `npm run check` | Source checks, site unit tests, CMS unit tests (`npm run test:cms`, the suite in `cms/tests`), route artifacts, architecture policies, analytics/consent, SEO catalogs |
 | 2 | `npm run build:astro` | Sync static assets, run `astro build`, prune excluded artifacts, minify assets, bundle CSS, inject CSP hashes, then run `check:site-profile-output`, `check:navigation-output` and `check:csp-hashes` against the result |
 | 3 | `npm run check:best-practices -- --dist` | Built security headers, CSP placeholder leakage, source maps, and mixed-content HTML attributes |
 | 4 | `npm run check:routes -- --dist` | Route registry vs built output |
@@ -45,7 +45,8 @@ Put a smoke check that only reads built HTML, headers or data files in `scripts/
 
 The GitHub workflow installs both the root `package-lock.json` and
 `cms/package-lock.json` dependency trees because the shared source gate imports and tests
-Payload CMS collection contracts before building the public artifact. Each deployment job
+Payload CMS collection contracts and runs the CMS's own tests before building the public
+artifact. The CMS tests use the root install's Vitest. Each deployment job
 also installs Playwright Chromium and its system dependencies for the source and artifact
 browser checks.
 

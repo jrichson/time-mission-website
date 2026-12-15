@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { announcementHasEnded, announcementRowError, safeAnnouncementLink } from '../cms/lib/announcement-checks';
-import { fieldElementId, firstPayloadError, rowErrorFromParams, rowErrorQuery } from '../cms/lib/row-errors';
+import { announcementHasEnded, announcementRowError, safeAnnouncementLink } from '../lib/announcement-checks';
+import { fieldElementId, firstPayloadError, rowErrorFromParams, rowErrorQuery } from '../lib/row-errors';
 
 const blank = { endsAt: '', linkUrl: '', message: '', startsAt: '', title: '' };
 

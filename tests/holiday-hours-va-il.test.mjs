@@ -1,6 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { allLocations } from '../src/data/locations';
 import { upcomingLocationSpecialHours } from '../src/lib/location-hours';
@@ -8,17 +5,9 @@ import { locationHoursRows } from '../src/lib/location-view';
 import { localBusinessNode } from '../src/lib/schema/localBusiness';
 import { HOLIDAY_HOURS_VA_IL_SNAPSHOT as snapshot } from '../cms/migration-data/20261126_holiday_hours_va_il_snapshot';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const fallback = JSON.parse(fs.readFileSync(path.join(root, 'data/locations.json'), 'utf8')).locations;
-
 describe('Manassas, Mount Prospect and Orland Park holiday hours', () => {
-  it('lists the venue-supplied dates in the code fallback', () => {
-    for (const slug of snapshot.locations) {
-      const location = fallback.find((candidate) => candidate.slug === slug);
-      expect(location.specialHours).toEqual(snapshot.specialHours.map((row) => Object.fromEntries(
-        Object.entries(row).filter(([, value]) => value != null),
-      )));
-    }
+  // tests/cms-live-site-sync.test.ts checks that the code fallback matches this snapshot.
+  it('closes on Thanksgiving and opens at noon on Christmas', () => {
     expect(snapshot.specialHours.find((row) => row.date === '2026-11-26')).toMatchObject({ label: 'Closed', open: null });
     expect(snapshot.specialHours.find((row) => row.date === '2026-12-25')).toMatchObject({ open: '12:00', close: '00:00' });
   });

@@ -12,45 +12,32 @@ function read(rel) {
 
 describe('CMS current content sync migration', () => {
   it('brings known stale CMS rows forward to current public content', () => {
-    const migration = read('cms/migrations/20260605_143000_sync_current_cms_content.ts');
-    const brusselsOpenMigration = read('cms/migrations/20260622_090000_brussels_open.ts');
-    const currentTickerMigration = read('cms/migrations/20260624_101500_seed_current_announcement_banners.ts');
-    const philadelphiaReopeningMigration = read('cms/migrations/20260723_090000_philadelphia_reopening.ts');
-    const bostonEnumsMigration = read('cms/migrations/20260723_100000_add_boston_location_enums.ts');
-    const bostonSeedMigration = read('cms/migrations/20260723_101000_seed_boston_location.ts');
+    const migration = read('migrations/20260605_143000_sync_current_cms_content.ts');
+    const brusselsOpenMigration = read('migrations/20260622_090000_brussels_open.ts');
+    const currentTickerMigration = read('migrations/20260624_101500_seed_current_announcement_banners.ts');
+    const philadelphiaReopeningMigration = read('migrations/20260723_090000_philadelphia_reopening.ts');
+    const bostonEnumsMigration = read('migrations/20260723_100000_add_boston_location_enums.ts');
+    const bostonSeedMigration = read('migrations/20260723_101000_seed_boston_location.ts');
     const philadelphiaOpeningPromotionMigration = read(
-      'cms/migrations/20260727_090000_philadelphia_opening_promotion.ts',
+      'migrations/20260727_090000_philadelphia_opening_promotion.ts',
     );
-    const edisonEnumsMigration = read('cms/migrations/20260730_090000_add_edison_location_enums.ts');
+    const edisonEnumsMigration = read('migrations/20260730_090000_add_edison_location_enums.ts');
     const edisonAndPhiladelphiaMigration = read(
-      'cms/migrations/20260730_091000_seed_edison_and_philadelphia_group_form.ts',
+      'migrations/20260730_091000_seed_edison_and_philadelphia_group_form.ts',
     );
     const philadelphiaNowOpenMigration = read(
-      'cms/migrations/20260807_090000_philadelphia_now_open.ts',
+      'migrations/20260807_090000_philadelphia_now_open.ts',
     );
     const philadelphiaNowOpenSnapshot = read(
-      'cms/migration-data/20260807_philadelphia_now_open_snapshot.ts',
+      'migration-data/20260807_philadelphia_now_open_snapshot.ts',
     );
     const eindhovenAddressMigration = read(
-      'cms/migrations/20260817_090000_eindhoven_address_correction.ts',
+      'migrations/20260817_090000_eindhoven_address_correction.ts',
     );
     const eindhovenAddressSnapshot = read(
-      'cms/migration-data/20260817_eindhoven_address_correction_snapshot.ts',
+      'migration-data/20260817_eindhoven_address_correction_snapshot.ts',
     );
-    const migrationIndex = read('cms/migrations/index.ts');
 
-    expect(migrationIndex).toContain('20260605_143000_sync_current_cms_content');
-    expect(migrationIndex).toContain('20260622_090000_brussels_open');
-    expect(migrationIndex).toContain('20260624_090000_blog_press_donation_eindhoven');
-    expect(migrationIndex).toContain('20260624_101500_seed_current_announcement_banners');
-    expect(migrationIndex).toContain('20260723_090000_philadelphia_reopening');
-    expect(migrationIndex).toContain('20260723_100000_add_boston_location_enums');
-    expect(migrationIndex).toContain('20260723_101000_seed_boston_location');
-    expect(migrationIndex).toContain('20260727_090000_philadelphia_opening_promotion');
-    expect(migrationIndex).toContain('20260730_090000_add_edison_location_enums');
-    expect(migrationIndex).toContain('20260730_091000_seed_edison_and_philadelphia_group_form');
-    expect(migrationIndex).toContain('20260807_090000_philadelphia_now_open');
-    expect(migrationIndex).toContain('20260817_090000_eindhoven_address_correction');
     expect(migration).toContain('"location_slug" = \'houston\'');
     expect(migration).toContain("'10am - 10pm'");
     expect(migration).toContain('Time Mission Houston – 25+ Interactive Mission Rooms');

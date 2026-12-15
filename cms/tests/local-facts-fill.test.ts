@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { LANDMARK_MAX_LENGTH, MAX_NEARBY_TOWNS, factLanguagesFor, factMaxLength } from '../cms/lib/local-facts.js';
-import { LOCAL_FACTS_FILL } from '../cms/migration-data/20261207_local_facts_fill';
-import { LOCAL_FACTS_SNAPSHOT } from '../cms/migration-data/20261205_local_facts_snapshot';
+import { LANDMARK_MAX_LENGTH, MAX_NEARBY_TOWNS, factLanguagesFor, factMaxLength } from '../lib/local-facts.js';
+import { LOCAL_FACTS_FILL } from '../migration-data/20261207_local_facts_fill';
+import { LOCAL_FACTS_SNAPSHOT } from '../migration-data/20261205_local_facts_snapshot';
 
 const FACTS = ['where', 'parking', 'transit', 'goodFor', 'localTip'] as const;
 

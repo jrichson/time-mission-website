@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const migrationsDir = path.join(root, 'cms', 'migrations');
+const migrationsDir = path.join(root, 'migrations');
 
 function interpolatedExecuteBlocks(source) {
   return [...source.matchAll(/db\.execute\(sql`([\s\S]*?)`\)/g)]

@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { areaIsOn, VENUE_AREAS, venueAreaValues } from '../cms/lib/venue-areas';
+import { areaIsOn, VENUE_AREAS, venueAreaValues } from '../lib/venue-areas';
 
 function form(entries: Record<string, string>) {
   const data = new FormData();
@@ -50,7 +50,7 @@ describe('People and access venue manager ticks', () => {
 
 describe('People and access save', () => {
   it('saves the ticks with role, venues and deploy access', () => {
-    const page = fs.readFileSync(path.resolve(__dirname, '../cms/app/access/page.tsx'), 'utf8');
+    const page = fs.readFileSync(path.resolve(__dirname, '../app/access/page.tsx'), 'utf8');
     expect(page).toContain('...venueAreaValues(formData, id, role)');
     expect(page).toContain("canDeploy: role !== 'editor' && formData.has(userKey(id, 'canDeploy'))");
     expect(page).toContain("cmsUser.role === VENUE_MANAGER_ROLE");

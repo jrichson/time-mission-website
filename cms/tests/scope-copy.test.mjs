@@ -12,8 +12,8 @@ function read(rel) {
 
 describe('CMS scope copy', () => {
   it('makes search and sharing settings distinct from page editing', () => {
-    const sitePages = read('cms/collections/SitePages.js');
-    const home = read('cms/app/page.tsx');
+    const sitePages = read('collections/SitePages.js');
+    const home = read('app/page.tsx');
 
     expect(sitePages).toContain("singular: 'Search & Sharing Page'");
     expect(sitePages).toContain("plural: 'Search & Sharing'");
@@ -24,10 +24,10 @@ describe('CMS scope copy', () => {
   });
 
   it('uses the same plain publishing language everywhere', () => {
-    const landings = read('cms/collections/Landings.js');
-    const locationDetails = read('cms/collections/LocationDetails.js');
-    const sitePages = read('cms/collections/SitePages.js');
-    const home = read('cms/app/page.tsx');
+    const landings = read('collections/Landings.js');
+    const locationDetails = read('collections/LocationDetails.js');
+    const sitePages = read('collections/SitePages.js');
+    const home = read('app/page.tsx');
 
     for (const copy of ['Approved', 'next deploy']) {
       expect(landings).toContain(copy);

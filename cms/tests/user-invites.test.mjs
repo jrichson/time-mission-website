@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { UserInvites } from '../cms/collections/UserInvites.js';
+import { UserInvites } from '../collections/UserInvites.js';
 
 const originalOwnerEmail = process.env.CMS_OWNER_EMAIL;
 

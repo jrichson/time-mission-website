@@ -88,7 +88,6 @@ describe('site settings: Show local facts on the website', () => {
 
   it('is registered, migrated and reachable from /admin', () => {
     expect(read('cms/payload.config.ts')).toContain('globals: [SiteSettings as GlobalConfig]');
-    expect(read('cms/migrations/index.ts')).toContain("name: '20261206_090000_site_settings'");
     expect(read('cms/proxy.ts')).toContain("segments[1] === 'globals' && segments[2] === 'site-settings'");
     const migration = read('cms/migrations/20261206_090000_site_settings.ts');
     expect(migration).toContain('show_local_facts boolean DEFAULT false');

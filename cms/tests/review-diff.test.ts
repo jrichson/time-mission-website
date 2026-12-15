@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { diffDocs, docTitle, isReviewCollection } from '../cms/lib/review-diff';
-import { canReadHistory, stampEditor } from '../cms/lib/change-tracking.js';
-import { canReview } from '../cms/lib/review-queue';
+import { diffDocs, docTitle, isReviewCollection } from '../lib/review-diff';
+import { canReadHistory, stampEditor } from '../lib/change-tracking.js';
+import { canReview } from '../lib/review-queue';
 
 const richText = (text: string) => ({
   root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text }] }] },

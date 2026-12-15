@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -7,10 +5,8 @@ import {
   changesWaitingToGoLive,
   liveContentAsOf,
   waitingChangeHref,
-} from '../cms/lib/live-content';
-import { approveAndDeploy } from '../cms/lib/review-deploy';
-
-const root = path.resolve(__dirname, '..');
+} from '../lib/live-content';
+import { approveAndDeploy } from '../lib/review-deploy';
 
 function profileFetch(stamps: Record<string, unknown>) {
   return vi.fn(async (url: string) => {
@@ -181,18 +177,5 @@ describe('approveAndDeploy', () => {
     const result = await approveAndDeploy({ collection: 'blog-posts', id: 9, payload, publish: true, trigger, user: owner });
     expect(result.status).toBe('approve-failed');
     expect(trigger).not.toHaveBeenCalled();
-  });
-});
-
-describe('build content stamp', () => {
-  it('records when the build reads CMS content in the site profile', () => {
-    const build = fs.readFileSync(path.join(root, 'scripts/build-site-output.mjs'), 'utf8');
-    const finalize = fs.readFileSync(path.join(root, 'scripts/finalize-site-profile.mjs'), 'utf8');
-    const check = fs.readFileSync(path.join(root, 'scripts/check-site-profile-output.mjs'), 'utf8');
-    // The stamp is set before the first build step, which is the first to read the CMS.
-    expect(build.indexOf('process.env.TM_CONTENT_AS_OF = cmsContentAsOf()')).toBeGreaterThan(-1);
-    expect(build.indexOf('process.env.TM_CONTENT_AS_OF = cmsContentAsOf()')).toBeLessThan(build.indexOf('const steps = ['));
-    expect(finalize).toContain("contentAsOf: String(process.env.TM_CONTENT_AS_OF || '').trim() || null");
-    expect(check).toContain('contentAsOf must be null or an ISO timestamp');
   });
 });

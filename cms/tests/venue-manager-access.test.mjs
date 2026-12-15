@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { AnnouncementBanners } from '../cms/collections/AnnouncementBanners.js';
-import { BlogPosts } from '../cms/collections/BlogPosts.js';
-import { LocationDetails } from '../cms/collections/LocationDetails.js';
-import { Media } from '../cms/collections/Media.js';
-import { SitePages } from '../cms/collections/SitePages.js';
-import { Landings } from '../cms/collections/Landings.js';
-import { Users, canTriggerCmsDeploy } from '../cms/collections/Users.js';
-import { managedVenues, venueWhere } from '../cms/lib/venue-scope.js';
+import { AnnouncementBanners } from '../collections/AnnouncementBanners.js';
+import { BlogPosts } from '../collections/BlogPosts.js';
+import { LocationDetails } from '../collections/LocationDetails.js';
+import { Media } from '../collections/Media.js';
+import { SitePages } from '../collections/SitePages.js';
+import { Landings } from '../collections/Landings.js';
+import { Users, canTriggerCmsDeploy } from '../collections/Users.js';
+import { managedVenues, venueWhere } from '../lib/venue-scope.js';
 
 const manager = { collection: 'users', id: 7, role: 'venue_manager', venues: ['manassas'] };
 const unassigned = { collection: 'users', id: 8, role: 'venue_manager', venues: [] };

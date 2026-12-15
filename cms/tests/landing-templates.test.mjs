@@ -11,7 +11,7 @@ import {
   payloadLandingTemplateOptions,
   safeExternalLandingHref,
   validHttpsUrl,
-} from '../cms/lib/landing-contract.js';
+} from '../lib/landing-contract.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -22,9 +22,9 @@ function read(rel) {
 
 describe('CMS landing templates', () => {
   it('keeps the Payload collection options aligned with the database migration', () => {
-    const collection = read('cms/collections/Landings.js');
-    const migration = read('cms/migrations/20260508_213000_landing_templates.ts');
-    const briefMigration = read('cms/migrations/20260511_201500_landing_brief_fields.ts');
+    const collection = read('collections/Landings.js');
+    const migration = read('migrations/20260508_213000_landing_templates.ts');
+    const briefMigration = read('migrations/20260511_201500_landing_brief_fields.ts');
     const currentTemplates = LANDING_TEMPLATE_OPTIONS.map((option) => option.value);
     const legacyTemplates = LEGACY_LANDING_TEMPLATE_OPTIONS.map((option) => option.legacyValue);
     const payloadTemplateOptions = payloadLandingTemplateOptions();
@@ -60,8 +60,8 @@ describe('CMS landing templates', () => {
   });
 
   it('requires an authenticated Payload user for CMS preview pages', () => {
-    const previewRoute = read('cms/app/preview/landings/[id]/page.tsx');
-    const auth = read('cms/lib/cms-auth.ts');
+    const previewRoute = read('app/preview/landings/[id]/page.tsx');
+    const auth = read('lib/cms-auth.ts');
 
     expect(previewRoute).toContain('requireCmsUser');
     expect(auth).toContain('payload.auth');
@@ -87,13 +87,13 @@ describe('CMS landing templates', () => {
   });
 
   it('routes marketing landing creation through a brief-first wizard', () => {
-    const home = read('cms/app/page.tsx');
-    const wizard = read('cms/app/landings/new/page.tsx');
-    const auth = read('cms/lib/cms-auth.ts');
-    const collection = read('cms/collections/Landings.js');
-    const payloadConfig = read('cms/payload.config.ts');
-    const dashboardCard = read('cms/components/LandingWizardDashboard.tsx');
-    const importMap = read('cms/app/(payload)/admin/importMap.js');
+    const home = read('app/page.tsx');
+    const wizard = read('app/landings/new/page.tsx');
+    const auth = read('lib/cms-auth.ts');
+    const collection = read('collections/Landings.js');
+    const payloadConfig = read('payload.config.ts');
+    const dashboardCard = read('components/LandingWizardDashboard.tsx');
+    const importMap = read('app/(payload)/admin/importMap.js');
 
     for (const preset of ['general-ticket-booking', 'general-group-inquiry', 'local-venue-booking']) {
       expect(home).toContain(`/landings/new?preset=${preset}`);
@@ -138,8 +138,8 @@ describe('CMS landing templates', () => {
   });
 
   it('prefills high-intent campaign landing starters', () => {
-    const wizard = read('cms/app/landings/new/page.tsx');
-    const wizardStyles = read('cms/app/landings/new/page.module.css');
+    const wizard = read('app/landings/new/page.tsx');
+    const wizardStyles = read('app/landings/new/page.module.css');
     const presetIds = LANDING_CAMPAIGN_PRESETS.map((preset) => preset.id);
 
     expect(presetIds).toEqual([
@@ -175,10 +175,10 @@ describe('CMS landing templates', () => {
   });
 
   it('hardens CMS landing surfaces against unsafe URLs and long text', () => {
-    const wizard = read('cms/app/landings/new/page.tsx');
-    const wizardStyles = read('cms/app/landings/new/page.module.css');
-    const previewRoute = read('cms/app/preview/landings/[id]/page.tsx');
-    const previewStyles = read('cms/app/preview/landings/[id]/page.module.css');
+    const wizard = read('app/landings/new/page.tsx');
+    const wizardStyles = read('app/landings/new/page.module.css');
+    const previewRoute = read('app/preview/landings/[id]/page.tsx');
+    const previewStyles = read('app/preview/landings/[id]/page.module.css');
 
     expect(validHttpsUrl('https://example.com/source')).toBe(true);
     expect(validHttpsUrl('http://example.com/source')).toBe(false);

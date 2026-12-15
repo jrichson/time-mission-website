@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { announcementDataChanged, announcementDateForSave } from '../cms/lib/announcement-authoring';
+import { announcementDataChanged, announcementDateForSave } from '../lib/announcement-authoring';
 
 describe('announcement save preservation', () => {
   it('keeps the exact local-midnight instant when the displayed date is unchanged', () => {

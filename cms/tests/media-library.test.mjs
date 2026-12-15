@@ -8,7 +8,7 @@ import {
   publicAssetWasRepaired,
   validateOptionalPublicAssetPath,
   validatePublicAssetPath,
-} from '../cms/lib/media-library.js';
+} from '../lib/media-library.js';
 
 describe('CMS media library adapter', () => {
   it('validates approved public asset paths in one place', () => {
