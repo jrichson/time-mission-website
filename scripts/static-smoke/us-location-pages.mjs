@@ -1,9 +1,8 @@
 // Moved from tests/smoke/site-location.spec.js: these read only what the build wrote into
 // the location pages, so they need no browser.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { REPO_ROOT, attr, hasClass, page, text } from './dom.mjs';
+import { attr, hasClass, page, text } from './dom.mjs';
+import { routeRegistry } from '../../src/lib/route-registry.mjs';
 
 // The one link in `scope` whose text names it, like Playwright's getByRole('link', { name }).
 function linkNamed(built, scope, name) {
@@ -103,7 +102,7 @@ export const checks = [
     name: 'location pages link to their own subpages from the Groups card',
     profile: 'us',
     run() {
-      const routes = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'src/data/routes.json'), 'utf8')).routes;
+      const routes = routeRegistry.routes;
       const hasHoustonHolidayPage = routes.some((route) => route.canonicalPath === '/houston/holiday-party' && route.sitemap === true);
       const links = '#groups .location-local-links';
 

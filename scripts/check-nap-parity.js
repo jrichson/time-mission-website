@@ -16,7 +16,7 @@ const publicLocationsPath = path.join(root, 'public/data/locations.json');
 const locationsDoc = JSON.parse(
   fs.readFileSync(fs.existsSync(publicLocationsPath) ? publicLocationsPath : path.join(root, 'data/locations.json'), 'utf8'),
 );
-const routesData = JSON.parse(fs.readFileSync(path.join(root, 'src/data/routes.json'), 'utf8'));
+const routesData = require('../src/lib/route-registry.mjs').routeRegistry;
 const profile = resolveSiteProfile(process.env);
 const baseUrl = profile.origin;
 

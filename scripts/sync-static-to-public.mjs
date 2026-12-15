@@ -24,6 +24,7 @@ import {
   pruneExcludedArtifacts,
 } from './lib/cloudflare-artifact-policy.mjs';
 import { resolveSiteProfile } from '../config/site-profiles.mjs';
+import { routeRegistry } from '../src/lib/route-registry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -139,8 +140,7 @@ if (fs.existsSync(analyticsLabelsSrc)) {
   fs.copyFileSync(analyticsLabelsSrc, path.join(root, 'data', 'analytics-labels.json'));
 }
 
-const routesPath = path.join(root, 'src', 'data', 'routes.json');
-const routesJson = JSON.parse(fs.readFileSync(routesPath, 'utf8'));
+const routesJson = routeRegistry;
 const routes = routesJson.routes || [];
 
 const astroManifestPath = path.join(root, 'src', 'data', 'site', 'astro-rendered-output-files.json');

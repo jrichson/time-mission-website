@@ -27,7 +27,7 @@ const SCHEMA_CHECK_OUTPUT_FILES = new Set(
   [...loadAstroRenderedOutputFilesSet(root)].filter((f) => f !== 'contact-thank-you.html'),
 );
 
-const routesData = loadJson('src/data/routes.json');
+const routesData = require('../src/lib/route-registry.mjs').routeRegistry;
 const locationsDoc = loadJson(fs.existsSync(path.join(root, 'public/data/locations.json')) ? 'public/data/locations.json' : 'data/locations.json');
 const orgSeed = loadJson('src/data/site/seo-organization.json');
 const profile = resolveSiteProfile(process.env);

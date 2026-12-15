@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import routes from '../src/data/routes.json';
+import routes from '../src/lib/route-registry.mjs';
 import astroRenderedOutput from '../src/data/site/astro-rendered-output-files.json';
 import {
   compilePublicUrlSurface,

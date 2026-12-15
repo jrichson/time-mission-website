@@ -50,7 +50,7 @@ function requireFile(rel) {
 }
 
 const geo = loadJson('src/data/site/geo-answer-blocks.json');
-const registry = loadJson('src/data/routes.json');
+const registry = require('../src/lib/route-registry.mjs').routeRegistry;
 const requiredKeys = ['whatIsTimeMission', 'missions', 'groups', 'locations', 'faq'];
 const activeBlocks = {
   ...(geo.blocks || {}),

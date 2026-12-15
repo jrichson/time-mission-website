@@ -10,7 +10,7 @@ function loadJson(rel) {
   return JSON.parse(fs.readFileSync(abs, 'utf8'));
 }
 
-const routes = loadJson('src/data/routes.json');
+const routes = require('../src/lib/route-registry.mjs').routeRegistry;
 const seoRoutes = loadJson('src/data/site/seo-routes.json');
 const org = loadJson('src/data/site/seo-organization.json');
 

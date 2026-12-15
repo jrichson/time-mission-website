@@ -9,8 +9,7 @@ const {
 const root = path.resolve(__dirname, '..');
 const errors = [];
 
-const registryPath = path.join(root, 'src/data/routes.json');
-const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+const registry = require('../src/lib/route-registry.mjs').routeRegistry;
 const machineReadableRoutes = registry.machineReadableRoutes || [];
 const locationsDocument = JSON.parse(
     fs.readFileSync(path.join(root, 'data/locations.json'), 'utf8'),

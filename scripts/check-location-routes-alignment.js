@@ -3,12 +3,11 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const locationsPath = path.join(root, 'data', 'locations.json');
-const routesPath = path.join(root, 'src', 'data', 'routes.json');
 
 const errors = [];
 
 const locData = JSON.parse(fs.readFileSync(locationsPath, 'utf8'));
-const routeData = JSON.parse(fs.readFileSync(routesPath, 'utf8'));
+const routeData = require('../src/lib/route-registry.mjs').routeRegistry;
 const routesByPath = new Map((routeData.routes || []).map((r) => [r.canonicalPath, r]));
 
 for (const loc of locData.locations || []) {

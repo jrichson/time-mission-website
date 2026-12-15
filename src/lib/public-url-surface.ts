@@ -1,4 +1,4 @@
-import routesRegistry from '../data/routes.json';
+import routesRegistry from './route-registry.mjs';
 import { activeSiteProfile } from './site-profile';
 
 export interface PublicUrlRoute {
