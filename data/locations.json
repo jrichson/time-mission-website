@@ -1600,7 +1600,7 @@
       "shortName": "Nashville",
       "venueName": null,
       "region": "us",
-      "status": "coming-soon",
+      "status": "open",
       "address": {
         "line1": "209 10th Avenue South",
         "line2": "Suite 217A",
@@ -1617,7 +1617,43 @@
         "phone": "(629) 234-0123",
         "email": "nashville@timemission.com"
       },
-      "hours": {},
+      "hours": {
+        "mon": {
+          "open": "12:00",
+          "close": "21:00",
+          "label": "12pm - 9pm"
+        },
+        "tue": {
+          "open": "12:00",
+          "close": "21:00",
+          "label": "12pm - 9pm"
+        },
+        "wed": {
+          "open": "12:00",
+          "close": "21:00",
+          "label": "12pm - 9pm"
+        },
+        "thu": {
+          "open": "12:00",
+          "close": "21:00",
+          "label": "12pm - 9pm"
+        },
+        "fri": {
+          "open": "12:00",
+          "close": "00:00",
+          "label": "12pm - Midnight"
+        },
+        "sat": {
+          "open": "10:00",
+          "close": "00:00",
+          "label": "10am - Midnight"
+        },
+        "sun": {
+          "open": "10:00",
+          "close": "20:00",
+          "label": "10am - 8pm"
+        }
+      },
       "bookingUrl": "https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home",
       "rollerCheckoutUrl": "https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home",
       "bookingProvider": "roller",
@@ -1643,16 +1679,16 @@
           "a": "You can usually add players to your reservation upon arrival, subject to availability. Most reservations can be rescheduled up to 24 hours before the session starts. However, for Private Venue Takeovers, you can reschedule up to one week in advance. Please note that there are no refunds, but you can convert all or part of most bookings to a Time Mission Gift Card up to 24 hours before the session starts. For Private Venue Takeovers, you can do so up to one week before your booking date. If you need assistance, visit or call the original booking location."
         }
       ],
-      "ticker": "OPENING OFFER: 50% OFF TICKETS",
+      "ticker": "NASHVILLE NOW OPEN",
       "giftCardUrl": "",
       "waiverUrl": "https://waiver.roller.app/TimeMissionNashville",
       "countryCode": "US",
       "locale": null,
-      "timeZone": null,
+      "timeZone": "America/Chicago",
       "currency": null,
       "phoneE164": "+16292340123",
       "hreflang": null,
-      "localBusinessSchemaEligible": false
+      "localBusinessSchemaEligible": true
     },
     {
       "id": "boston",

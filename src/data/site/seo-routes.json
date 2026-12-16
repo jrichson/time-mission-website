@@ -270,8 +270,8 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/nashville": {
-    "title": "Time Mission Nashville, TN | Coming Soon",
-    "description": "Time Mission Nashville is coming soon in Nashville, TN. Contact the location team for launch timing and opening updates.",
+    "title": "Time Mission Nashville, TN | Now Open",
+    "description": "Time Mission Nashville is now open at 209 10th Avenue South in Nashville, TN. Book your mission now.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
@@ -743,12 +743,6 @@
     "ogImage": "/assets/photos/TM-Groups-1200.webp",
     "twitterImage": "/assets/photos/TM-Groups-1200.webp"
   },
-  "/nashville/grand-opening": {
-    "title": "50% Off Tickets: Grand Opening | Time Mission Nashville",
-    "description": "Celebrate the grand opening of Time Mission Nashville with 50% off tickets. Team up and take on 25+ interactive mission rooms. Use code OPEN50.",
-    "ogImage": "/assets/photos/promos/nashville-grand-opening-1200.webp",
-    "twitterImage": "/assets/photos/promos/nashville-grand-opening-1200.webp"
-  },
   "/scottsdale/signup": {
     "title": "Time Mission Scottsdale Sign Up | Opening News",
     "description": "Time Mission is coming to Scottsdale. Sign up for opening news, early ticket access and launch offers for 25+ interactive mission rooms.",
@@ -760,5 +754,23 @@
     "description": "Time Mission is coming to Boston. Sign up for opening news, early ticket access and launch offers for 25+ interactive mission rooms.",
     "ogImage": "/assets/photos/TM-Groups-1200.webp",
     "twitterImage": "/assets/photos/TM-Groups-1200.webp"
+  },
+  "/nashville/things-to-do": {
+    "title": "Things to Do in Nashville, TN: 25+ Mission Rooms | Time Mission",
+    "description": "Looking for things to do in Nashville? Time Mission Nashville has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/nashville/kids-and-family": {
+    "title": "Indoor Activities for Kids in Nashville, TN | Time Mission",
+    "description": "Indoor activities for kids in Nashville: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
+    "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
+  },
+  "/nashville/birthday-parties": {
+    "title": "Birthday Party Places in Nashville, TN | Time Mission",
+    "description": "Looking for birthday party places in Nashville? Celebrate at Time Mission Nashville with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "ogImage": "/assets/photos/TM-Groups.jpg",
+    "twitterImage": "/assets/photos/TM-Groups.jpg"
   }
 }

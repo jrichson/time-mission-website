@@ -183,14 +183,6 @@ describe('location campaign pages', () => {
     expect(shell).toContain("bookingPresentation === 'roller'");
   });
 
-  it('publishes the Nashville grand opening offer with the exact OPEN50 checkout', () => {
-    const page = read('src/pages/nashville/grand-opening.astro');
-    expect(page).toContain('<OpeningOfferPage');
-    expect(page).toContain('promoCode="OPEN50"');
-    expect(page).toContain('https://ecom.roller.app/TimeMissionNashville/onlinecheckout/en-US/products?code=OPEN50');
-    expect(page).toContain('hasImage');
-  });
-
   it('wires every opening offer page into routes, SEO, Spanish copy, images and its ticker', async () => {
     const { openingOfferCopy, openingOfferSpanish, openingOfferTicker, openingOfferImagePath, openingOfferImageWidths } =
       await import('../src/lib/opening-offer-copy.mjs');
@@ -207,7 +199,6 @@ describe('location campaign pages', () => {
     const slugs = fs.readdirSync(path.join(root, 'src/pages'), { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(root, 'src/pages', entry.name, 'grand-opening.astro')))
       .map((entry) => entry.name);
-    expect(slugs).toContain('nashville');
 
     for (const slug of slugs) {
       const page = read(`src/pages/${slug}/grand-opening.astro`);
@@ -274,8 +265,6 @@ describe('location campaign pages', () => {
     // The migration sorts after every existing one, even with an old date.
     const last = fs.readdirSync(path.join(root, 'cms/migrations')).filter((n) => /^\d{8}_/.test(n)).sort().at(-1);
     expect(plan.migration > last.replace(/\.ts$/, '')).toBe(true);
-    expect(() => planOpeningOffer(root, { slug: 'nashville', code: 'X1', bookingUrl: 'https://x.test', percent: 50, ticker: false, image: '' }))
-      .toThrow(/already exists/);
   });
 
   it('schedules the linked location tickers and restores the standing messages after each sale', () => {

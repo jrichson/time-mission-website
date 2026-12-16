@@ -112,7 +112,8 @@
 /dallas.html /dallas 301
 /scottsdale.html /scottsdale 301
 /nashville.html /nashville 301
-/nashville/grand-opening.html /nashville/grand-opening 301
+/nashville/grand-opening.html /nashville 301
+/nashville/grand-opening /nashville 301
 /brussels.html https://timemission.eu/brussels 301
 /privacy.html /privacy 301
 /terms.html /terms 301
@@ -441,3 +442,6 @@
 /mount-prospect/promos.html /mount-prospect/promos 301
 /scottsdale/signup.html /scottsdale/signup 301
 /boston/signup.html /boston/signup 301
+/nashville/things-to-do.html /nashville/things-to-do 301
+/nashville/kids-and-family.html /nashville/kids-and-family 301
+/nashville/birthday-parties.html /nashville/birthday-parties 301

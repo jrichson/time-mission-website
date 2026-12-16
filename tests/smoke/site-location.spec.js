@@ -261,23 +261,20 @@ test('Dallas pages show the holiday bonus ticker on the US site', async ({ page 
   await expect(page.locator('.ticker-bar .ticker-item').first()).toContainText('🎁 Bono de las fiestas: ¡$15 por entrada para 2027!');
 });
 
-test('Nashville pages show the opening offer ticker', async ({ page }) => {
-  for (const path of ['/nashville', '/nashville/grand-opening']) {
-    await page.goto(path);
-    await page.evaluate(async () => {
-      await window.TM.ready;
-      window.TMTickerSchedule?.refresh(new Date('2026-12-10T00:00:00Z'));
-    });
-    // The "Learn more" link to the offer page comes from the CMS banner, so local
-    // builds show the text alone and release builds add the link.
-    const item = page.locator('.ticker-bar .ticker-item').first();
-    await expect(item).toContainText('OPENING OFFER: 50% OFF TICKETS');
-    const links = item.locator('a');
-    if (await links.count()) await expect(links.first()).toHaveAttribute('href', /\/nashville\/grand-opening$/);
-    await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
-  }
+test('Nashville pages show the now-open ticker and the old offer page is gone', async ({ page, request }) => {
+  await page.goto('/nashville');
+  await page.evaluate(async () => {
+    await window.TM.ready;
+    window.TMTickerSchedule?.refresh(new Date('2026-12-20T00:00:00Z'));
+  });
+  const item = page.locator('.ticker-bar .ticker-item').first();
+  await expect(item).toContainText('NASHVILLE NOW OPEN');
+  await expect(item.locator('a[href*="grand-opening"]')).toHaveCount(0);
+  await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
   await page.goto('/es/nashville');
-  await expect(page.locator('.ticker-bar .ticker-item').first()).toContainText('OFERTA DE APERTURA: 50% DE DESCUENTO EN ENTRADAS');
+  await expect(page.locator('.ticker-bar .ticker-item').first()).toContainText('NASHVILLE YA ESTÁ ABIERTO');
+  const offer = await request.get('/nashville/grand-opening', { maxRedirects: 0 });
+  expect(offer.status()).not.toBe(200);
 });
 
 test('desktop location selector hands Brussels off to the EU site', async ({ page, isMobile }) => {

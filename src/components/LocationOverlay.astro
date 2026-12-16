@@ -32,7 +32,7 @@ function statusLabel(loc: (typeof allLocations)[number]) {
 
 function selectorBadge(loc: (typeof allLocations)[number]) {
     if (loc.slug === 'eindhoven') return 'NOW OPEN';
-    if (loc.slug === 'dallas' && activeSiteProfile.id === 'us') return 'NOW OPEN';
+    if ((loc.slug === 'dallas' || loc.slug === 'nashville') && activeSiteProfile.id === 'us') return 'NOW OPEN';
     if (loc.status === 'temporarily-closed'
         && (activeSiteProfile.id === 'us' || loc.region === 'europe')) {
         return statusLabel(loc);
@@ -42,12 +42,12 @@ function selectorBadge(loc: (typeof allLocations)[number]) {
 
 function selectorBadgeI18n(loc: (typeof allLocations)[number]) {
     if (loc.slug === 'eindhoven') return 'location.nowOpen';
-    if (loc.slug === 'dallas') return 'location.nowOpen';
+    if (loc.slug === 'dallas' || loc.slug === 'nashville') return 'location.nowOpen';
     return undefined;
 }
 
 function statusClass(loc: (typeof allLocations)[number]) {
-    if ((loc.slug === 'eindhoven' || loc.slug === 'dallas') && loc.status === 'open') return 'location-open-now';
+    if ((loc.slug === 'eindhoven' || loc.slug === 'dallas' || loc.slug === 'nashville') && loc.status === 'open') return 'location-open-now';
     if (locationShowsComingSoon(loc)) return 'location-coming-soon';
     if (loc.status === 'temporarily-closed') return 'location-temporarily-closed';
     return undefined;

@@ -235,6 +235,33 @@ export const SEO_LANDING_PAGES_SNAPSHOT = [
     'twitterImage': '/assets/photos/TM-Groups.jpg'
   },
   {
+    'path': '/nashville/things-to-do',
+    'title': "Things to Do in Nashville, TN: 25+ Mission Rooms | Time Mission",
+    'metaTitle': "Things to Do in Nashville, TN: 25+ Mission Rooms | Time Mission",
+    'metaDescription': "Looking for things to do in Nashville? Time Mission Nashville has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    'robots': 'index,follow',
+    'ogImage': '/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg',
+    'twitterImage': '/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg'
+  },
+  {
+    'path': '/nashville/kids-and-family',
+    'title': "Indoor Activities for Kids in Nashville, TN | Time Mission",
+    'metaTitle': "Indoor Activities for Kids in Nashville, TN | Time Mission",
+    'metaDescription': "Indoor activities for kids in Nashville: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
+    'robots': 'index,follow',
+    'ogImage': '/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg',
+    'twitterImage': '/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg'
+  },
+  {
+    'path': '/nashville/birthday-parties',
+    'title': "Birthday Party Places in Nashville, TN | Time Mission",
+    'metaTitle': "Birthday Party Places in Nashville, TN | Time Mission",
+    'metaDescription': "Looking for birthday party places in Nashville? Celebrate at Time Mission Nashville with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    'robots': 'index,follow',
+    'ogImage': '/assets/photos/TM-Groups.jpg',
+    'twitterImage': '/assets/photos/TM-Groups.jpg'
+  },
+  {
     'path': '/edison/things-to-do',
     'title': "Things to Do in Edison, NJ: 25+ Mission Rooms | Time Mission",
     'metaTitle': "Things to Do in Edison, NJ: 25+ Mission Rooms | Time Mission",
