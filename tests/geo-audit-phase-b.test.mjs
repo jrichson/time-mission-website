@@ -189,23 +189,15 @@ describe('Google profile link and containing place', () => {
     });
 });
 
-describe('Philadelphia escape-room section', () => {
-    const section = (file) => read(file).match(/<section class="welcome escape-alternative"[\s\S]*?<\/section>/)?.[0];
-    const philadelphiaSection = () => section('src/partials/philadelphia-escape-room.frag.txt');
-
-    it('is 80 to 120 words and names no competitor', () => {
-        const paragraphs = [...philadelphiaSection().matchAll(/<p class="welcome-text">([\s\S]*?)<\/p>/g)].map((match) => match[1]);
-        const words = wordCount(paragraphs.join(' '));
-        expect(words).toBeGreaterThanOrEqual(80);
-        expect(words).toBeLessThanOrEqual(120);
-        expect(philadelphiaSection()).toContain('AN ESCAPE ROOM ALTERNATIVE IN CENTER CITY');
-        for (const paragraph of paragraphs) expect(spanish[paragraph]).toBeTruthy();
-    });
-
-    it('appears on no other venue page', () => {
-        expect(section('src/partials/houston-main.frag.txt')).toBeUndefined();
-        const pagesUsingIt = fs.readdirSync('src/pages').filter((file) => file.endsWith('.astro')
-            && read(`src/pages/${file}`).includes('philadelphia-escape-room.frag.txt'));
-        expect(pagesUsingIt).toEqual(['philadelphia.astro']);
+describe('Escape-room alternative section', () => {
+    it('is on no venue page', () => {
+        const venueSources = [
+            ...fs.readdirSync('src/pages').filter((file) => file.endsWith('.astro')).map((file) => `src/pages/${file}`),
+            ...fs.readdirSync('src/partials').filter((file) => file.endsWith('.frag.txt')).map((file) => `src/partials/${file}`),
+        ];
+        for (const file of venueSources) {
+            expect(read(file), file).not.toContain('escape-alternative');
+            expect(read(file), file).not.toContain('AN ESCAPE ROOM ALTERNATIVE');
+        }
     });
 });
