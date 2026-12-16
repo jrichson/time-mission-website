@@ -16,6 +16,14 @@ Use the US deployment branch `codex/timemission-us-deployment` for releases. The
 
 The restart retains the original approval and purge deadline. Use the live start and end from phl_run. Earlier snapshots remain subject to withdrawal and purge, and phl_review excludes them. Returning browsers can reuse an unexpired grant without extending it. Count only grants with granted_at >= starts as new enrollments. Do not count active grants as visits.
 
+## Progress recording
+
+Version 2 covers the navigation, sticky mobile bar, mobile menu, hero and final ticket links on /philadelphia. A click counts as a handoff only when the existing booking handler emits exactly one matching CHECKOUT_START for the Philadelphia ROLLER destination. No new GTM or ad event is emitted.
+
+The browser sends a visit, a verified handoff, the first bound checkout frame and a receipt claim as each becomes available. Rejections are also sent. One journey has one current undisputed snapshot. On exit, the browser retries an unacknowledged update. An atomic D1 batch replaces only an earlier compatible version 2 snapshot. A delayed request cannot overwrite a later state. Terminal conflicts are quarantined. Count distinct journeys for disputes, which can have multiple rows. Check withdrawal and late conflicts again before reporting any match.
+
+Keep version 1 (exit-only) and version 2 separate. Neither the run dates nor the purge deadline change. An absent snapshot remains unknown. A browser receipt requires an exact, unique ROLLER match and valid event order before counting a booking.
+
 ## Daily checks and stop
 
 Use only time-mission-phl-passive-14d on the US account. Run the following aggregate queries through Wrangler D1 with the remote flag.
@@ -23,9 +31,11 @@ Use only time-mission-phl-passive-14d on the US account. Run the following aggre
 ```sql
 SELECT approval, datetime(starts,'unixepoch'), datetime(ends,'unixepoch'),
        datetime(purge_at,'unixepoch'), stopped FROM phl_run;
-SELECT date(received,'unixepoch') AS day, json_extract(snapshot,'$.state') AS state,
-       disputed, COUNT(*) AS journeys, COUNT(DISTINCT json_extract(snapshot,'$.visitor')) AS visitors
-FROM phl_review GROUP BY 1,2,3 ORDER BY 1,2,3;
+SELECT date(received,'unixepoch') AS day, coalesce(json_extract(snapshot,'$.v'),1) AS version,
+       json_extract(snapshot,'$.button') AS placement, json_extract(snapshot,'$.state') AS state,
+       disputed, COUNT(DISTINCT json_extract(snapshot,'$.journey')) AS journeys,
+       COUNT(DISTINCT json_extract(snapshot,'$.visitor')) AS visitors
+FROM phl_review GROUP BY 1,2,3,4,5 ORDER BY 1,2,3,4,5;
 ```
 
 Stop immediately for checkout or consent failures, duplicate conversions, unexplained disputes or an unhealthy receiver. Stopping also hides the review view. Withdrawal remains available.

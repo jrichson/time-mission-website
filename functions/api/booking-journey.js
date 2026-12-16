@@ -10,12 +10,13 @@ function snapshot(event) {
   if (!event || event.venue !== 'philadelphia' || event.consent !== 'granted'
       || !states.includes(event.state) || event.journey === httpProbe) return null;
   const fields = ['venue', 'consent', 'state', 'visitor', 'journey', 'startedAt'];
+  if (event.v === 2) fields.push('v');
   const ids = [event.visitor, event.journey];
   const times = [event.startedAt];
   const handoff = ['handoff', 'bound', 'confirmed'].includes(event.state)
     || (['ambiguous', 'unresolved'].includes(event.state) && 'handoff' in event);
   if (handoff || event.state === 'unresolved' || (event.state === 'ambiguous' && 'button' in event)) {
-    if (!['hero', 'mobile'].includes(event.button)) return null;
+    if (!['hero', 'mobile', 'nav', 'menu', 'final'].includes(event.button)) return null;
     fields.push('button', 'clickedAt');
     times.push(event.clickedAt);
   }
@@ -40,6 +41,19 @@ function reply(status) {
 }
 
 const path = '/api/booking-journey';
+
+// A step may supersede only an earlier step with identical shared fields. Terminal
+// disagreements must reach the existing quarantine trigger, including late conflicts.
+function precedes(earlier, later) {
+  const rank = row => `CASE json_extract(${row}, '$.state')
+    WHEN 'visit' THEN 0 WHEN 'handoff' THEN 1 WHEN 'bound' THEN 2 ELSE 3 END`;
+  return `json_extract(${earlier}, '$.v') = 2 AND json_extract(${later}, '$.v') = 2
+    AND ${rank(earlier)} < ${rank(later)}
+    AND NOT EXISTS (
+      SELECT key, value FROM json_each(${earlier}) WHERE key <> 'state'
+      EXCEPT SELECT key, value FROM json_each(${later})
+    )`;
+}
 
 async function pilot(request, db, event) {
   if (event?.profile === 'us_open' && event.analytics_storage === 'granted'
@@ -71,16 +85,28 @@ async function pilot(request, db, event) {
   const last = event.confirmedAt ?? event.handoffAt ?? event.clickedAt ?? event.startedAt;
   if (last > Date.now() + 60000) return reply(400);
 
-  // Gate and write together. A previous check or an open browser tab cannot authorize a write.
-  const [, result] = await db.batch([
+  // One atomic batch, including the authorization check on removal. Only this
+  // visitor's compatible, undisputed predecessor can be replaced.
+  const gate = `EXISTS (SELECT 1 FROM phl_active WHERE visitor = ? AND proof_hash = ? AND granted_at * 1000 <= ?)`;
+  const auth = [event.visitor, hash, event.startedAt];
+  const sameJourney = 'journey = ? AND visitor = ? AND disputed = 0';
+  const key = [event.journey, event.visitor];
+  const newer = `EXISTS (SELECT 1 FROM phl_snapshot WHERE ${sameJourney} AND ${precedes('?1', 'snapshot')})`;
+  const statements = [];
+  if (event.v === 2 && event.state !== 'visit') {
+    statements.push(db.prepare(`DELETE FROM phl_snapshot WHERE ${precedes('snapshot', '?1')}
+      AND ${sameJourney} AND ${gate}`).bind(body, ...key, ...auth));
+  }
+  statements.push(
     db.prepare(`INSERT INTO phl_snapshot(snapshot)
-      SELECT ? FROM phl_active WHERE visitor = ? AND proof_hash = ? AND granted_at * 1000 <= ?
-      ON CONFLICT(snapshot) DO NOTHING`).bind(body, event.visitor, hash, event.startedAt),
-    db.prepare(`SELECT disputed FROM phl_snapshot JOIN phl_active USING (visitor)
-      WHERE snapshot = ? AND proof_hash = ?`).bind(body, hash),
-  ]);
-  const row = result.results[0];
-  if (!row) return reply(403);
+      SELECT ?1 WHERE ${gate} AND NOT ${newer}
+      ON CONFLICT(snapshot) DO NOTHING`).bind(body, ...auth, ...key),
+    db.prepare(`SELECT COALESCE((SELECT disputed FROM phl_snapshot WHERE snapshot = ?1),
+      CASE WHEN ${newer} THEN 0 END) AS disputed WHERE ${gate}`).bind(body, ...key, ...auth),
+  );
+  const result = await db.batch(statements);
+  const row = result.at(-1).results[0];
+  if (row?.disputed == null) return reply(403);
   return reply(row.disputed === 0 ? 204 : 409);
 }
 
