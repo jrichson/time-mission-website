@@ -1,4 +1,4 @@
-import { startPassive } from './philadelphia-observer.js?v=1';
+import { startPassive } from './philadelphia-observer.js?v=2';
 
 const endpoint = 'https://www.timemission.com/api/booking-journey';
 const key = 'tm.phl.passive.dec26';

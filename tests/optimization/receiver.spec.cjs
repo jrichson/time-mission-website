@@ -116,3 +116,45 @@ test('restart isolates interrupted traffic and respects the original grant expir
         expect(await db.prepare('SELECT count(*) FROM phl_snapshot').first('count(*)')).toBe(0);
     } finally { await mf.dispose(); }
 });
+
+test('checkpoints advance atomically, ignore stale retries and quarantine later contradictions', async () => {
+    const { issueGrant } = await import('../../functions/_shared/booking-consent.mjs');
+    const { endpoint, pilotDb } = require('./pilot-db.cjs');
+    const { db, mf } = await pilotDb();
+    try {
+        await db.prepare('UPDATE phl_run SET stopped=0').run();
+        const now = Math.floor(Date.now()/1000);
+        const grant = await issueGrant(db, 'fixture', now-1, now+300);
+        const send = async (row, proof = grant.proof) => (await mf.dispatchFetch(endpoint, {
+            method: 'POST', headers: { Origin: new URL(endpoint).origin, 'X-TM-Grant': proof,
+                'Content-Type': 'application/json' }, body: JSON.stringify(row),
+        })).status;
+        const start = { ...visit(), v: 2, visitor: grant.visitor, startedAt: now*1000 };
+        const handoff = { ...start, state: 'handoff', handoff: randomUUID(), button: 'nav',
+            clickedAt: start.startedAt + 1, handoffAt: start.startedAt + 2 };
+        const bound = { ...handoff, state: 'bound' };
+        const receipt = { ...bound, state: 'confirmed', digest: 'c'.repeat(64), confirmedAt: start.startedAt + 3 };
+        const states = async () => (await db.prepare(`SELECT json_extract(snapshot,'$.state') AS state, disputed
+            FROM phl_review WHERE json_extract(snapshot,'$.journey') = ? ORDER BY state`).bind(start.journey).all()).results;
+        expect(await send(start)).toBe(204);
+        expect(await send({ ...handoff, button: 'other' })).toBe(400);
+        for (const button of ['hero', 'mobile', 'menu', 'final']) {
+            const other = { ...handoff, button, journey: randomUUID(), handoff: randomUUID() };
+            expect(await send({ ...start, journey: other.journey })).toBe(204);
+            expect(await send(other)).toBe(204);
+            expect(await send({ ...other, state: 'bound' })).toBe(204);
+        }
+        expect(await send({ ...start, v: 3 })).toBe(400);
+        expect(await send(handoff, 'f'.repeat(64))).toBe(403);
+        await db.prepare('UPDATE phl_run SET stopped=1').run();
+        expect(await send(handoff)).toBe(403);
+        await db.prepare('UPDATE phl_run SET stopped=0').run();
+        expect(await states()).toEqual([{ state: 'visit', disputed: 0 }]);
+        expect(await send(bound)).toBe(204);
+        expect(await states()).toEqual([{ state: 'bound', disputed: 0 }]);
+        expect(await Promise.all([send(receipt),send(start),send(handoff),send(receipt)])).toEqual([204,204,204,204]);
+        expect(await states()).toEqual([{ state: 'confirmed', disputed: 0 }]);
+        expect(await send({ ...bound, state: 'ambiguous' })).toBe(409);
+        expect(await states()).toEqual([{ state: 'ambiguous', disputed: 1 }, { state: 'confirmed', disputed: 1 }]);
+    } finally { await mf.dispose(); }
+});

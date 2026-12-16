@@ -5,6 +5,14 @@ const home = checkout + '/timemissionphiladelphiapa/onlinecheckout/en-us/home';
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const off = { read: () => null, observe() {}, stop() {} };
 
+const buttons = [
+    ['mobile', '.mobile-book-bar .mobile-book-btn'],
+    ['nav', '.nav-right .btn-tickets'],
+    ['menu', '.mobile-menu-cta .btn-tickets'],
+    ['hero', '.hero-cta .btn-location-book'],
+    ['final', '.final-cta .btn-location-book'],
+];
+
 let started = false;
 
 function frames() {
@@ -25,15 +33,25 @@ export function startPassive({ explicitGrant, visitor, submit }) {
         } catch { return false; }
     }
 
-    // One final snapshot. Never send a provisional purchase that a later conflict could invalidate.
+    // Every checkpoint is self-contained. Retry the latest on exit only if unacknowledged.
+    let lastSent, acknowledged;
+    function save(exiting = false) {
+        if (!active() || !snapshot || snapshot.state === 'pending') return;
+        if (snapshot.state === lastSent && (!exiting || acknowledged === lastSent)) return;
+        const properties = { ...snapshot };
+        lastSent = properties.state;
+        try {
+            submit(properties)?.then(response => {
+                if (response.status === 204 && properties.state === lastSent) acknowledged = properties.state;
+            }).catch(() => {});
+        } catch { /* Tracking must never interrupt navigation. */ }
+    }
+
     function finish() {
         if (!snapshot || !current()) return close();
         if (snapshot.state === 'pending' || (source && hashing)) reject('unresolved');
-        const properties = { ...snapshot };
+        else save(true);
         close();
-        try {
-            submit(properties).catch(() => {});
-        } catch { /* Tracking must never interrupt navigation. */ }
     }
 
     function close() {
@@ -57,6 +75,7 @@ export function startPassive({ explicitGrant, visitor, submit }) {
         snapshot.state = reason;
         delete snapshot.digest;
         delete snapshot.confirmedAt;
+        save();
     }
 
     function click(event) {
@@ -65,10 +84,12 @@ export function startPassive({ explicitGrant, visitor, submit }) {
         if (!button) return;
         // A second attempt can reuse a widget window. Never guess which attempt owns its receipt.
         if (snapshot.state !== 'visit' || frames().length) return reject('ambiguous');
-        if (!button.matches('.mobile-book-btn, .hero-cta .btn-tickets')
-            || button.dataset.tmBookingKind !== 'tickets') return reject('unsupported');
+        const placement = buttons.find(([, selector]) => button.matches(selector));
+        if (!placement || button.dataset.tmBookingKind !== 'tickets'
+            || (button.dataset.tmLocation && button.dataset.tmLocation !== 'philadelphia')
+            || (button.dataset.tmBookingUrl && button.dataset.tmBookingUrl !== home)) return reject('unsupported');
 
-        snapshot.button = button.matches('.mobile-book-btn') ? 'mobile' : 'hero';
+        snapshot.button = placement[0];
         snapshot.clickedAt = Date.now();
         snapshot.state = 'pending';
         const layer = window.dataLayer;
@@ -86,6 +107,7 @@ export function startPassive({ explicitGrant, visitor, submit }) {
             snapshot.state = 'handoff';
             snapshot.handoff = row.event_id;
             snapshot.handoffAt = Date.now();
+            save();
         }, 0);
     }
 
@@ -118,6 +140,7 @@ export function startPassive({ explicitGrant, visitor, submit }) {
             frame = candidates[0];
             source = event.source;
             snapshot.state = 'bound';
+            save();
             observer = new MutationObserver(changes => {
                 if (!current() || !frame) return;
                 if (changes.some(c => c.target === frame || [...c.removedNodes].some(n => n.contains(frame))))
@@ -138,13 +161,15 @@ export function startPassive({ explicitGrant, visitor, submit }) {
             snapshot.digest = digest;
             snapshot.confirmedAt = Math.min(snapshot.confirmedAt ?? at, at);
             snapshot.state = 'confirmed';
-        } catch { close(); } finally { hashing -= 1; }
+            save();
+        } catch { if (active()) reject('unresolved'); } finally { hashing -= 1; }
     }
 
     if (!active()) return off;
-    snapshot = { consent: 'granted', venue: 'philadelphia', visitor, journey: crypto.randomUUID(),
+    snapshot = { v: 2, consent: 'granted', venue: 'philadelphia', visitor, journey: crypto.randomUUID(),
         startedAt: Date.now(), state: 'visit' };
     window.addEventListener('click', click, true);
     window.addEventListener('pagehide', finish);
+    save();
     return { read: () => current() ? { ...snapshot } : null, observe, stop: close };
 }

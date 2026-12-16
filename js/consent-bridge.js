@@ -52,7 +52,7 @@
                     return;
                 }
                 if (location.pathname !== '/philadelphia' && !(denied && localStorage.getItem('tm.phl.passive.dec26'))) return;
-                import('/js/philadelphia-passive.js?v=1').then(module => module.philadelphia()).catch(() => {});
+                import('/js/philadelphia-passive.js?v=2').then(module => module.philadelphia()).catch(() => {});
             } catch { /* Storage unavailable. Keep normal consent and booking behavior. */ }
         }
         window.addEventListener('tm:consent-updated', updatePilot);
