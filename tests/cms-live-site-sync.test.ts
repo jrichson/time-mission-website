@@ -170,7 +170,8 @@ describe('live-site-to-CMS sync snapshot', () => {
                 : location.slug === DALLAS_NOW_OPEN_SNAPSHOT.slug
                 ? { ...operationalLocation, ticker: DALLAS_NOW_OPEN_SNAPSHOT.ticker }
                 : location.slug === NASHVILLE_NOW_OPEN_SNAPSHOT.slug
-                ? { ...operationalLocation, ticker: NASHVILLE_NOW_OPEN_SNAPSHOT.ticker }
+                // Nashville's opening hours reached the CMS through the Yext hours sync, not a migration.
+                ? { ...operationalLocation, ticker: NASHVILLE_NOW_OPEN_SNAPSHOT.ticker, hours: NASHVILLE_NOW_OPEN_SNAPSHOT.hours }
                 : OPENING_OFFER_TICKERS.has(location.slug)
                 ? { ...operationalLocation, ticker: OPENING_OFFER_TICKERS.get(location.slug)! }
                 : REMOVED_TICKER_LOCATIONS.some((slug) => slug === location.slug)
@@ -342,6 +343,7 @@ describe('live-site-to-CMS sync snapshot', () => {
                 LEADERBOARD_PAGE_SNAPSHOT,
                 LEADERBOARD_DESCRIPTION_SNAPSHOT,
                 DALLAS_NOW_OPEN_SNAPSHOT.page,
+                NASHVILLE_NOW_OPEN_SNAPSHOT.page,
                 DALLAS_NOW_OPEN_SNAPSHOT.educatorsPage,
                 ...SEO_LANDING_PAGES_SNAPSHOT,
                 ...LOCATION_OFFER_PAGES_SNAPSHOT,

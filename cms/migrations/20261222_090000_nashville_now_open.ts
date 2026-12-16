@@ -3,8 +3,8 @@ import { MigrateDownArgs, MigrateUpArgs, sql } from '@payloadcms/db-postgres';
 import { NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT } from '../migration-data/20261216_nashville_grand_opening_snapshot';
 import { NASHVILLE_NOW_OPEN_SNAPSHOT } from '../migration-data/20261222_nashville_now_open_snapshot';
 
-// Changes the Nashville ticker only if it still has the opening offer text,
-// so a ticker someone has since edited in the CMS is left alone.
+// Nashville is open. Changes the ticker and page title only if they still have the text
+// they had before, so anything someone has since edited in the CMS is left alone.
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   const { slug, previousTicker, ticker, removedPagePath } = NASHVILLE_NOW_OPEN_SNAPSHOT;
   await db.execute(sql`
@@ -17,9 +17,29 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
       );
   `);
   await db.execute(sql`DELETE FROM "site_pages" WHERE "path" = ${removedPagePath};`);
+
+  // Only a page title no one has edited since it said Coming Soon.
+  const { page, previousPage } = NASHVILLE_NOW_OPEN_SNAPSHOT;
+  await db.execute(sql`
+    UPDATE "site_pages"
+    SET "title" = ${page.title},
+        "seo_meta_title" = ${page.metaTitle},
+        "seo_meta_description" = ${page.metaDescription},
+        "updated_at" = now()
+    WHERE "path" = ${page.path} AND "seo_meta_title" = ${previousPage.metaTitle};
+  `);
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
+  const { page, previousPage } = NASHVILLE_NOW_OPEN_SNAPSHOT;
+  await db.execute(sql`
+    UPDATE "site_pages"
+    SET "title" = ${previousPage.title},
+        "seo_meta_title" = ${previousPage.metaTitle},
+        "seo_meta_description" = ${previousPage.metaDescription},
+        "updated_at" = now()
+    WHERE "path" = ${page.path} AND "seo_meta_title" = ${page.metaTitle};
+  `);
   for (const page of NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT) {
     await db.execute(sql`
       INSERT INTO "site_pages" (

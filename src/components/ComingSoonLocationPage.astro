@@ -15,8 +15,8 @@ interface Props {
 const { slug } = Astro.props;
 const location = allLocations.find((l) => l.slug === slug);
 if (!location) throw new Error(`${slug} missing from src/data/locations`);
-// Eindhoven (16 October 2026) and Dallas (13 November 2026) opened and keep their launch page layout.
-const OPENED_LAUNCH_PAGE_SLUGS = new Set(['eindhoven', 'dallas']);
+// Eindhoven (16 October 2026), Dallas (13 November 2026) and Nashville (December 2026) opened and keep their launch page layout.
+const OPENED_LAUNCH_PAGE_SLUGS = new Set(['eindhoven', 'dallas', 'nashville']);
 if (location.status !== 'coming-soon' && !(OPENED_LAUNCH_PAGE_SLUGS.has(slug) && location.status === 'open')) {
     throw new Error(`${slug} is not configured as a coming-soon location`);
 }

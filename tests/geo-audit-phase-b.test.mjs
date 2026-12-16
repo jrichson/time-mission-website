@@ -25,7 +25,7 @@ const spanish = pageI18n._profiles.us.translations.es;
 const bySlug = (slug) => locations.find((location) => location.slug === slug);
 
 const LANDMARK_VENUES = ['philadelphia', 'west-nyack', 'mount-prospect', 'orland-park', 'lincoln', 'houston', 'dallas', 'edison'];
-const COMING_SOON = ['boston', 'nashville', 'scottsdale'];
+const COMING_SOON = ['boston', 'scottsdale'];
 const wordCount = (text) => text.trim().split(/\s+/).length;
 const nodesOfType = (graph, type) => graph['@graph'].filter((node) => node['@type'] === type);
 

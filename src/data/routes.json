@@ -617,6 +617,24 @@
       "siteProfiles": [
         "us"
       ]
+    },
+    {
+      "canonicalPath": "/nashville/things-to-do",
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "canonicalPath": "/nashville/kids-and-family",
+      "siteProfiles": [
+        "us"
+      ]
+    },
+    {
+      "canonicalPath": "/nashville/birthday-parties",
+      "siteProfiles": [
+        "us"
+      ]
     }
   ],
   "aliases": [
