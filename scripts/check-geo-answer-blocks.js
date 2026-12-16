@@ -2,16 +2,12 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { resolveSiteProfile } = require('../config/site-profiles.mjs');
 const { findJsonLdNodes } = require('./lib/rendered-page-contract');
+const check = require('./lib/check-context.cjs');
 
-const root = path.resolve(__dirname, '..');
+const { root } = check;
 const errors = [];
-const profile = resolveSiteProfile(process.env);
-
-function loadJson(rel) {
-  return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
-}
+const profile = check.profile();
 
 function normalize(value) {
   return String(value || '').replace(/\s+/g, ' ').replace(/\s+([,.:;!?])/g, '$1').trim();
@@ -49,8 +45,8 @@ function requireFile(rel) {
   return fs.readFileSync(abs, 'utf8');
 }
 
-const geo = loadJson('src/data/site/geo-answer-blocks.json');
-const registry = require('../src/lib/route-registry.mjs').routeRegistry;
+const geo = check.readJson('src/data/site/geo-answer-blocks.json');
+const registry = check.routeRegistry();
 const requiredKeys = ['whatIsTimeMission', 'missions', 'groups', 'locations', 'faq'];
 const activeBlocks = {
   ...(geo.blocks || {}),
@@ -62,8 +58,7 @@ const activeBlocks = {
 const generatedKeys = new Set();
 if (activeBlocks.locations && activeBlocks.locations.generated === true) {
   const { buildLocationsAnswer, locationsAnswerLists } = require('../src/lib/locations-answer.mjs');
-  const locationsDoc = loadJson('data/locations.json');
-  const locations = Array.isArray(locationsDoc) ? locationsDoc : locationsDoc.locations || [];
+  const locations = check.locations();
   const lists = locationsAnswerLists(locations);
   const answer = buildLocationsAnswer(locations);
   activeBlocks.locations = { ...activeBlocks.locations, ...answer };

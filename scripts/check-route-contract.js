@@ -11,9 +11,9 @@ const { loadJson, normalizeCanonicalPath } = require('./lib/validation-core');
 const { DERIVED_ROUTE_FIELDS, minimizeRoute } = require('../src/lib/route-registry.mjs');
 const {
   isInternalLocation,
-  resolveSiteProfile,
   routeServesProfile,
 } = require('../config/site-profiles.mjs');
+const check = require('./lib/check-context.cjs');
 
 const root = path.resolve(__dirname, '..');
 
@@ -421,17 +421,9 @@ function validateDist(registry, errors) {
   }
 
   const surface = compilePublicUrlSurface(registry);
-  const locationsDocument = JSON.parse(
-    fs.readFileSync(path.join(root, 'data', 'locations.json'), 'utf8'),
-  );
-  const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
-  const profile = resolveSiteProfile(process.env);
+  const profile = check.profile();
   for (const route of surface.routes) {
-    const location = locations.find(({ slug, id }) => {
-      const locationPath = `/${slug || id}`;
-      return route.canonicalPath === locationPath
-        || route.canonicalPath.startsWith(`${locationPath}/`);
-    });
+    const location = check.locationForPath(route.canonicalPath);
     if (location && !isInternalLocation(location, profile)) continue;
     const registered = (registry.routes || []).find((entry) => entry.canonicalPath === route.canonicalPath);
     if (registered && !routeServesProfile(registered, profile)) continue;

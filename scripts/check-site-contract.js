@@ -18,7 +18,9 @@ const {
   resolveSiteProfile,
 } = require('../config/site-profiles.mjs');
 
-const root = path.resolve(__dirname, '..');
+const check = require('./lib/check-context.cjs');
+
+const { root } = check;
 const errors = [];
 let astroRendered = new Set();
 
@@ -46,10 +48,9 @@ try {
 
 const analyticsPath = path.join(root, 'src', 'data', 'site', 'analytics-labels.json');
 
-const locJsonPath = path.join(root, 'data', 'locations.json');
 let locDoc;
 try {
-  locDoc = JSON.parse(fs.readFileSync(locJsonPath, 'utf8'));
+  locDoc = { locations: check.locations() };
 } catch (e) {
   errors.push(`data/locations.json: ${e.message}`);
   locDoc = { locations: [] };

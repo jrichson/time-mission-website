@@ -2,7 +2,6 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import {
   isInternalLocation,
@@ -10,7 +9,6 @@ import {
   localizedPath,
   publicLocationsForProfile,
   resolveSiteProfile,
-  routeServesProfile,
 } from '../config/site-profiles.mjs';
 import { buildLocationRouteManifest } from './lib/location-route-manifest.mjs';
 import {
@@ -19,14 +17,12 @@ import {
   localeHtmlLang,
   locationForCanonicalPath,
 } from './lib/regional-html-routes.mjs';
-import { routeRegistry } from '../src/lib/route-registry.mjs';
+import check from './lib/check-context.cjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const distDir = path.join(root, 'dist');
-const profile = resolveSiteProfile(process.env);
-const routesDocument = routeRegistry;
-const locationsDocument = readJson(path.join(root, 'data/locations.json'));
-const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
+const { distDir } = check;
+const profile = check.profile();
+const routesDocument = check.routeRegistry();
+const locations = check.locations();
 const errors = [];
 
 function readJson(filePath) {
@@ -34,9 +30,7 @@ function readJson(filePath) {
 }
 
 function routeIsIncluded(route) {
-  if (!routeServesProfile(route, profile)) return false;
-  const location = locationForCanonicalPath(route.canonicalPath, locations);
-  return !location || isInternalLocation(location, profile);
+  return check.routeBuiltForProfile(route);
 }
 
 function assertFileMissing(filePath, label) {

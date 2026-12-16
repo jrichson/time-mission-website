@@ -3,13 +3,12 @@ const path = require('node:path');
 const { GROUP_TYPE_IDS } = require('../config/group-types.cjs');
 const { validateLocationExtensions } = require('./lib/location-extension-contracts.cjs');
 
-const root = path.resolve(__dirname, '..');
-const dataPath = path.join(root, 'data', 'locations.json');
-const missionsPartialPath = path.join(root, 'src', 'partials', 'missions-main.frag.txt');
-const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
-const locations = data.locations || [];
+const check = require('./lib/check-context.cjs');
+
+const { root } = check;
+const locations = check.locations();
 const visibleMissionIds = new Set(
-  Array.from(fs.readFileSync(missionsPartialPath, 'utf8').matchAll(/data-mission-id="(\d{4})"/g), (match) => match[1])
+  Array.from(check.readText('src/partials/missions-main.frag.txt').matchAll(/data-mission-id="(\d{4})"/g), (match) => match[1])
 );
 
 const errors = [];

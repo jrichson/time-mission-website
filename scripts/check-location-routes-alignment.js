@@ -1,16 +1,10 @@
-const fs = require('node:fs');
-const path = require('node:path');
-
-const root = path.resolve(__dirname, '..');
-const locationsPath = path.join(root, 'data', 'locations.json');
+const check = require('./lib/check-context.cjs');
 
 const errors = [];
 
-const locData = JSON.parse(fs.readFileSync(locationsPath, 'utf8'));
-const routeData = require('../src/lib/route-registry.mjs').routeRegistry;
-const routesByPath = new Map((routeData.routes || []).map((r) => [r.canonicalPath, r]));
+const routesByPath = new Map(check.routes().map((r) => [r.canonicalPath, r]));
 
-for (const loc of locData.locations || []) {
+for (const loc of check.locations()) {
   if (!['open', 'coming-soon', 'temporarily-closed'].includes(loc.status)) continue;
   const expected = '/' + loc.slug;
   const route = routesByPath.get(expected);

@@ -1,18 +1,11 @@
-const fs = require('node:fs');
-const path = require('node:path');
+const check = require('./lib/check-context.cjs');
 
-const root = path.resolve(__dirname, '..');
 const errors = [];
 const warnings = [];
 
-function loadJson(rel) {
-  const abs = path.join(root, rel);
-  return JSON.parse(fs.readFileSync(abs, 'utf8'));
-}
-
-const routes = require('../src/lib/route-registry.mjs').routeRegistry;
-const seoRoutes = loadJson('src/data/site/seo-routes.json');
-const org = loadJson('src/data/site/seo-organization.json');
+const routes = check.routeRegistry();
+const seoRoutes = check.readJson('src/data/site/seo-routes.json');
+const org = check.readJson('src/data/site/seo-organization.json');
 
 const canonicalPaths = routes.routes.map((r) => r.canonicalPath).filter(Boolean);
 const routeSet = new Set(canonicalPaths);

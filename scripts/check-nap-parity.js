@@ -2,22 +2,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadAstroRenderedOutputFilesSet } = require('./lib/load-astro-rendered-output-files.cjs');
 const { findJsonLdNodes } = require('./lib/rendered-page-contract');
-const {
-  isInternalLocation,
-  resolveSiteProfile,
-} = require('../config/site-profiles.mjs');
+const { isInternalLocation } = require('../config/site-profiles.mjs');
+const check = require('./lib/check-context.cjs');
 
-const root = path.resolve(__dirname, '..');
+const { root, distDir } = check;
 const errors = [];
 
 const ASTRO_RENDERED_OUTPUT_FILES = loadAstroRenderedOutputFilesSet(root);
 
-const publicLocationsPath = path.join(root, 'public/data/locations.json');
-const locationsDoc = JSON.parse(
-  fs.readFileSync(fs.existsSync(publicLocationsPath) ? publicLocationsPath : path.join(root, 'data/locations.json'), 'utf8'),
-);
-const routesData = require('../src/lib/route-registry.mjs').routeRegistry;
-const profile = resolveSiteProfile(process.env);
+const locationsDoc = { locations: check.builtLocations() };
+const routesData = check.routeRegistry();
+const profile = check.profile();
 const baseUrl = profile.origin;
 
 const dayOfWeekMap = {
@@ -34,12 +29,7 @@ function schemaClockTime(time) {
   return time === '00:00' ? '23:59' : time;
 }
 
-const distDir = path.join(root, 'dist');
-if (!fs.existsSync(distDir)) {
-  console.error('NAP parity check failed:');
-  console.error('- dist/ missing — run npm run build:astro first');
-  process.exit(1);
-}
+check.requireDist('NAP parity check');
 
 function findEntertainmentBusinessNodes(html) {
   return findJsonLdNodes(html, 'EntertainmentBusiness');
