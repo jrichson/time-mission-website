@@ -250,13 +250,15 @@ export const checks = [
       // Mission Rewards logins exist for US venues only, so the EU site has no account menu.
       none(home, '#utilityAccountBtn');
 
-      // Dallas is open now, so it carries no tag, the same as on the US site.
-      const dallas = one(home, `${us} a[data-tm-location-slug="dallas"]`);
-      none(home, `${us} a[data-tm-location-slug="dallas"] .coming-soon-tag`);
-      assert.ok(hasClass(dallas, 'location-open-now'), 'Dallas is open now');
-      assert.equal(attr(dallas, 'href'), 'https://www.timemission.com/dallas');
-      assert.equal(home.$$(`${us} .coming-soon-tag`).length, 3, 'US coming-soon tags');
-      for (const slug of ['nashville', 'boston', 'scottsdale']) {
+      // Dallas and Nashville are open now, so they carry no tag, the same as on the US site.
+      for (const slug of ['dallas', 'nashville']) {
+        const venue = one(home, `${us} a[data-tm-location-slug="${slug}"]`);
+        none(home, `${us} a[data-tm-location-slug="${slug}"] .coming-soon-tag`);
+        assert.ok(hasClass(venue, 'location-open-now'), `${slug} is open now`);
+        assert.equal(attr(venue, 'href'), `https://www.timemission.com/${slug}`);
+      }
+      assert.equal(home.$$(`${us} .coming-soon-tag`).length, 2, 'US coming-soon tags');
+      for (const slug of ['boston', 'scottsdale']) {
         const location = one(home, `${us} a[data-tm-location-slug="${slug}"]`);
         hasText(one(home, `${us} a[data-tm-location-slug="${slug}"] .coming-soon-tag`), 'Coming Soon', `${slug} tag`);
         assert.equal(attr(location, 'href'), `https://www.timemission.com/${slug}`, `${slug} href`);
