@@ -128,20 +128,21 @@ for (const educatorPage of [
 }
 
 
-test('Nashville educators register before opening for January 2027 play', { tag: '@both' }, async ({ page, isMobile }) => {
+test('Nashville educators sign up for January 2027 free play now that it is open', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.goto('/nashville/educators');
   await expect(page).toHaveTitle('Nashville Teacher Pass: Free Play January 5–29, 2027 | Time Mission');
-  await expect(page.locator('.tm-promo-landing__eyebrow')).toHaveText('Nashville · Opening December 2026');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Big Things.\s+This December!/);
+  await expect(page.locator('.tm-promo-landing__eyebrow')).toHaveText('Nashville · Now Open');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/We're Open.\s+Teachers Play Free!/);
   await expect(page.getByRole('heading', { name: 'Calling All Teachers: Play for FREE January 5–29, 2027!' })).toBeVisible();
-  await expect(page.locator('.tm-promo-landing__copy').first()).toContainText('Register by October 8, 2026');
+  await expect(page.locator('main')).not.toContainText('October 8');
+  await expect(page.locator('main')).not.toContainText('Opening December');
   await expect(page.locator('.tm-promo-landing__terms')).toContainText('redeemable January 5–29, 2027');
   await expect(page.locator('[data-klaviyo-form-embed]')).toHaveClass('klaviyo-form-WC5BHF');
   await expect(page.locator('main')).not.toContainText('Through Sept 30');
   await expect(page.locator('main')).not.toContainText('valid through September 30');
   await expect(page.getByRole('link', { name: 'Claim Your Free Teacher Pass Now' })).toHaveCount(0);
   await expect(page.locator('#teacher-signup + .tm-promo-landing__copy h2'))
-    .toHaveText("Don't Miss Out—Register by October 8!");
+    .toHaveText("Don't Miss Out—Sign Up Today!");
   await expectResponsivePromoSplit(page, isMobile);
 });
 
