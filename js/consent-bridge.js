@@ -40,4 +40,22 @@
             return window.__TM_CONSENT_STATE__;
         },
     };
+    // Only Philadelphia may start a journey. Honor withdrawal on other US pages too.
+    if (window === window.top && location.origin === 'https://www.timemission.com'
+        && window.__TM_TAGGING_CONFIG__?.consent_profile === 'us_open') {
+        function updatePilot() {
+            const denied = window.__TM_CONSENT_STATE__?.analytics_storage === 'denied'
+                || navigator.globalPrivacyControl === true;
+            try {
+                if (Date.now() >= Date.UTC(2026, 11, 31)) {
+                    localStorage.removeItem('tm.phl.passive.dec26');
+                    return;
+                }
+                if (location.pathname !== '/philadelphia' && !(denied && localStorage.getItem('tm.phl.passive.dec26'))) return;
+                import('/js/philadelphia-passive.js?v=1').then(module => module.philadelphia()).catch(() => {});
+            } catch { /* Storage unavailable. Keep normal consent and booking behavior. */ }
+        }
+        window.addEventListener('tm:consent-updated', updatePilot);
+        updatePilot();
+    }
 })();

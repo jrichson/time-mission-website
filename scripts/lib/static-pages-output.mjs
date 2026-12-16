@@ -33,7 +33,7 @@ export function materializeLocationPages(distDir, manifest) {
   return written;
 }
 
-export function applyStaticSecurity(distDir, policy) {
+export function applyStaticSecurity(distDir, policy, profile = 'us') {
   const directives = policy.split(';').map(value => value.trim()).filter(Boolean);
   const headerOnly = directives.filter(value => value.startsWith('frame-ancestors '));
   if (directives.some(value => /^(?:sandbox|report-uri|report-to)\b/.test(value))) {
@@ -57,7 +57,8 @@ export function applyStaticSecurity(distDir, policy) {
   // /.well-known/search is the one public read endpoint (agent site search).
   fs.writeFileSync(path.join(distDir, '_routes.json'), JSON.stringify({
     version: 1,
-    include: ['/api/contact', '/api/newsletter', '/api/klaviyo-signup', '/api/monitor-status', '/api/social-feed', '/api/leaderboard', '/api/venue-rating', '/.well-known/search'],
+    include: ['/api/contact', '/api/newsletter', '/api/klaviyo-signup', '/api/monitor-status', '/api/social-feed', '/api/leaderboard', '/api/venue-rating',
+      ...(profile === 'us' ? ['/api/booking-journey'] : []), '/.well-known/search'],
     exclude: [],
   }, null, 2) + '\n');
 }

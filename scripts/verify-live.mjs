@@ -108,6 +108,15 @@ async function checkProfile(profileId) {
       problems.push(`${pagePath}: ${problem}`);
     }
   }
+  if (profileId === 'us' && Date.now() < Date.UTC(2026, 11, 31)) {
+    // GET checks the Philadelphia route without enrolling a browser or storing a visit.
+    try {
+      const { response } = await fetchText(profile.origin + '/api/booking-journey');
+      if (response.status !== 405) problems.push('Philadelphia receiver GET returned ' + response.status + ', expected 405');
+    } catch (error) {
+      problems.push('Philadelphia receiver: ' + error.message);
+    }
+  }
   return { origin: profile.origin, problems };
 }
 

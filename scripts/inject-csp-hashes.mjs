@@ -82,7 +82,7 @@ for (const line of staticHeaders.split('\n')) {
 fs.mkdirSync(path.join(distDir, 'data'), { recursive: true });
 fs.writeFileSync(path.join(distDir, 'data/content-security-policy.json'), JSON.stringify({ policy }) + '\n');
 fs.writeFileSync(distHeadersPath, staticHeaders, 'utf8');
-applyStaticSecurity(distDir, policy);
+applyStaticSecurity(distDir, policy, siteProfile.id);
 const staticLocationPages = materializeLocationPages(distDir, buildLocationRouteManifest());
 // The committed root _headers mirrors the US artifact only. Other profiles
 // would otherwise leave their origin and hashes in the working tree.
