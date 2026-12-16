@@ -1,35 +1,11 @@
-const fs = require('node:fs');
-const path = require('node:path');
 const { extractHeadMetadata, readDistRouteHtml } = require('./lib/rendered-page-contract');
-const {
-  isInternalLocation,
-  routeServesProfile,
-  resolveSiteProfile,
-} = require('../config/site-profiles.mjs');
+const check = require('./lib/check-context.cjs');
 
-const root = path.resolve(__dirname, '..');
+const { root } = check;
 const errors = [];
 
-function loadJson(rel) {
-  return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
-}
-
-/** keep in sync with src/lib/seo/route-patterns.ts */
-function resolveRobotsForRoute(canonicalPath, table) {
-  for (const rule of table.rules) {
-    if (rule.match === 'exact' && rule.path === canonicalPath) return rule.robots;
-    if (rule.match === 'prefix' && rule.path && canonicalPath.startsWith(rule.path)) return rule.robots;
-    if (rule.match === 'default') return rule.robots;
-  }
-  return 'index,follow';
-}
-
-const routesData = require('../src/lib/route-registry.mjs').routeRegistry;
-const seoRoutes = loadJson('src/data/site/seo-routes.json');
-const robotsTable = loadJson('src/data/site/seo-robots.json');
-const locationsDocument = loadJson('data/locations.json');
-const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
-const profile = resolveSiteProfile(process.env);
+const seoRoutes = check.readJson('src/data/site/seo-routes.json');
+const profile = check.profile();
 const baseUrl = profile.origin;
 const siteCredits = {
   author: 'Ari Simon',
@@ -46,21 +22,12 @@ function toAbsoluteAsset(rootRelative) {
   return `${baseUrl}${rootRelative}`;
 }
 
-const distDir = path.join(root, 'dist');
-if (!fs.existsSync(distDir)) {
-  console.error('dist/ missing — run npm run build:astro first');
-  process.exit(1);
-}
+check.requireDist('SEO output check');
 
 let validated = 0;
-for (const route of routesData.routes) {
+for (const route of check.routes()) {
   const cp = route.canonicalPath;
-  const location = locations.find(({ slug, id }) => {
-    const locationPath = `/${slug || id}`;
-    return cp === locationPath || cp.startsWith(`${locationPath}/`);
-  });
-  if (location && !isInternalLocation(location, profile)) continue;
-  if (!routeServesProfile(route, profile)) continue;
+  if (!check.routeBuiltForProfile(route)) continue;
 
   const { outFile, exists, html } = readDistRouteHtml(root, route);
   if (!exists) {
@@ -78,7 +45,7 @@ for (const route of routesData.routes) {
   const expectCanon = toAbsolutePath(cp);
   const expectOg = toAbsoluteAsset(entry.ogImage);
   const expectTw = toAbsoluteAsset(entry.twitterImage || entry.ogImage);
-  const expectRB = resolveRobotsForRoute(cp, robotsTable);
+  const expectRB = check.robotsForPath(cp);
 
   if (meta.title !== entry.title) errors.push(`${outFile}: title mismatch`);
   if (meta.description !== entry.description) errors.push(`${outFile}: description mismatch`);

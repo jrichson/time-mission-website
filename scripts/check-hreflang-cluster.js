@@ -5,32 +5,20 @@ const path = require('node:path');
 const {
   isInternalLocation,
   localizedOutputFile,
-  localizedPath,
-  resolveSiteProfile,
   routeServesProfile,
 } = require('../config/site-profiles.mjs');
 const { hreflangAlternates } = require('./lib/regional-html-routes.mjs');
+const check = require('./lib/check-context.cjs');
 
-const root = path.resolve(__dirname, '..');
+const { distDir } = check;
 const errors = [];
 
-const locationsRaw = fs.readFileSync(path.join(root, 'data', 'locations.json'), 'utf8');
-const { locations } = JSON.parse(locationsRaw);
+const locations = check.locations();
+const { outputFiles } = check.readJson('src/data/site/astro-rendered-output-files.json');
+const routesDocument = check.routeRegistry();
+const profile = check.profile();
 
-const manifestRaw = fs.readFileSync(
-  path.join(root, 'src', 'data', 'site', 'astro-rendered-output-files.json'),
-  'utf8',
-);
-const { outputFiles } = JSON.parse(manifestRaw);
-const routesDocument = require('../src/lib/route-registry.mjs').routeRegistry;
-const profile = resolveSiteProfile(process.env);
-
-const distDir = path.join(root, 'dist');
-if (!fs.existsSync(distDir)) {
-  console.error('check-hreflang-cluster failed:');
-  console.error('- dist/ does not exist — run `npm run build:astro` first');
-  process.exit(1);
-}
+check.requireDist('check-hreflang-cluster');
 
 const locationSlugByFile = new Map();
 for (const loc of locations) {
@@ -38,12 +26,7 @@ for (const loc of locations) {
   locationSlugByFile.set(`${loc.slug}.html`, { slug: loc.slug, expected });
 }
 
-function locationForCanonicalPath(canonicalPath) {
-  return locations.find((location) => {
-    const locationPath = `/${location.slug}`;
-    return canonicalPath === locationPath || canonicalPath.startsWith(`${locationPath}/`);
-  });
-}
+const locationForCanonicalPath = (canonicalPath) => check.locationForPath(canonicalPath);
 
 function localeHtmlLang(locale, canonicalPath) {
   const location = locationForCanonicalPath(canonicalPath);

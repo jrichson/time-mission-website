@@ -1,9 +1,8 @@
 ---
 import OpenLocationPageShell from '../components/OpenLocationPageShell.astro';
-import escapeRoomSection from '../partials/philadelphia-escape-room.frag.txt?raw';
 import { buildOpenLocationPage } from '../lib/location-page-shell';
 
-const cityPage = buildOpenLocationPage({ slug: 'philadelphia', extraSectionsHtml: escapeRoomSection });
+const cityPage = buildOpenLocationPage({ slug: 'philadelphia' });
 ---
 
 <OpenLocationPageShell cityPage={cityPage} />
