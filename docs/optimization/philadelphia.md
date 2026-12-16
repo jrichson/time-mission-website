@@ -10,6 +10,12 @@ The first party browser key tm.phl.passive.dec26 contains a random visitor, proo
 
 An analytics denial or Global Privacy Control stops collection. The browser requests erasure, drops the proof on acknowledgment, retains a denial marker and retries incomplete erasure on return. Cleared browser storage or a lost device can prevent delivery. The server rejects further checks after the run. The client clears expired state on return and retires its bootstrap by December 31, 2026 UTC. Storage guards limit grants to 75,000 and snapshots to 150,000 with at most 100 per visitor. These are storage limits, not a cap on requests.
 
+## Authorized restart after the interrupted release
+
+Use the US deployment branch `codex/timemission-us-deployment` for releases. The first window started at 2026-12-16 01:39:04 UTC. A later deployment omitted the receiver. The interrupted period recorded 43 grants, 18 snapshots from 15 browsers, three handoffs and no receipts. Keep these figures separate from the restarted 14 days.
+
+The restart retains the original approval and purge deadline. Use the live start and end from phl_run. Earlier snapshots remain subject to withdrawal and purge, and phl_review excludes them. Returning browsers can reuse an unexpired grant without extending it. Count only grants with granted_at >= starts as new enrollments. Do not count active grants as visits.
+
 ## Daily checks and stop
 
 Use only time-mission-phl-passive-14d on the US account. Run the following aggregate queries through Wrangler D1 with the remote flag.

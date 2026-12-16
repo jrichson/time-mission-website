@@ -25,8 +25,10 @@ BEGIN
 END;
 
 CREATE VIEW phl_active AS
-SELECT visitor, proof_hash, granted_at FROM phl_grant JOIN phl_run USING (approval)
-WHERE stopped = 0 AND granted_at >= starts AND granted_at <= unixepoch()
+-- Returning browsers keep their original expiration. Reject pre-restart page loads.
+SELECT visitor, proof_hash, max(granted_at, starts) AS granted_at
+FROM phl_grant JOIN phl_run USING (approval)
+WHERE stopped = 0 AND starts <= unixepoch() AND granted_at <= unixepoch()
   AND unixepoch() < expires AND expires <= ends;
 
 CREATE TABLE phl_snapshot (
@@ -64,4 +66,5 @@ END;
 -- to passive.paths after separately accounting for disputes and consent withdrawals.
 CREATE VIEW phl_review AS
 SELECT snapshot, received, disputed FROM phl_snapshot JOIN phl_grant USING (visitor)
-JOIN phl_run USING (approval) WHERE unixepoch() < purge_at AND stopped = 0;
+JOIN phl_run USING (approval)
+WHERE received >= starts AND received < ends AND unixepoch() < purge_at AND stopped = 0;

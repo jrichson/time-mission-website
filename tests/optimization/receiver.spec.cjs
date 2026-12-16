@@ -86,3 +86,33 @@ test('approval, consent, conflicts, stop and erasure on the pilot path', async (
         expect(await db.prepare('SELECT count(*) AS n FROM phl_grant').first('n')).toBe(0);
     } finally { await mf.dispose(); }
 });
+
+test('restart isolates interrupted traffic and respects the original grant expiry and erasure', async () => {
+    const { issueGrant } = await import('../../functions/_shared/booking-consent.mjs');
+    const { endpoint, pilotDb } = require('./pilot-db.cjs');
+    const { db, mf } = await pilotDb();
+    try {
+        const now = Math.floor(Date.now() / 1000);
+        await db.prepare('UPDATE phl_run SET stopped=0').run();
+        const grant = await issueGrant(db, 'fixture', now - 50, now + 300);
+        const send = async body => (await mf.dispatchFetch(endpoint, {
+            method: body ? 'POST' : 'DELETE',
+            headers: { Origin: new URL(endpoint).origin, 'Content-Type': 'application/json', 'X-TM-Grant': grant.proof },
+            body: JSON.stringify(body),
+        })).status;
+        const row = sec => ({ ...visit(), visitor: grant.visitor, startedAt: sec * 1000 });
+        expect(await send(row(now - 40))).toBe(204);
+        await db.prepare('UPDATE phl_snapshot SET received=?').bind(now - 30).run();
+        await db.prepare('UPDATE phl_run SET starts=?').bind(now - 10).run();
+        expect(await db.prepare('SELECT count(*) FROM phl_review').first('count(*)')).toBe(0);
+        expect(await send(row(now - 20))).toBe(403);
+        expect(await send(row(now))).toBe(204);
+        expect(await db.prepare('SELECT count(*) FROM phl_review').first('count(*)')).toBe(1);
+        expect(await db.prepare('SELECT count(*) FROM phl_snapshot').first('count(*)')).toBe(2);
+        expect(await db.prepare('SELECT expires FROM phl_grant').first('expires')).toBe(now + 300);
+        await db.prepare('UPDATE phl_grant SET expires=?').bind(now - 1).run();
+        expect(await send(row(now))).toBe(403);
+        expect(await send()).toBe(204);
+        expect(await db.prepare('SELECT count(*) FROM phl_snapshot').first('count(*)')).toBe(0);
+    } finally { await mf.dispose(); }
+});
