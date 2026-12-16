@@ -6,28 +6,16 @@ const {
     isInternalLocation,
     routeServesProfile,
     localizedPath,
-    resolveSiteProfile,
 } = require('../config/site-profiles.mjs');
+const check = require('./lib/check-context.cjs');
 
-const root = path.resolve(__dirname, '..');
+const { root } = check;
 const registry = loadRouteRegistry(root);
 const contract = compileRouteContract(registry);
-const locationsDocument = JSON.parse(
-    fs.readFileSync(path.join(root, 'data', 'locations.json'), 'utf8'),
-);
-const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
-const profile = resolveSiteProfile(process.env);
-const robotsRules = JSON.parse(
-    fs.readFileSync(path.join(root, 'src', 'data', 'site', 'seo-robots.json'), 'utf8'),
-).rules;
+const profile = check.profile();
 
 function isNoindex(canonicalPath) {
-    const rule = robotsRules.find((r) => (
-        (r.match === 'exact' && r.path === canonicalPath)
-        || (r.match === 'prefix' && r.path && canonicalPath.startsWith(r.path))
-        || r.match === 'default'
-    ));
-    return Boolean(rule && rule.robots.startsWith('noindex'));
+    return check.robotsForPath(canonicalPath).startsWith('noindex');
 }
 
 contract.baseUrl = profile.origin;
@@ -37,11 +25,7 @@ contract.locales = profile.locales;
 contract.defaultLocale = profile.defaultLocale;
 contract.sitemapUrls = [];
 for (const route of registry.routes || []) {
-    const location = locations.find(({ slug, id }) => {
-        const locationPath = `/${slug || id}`;
-        return route.canonicalPath === locationPath
-            || route.canonicalPath.startsWith(`${locationPath}/`);
-    });
+    const location = check.locationForPath(route.canonicalPath);
     const shouldInclude = location
         ? isInternalLocation(location, profile)
         : route.sitemap === true;

@@ -5,35 +5,20 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { walkDeployFiles } = require('./lib/cloudflare-artifact-contract.cjs');
-const {
-  isInternalLocation,
-  resolveSiteProfile,
-  routeServesProfile,
-} = require('../config/site-profiles.mjs');
+const check = require('./lib/check-context.cjs');
 
-const root = path.resolve(__dirname, '..');
-const distDir = path.join(root, 'dist');
-const astroManifest = JSON.parse(fs.readFileSync(path.join(root, 'src/data/site/astro-rendered-output-files.json'), 'utf8'));
+const { distDir } = check;
+const astroManifest = check.readJson('src/data/site/astro-rendered-output-files.json');
 const astroRenderedHtml = new Set(astroManifest.outputFiles || []);
-const routesDocument = require('../src/lib/route-registry.mjs').routeRegistry;
-const locationsDocument = JSON.parse(fs.readFileSync(path.join(root, 'data/locations.json'), 'utf8'));
-const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
-const profile = resolveSiteProfile(process.env);
+const profile = check.profile();
 const { buildLocationRouteManifest } = require('./lib/location-route-manifest.mjs');
 const routeManifest = buildLocationRouteManifest(profile);
 const internalVenuePaths = routeManifest.LOCATION_ROUTE_ENTRIES
   .filter((entry) => !entry.externalUrl)
   .map((entry) => entry.canonicalPath.replace(/^\//, ''));
 const externalRouteOutputs = new Set(
-  (routesDocument.routes || [])
-    .filter((route) => {
-      const location = locations.find(({ slug, id }) => {
-        const locationPath = `/${slug || id}`;
-        return route.canonicalPath === locationPath
-          || route.canonicalPath.startsWith(`${locationPath}/`);
-      });
-      return (location && !isInternalLocation(location, profile)) || !routeServesProfile(route, profile);
-    })
+  check.routes()
+    .filter((route) => !check.routeBuiltForProfile(route))
     .map((route) => route.outputFile),
 );
 

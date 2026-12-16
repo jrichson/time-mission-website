@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { VERIFY_STEPS, formatNpmStep } = require('./lib/verify-pipeline.cjs');
+const { CHECK_GROUPS, VERIFY_STEPS, formatNpmStep } = require('./lib/verify-pipeline.cjs');
 const { runCheck } = require('./lib/validation-core');
 
 const root = path.resolve(__dirname, '..');
@@ -47,6 +47,24 @@ runCheck({
     ).length - 1;
     if (playwrightInstallCount !== 3) {
       errors.push('CMS Wrangler deploy jobs must install Playwright Chromium and its system dependencies');
+    }
+
+    if (pkg.scripts.check !== 'node scripts/run-checks.mjs source') {
+      errors.push('package.json script "check" must run scripts/run-checks.mjs source');
+    }
+    if (pkg.scripts['check:dist'] !== 'node scripts/run-checks.mjs dist') {
+      errors.push('package.json script "check:dist" must run scripts/run-checks.mjs dist');
+    }
+    for (const [groupName, group] of Object.entries(CHECK_GROUPS)) {
+      const names = [...group.setup, ...group.checks].map(([name]) => name);
+      for (const name of names) {
+        if (!pkg.scripts[name]) errors.push(`package.json missing ${groupName} check script "${name}"`);
+        if (!docs.includes(`\`${name}\``)) {
+          errors.push(`docs/verification-pipeline.md does not list the ${groupName} check ${name}`);
+        }
+      }
+      const duplicate = names.find((name, index) => names.indexOf(name) !== index);
+      if (duplicate) errors.push(`${groupName} check group lists ${duplicate} twice`);
     }
 
     for (const [scriptName] of VERIFY_STEPS) {

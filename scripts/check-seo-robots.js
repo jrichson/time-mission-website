@@ -1,26 +1,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const check = require('./lib/check-context.cjs');
 
-const root = path.resolve(__dirname, '..');
+const { distDir } = check;
 const errors = [];
 
-function loadJson(rel) {
-  return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
-}
-
-/** keep in sync with src/lib/seo/route-patterns.ts */
-function resolveRobotsForRoute(canonicalPath, table) {
-  for (const rule of table.rules) {
-    if (rule.match === 'exact' && rule.path === canonicalPath) return rule.robots;
-    if (rule.match === 'prefix' && rule.path && canonicalPath.startsWith(rule.path)) return rule.robots;
-    if (rule.match === 'default') return rule.robots;
-  }
-  return 'index,follow';
-}
-
-const routes = require('../src/lib/route-registry.mjs').routeRegistry;
-const robotsFile = loadJson('src/data/site/seo-robots.json');
-const distDir = path.join(root, 'dist');
+const resolveRobotsForRoute = (canonicalPath) => check.robotsForPath(canonicalPath);
+const routes = check.routeRegistry();
+const robotsFile = check.readJson('src/data/site/seo-robots.json');
 const specialRobotsOutputs = new Map([['/404', '404.html']]);
 
 if (!Array.isArray(robotsFile.rules) || robotsFile.rules.length === 0) {

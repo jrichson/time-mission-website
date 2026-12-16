@@ -52,7 +52,7 @@ function assertLabelValues(obj, pathPrefix) {
   }
 }
 
-const routesData = require('../src/lib/route-registry.mjs').routeRegistry;
+const routesData = require('./lib/check-context.cjs').routeRegistry();
 if (!routesData || errors.length) {
   console.error('Site data check failed:');
   for (const e of errors) console.error(`- ${e}`);

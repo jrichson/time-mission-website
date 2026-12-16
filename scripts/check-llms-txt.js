@@ -3,32 +3,22 @@ const path = require('node:path');
 const {
     isInternalLocation,
     publicLocationsForProfile,
-    resolveSiteProfile,
 } = require('../config/site-profiles.mjs');
+const check = require('./lib/check-context.cjs');
 
-const root = path.resolve(__dirname, '..');
+const { root } = check;
 const errors = [];
 
-const registry = require('../src/lib/route-registry.mjs').routeRegistry;
+const registry = check.routeRegistry();
 const machineReadableRoutes = registry.machineReadableRoutes || [];
-const locationsDocument = JSON.parse(
-    fs.readFileSync(path.join(root, 'data/locations.json'), 'utf8'),
-);
-const locations = Array.isArray(locationsDocument.locations) ? locationsDocument.locations : [];
-const profile = resolveSiteProfile(process.env);
+const locations = check.locations();
+const profile = check.profile();
 const profiledLocations = publicLocationsForProfile(locations, profile);
 
 function routeUrl(route) {
     return route.canonicalPath === '/'
         ? `${profile.origin}/`
         : `${profile.origin}${route.canonicalPath}`;
-}
-
-function locationForCanonicalPath(canonicalPath) {
-    return locations.find(({ slug, id }) => {
-        const locationPath = `/${slug || id}`;
-        return canonicalPath === locationPath || canonicalPath.startsWith(`${locationPath}/`);
-    });
 }
 
 const distPath = path.join(root, 'dist', 'llms.txt');
@@ -44,7 +34,7 @@ const LLMS_TXT_MAX_BYTES = 4 * 1024;
 
 const allowlist = new Set();
 for (const route of registry.routes) {
-    const location = locationForCanonicalPath(route.canonicalPath);
+    const location = check.locationForPath(route.canonicalPath);
     if (location ? !isInternalLocation(location, profile) : !route.sitemap) continue;
     allowlist.add(routeUrl(route));
 }

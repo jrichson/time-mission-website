@@ -8,35 +8,23 @@ const {
   findNodesByType,
   typesInGraph,
 } = require('./lib/rendered-page-contract');
-const {
-  isInternalLocation,
-  localizedOutputFile,
-  routeServesProfile,
-  resolveSiteProfile,
-} = require('../config/site-profiles.mjs');
+const { localizedOutputFile } = require('../config/site-profiles.mjs');
+const check = require('./lib/check-context.cjs');
 
-const root = path.resolve(__dirname, '..');
+const { root, distDir } = check;
 const errors = [];
-
-function loadJson(rel) {
-  return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
-}
 
 /** Subset of Astro-rendered routes: excludes pages without mandatory JSON-LD (e.g. thank-you). */
 const SCHEMA_CHECK_OUTPUT_FILES = new Set(
   [...loadAstroRenderedOutputFilesSet(root)].filter((f) => f !== 'contact-thank-you.html'),
 );
 
-const routesData = require('../src/lib/route-registry.mjs').routeRegistry;
-const locationsDoc = loadJson(fs.existsSync(path.join(root, 'public/data/locations.json')) ? 'public/data/locations.json' : 'data/locations.json');
-const orgSeed = loadJson('src/data/site/seo-organization.json');
-const profile = resolveSiteProfile(process.env);
+const routesData = check.routeRegistry();
+const locationsDoc = { locations: check.builtLocations() };
+const orgSeed = check.readJson('src/data/site/seo-organization.json');
+const profile = check.profile();
 
-const distDir = path.join(root, 'dist');
-if (!fs.existsSync(distDir)) {
-  console.error('dist/ missing — run npm run build:astro first');
-  process.exit(1);
-}
+check.requireDist('Schema output check');
 
 function hasTimezoneQualifiedDatetime(value) {
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value);
@@ -129,13 +117,7 @@ let checkedFaqPages = 0;
 
 const schemaRoutes = routesData.routes.filter((route) => {
   if (!SCHEMA_CHECK_OUTPUT_FILES.has(route.outputFile.replace(/^\//, ''))) return false;
-  const location = (locationsDoc.locations || []).find(({ slug, id }) => {
-    const locationPath = `/${slug || id}`;
-    return route.canonicalPath === locationPath
-      || route.canonicalPath.startsWith(`${locationPath}/`);
-  });
-  if (!routeServesProfile(route, profile)) return false;
-  return !location || isInternalLocation(location, profile);
+  return check.routeBuiltForProfile(route, locationsDoc.locations);
 });
 
 // Venue group pages are built from public/data/local-group-pages.json, not routes.json.
