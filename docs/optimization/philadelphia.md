@@ -18,7 +18,7 @@ Use only time-mission-phl-passive-14d on the US account. Run the following aggre
 SELECT approval, datetime(starts,'unixepoch'), datetime(ends,'unixepoch'),
        datetime(purge_at,'unixepoch'), stopped FROM phl_run;
 SELECT date(received,'unixepoch') AS day, json_extract(snapshot,'$.state') AS state,
-       disputed, COUNT(*) AS journeys, COUNT(DISTINCT visitor) AS visitors
+       disputed, COUNT(*) AS journeys, COUNT(DISTINCT json_extract(snapshot,'$.visitor')) AS visitors
 FROM phl_review GROUP BY 1,2,3 ORDER BY 1,2,3;
 ```
 
