@@ -34,7 +34,8 @@ import { NASHVILLE_WAIVER_SNAPSHOT } from '../cms/migration-data/20261212_nashvi
 import { DALLAS_BOOKING_DOMAIN_SNAPSHOT } from '../cms/migration-data/20261213_dallas_booking_domain_snapshot';
 import { DALLAS_GIFT_CARDS_SNAPSHOT } from '../cms/migration-data/20261218_dallas_gift_cards_snapshot';
 import { NASHVILLE_BOOKING_SNAPSHOT } from '../cms/migration-data/20261215_nashville_booking_snapshot';
-import { NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT, NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT } from '../cms/migration-data/20261216_nashville_grand_opening_snapshot';
+import { NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20261216_nashville_grand_opening_snapshot';
+import { NASHVILLE_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261222_nashville_now_open_snapshot';
 
 // Opening offers made by scripts/new-opening-offer.mjs, picked up without editing this test.
 type OpeningOfferSnapshot = {
@@ -168,8 +169,8 @@ describe('live-site-to-CMS sync snapshot', () => {
                 ? { ...operationalLocation, ticker: BRUSSELS_LATE_NIGHT_TICKER_SNAPSHOT.ticker }
                 : location.slug === DALLAS_NOW_OPEN_SNAPSHOT.slug
                 ? { ...operationalLocation, ticker: DALLAS_NOW_OPEN_SNAPSHOT.ticker }
-                : location.slug === NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT.slug
-                ? { ...operationalLocation, ticker: NASHVILLE_GRAND_OPENING_TICKER_SNAPSHOT.ticker }
+                : location.slug === NASHVILLE_NOW_OPEN_SNAPSHOT.slug
+                ? { ...operationalLocation, ticker: NASHVILLE_NOW_OPEN_SNAPSHOT.ticker }
                 : OPENING_OFFER_TICKERS.has(location.slug)
                 ? { ...operationalLocation, ticker: OPENING_OFFER_TICKERS.get(location.slug)! }
                 : REMOVED_TICKER_LOCATIONS.some((slug) => slug === location.slug)
