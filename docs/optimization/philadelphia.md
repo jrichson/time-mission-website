@@ -1,0 +1,40 @@
+# Philadelphia passive observation
+
+The authorized scope is 14 days of passive diagnostics on the US English Philadelphia page. There is no assignment, variant, new conversion event, ad destination, ROLLER write or revenue decision. The existing US analytics default of granted is the approved policy basis for this pilot. It does not document an affirmative button click.
+
+## Operation
+
+The US route and isolated binding alone cannot open collection. One operator-approved row in phl_run supplies the start, end, purge deadline and stop flag. The operator must confirm the live US SHA and the Philadelphia-only post-push callback in GTM tag 279 before opening the window. No other listener or workspace should be published. Check the release again after any other site deployment. Keep the old checkout behavior and never generate a test sale on production.
+
+The first party browser key tm.phl.passive.dec26 contains a random visitor, proof and expiry. It is accessible to same-origin scripts. Never log, export or record that key. The receiver stores only a hash of the proof. A separate journey is generated per eligible page load. No cookie, URL, guest field, raw transaction reference or payment amount goes to the endpoint. The receiver validates origin, body shape, approval window and proof. A browser can still fabricate events. Do not rely on this feed as an order ledger.
+
+An analytics denial or Global Privacy Control stops collection. The browser requests erasure, drops the proof on acknowledgment, retains a denial marker and retries incomplete erasure on return. Cleared browser storage or a lost device can prevent delivery. The server rejects further checks after the run. The client clears expired state on return and retires its bootstrap by December 31, 2026 UTC. Storage guards limit grants to 75,000 and snapshots to 150,000 with at most 100 per visitor. These are storage limits, not a cap on requests.
+
+## Daily checks and stop
+
+Use only time-mission-phl-passive-14d on the US account. Run the following aggregate queries through Wrangler D1 with the remote flag.
+
+```sql
+SELECT approval, datetime(starts,'unixepoch'), datetime(ends,'unixepoch'),
+       datetime(purge_at,'unixepoch'), stopped FROM phl_run;
+SELECT date(received,'unixepoch') AS day, json_extract(snapshot,'$.state') AS state,
+       disputed, COUNT(*) AS journeys, COUNT(DISTINCT visitor) AS visitors
+FROM phl_review GROUP BY 1,2,3 ORDER BY 1,2,3;
+```
+
+Stop immediately for checkout or consent failures, duplicate conversions, unexplained disputes or an unhealthy receiver. Stopping also hides the review view. Withdrawal remains available.
+
+```sql
+UPDATE phl_run SET stopped=1 WHERE id=1;
+SELECT stopped, (SELECT COUNT(*) FROM phl_active) active_grants FROM phl_run;
+```
+
+Require stopped 1 and active_grants 0. Restore only the affected GTM hook if needed, preserving unrelated later changes. Remove the bootstrap at the next release. Keep the withdrawal route until erasure is verified. Never restart or extend this approval automatically.
+
+Recompute from current undisputed rows privately before the purge deadline. Reconcile exact receipt digests to authoritative Philadelphia ROLLER records, account for missing and disputed claims separately, and retain only approved aggregates. A confirmed browser state alone cannot prove revenue. A page that closes before delivery, a missing identifier, or a direct checkout is a coverage gap. Do not zero-fill it.
+
+At the deadline run scripts/optimization/receiver-purge.sql once on this database and confirm zero records in phl_grant and phl_snapshot. The deadline hides rows automatically but does not physically delete them. Provider recovery history may outlive active rows.
+
+## Reproduction
+
+Run the scoped Vitest contracts and Playwright with tests/optimization/playwright.config.cjs. The suite uses disposable Miniflare and intercepted browser calls. Set TM_LISTENER_HTML to a private copy of the original v115 listener to exercise the exact hook transformation. Never commit the container export.

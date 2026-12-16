@@ -27,6 +27,7 @@ describe('Cloudflare Pages Functions bundle', () => {
       bundle: true,
       entryPoints: [
         'functions/api/contact.js',
+        'functions/api/booking-journey.js',
         'functions/api/newsletter.js',
         'functions/api/klaviyo-signup.js',
         'functions/api/social-feed.js',

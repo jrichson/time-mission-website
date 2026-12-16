@@ -16,6 +16,7 @@ pages_build_output_dir = "dist"
 compatibility_date = "2026-05-09"
 
 [vars]
+BOOKING_JOURNEY_MODE = "philadelphia"
 CSP_REPORTING_ENABLED = "false"
 TM_SITE_PROFILE = "us"
 PUBLIC_SITE_ORIGIN = "https://www.timemission.com"
@@ -40,3 +41,8 @@ binding = "AI"
 binding = "FORM_SUBMISSIONS_DB"
 database_name = "time-mission-forms"
 database_id = "fc789ec5-2697-4dad-9934-6f67786641c9"
+
+[[d1_databases]]
+binding = "BOOKING_JOURNEY_DB"
+database_name = "time-mission-phl-passive-14d"
+database_id = "76908b79-22a5-4bee-af47-cc5843c9ae24"
