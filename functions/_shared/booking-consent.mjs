@@ -1,3 +1,16 @@
+// Cloudflare builds Functions in isolation. A contract test checks the browser allowlists.
+export const pilotVenues = [
+  'mount-prospect', 'philadelphia', 'manassas', 'houston', 'orland-park', 'dallas', 'nashville',
+];
+export const pilotPages = [
+  'about', 'missions', 'faq', 'contact', 'groups', 'educators', 'creators', 'promos', 'signup',
+  'holiday-party', 'things-to-do', 'kids-and-family', 'birthday-parties', 'bonus-offer',
+  'gift-cards', 'donation', 'leaderboard', 'locations', 'privacy', 'terms', 'code-of-conduct',
+  'cookies', 'accessibility', 'licensing', 'waiver', 'time-mission-vs-escape-rooms', 'chicago',
+  'blog', 'press', 'contact-thank-you',
+  'venue', 'campaign', 'inquiry', 'thanks', 'rules',
+];
+
 // The browser never selects a visitor ID, run, or lifetime.
 const proofFormat = /^[a-f0-9]{64}$/;
 

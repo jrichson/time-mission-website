@@ -1,5 +1,4 @@
-import { checkouts, pageLabels } from '../../js/booking-pilot-scope.js';
-import { issueGrant, proofHash } from '../_shared/booking-consent.mjs';
+import { issueGrant, pilotPages, pilotVenues, proofHash } from '../_shared/booking-consent.mjs';
 import { readBoundedJson } from '../_shared/monitor-status.mjs';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -14,8 +13,8 @@ function snapshot(event) {
   if (event.v !== 3 && event.venue !== 'philadelphia') return null;
   if (event.v === 2) fields.push('v');
   if (event.v === 3) {
-    if (typeof event.venue !== 'string' || !Object.hasOwn(checkouts, event.venue)) return null;
-    if (!pageLabels.includes(event.page) || !['en', 'es'].includes(event.locale)) return null;
+    if (!pilotVenues.includes(event.venue)) return null;
+    if (!pilotPages.includes(event.page) || !['en', 'es'].includes(event.locale)) return null;
     fields.push('v', 'page', 'locale');
   }
   const ids = [event.visitor, event.journey];

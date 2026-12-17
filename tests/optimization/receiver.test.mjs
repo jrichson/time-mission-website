@@ -1,6 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { onRequest } from '../../functions/api/booking-journey.js';
+import { pilotPages, pilotVenues } from '../../functions/_shared/booking-consent.mjs';
+import { checkouts, pageLabels } from '../../js/booking-pilot-scope.js';
+
+it('keeps the isolated receiver and browser pilot scopes identical', () => {
+  expect(new Set(pilotVenues)).toEqual(new Set(Object.keys(checkouts)));
+  expect(new Set(pilotPages)).toEqual(new Set(pageLabels));
+});
 
 const origin = 'https://www.timemission.com';
 const path = '/api/booking-journey';
