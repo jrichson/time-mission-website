@@ -947,4 +947,57 @@ describe('browser booking contracts', () => {
     expect(window.location.href).toBe('/waiver');
     expect(opened).toBe(1);
   });
+
+  it('waits for location data instead of asking for a location when a venue ticket button is clicked early', async () => {
+    const { context, window } = createBrowserContext();
+    let releaseLocations;
+    window.TM = {
+      locations: [],
+      current: null,
+      ready: new Promise((resolve) => { releaseLocations = resolve; }),
+      get(id) { return this.locations.find((loc) => loc.id === id) || null; },
+    };
+    runScript('js/booking-journey.js', context);
+    runScript('js/booking-navigation-adapters.js', context);
+    runScript('js/booking-controller.js', context);
+
+    function makeButton(attrs) {
+      let clickHandler = null;
+      const values = { ...attrs };
+      return {
+        className: 'btn-location-book',
+        getAttribute(name) { return values[name] ?? null; },
+        setAttribute(name, value) { values[name] = String(value); },
+        removeAttribute(name) { delete values[name]; },
+        addEventListener(type, handler) { if (type === 'click') clickHandler = handler; },
+        removeEventListener() {},
+        click() { clickHandler({ currentTarget: this, preventDefault() {} }); },
+      };
+    }
+
+    const heroCta = makeButton({
+      href: '#',
+      'data-tm-booking-trigger': '',
+      'data-tm-booking-url': 'https://checkout.example/dallas',
+      'data-tm-booking-kind': 'tickets',
+      'data-tm-location': 'dallas',
+    });
+    let opened = 0;
+    window.TMBooking.attach(
+      { querySelectorAll: () => [heroCta] },
+      { openPanel: () => { opened += 1; } },
+    );
+
+    heroCta.click();
+    heroCta.click();
+    expect(opened).toBe(0);
+    expect(window.openCalls).toEqual([]);
+
+    window.TM.locations = [{ id: 'dallas', slug: 'dallas', status: 'open', bookingUrl: 'https://checkout.example/dallas' }];
+    releaseLocations();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(opened).toBe(0);
+    expect(window.openCalls.map((call) => call.url)).toEqual(['https://checkout.example/dallas']);
+  });
 });
