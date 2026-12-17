@@ -1,4 +1,4 @@
-import { issueGrant, proofHash } from '../_shared/booking-consent.mjs';
+import { issueGrant, pilotPages, pilotVenues, proofHash } from '../_shared/booking-consent.mjs';
 import { readBoundedJson } from '../_shared/monitor-status.mjs';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -7,16 +7,23 @@ const states = ['visit', 'unsupported', 'ambiguous', 'unresolved', 'handoff', 'b
 
 // Match philadelphia-observer.js final states. Stable field order makes a reordered retry identical.
 function snapshot(event) {
-  if (!event || event.venue !== 'philadelphia' || event.consent !== 'granted'
+  if (!event || event.consent !== 'granted'
       || !states.includes(event.state) || event.journey === httpProbe) return null;
   const fields = ['venue', 'consent', 'state', 'visitor', 'journey', 'startedAt'];
+  if (event.v !== 3 && event.venue !== 'philadelphia') return null;
   if (event.v === 2) fields.push('v');
+  if (event.v === 3) {
+    if (!pilotVenues.includes(event.venue)) return null;
+    if (!pilotPages.includes(event.page) || !['en', 'es'].includes(event.locale)) return null;
+    fields.push('v', 'page', 'locale');
+  }
   const ids = [event.visitor, event.journey];
   const times = [event.startedAt];
   const handoff = ['handoff', 'bound', 'confirmed'].includes(event.state)
     || (['ambiguous', 'unresolved'].includes(event.state) && 'handoff' in event);
   if (handoff || event.state === 'unresolved' || (event.state === 'ambiguous' && 'button' in event)) {
-    if (!['hero', 'mobile', 'nav', 'menu', 'final'].includes(event.button)) return null;
+    if (!['hero', 'mobile', 'nav', 'menu', 'final'].includes(event.button)
+        && !(event.v === 3 && event.button === 'content')) return null;
     fields.push('button', 'clickedAt');
     times.push(event.clickedAt);
   }
@@ -47,7 +54,7 @@ const path = '/api/booking-journey';
 function precedes(earlier, later) {
   const rank = row => `CASE json_extract(${row}, '$.state')
     WHEN 'visit' THEN 0 WHEN 'handoff' THEN 1 WHEN 'bound' THEN 2 ELSE 3 END`;
-  return `json_extract(${earlier}, '$.v') = 2 AND json_extract(${later}, '$.v') = 2
+  return `json_extract(${earlier}, '$.v') IN (2, 3)
     AND ${rank(earlier)} < ${rank(later)}
     AND NOT EXISTS (
       SELECT key, value FROM json_each(${earlier}) WHERE key <> 'state'
@@ -93,7 +100,7 @@ async function pilot(request, db, event) {
   const key = [event.journey, event.visitor];
   const newer = `EXISTS (SELECT 1 FROM phl_snapshot WHERE ${sameJourney} AND ${precedes('?1', 'snapshot')})`;
   const statements = [];
-  if (event.v === 2 && event.state !== 'visit') {
+  if ((event.v === 2 || event.v === 3) && event.state !== 'visit') {
     statements.push(db.prepare(`DELETE FROM phl_snapshot WHERE ${precedes('snapshot', '?1')}
       AND ${sameJourney} AND ${gate}`).bind(body, ...key, ...auth));
   }
@@ -112,7 +119,7 @@ async function pilot(request, db, event) {
 
 export async function onRequest({ request, env }) {
   const url = new URL(request.url);
-  const enabled = env?.BOOKING_JOURNEY_MODE === 'philadelphia';
+  const enabled = env?.BOOKING_JOURNEY_MODE === 'us-roller-pilot';
   const erasing = request.method === 'DELETE' && env?.BOOKING_JOURNEY_MODE === 'withdraw-only';
   const live = (enabled || erasing) && url.origin === 'https://www.timemission.com';
   if (!live || url.pathname !== path || url.search) return reply(404);

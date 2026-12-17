@@ -1,13 +1,20 @@
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { onRequest } from '../../functions/api/booking-journey.js';
+import { pilotPages, pilotVenues } from '../../functions/_shared/booking-consent.mjs';
+import { checkouts, pageLabels } from '../../js/booking-pilot-scope.js';
+
+it('keeps the isolated receiver and browser pilot scopes identical', () => {
+  expect(new Set(pilotVenues)).toEqual(new Set(Object.keys(checkouts)));
+  expect(new Set(pilotPages)).toEqual(new Set(pageLabels));
+});
 
 const origin = 'https://www.timemission.com';
 const path = '/api/booking-journey';
 const visit = { venue: 'philadelphia', consent: 'granted', state: 'visit',
   visitor: randomUUID(), journey: randomUUID(), startedAt: 10 };
 
-async function receive(body, { url = origin + path, headers, mode = 'philadelphia', method = 'POST' } = {}) {
+async function receive(body, { url = origin + path, headers, mode = 'us-roller-pilot', method = 'POST' } = {}) {
   const request = new Request(url, { method, body, duplex: 'half',
     headers: { Origin: origin, 'Content-Type': 'application/json', ...headers } });
   const response = await onRequest({ request, env: { BOOKING_JOURNEY_MODE: mode } });
@@ -19,7 +26,7 @@ async function receive(body, { url = origin + path, headers, mode = 'philadelphi
 it('is off by default and refuses preview hosts and query strings', async () => {
   const request = new Request(origin + path);
   expect((await onRequest({ request, env: {} })).status).toBe(404);
-  for (const options of [{ mode: 'on' }, { url: 'http://127.0.0.1:8788' + path },
+  for (const options of [{ mode: 'on' }, { mode: 'philadelphia' }, { url: 'http://127.0.0.1:8788' + path },
     { url: 'https://preview.pages.dev' + path }, { url: origin + path + '?extra=1' }]) {
     expect(await receive('{}', options)).toBe(404);
   }
@@ -43,7 +50,7 @@ it('bounds the decoded request without relying on Content-Length', async () => {
 
 it('keeps production opt-in separate from local and withdrawal-only modes', async () => {
   const site = 'https://www.timemission.com';
-  const post = (headers = {}, mode = 'philadelphia', method = 'POST') => receive(
+  const post = (headers = {}, mode = 'us-roller-pilot', method = 'POST') => receive(
     method === 'DELETE' ? undefined : JSON.stringify(visit),
     { url: site + path, method, mode, headers: { Origin: site, ...headers } });
   expect(await post()).toBe(403);

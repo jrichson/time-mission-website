@@ -40,7 +40,7 @@
             return window.__TM_CONSENT_STATE__;
         },
     };
-    // Only Philadelphia may start a journey. Honor withdrawal on other US pages too.
+    // Only approved US ROLLER pages may start a journey. Honor withdrawal on other US pages too.
     if (window === window.top && location.origin === 'https://www.timemission.com'
         && window.__TM_TAGGING_CONFIG__?.consent_profile === 'us_open') {
         function updatePilot() {
@@ -51,8 +51,9 @@
                     localStorage.removeItem('tm.phl.passive.dec26');
                     return;
                 }
-                if (location.pathname !== '/philadelphia' && !(denied && localStorage.getItem('tm.phl.passive.dec26'))) return;
-                import('/js/philadelphia-passive.js?v=2').then(module => module.philadelphia()).catch(() => {});
+                if (!/^\/(?:es\/)?(?:(?:groups\/inquire|group-form-thank-you)\/)?(?:mount-prospect|philadelphia|manassas|houston|orland-park|dallas|nashville)(?:\/|$)/.test(location.pathname)
+                    && !(denied && localStorage.getItem('tm.phl.passive.dec26'))) return;
+                import('/js/philadelphia-passive.js?v=3').then(module => module.startPilot()).catch(() => {});
             } catch { /* Storage unavailable. Keep normal consent and booking behavior. */ }
         }
         window.addEventListener('tm:consent-updated', updatePilot);

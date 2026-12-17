@@ -1,6 +1,8 @@
-import { startPassive } from './philadelphia-observer.js?v=2';
+import { bookingPage } from './booking-pilot-scope.js';
+import { startPassive } from './philadelphia-observer.js?v=3';
 
 const endpoint = 'https://www.timemission.com/api/booking-journey';
+// Reuse existing grants and honor previous withdrawals across the approved US pages.
 const key = 'tm.phl.passive.dec26';
 const proofFormat = /^[a-f0-9]{64}$/;
 let started = false;
@@ -35,7 +37,7 @@ async function withdraw(grant) {
     }
 }
 
-export async function philadelphia() {
+export async function startPilot() {
     if (window !== top || location.origin !== new URL(endpoint).origin) return;
     const saved = () => JSON.parse(localStorage.getItem(key));
     if (Date.now() >= Date.UTC(2026, 11, 31) || saved()?.expires * 1000 <= Date.now()) {
@@ -43,12 +45,13 @@ export async function philadelphia() {
         return;
     }
     if (!allowed() || saved()?.denied) return withdraw(saved());
-    if (started || location.pathname !== '/philadelphia' || !navigator.locks || window.__tmBookingJourney) return;
+    const path = location.pathname;
+    if (started || !bookingPage(path) || !navigator.locks || window.__tmBookingJourney) return;
     started = true;
     let stopped = false, handle, bridge, grant;
     function valid() {
         return !stopped && allowed() && grant && grant.expires * 1000 > Date.now()
-            && saved()?.proof === grant.proof && location.pathname === '/philadelphia';
+            && saved()?.proof === grant.proof && location.pathname === path;
     }
     function stop() {
         stopped = true;
@@ -99,3 +102,6 @@ export async function philadelphia() {
         window.__tmBookingJourney = bridge;
     } catch { stop(); }
 }
+
+// A cached v3 consent bridge must still be able to request withdrawal.
+export { startPilot as philadelphia };

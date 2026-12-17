@@ -1,8 +1,8 @@
 // Transform only the verified v115 listener. No GTM credentials or publication in this helper.
 const { createHash } = require('node:crypto');
 
-const hook = `if (window.location.origin === 'https://www.timemission.com' &&
-          window.location.pathname === '/philadelphia' &&
+const hook = String.raw`if (window.location.origin === 'https://www.timemission.com' &&
+          /^\/(?:es\/)?(?:(?:groups\/inquire|group-form-thank-you)\/)?(?:mount-prospect|philadelphia|manassas|houston|orland-park|dallas|nashville)(?:\/|$)/.test(window.location.pathname) &&
           window.__tmBookingJourney && typeof window.__tmBookingJourney.observe === 'function') {
         window.__tmBookingJourney.observe(messageEvent, payload.event,
           payload.eventModel && payload.eventModel.transaction_id);
