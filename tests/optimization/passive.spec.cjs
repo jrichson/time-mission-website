@@ -7,7 +7,9 @@ const root = path.resolve(__dirname, '../..');
 const read = file => readFileSync(path.join(root, file), 'utf8')
     .replace('Date.UTC(2026, 11, 31)', 'Date.now() + 86400000');
 const site = 'https://www.timemission.com';
-const location = JSON.parse(read('data/locations.json')).locations.find(l => l.slug === 'philadelphia');
+const venues = JSON.parse(read('data/locations.json')).locations
+    .filter(l => l.region === 'us' && l.bookingProvider === 'roller' && l.status === 'open');
+const location = venues.find(l => l.slug === 'philadelphia');
 const home = location.rollerCheckoutUrl;
 const ref = 'MyIRAFVEd0aImaq7zN3u_w';
 const digest = createHash('sha256').update(ref).digest('hex');
@@ -27,24 +29,26 @@ test.beforeEach(async ({ context }) => {
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (route.request().method() !== 'GET') throw new Error('Unexpected write');
-        if (url.href === home) return route.fulfill({ contentType: 'text/html', body: 'Checkout fixture' });
+        if (venues.some(v => v.rollerCheckoutUrl === url.href)) return route.fulfill({ contentType: 'text/html', body: 'Checkout fixture' });
         if (url.origin !== site) return route.abort(); // Exercise the site's real fallback frame.
-        if (['/js/philadelphia-observer.js', '/js/philadelphia-passive.js'].includes(url.pathname))
+        if (['/js/booking-pilot-scope.js', '/js/philadelphia-observer.js', '/js/philadelphia-passive.js'].includes(url.pathname))
             return route.fulfill({ contentType: 'text/javascript', body: read(url.pathname.slice(1)) });
+        const current = venues.find(v => url.pathname.split('/').includes(v.slug)) || location;
         const trigger = 'data-tm-booking-trigger data-tm-booking-kind="tickets"';
-        const local = `${trigger} data-tm-location="philadelphia" data-tm-booking-url="${home}"`;
-        return route.fulfill({ contentType: 'text/html', body: `<body data-location="philadelphia">
+        const local = `${trigger} data-tm-location="${current.slug}" data-tm-booking-url="${current.rollerCheckoutUrl}"`;
+        return route.fulfill({ contentType: 'text/html', body: `<body data-location="${current.slug}">
             <div class="nav-right"><a class="btn-tickets" href="#" ${trigger}>Navigation</a></div>
             <div class="mobile-book-bar"><a class="btn-tickets mobile-book-btn" href="#" ${trigger}>Book Now</a></div>
             <div class="mobile-menu-cta"><a class="btn-tickets" href="#" ${trigger}>Menu</a></div>
             <div class="hero-cta"><a class="btn-primary btn-location-book" href="#" ${local}>Hero</a></div>
+            <a class="portal-cta btn-book-now" href="#" ${trigger}>Content</a>
             <section class="final-cta"><a class="btn-primary btn-location-book" href="#" ${local}>Final</a></section>
         </body>` });
     });
 });
 
 async function setup(page, options = {}) {
-    await page.goto(site + '/philadelphia');
+    await page.goto(site + (options.path || '/philadelphia'));
     await page.evaluate(opts => {
         window.__TM_TAGGING_CONFIG__ = { consent_profile: opts.profile || 'us_open' };
         window.__TM_CONSENT_STATE__ = { analytics_storage: opts.consent || 'granted' };
@@ -53,17 +57,17 @@ async function setup(page, options = {}) {
     await page.evaluate(loc => {
         window.TM = { current: loc, get: () => loc, locations: [loc] };
         window.dataLayer = [];
-    }, location);
+    }, options.venue || location);
     for (const name of ['a11y','consent-bridge','analytics','booking-journey','booking-frame',
         'booking-navigation-adapters','booking-controller']) {
         await page.addScriptTag({ content: read('js/' + name + '.js') });
     }
-    await page.evaluate(() => window.TMBooking.attach(document, { pageLocationSlug: 'philadelphia' }));
+    await page.evaluate(() => window.TMBooking.attach(document, { pageLocationSlug: window.TM.current.slug }));
     await page.addScriptTag({ content: listener() });
 }
 
-async function send(page, event, id, transaction_id) {
-    const frame = page.frames().find(f => f.url() === home);
+async function send(page, event, id, transaction_id, destination = home) {
+    const frame = page.frames().find(f => f.url() === destination);
     await frame.evaluate(payload => parent.postMessage(payload, 'https://www.timemission.com'), {
         type: 'roller_event', source: 'roller', message_id: id,
         payload: { event, eventModel: { transaction_id, guest: 'discard_this' } },
@@ -89,12 +93,13 @@ test('GTM handoff reaches the isolated receiver once and withdrawal erases it', 
             statuses.push(response.status);
             await route.fulfill({ status: response.status, body: await response.text() });
         });
-        const enter = async page => {
-            await setup(page);
+        const enter = async (page, path) => {
+            await setup(page, { path });
             await page.waitForFunction(() => !!window.__tmBookingJourney);
             expect(await page.evaluate(() => Object.keys(window.__tmBookingJourney || {}))).toEqual(['observe']);
         };
-        await enter(page);
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await enter(page, '/es/philadelphia/missions?ignore=discard_this');
         const grant = await page.evaluate(() => JSON.parse(localStorage.getItem('tm.phl.passive.dec26')));
         // Wait for the actual async GTM observer rather than guessing when hashing has finished.
         await page.evaluate(() => {
@@ -105,7 +110,7 @@ test('GTM handoff reaches the isolated receiver once and withdrawal erases it', 
                 window.done.push(args[1]);
             } };
         });
-        await page.getByText('Book Now').click();
+        await page.getByText('Content').click();
         await page.frameLocator('iframe').getByText('Checkout fixture').waitFor();
         await send(page, 'view_item_list', 'start');
         await page.waitForFunction(() => window.done.length === 1);
@@ -116,12 +121,13 @@ test('GTM handoff reaches the isolated receiver once and withdrawal erases it', 
         await expect.poll(() => statuses.slice()).toEqual([200, 204, 204, 204, 204]);
         const rows = await db.prepare('SELECT snapshot FROM phl_review WHERE disputed=0').all();
         expect(rows.results).toHaveLength(1);
-        expect(JSON.parse(rows.results[0].snapshot)).toMatchObject({ v: 2, visitor: grant.visitor, digest, state: 'confirmed' });
+        expect(JSON.parse(rows.results[0].snapshot)).toMatchObject({ v: 3, page: 'missions', locale: 'es',
+            visitor: grant.visitor, button: 'content', digest, state: 'confirmed' });
         expect(rows.results[0].snapshot.includes(grant.proof)).toBe(false);
         await page.goto(site + '/next');
         const tab = await context.newPage();
         await enter(page);
-        await enter(tab);
+        await enter(tab, '/philadelphia/contact');
         await expect.poll(() => db.prepare('SELECT COUNT(*) AS n FROM phl_review').first('n')).toBe(3);
         expect(await db.prepare('SELECT COUNT(*) n FROM phl_grant').first('n')).toBe(1);
         await page.evaluate(() => window.TMConsent.update({ analytics_storage: 'denied' }));
@@ -144,7 +150,7 @@ test('denial, Global Privacy Control and other profiles send no measurement', as
     for (const options of [{ profile: 'eu_strict' }, { gpc: true }, { consent: 'denied' }, {}]) {
         if (options.gpc || options.consent) await page.evaluate(() => localStorage.clear());
         await setup(page, options);
-        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=2')).philadelphia());
+        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=3')).startPilot());
         expect(await page.evaluate(() => !!window.__tmBookingJourney)).toBe(false);
     }
     expect(calls).toBe(0);
@@ -171,7 +177,7 @@ test('early click never blocks checkout or backfills a click', async ({ page, co
     expect(requests).toEqual(['POST']);
 });
 
-test('all five placements send an early visit and one validated Philadelphia handoff', async ({ context }) => {
+test('all ticket placements send an early visit and one validated Philadelphia handoff', async ({ context }) => {
     const events = [];
     await context.route(site + '/api/booking-journey', async route => {
         const body = route.request().postDataJSON();
@@ -182,14 +188,16 @@ test('all five placements send an early visit and one validated Philadelphia han
         return route.fulfill({ status: 204 });
     });
     for (const [label, button] of Object.entries({
-        Navigation: 'nav', 'Book Now': 'mobile', Menu: 'menu', Hero: 'hero', Final: 'final',
+        Navigation: 'nav', 'Book Now': 'mobile', Menu: 'menu', Hero: 'hero', Final: 'final', Content: 'content',
     })) {
         const tab = await context.newPage();
         const count = events.length;
-        await setup(tab);
+        const paths = { nav: '/philadelphia/faq', menu: '/es/philadelphia/contact', content: '/philadelphia/about' };
+        await setup(tab, { path: paths[button] });
         await expect.poll(() => events.length).toBe(count + 1);
         const first = events[count];
-        expect(first).toMatchObject({ v: 2, state: 'visit' });
+        expect(first).toMatchObject({ v: 3, state: 'visit', locale: button === 'menu' ? 'es' : 'en',
+            page: ({ nav: 'faq', menu: 'contact', content: 'about' })[button] || 'venue' });
         await tab.getByText(label, { exact: true }).click();
         await tab.frameLocator('iframe').getByText('Checkout fixture').waitFor();
         await expect.poll(() => events.length).toBe(count + 2);
@@ -198,4 +206,109 @@ test('all five placements send an early visit and one validated Philadelphia han
             .map(e => e.parameters.DESTINATION_URL))).toEqual([home]);
         await tab.close();
     }
+});
+
+test('only approved US ROLLER paths can enroll, even when a different URL names the venue', async ({ page, context }) => {
+    const calls = [];
+    await context.route(site + '/api/booking-journey', route => {
+        calls.push(route.request().method());
+        return route.abort();
+    });
+    for (const path of ['/west-nyack', '/es/lincoln/about', '/brussels', '/edison', '/philadelphia-extra', '/philadelphia/houston',
+        '/groups/inquire/lincoln/default', '/faq?location=philadelphia', '/philadelphia/unknown']) {
+        await setup(page, { path });
+        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=3')).startPilot());
+        expect(await page.evaluate(() => !!window.__tmBookingJourney)).toBe(false);
+    }
+    expect(calls).toEqual([]);
+});
+
+test('English and Spanish venue routes stay aligned with the US manifest and GTM guard', async ({ page }) => {
+    await page.goto(site + '/philadelphia');
+    const { buildLocationRouteManifest } = await import('../../scripts/lib/location-route-manifest.mjs');
+    const { resolveSiteProfile } = await import('../../config/site-profiles.mjs');
+    const us = buildLocationRouteManifest(resolveSiteProfile({ TM_SITE_PROFILE: 'us' }));
+    const routes = venues.flatMap(venue => [
+        ...us.PREFIXABLE_CANONICAL_PATHS.map(slug => '/' + venue.slug + slug),
+        ...require('../../src/data/routes.json').routes.map(r => r.canonicalPath)
+            .filter(p => p === '/' + venue.slug || p.startsWith('/' + venue.slug + '/')),
+        ...Object.values(venue.groupFormUrls),
+        '/group-form-thank-you/' + venue.slug + '/default', '/philadelphia/blog/sample', '/philadelphia/c/sample',
+    ]);
+    // Exercise the static hook against an isolated stub, without installing a tag.
+    const forward = new Function('window', 'messageEvent', 'payload', hook);
+    function forwards(pathname) {
+        let called = false;
+        forward({ location: { origin: site, pathname }, __tmBookingJourney: { observe() { called = true; } } }, {}, {});
+        return called;
+    }
+    const labels = await page.evaluate(async routes => {
+        const { bookingPage } = await import('/js/booking-pilot-scope.js');
+        return Object.fromEntries(routes.map(route => [route, bookingPage(route)]));
+    }, ['', '/es'].flatMap(prefix => routes.map(route => prefix + route)));
+    for (const prefix of ['', '/es']) {
+        for (const route of routes) {
+            expect(labels[prefix + route], route).toBeTruthy();
+            expect(forwards(prefix + route), route).toBe(true);
+        }
+        for (const route of ['/eindhoven', '/philadelphia-extra', '/groups/inquire/lincoln/default', '/about']) {
+            expect(forwards(prefix + route)).toBe(false);
+        }
+    }
+});
+
+test('each approved venue binds only its own checkout and saves its own receipt', async ({ context }) => {
+    test.setTimeout(45000);
+    const { pilotDb, endpoint } = require('./pilot-db.cjs');
+    const { db, mf } = await pilotDb();
+    try {
+        await db.prepare('UPDATE phl_run SET stopped=0').run();
+        await context.route(endpoint, async route => {
+            const req = route.request();
+            const headers = await req.allHeaders();
+            headers['sec-fetch-site'] ??= 'same-origin';
+            const response = await mf.dispatchFetch(endpoint, {
+                method: req.method(), headers, body: req.postData(),
+            });
+            await route.fulfill({ status: response.status, body: await response.text() });
+        });
+        expect(venues).toHaveLength(7);
+        for (const venue of venues) {
+            const page = await context.newPage();
+            await setup(page, { venue, path: '/' + venue.slug + '/faq' });
+            await page.waitForFunction(() => !!window.__tmBookingJourney);
+            await page.getByText('Navigation').click();
+            await page.frameLocator('iframe').getByText('Checkout fixture').waitFor();
+            const target = venue.rollerCheckoutUrl;
+            const id = createHash('sha256').update(venue.slug).digest().subarray(0, 16).toString('base64url');
+            await send(page, 'page_view', 'start', undefined, target);
+            await send(page, 'purchase', 'receipt', id, target);
+            const expected = createHash('sha256').update(id).digest('hex');
+            await expect.poll(() => db.prepare("SELECT json_extract(snapshot, '$.venue') AS venue FROM phl_snapshot WHERE digest=? AND disputed=0").bind(expected).first('venue')).toBe(venue.slug);
+            await page.close();
+        }
+        expect(await db.prepare('SELECT COUNT(*) n FROM phl_grant').first('n')).toBe(1);
+        expect(await db.prepare('SELECT COUNT(DISTINCT journey) n FROM phl_snapshot').first('n')).toBe(7);
+    } finally { await mf.dispose(); }
+});
+
+test('a different venue destination cannot own the journey', async ({ page, context }) => {
+    const events = [];
+    await context.route(site + '/api/booking-journey', route => {
+        const body = route.request().postDataJSON();
+        if (body.profile) return route.fulfill({ status: 200, json: {
+            visitor: 'd0f589e5-ddbe-4fe9-81fa-a126c23d0100', proof: 'a'.repeat(64), expires: Math.floor(Date.now()/1000)+300,
+        } });
+        if (body.state) events.push(body);
+        return route.fulfill({ status: 204 });
+    });
+    await setup(page, { path: '/es/houston/faq', venue: location });
+    await page.waitForFunction(() => !!window.__tmBookingJourney);
+    await page.getByText('Navigation').click();
+    await page.frameLocator('iframe').getByText('Checkout fixture').waitFor();
+    await send(page, 'page_view', 'wrong-start');
+    await send(page, 'purchase', 'wrong-sale', ref);
+    await expect.poll(() => events.map(e => e.state)).toEqual(['visit', 'unresolved']);
+    expect(events[1]).toMatchObject({ venue: 'houston', locale: 'es', page: 'faq' });
+    expect(events[1]).not.toHaveProperty('handoff');
 });

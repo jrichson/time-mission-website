@@ -17,7 +17,7 @@ async function pilotDb() {
     }).outputFiles[0].text;
     const mf = new Miniflare(convertV4MiniflareOptions({
         host: '127.0.0.1', port: 0, cf: false, modules: true, script, compatibilityDate: '2026-05-09',
-        bindings: { BOOKING_JOURNEY_MODE: 'philadelphia' }, d1Databases: ['BOOKING_JOURNEY_DB'],
+        bindings: { BOOKING_JOURNEY_MODE: 'us-roller-pilot' }, d1Databases: ['BOOKING_JOURNEY_DB'],
     }));
     try {
         const db = await mf.getD1Database('BOOKING_JOURNEY_DB');

@@ -144,7 +144,17 @@ test('checkpoints advance atomically, ignore stale retries and quarantine later 
             expect(await send(other)).toBe(204);
             expect(await send({ ...other, state: 'bound' })).toBe(204);
         }
-        expect(await send({ ...start, v: 3 })).toBe(400);
+        const expanded = { ...start, v: 3, journey: randomUUID(), page: 'faq', locale: 'es' };
+        for (const invalid of [{ ...start, v: 3 }, { ...start, venue: 'houston' },
+            { ...expanded, venue: 'lincoln' }, { ...expanded, venue: '__proto__' }, { ...expanded, locale: 'fr' },
+            { ...expanded, page: 'houston' }, { ...expanded, page: '/faq?secret' }, { ...expanded, v: 4 }]) {
+            expect(await send(invalid)).toBe(400);
+        }
+        const next = { ...handoff, ...expanded, state: 'handoff', button: 'content', handoff: randomUUID() };
+        expect(await send(expanded)).toBe(204);
+        expect(await send(next)).toBe(204);
+        expect(await send(expanded)).toBe(204);
+        expect(await send({ ...next, state: 'bound', page: 'about' })).toBe(409);
         expect(await send(handoff, 'f'.repeat(64))).toBe(403);
         await db.prepare('UPDATE phl_run SET stopped=1').run();
         expect(await send(handoff)).toBe(403);

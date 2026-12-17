@@ -1,7 +1,7 @@
 // Private observer for the existing CrossTrack listener. No automatic start, SDK lookup or dataLayer writes.
+import { bookingPage, checkouts } from './booking-pilot-scope.js';
+
 const site = 'https://www.timemission.com';
-const checkout = 'https://book.philadelphia.timemission.com';
-const home = checkout + '/timemissionphiladelphiapa/onlinecheckout/en-us/home';
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const off = { read: () => null, observe() {}, stop() {} };
 
@@ -11,19 +11,23 @@ const buttons = [
     ['menu', '.mobile-menu-cta .btn-tickets'],
     ['hero', '.hero-cta .btn-location-book'],
     ['final', '.final-cta .btn-location-book'],
+    ['content', '[data-tm-booking-trigger][data-tm-booking-kind="tickets"]'],
 ];
 
 let started = false;
 
-function frames() {
-    return [...document.querySelectorAll('iframe[src]')].filter(f => f.src.startsWith(checkout + '/'));
-}
-
 export function startPassive({ explicitGrant, visitor, submit }) {
+    const path = location.pathname;
+    const scope = bookingPage(path);
     if (started || !uuid.test(visitor) || window !== top || location.origin !== site
-        || location.pathname !== '/philadelphia' || !crypto.randomUUID || !crypto.subtle) return off;
+        || !scope || !crypto.randomUUID || !crypto.subtle) return off;
 
     started = true; // At most one observer per document, including repeated GTM triggers.
+    const home = checkouts[scope.venue];
+    const checkout = new URL(home).origin;
+    function frames() {
+        return [...document.querySelectorAll('iframe[src]')].filter(f => f.src.startsWith(checkout + '/'));
+    }
     let snapshot, frame, source, observer;
     let stopped = false;
     let hashing = 0;
@@ -64,7 +68,7 @@ export function startPassive({ explicitGrant, visitor, submit }) {
 
     function active() {
         if (stopped) return false;
-        if (granted() && location.pathname === '/philadelphia') return true;
+        if (granted() && location.pathname === path) return true;
         close();
         return false;
     }
@@ -86,7 +90,7 @@ export function startPassive({ explicitGrant, visitor, submit }) {
         if (snapshot.state !== 'visit' || frames().length) return reject('ambiguous');
         const placement = buttons.find(([, selector]) => button.matches(selector));
         if (!placement || button.dataset.tmBookingKind !== 'tickets'
-            || (button.dataset.tmLocation && button.dataset.tmLocation !== 'philadelphia')
+            || (button.dataset.tmLocation && button.dataset.tmLocation !== scope.venue)
             || (button.dataset.tmBookingUrl && button.dataset.tmBookingUrl !== home)) return reject('unsupported');
 
         snapshot.button = placement[0];
@@ -102,7 +106,7 @@ export function startPassive({ explicitGrant, visitor, submit }) {
             const row = starts[0];
             if (layer !== window.dataLayer || starts.length !== 1 || typeof row.event_id !== 'string'
                 || !uuid.test(row.event_id)
-                || row.page_path !== '/philadelphia' || row.parameters?.LOCATION_SLUG !== 'philadelphia'
+                || row.page_path !== path || row.parameters?.LOCATION_SLUG !== scope.venue
                 || row.parameters.DESTINATION_URL !== home) return reject('unresolved');
             snapshot.state = 'handoff';
             snapshot.handoff = row.event_id;
@@ -166,7 +170,7 @@ export function startPassive({ explicitGrant, visitor, submit }) {
     }
 
     if (!active()) return off;
-    snapshot = { v: 2, consent: 'granted', venue: 'philadelphia', visitor, journey: crypto.randomUUID(),
+    snapshot = { v: 3, ...scope, consent: 'granted', visitor, journey: crypto.randomUUID(),
         startedAt: Date.now(), state: 'visit' };
     window.addEventListener('click', click, true);
     window.addEventListener('pagehide', finish);
