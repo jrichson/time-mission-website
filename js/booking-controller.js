@@ -27,6 +27,27 @@
         return null;
     }
 
+    var LOCATION_WAIT_MS = 4000;
+
+    // The location data's ready promise while it is still loading; null once loaded or
+    // when the page has no location context.
+    function locationDataPending() {
+        var context = getLocationContext();
+        if (!context || !context.ready || typeof context.ready.then !== 'function') return null;
+        var tm = window.TM;
+        if (tm && Array.isArray(tm.locations) && tm.locations.length) return null;
+        return context.ready;
+    }
+
+    function waitForLocations(ready, timeoutMs) {
+        return new Promise(function (resolve) {
+            var done = false;
+            function finish() { if (!done) { done = true; resolve(); } }
+            setTimeout(finish, timeoutMs);
+            Promise.resolve(ready).then(finish, finish);
+        });
+    }
+
     function translate(key, fallback) {
         if (window.TMI18n && typeof window.TMI18n.text === 'function') {
             return window.TMI18n.text(key, fallback);
@@ -430,6 +451,37 @@
             var loc = intent.location;
 
             if (BookingJourney.isTicketKind(kind) && !loc && openPanel) {
+                // Clicked before /data/locations.json arrived: wait for it instead of asking
+                // for a location the button already names (this used to open the picker on
+                // first visits, then never again once the data was cached).
+                var pending = locationDataPending();
+                if (pending && !event.__tmAfterLocations) {
+                    event.preventDefault();
+                    if (btn.__tmWaitingForLocations) return;
+                    btn.__tmWaitingForLocations = true;
+                    waitForLocations(pending, LOCATION_WAIT_MS).then(function () {
+                        btn.__tmWaitingForLocations = false;
+                        var retry = Object.create(event);
+                        retry.__tmAfterLocations = true;
+                        retry.currentTarget = btn;
+                        handler(retry);
+                    });
+                    return;
+                }
+                // Still no data: a button pinned to a venue still has its own checkout URL.
+                if (locationId && hasInitialHref) {
+                    navigate({
+                        source: 'direct_booking',
+                        href: href,
+                        kind: kind,
+                        groupType: groupType,
+                        locationId: locationId,
+                        pageLocationSlug: pageLocationSlug,
+                        currentTarget: btn,
+                        event: event,
+                    });
+                    return;
+                }
                 event.preventDefault();
                 if (setPanelIntent) setPanelIntent({ kind: kind, groupType: groupType });
                 openPanel(event);
