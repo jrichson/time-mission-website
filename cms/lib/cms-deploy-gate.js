@@ -9,7 +9,7 @@ const DEFAULT_GITHUB_DEPLOY_REPO = 'jrichson/time-mission-website';
 const DEFAULT_GITHUB_DEPLOY_WORKFLOW_ID = 'cms-wrangler-deploy.yml';
 // The workflow file is read from this branch. The sites are rebuilt from the
 // commit each one already serves, never from this branch's tip.
-const DEFAULT_GITHUB_DEPLOY_REF = 'codex/timemission-us-deployment';
+const DEFAULT_GITHUB_DEPLOY_REF = 'main';
 const LIVE_COMMIT_TIMEOUT_MS = 10_000;
 const GITHUB_RUNS_TIMEOUT_MS = 8_000;
 

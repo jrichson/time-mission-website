@@ -1,0 +1,65 @@
+name: Yext Hours Sync
+# Asks the CMS to copy hours from Yext into venues linked to a Yext location
+# (cms/lib/yext-sync.ts). When a venue's hours change, the CMS saves them and
+# starts a site deploy, logged on /deploy as "Yext hours sync".
+# Needs the YEXT_SYNC_TOKEN secret, matching YEXT_SYNC_TOKEN on the CMS.
+
+on:
+  schedule:
+    # Every 3 hours, at 17 minutes past (GitHub may start it a little late).
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the site when hours changed.
+        required: true
+        default: true
+        type: boolean
+
+concurrency:
+  group: yext-hours-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Copy hours from Yext into the CMS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CMS_ORIGIN: https://time-mission-website-production.up.railway.app
+      DEPLOY: ${{ github.event_name == 'schedule' || inputs.deploy }}
+      YEXT_SYNC_TOKEN: ${{ secrets.YEXT_SYNC_TOKEN }}
+    steps:
+      - name: Run the sync
+        run: |
+          if [ -z "$YEXT_SYNC_TOKEN" ]; then
+            echo "::error::The YEXT_SYNC_TOKEN secret is not set."
+            exit 1
+          fi
+          query=""
+          if [ "$DEPLOY" != "true" ]; then query="?deploy=0"; fi
+          status="$(curl -sS --max-time 120 -o result.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $YEXT_SYNC_TOKEN" \
+            "$CMS_ORIGIN/api/yext-hours-sync$query")"
+          node -e '
+            const fs = require("fs");
+            let result;
+            try { result = JSON.parse(fs.readFileSync("result.json", "utf8")); } catch { result = null; }
+            const lines = ["### Yext hours sync", ""];
+            if (!result || !Array.isArray(result.venues)) {
+              lines.push("The CMS did not return a sync result.");
+            } else {
+              lines.push(result.summary, "", "| Venue | Result | Notes |", "| --- | --- | --- |");
+              for (const venue of result.venues) lines.push(`| ${venue.title} | ${venue.status} | ${venue.notes.join(" ")} |`);
+              if (result.deploy) lines.push("", `Deploy: ${result.deploy.status}. ${result.deploy.message}`);
+            }
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+            console.log(result ? result.summary : "No result.");
+          '
+          if [ "$status" != "200" ]; then
+            echo "::error::The CMS returned $status."
+            exit 1
+          fi

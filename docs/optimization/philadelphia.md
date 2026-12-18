@@ -12,7 +12,7 @@ An analytics denial or Global Privacy Control stops collection. The browser requ
 
 ## Authorized restart after the interrupted release
 
-Use the US deployment branch `codex/timemission-us-deployment` for releases. The first window started at 2026-12-16 01:39:04 UTC. A later deployment omitted the receiver. The interrupted period recorded 43 grants, 18 snapshots from 15 browsers, three handoffs and no receipts. Keep these figures separate from the restarted 14 days.
+Releases run from `main` (until 2026-12-18 they ran from `codex/timemission-us-deployment`). The first window started at 2026-12-16 01:39:04 UTC. A later deployment omitted the receiver. The interrupted period recorded 43 grants, 18 snapshots from 15 browsers, three handoffs and no receipts. Keep these figures separate from the restarted 14 days.
 
 The restart retains the original approval and purge deadline. Use the live start and end from phl_run. Earlier snapshots remain subject to withdrawal and purge, and phl_review excludes them. Returning browsers can reuse an unexpired grant without extending it. Count only grants with granted_at >= starts as new enrollments. Do not count active grants as visits.
 

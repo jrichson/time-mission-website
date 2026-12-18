@@ -77,7 +77,7 @@ function useGithubActions() {
   process.env.GITHUB_ACTIONS_DEPLOY_TOKEN = 'github-token';
   process.env.GITHUB_ACTIONS_DEPLOY_REPO = 'jrichson/time-mission-website';
   process.env.GITHUB_ACTIONS_DEPLOY_WORKFLOW_ID = 'cms-wrangler-deploy.yml';
-  process.env.GITHUB_ACTIONS_DEPLOY_REF = 'codex/timemission-us-deployment';
+  process.env.GITHUB_ACTIONS_DEPLOY_REF = 'main';
 }
 
 function dispatchCalls(fetchSpy) {
@@ -183,7 +183,7 @@ describe('CMS deploy gate', () => {
       'https://api.github.com/repos/jrichson/time-mission-website/actions/workflows/cms-wrangler-deploy.yml/dispatches',
       expect.objectContaining({
         body: JSON.stringify({
-          ref: 'codex/timemission-us-deployment',
+          ref: 'main',
           inputs: {
             reason: 'cms-hours-update #1',
             target: 'both',

@@ -8,6 +8,8 @@ run-name: PR checks for ${{ github.head_ref }}
 on:
   pull_request:
     branches:
+      - main
+      # Old release branch; remove once nothing targets it.
       - codex/timemission-us-deployment
 
 concurrency:
