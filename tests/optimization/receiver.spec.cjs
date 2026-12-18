@@ -168,3 +168,24 @@ test('checkpoints advance atomically, ignore stale retries and quarantine later 
         expect(await states()).toEqual([{ state: 'ambiguous', disputed: 1 }, { state: 'confirmed', disputed: 1 }]);
     } finally { await mf.dispose(); }
 });
+
+test('high row IDs allow new visitors and snapshots while preserving the per-visitor limit', async () => {
+    const { issueGrant } = await import('../../functions/_shared/booking-consent.mjs');
+    const { db, mf } = await require('./pilot-db.cjs').pilotDb();
+    const sec = Math.floor(Date.now() / 1000);
+    const issue = () => issueGrant(db, 'fixture', sec - 1, sec + 300);
+    try {
+        await db.prepare('UPDATE phl_run SET stopped=0').run();
+        const first = await issue();
+        await db.prepare('UPDATE phl_grant SET rowid=75000').run();
+        const second = await issue();
+        const insert = visitor => db.prepare('INSERT INTO phl_snapshot(snapshot) VALUES (?)')
+            .bind(JSON.stringify({ ...visit(), visitor }));
+        await insert(first.visitor).run();
+        await db.prepare('UPDATE phl_snapshot SET rowid=150000').run();
+        await db.batch(Array.from({ length: 99 }, () => insert(first.visitor)));
+        await expect(insert(first.visitor).run()).rejects.toThrow(/snapshot limit/);
+        await insert(second.visitor).run();
+        expect(await db.prepare('SELECT COUNT(*) n FROM phl_snapshot').first('n')).toBe(101);
+    } finally { await mf.dispose(); }
+});

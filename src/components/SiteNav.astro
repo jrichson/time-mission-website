@@ -50,6 +50,7 @@ const bookingCtaAttrs = {
     ...(bookingCtaSignupFormId ? { 'data-tm-klaviyo-form-trigger': bookingCtaSignupFormId } : {}),
     ...(bookingCtaRollerCheckout ? {
         'data-tm-roller-checkout': bookingCtaRollerCheckout.url,
+        'data-tm-booking-kind': 'tickets',
         'data-tm-location': bookingCtaRollerCheckout.locationSlug,
     } : {}),
 };

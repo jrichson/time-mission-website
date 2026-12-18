@@ -18,12 +18,6 @@ CREATE TABLE phl_grant (
   expires INTEGER NOT NULL CHECK (expires > granted_at)
 ) STRICT;
 
--- Bound stored volume even if a non-browser client impersonates a page.
-CREATE TRIGGER phl_grant_limit AFTER INSERT ON phl_grant WHEN NEW.rowid > 75000
-BEGIN
-  SELECT RAISE(ABORT,'grant limit');
-END;
-
 CREATE VIEW phl_active AS
 -- Returning browsers keep their original expiration. Reject pre-restart page loads.
 SELECT visitor, proof_hash, max(granted_at, starts) AS granted_at
@@ -53,8 +47,7 @@ CREATE INDEX phl_digest ON phl_snapshot(digest) WHERE digest IS NOT NULL;
 -- Mark both sides permanently. Withdrawal must never resurrect a disputed claim.
 CREATE TRIGGER phl_quarantine AFTER INSERT ON phl_snapshot
 BEGIN
-  SELECT RAISE(ABORT,'snapshot limit') WHERE NEW.rowid > 150000 OR
-    (SELECT COUNT(*) FROM phl_snapshot WHERE visitor = NEW.visitor) > 100;
+  SELECT RAISE(ABORT,'snapshot limit') WHERE (SELECT COUNT(*) FROM phl_snapshot WHERE visitor = NEW.visitor) > 100;
   UPDATE phl_snapshot SET disputed = 1
   WHERE (journey = NEW.journey OR handoff = NEW.handoff OR digest = NEW.digest)
     AND EXISTS (SELECT 1 FROM phl_snapshot

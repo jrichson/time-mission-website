@@ -8,7 +8,7 @@ The US route and isolated binding alone cannot open collection. One operator-app
 
 The first party browser key tm.phl.passive.dec26 contains a random visitor, proof and expiry. It is accessible to same-origin scripts. Never log, export or record that key. The receiver stores only a hash of the proof. A separate journey is generated per eligible page load. No cookie, URL, guest field, raw transaction reference or payment amount goes to the endpoint. The receiver validates origin, body shape, approval window and proof. A browser can still fabricate events. Do not rely on this feed as an order ledger.
 
-An analytics denial or Global Privacy Control stops collection. The browser requests erasure, drops the proof on acknowledgment, retains a denial marker and retries incomplete erasure on return. Cleared browser storage or a lost device can prevent delivery. The server rejects further checks after the run. The client clears expired state on return and retires its bootstrap by December 31, 2026 UTC. Storage guards limit grants to 75,000 and snapshots to 150,000 with at most 100 per visitor. These are storage limits, not a cap on requests.
+An analytics denial or Global Privacy Control stops collection. The browser requests erasure, drops the proof on acknowledgment, retains a denial marker and retries incomplete erasure on return. Cleared browser storage or a lost device can prevent delivery. The server rejects further checks after the run. The client clears expired state on return and retires its bootstrap by December 31, 2026 UTC. The seven venues share one observation window. The one-time migration `scripts/optimization/remove-shared-limits.sql` removes the original 75,000 grant and 150,000 snapshot row ID limits. Fresh installs already omit them. Each visitor can still store at most 100 snapshots. Monitor database usage and write failures through expiry. Request volume and total storage can grow with traffic.
 
 ## Authorized restart after the interrupted release
 
@@ -41,8 +41,8 @@ Use only time-mission-phl-passive-14d on the US account. Run the following aggre
 ```sql
 SELECT approval, datetime(starts,'unixepoch'), datetime(ends,'unixepoch'),
        datetime(purge_at,'unixepoch'), stopped FROM phl_run;
-SELECT (SELECT max(rowid) FROM phl_grant) AS grants_used,
-       (SELECT max(rowid) FROM phl_snapshot) AS snapshots_used;
+SELECT (SELECT count(*) FROM phl_grant) AS stored_grants,
+       (SELECT count(*) FROM phl_snapshot) AS stored_snapshots;
 SELECT date(received,'unixepoch') AS day, json_extract(snapshot,'$.venue') AS venue,
        json_extract(snapshot,'$.page') AS page, json_extract(snapshot,'$.locale') AS locale,
        coalesce(json_extract(snapshot,'$.v'),1) AS version,

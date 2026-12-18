@@ -26,6 +26,22 @@ function only(built, selector) {
 
 export const checks = [
   {
+    name: 'Dallas and Nashville fixed ticket buttons identify the venue without a second click handler',
+    profile: 'us',
+    run() {
+      for (const slug of ['dallas', 'nashville']) {
+        const venue = page('/' + slug);
+        for (const selector of ['.nav .btn-tickets', '.mobile-menu-cta .btn-tickets', '.mobile-book-bar .mobile-book-btn']) {
+          const button = only(venue, selector);
+          assert.equal(attr(button, 'data-tm-booking-kind'), 'tickets');
+          assert.equal(attr(button, 'data-tm-location'), slug);
+          assert.equal(attr(button, 'data-tm-roller-checkout'), attr(button, 'href'));
+          assert.ok(attr(button, 'data-tm-booking-trigger') == null);
+        }
+      }
+    },
+  },
+  {
     name: 'homepage omits the retired Orland Park announcement ticker',
     profile: 'us',
     run() {
