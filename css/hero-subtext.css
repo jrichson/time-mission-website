@@ -82,3 +82,11 @@
         letter-spacing: 0.12em;
     }
 }
+
+/* A venue's own tagline (e.g. Dallas) is longer than the facts line, so it may wrap
+   onto two balanced lines on narrow screens instead of running off the edges. */
+.hero-subtext-row--tagline {
+    white-space: normal;
+    max-width: 100%;
+    text-wrap: balance;
+}

@@ -84,6 +84,12 @@ function locationPrimaryCtaAttrs(location: LocationRecord): string {
  */
 export function heroTaglineHtml(location: LocationRecord): string {
     if (location.region !== 'us') return '';
+    const tagline = String(location.heroTagline || '').trim();
+    if (tagline) {
+        return '<div class="hero-subtext">'
+            + `<p class="hero-subtext-row hero-subtext-row--tagline">${escapeHtml(tagline)}</p>`
+            + '</div>';
+    }
     const teamSize = locationTeamSize(location);
     return '<div class="hero-subtext">'
         + '<p class="hero-subtext-row">'

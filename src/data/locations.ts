@@ -100,6 +100,8 @@ export interface LocationRecord {
         min: number;
         max: number;
     };
+    /** Optional hero line under STEP INTO THE MISSION; replaces the missions/team-size line. US pages only. */
+    heroTagline?: string;
     bookingUrl: string;
     signupFormId?: string;
     signupUrl?: string;
