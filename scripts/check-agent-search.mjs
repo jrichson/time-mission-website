@@ -77,7 +77,12 @@ for (const config of ['wrangler.toml', 'wrangler.eu.toml.tmpl']) {
 }
 
 const routes = JSON.parse(fs.readFileSync(path.join(distDir, '_routes.json'), 'utf8'));
-if (!routes.include?.includes(AGENT_SEARCH_PATH)) errors.push(`dist/_routes.json does not route ${AGENT_SEARCH_PATH} to Functions`);
+// Cloudflare route rules: a trailing * matches any rest of the path, and
+// excludes win over includes.
+const routeMatches = (rule, pathname) => (rule.endsWith('*') ? pathname.startsWith(rule.slice(0, -1)) : rule === pathname);
+const routedToFunctions = (pathname) => (routes.include || []).some((rule) => routeMatches(rule, pathname))
+  && !(routes.exclude || []).some((rule) => (rule.startsWith('/*.') ? pathname.endsWith(rule.slice(2)) : routeMatches(rule, pathname)));
+if (!routedToFunctions(AGENT_SEARCH_PATH)) errors.push(`dist/_routes.json does not route ${AGENT_SEARCH_PATH} to Functions`);
 if (!fs.existsSync(path.join(root, 'functions', `${AGENT_SEARCH_PATH.replace(/^\//, '')}.js`))) {
   errors.push(`Missing functions${AGENT_SEARCH_PATH}.js`);
 }

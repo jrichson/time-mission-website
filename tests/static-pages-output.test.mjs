@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { applyStaticSecurity, materializeLocationPages } from '../scripts/lib/static-pages-output.mjs';
+import { STATIC_ASSET_ROUTE_EXCLUDES, applyStaticSecurity, materializeLocationPages } from '../scripts/lib/static-pages-output.mjs';
 
 const directories = [];
 afterEach(() => directories.splice(0).forEach(directory => fs.rmSync(directory, { recursive: true, force: true })));
@@ -48,8 +48,12 @@ describe('static Pages recovery', () => {
     expect(html).toContain("script-src 'self' 'sha256-abc'");
     expect(html).not.toContain('frame-ancestors');
     expect(fs.readFileSync(path.join(directory, '_headers'), 'utf8')).toContain("Content-Security-Policy: frame-ancestors 'self'");
-    expect(JSON.parse(fs.readFileSync(path.join(directory, '_routes.json'))).include).toEqual(['/api/contact', '/api/newsletter', '/api/klaviyo-signup', '/api/monitor-status', '/api/social-feed', '/api/leaderboard', '/api/venue-rating', '/api/booking-journey', '/.well-known/search']);
+    const usRoutes = JSON.parse(fs.readFileSync(path.join(directory, '_routes.json')));
+    expect(usRoutes.include).toEqual(['/*']);
+    expect(usRoutes.exclude).toEqual(STATIC_ASSET_ROUTE_EXCLUDES);
+    expect(usRoutes.exclude).toEqual(expect.arrayContaining(['/assets/*', '/css/*', '/js/*', '/*.webp']));
+    expect(usRoutes.include.length + usRoutes.exclude.length).toBeLessThanOrEqual(100);
     applyStaticSecurity(directory, policy, 'eu');
-    expect(JSON.parse(fs.readFileSync(path.join(directory, '_routes.json'))).include).not.toContain('/api/booking-journey');
+    expect(JSON.parse(fs.readFileSync(path.join(directory, '_routes.json'))).exclude).toContain('/api/booking-journey');
   });
 });
