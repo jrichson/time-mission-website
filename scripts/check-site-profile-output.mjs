@@ -271,6 +271,25 @@ function checkSitemapAndRedirects() {
     }
   });
 
+  // URLs AI agents guess (see finalize-site-profile.mjs agentGuessRedirects).
+  const redirectRules = new Set(redirects.split('\n').map((line) => line.trim().split(/\s+/).join(' ')));
+  for (const location of locations) {
+    const target = isInternalLocation(location, profile)
+      ? `/${location.slug}`
+      : String(location.counterpartUrl || '').trim() || `${profile.counterpartOrigin}/${location.slug}`;
+    if (!redirectRules.has(`/locations/${location.slug} ${target} 301`)) {
+      errors.push(`_redirects is missing /locations/${location.slug} ${target} 301`);
+    }
+  }
+  for (const rule of ['/book /locations 301', '/locations/* /locations 301']) {
+    if (!redirectRules.has(rule)) errors.push(`_redirects is missing ${rule}`);
+  }
+  const lines = redirects.split('\n').map((line) => line.trim());
+  const wildcardAt = lines.indexOf('/locations/* /locations 301');
+  if (wildcardAt !== -1 && lines.findIndex((line) => line.startsWith('/locations/') && !line.startsWith('/locations/*')) > wildcardAt) {
+    errors.push('_redirects: /locations/* must come after the exact /locations/<venue> rules');
+  }
+
   for (const route of routesDocument.routes || []) {
     const location = locationForCanonicalPath(route.canonicalPath, locations);
     if (!location || isInternalLocation(location, profile)) continue;
