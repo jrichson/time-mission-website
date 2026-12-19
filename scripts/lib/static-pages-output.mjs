@@ -1,6 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Paths that skip Workers entirely: asset folders and asset file types.
+export const STATIC_ASSET_ROUTE_EXCLUDES = [
+  '/_astro/*', '/assets/*', '/css/*', '/js/*', '/data/*',
+  '/*.css', '/*.js', '/*.json', '/*.png', '/*.jpg', '/*.jpeg', '/*.JPG', '/*.webp', '/*.avif',
+  '/*.svg', '/*.gif', '/*.ico', '/*.woff', '/*.woff2', '/*.otf', '/*.mp4', '/*.webm', '/*.bin',
+];
+
 function htmlFiles(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const file = path.join(directory, entry.name);
@@ -54,11 +61,13 @@ export function applyStaticSecurity(distDir, policy, profile = 'us') {
   fs.writeFileSync(headersPath, headers);
   // Real-user CSP reports are intentionally disabled: bots and repeated reports
   // must not consume the same quota needed by contact forms and daily alerts.
-  // /.well-known/search is the one public read endpoint (agent site search).
+  // Pages run through functions/_middleware.js, which passes each response
+  // through untouched and counts visits from named AI agents and crawlers.
+  // Static assets never invoke Workers.
   fs.writeFileSync(path.join(distDir, '_routes.json'), JSON.stringify({
     version: 1,
-    include: ['/api/contact', '/api/newsletter', '/api/klaviyo-signup', '/api/monitor-status', '/api/social-feed', '/api/leaderboard', '/api/venue-rating',
-      ...(profile === 'us' ? ['/api/booking-journey'] : []), '/.well-known/search'],
-    exclude: [],
+    include: ['/*'],
+    // The booking journey endpoint is US only.
+    exclude: [...STATIC_ASSET_ROUTE_EXCLUDES, ...(profile === 'us' ? [] : ['/api/booking-journey'])],
   }, null, 2) + '\n');
 }

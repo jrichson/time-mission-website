@@ -2,12 +2,13 @@
 # Rendered by scripts/inject-csp-hashes.mjs after npm run build:astro.
 # Static headers go to _headers and dist/_headers. The full CSP is written to
 # dist/data/content-security-policy.json and embedded before scripts in static HTML.
-# frame-ancestors stays in a short header; page views do not invoke Workers.
+# frame-ancestors stays in a short header. Page views pass through
+# functions/_middleware.js, which returns the static response unchanged.
 # {{SCRIPT_HASHES}} and {{STYLE_HASHES}} are replaced with space-separated sha256-... tokens.
 # Compatibility policy: the published GTM container uses dynamic Custom HTML tags
 # and Custom JavaScript variables. Permit script elements and eval, but keep inline
 # event handlers blocked and external scripts restricted to reviewed provider hosts.
-# Public pages remain static; no per-request nonce or Worker is needed.
+# Public pages remain static; no per-request nonce is needed.
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
