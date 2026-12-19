@@ -11,6 +11,7 @@ import { EINDHOVEN_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261016_eind
 import { EDISON_HOURS_SNAPSHOT } from '../cms/migration-data/20261019_edison_hours_snapshot';
 import { BRUSSELS_HOURS_SNAPSHOT } from '../cms/migration-data/20261123_brussels_hours_snapshot';
 import { HOLIDAY_HOURS_VA_IL_SNAPSHOT } from '../cms/migration-data/20261126_holiday_hours_va_il_snapshot';
+import { EU_HOLIDAY_HOURS_SNAPSHOT } from '../cms/migration-data/20261224_eu_holiday_hours_snapshot';
 import { DALLAS_SIGNUP_PAGE_SNAPSHOT } from '../cms/migration-data/20261016_dallas_signup_page_snapshot';
 import { NASHVILLE_SIGNUP_PAGE_SNAPSHOT } from '../cms/migration-data/20261110_nashville_signup_page_snapshot';
 import { MANASSAS_GROUP_PAGES_SNAPSHOT } from '../cms/migration-data/20261113_manassas_group_pages_snapshot';
@@ -199,15 +200,19 @@ describe('live-site-to-CMS sync snapshot', () => {
                     specialHours: HOLIDAY_HOURS_VA_IL_SNAPSHOT.specialHours.map(withoutNullFields),
                 }
                 : currentNoonHoursLocation;
+            const euHolidayHours = (EU_HOLIDAY_HOURS_SNAPSHOT.venues as Record<string, readonly Record<string, unknown>[]>)[location.slug];
+            const euHolidayHoursLocation = euHolidayHours
+                ? { ...holidayHoursLocation, specialHours: euHolidayHours.map(withoutNullFields) }
+                : holidayHoursLocation;
             const addressCorrectedLocation = location.slug === EINDHOVEN_ADDRESS_CORRECTION_SNAPSHOT.location.slug
                 ? {
-                    ...holidayHoursLocation,
+                    ...euHolidayHoursLocation,
                     address: {
-                        ...holidayHoursLocation.address,
+                        ...euHolidayHoursLocation.address,
                         zip: EINDHOVEN_ADDRESS_CORRECTION_SNAPSHOT.location.zip,
                     },
                 }
-                : holidayHoursLocation;
+                : euHolidayHoursLocation;
             const groupFormPatch = location.slug === EINDHOVEN_GROUP_FORM_SNAPSHOT.slug
                 ? EINDHOVEN_GROUP_FORM_SNAPSHOT
                 : groupFormPatches.get(location.slug);

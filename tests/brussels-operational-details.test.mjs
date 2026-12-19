@@ -42,7 +42,9 @@ describe('Brussels operational details', () => {
   });
 
   it('keeps closed days visible while omitting them from structured opening hours', () => {
-    expect(locationHoursRows(brussels)).toEqual([
+    // A date after the Christmas special hours, so only the weekly rows show.
+    const afterHolidays = new Date('2027-01-15T12:00:00Z');
+    expect(locationHoursRows(brussels, afterHolidays)).toEqual([
       { day: 'Monday', label: 'Closed' },
       { day: 'Tuesday', label: 'Closed' },
       { day: 'Wednesday', label: '14:00 – 20:00' },
@@ -52,7 +54,7 @@ describe('Brussels operational details', () => {
       { day: 'Sunday', label: '10:00 – 20:00' },
     ]);
 
-    const business = localBusinessNode(brussels, '/brussels');
+    const business = localBusinessNode(brussels, '/brussels', afterHolidays);
     expect(business?.openingHoursSpecification?.map(({ dayOfWeek, opens, closes }) => ({
       dayOfWeek,
       opens,
