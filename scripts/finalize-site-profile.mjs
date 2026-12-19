@@ -378,6 +378,23 @@ function removeExternalLocationArtifacts() {
   }
 }
 
+// AI assistants and crawlers guess URLs like /locations/dallas and /book
+// (seen in the agent visit log). Send them to the venue page, on whichever
+// site has it, and anything else under /locations, or /book, to the venue
+// list. The wildcard is written after the exact rules, so it only catches the
+// rest.
+function agentGuessRedirects(venues = locations, siteProfile = profile) {
+  const rules = [];
+  for (const location of venues) {
+    const target = isInternalLocation(location, siteProfile)
+      ? `/${location.slug}`
+      : String(location.counterpartUrl || '').trim() || `${siteProfile.counterpartOrigin}/${location.slug}`;
+    rules.push(`/locations/${location.slug} ${target} 301`, `/locations/${location.slug}/ ${target} 301`);
+  }
+  rules.push('/book /locations 301', '/book/ /locations 301', '/locations/* /locations 301');
+  return rules;
+}
+
 function writeProfileRedirects() {
   const redirectsPath = path.join(distDir, '_redirects');
   if (!fs.existsSync(redirectsPath)) return;
@@ -457,6 +474,7 @@ function writeProfileRedirects() {
       regionalRedirects.push(`/${locale}${alias.source} ${target} ${alias.status || 301}`);
     }
   }
+  regionalRedirects.push(...agentGuessRedirects());
   const lines = [...new Set(regionalRedirects), ...redirects.split('\n')];
   // Pages counts all rules following the first wildcard against its dynamic limit.
   const dynamic = lines.filter(line => /[*:]/.test(line.trim().split(/\s+/)[0]) && !line.startsWith('#'));
