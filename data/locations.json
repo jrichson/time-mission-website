@@ -1425,9 +1425,7 @@
         }
       ],
       "bookingUrl": "https://ecom.roller.app/terminal1/timemission/nl/products",
-      "rollerCheckoutUrl": "https://ecom.roller.app/terminal1/timemission/nl/products",
       "externalUrl": "https://timemission.eu/brussels",
-      "bookingProvider": "roller",
       "hiddenMissionIds": [
         "1001",
         "1005",

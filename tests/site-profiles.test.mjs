@@ -150,14 +150,15 @@ describe('site deployment profiles', () => {
     expect(locationsDocumentProfileState({ locations: [], siteProfile: 'eu' }, us)).toBe('mismatched');
   });
 
-  it('keeps Brussels on its local page with the verified Roller checkout', () => {
+  it('keeps Brussels on its local page, linking to the Roller checkout page', () => {
     const eu = resolveSiteProfile({ TM_SITE_PROFILE: 'eu' });
     const brussels = publicLocationForProfile(location('brussels'), eu);
 
     expect(brussels.pagePath).toBe('/brussels');
     expect(brussels.bookingUrl).toBe('https://ecom.roller.app/terminal1/timemission/nl/products');
-    expect(brussels.rollerCheckoutUrl).toBe('https://ecom.roller.app/terminal1/timemission/nl/products');
-    expect(brussels.bookingProvider).toBe('roller');
+    // Bancontact Pay can't finish inside the Roller pop-up, so Book Now opens the checkout page.
+    expect(brussels.rollerCheckoutUrl).toBeUndefined();
+    expect(brussels.bookingProvider).toBeUndefined();
     expect(brussels.externalUrl).toBeUndefined();
   });
 

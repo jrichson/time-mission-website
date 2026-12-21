@@ -3,6 +3,7 @@ import * as migration_20261221_090000_holiday_bonus_ticker from './20261221_0900
 import * as migration_20261222_090000_nashville_now_open from './20261222_090000_nashville_now_open';
 import * as migration_20261223_090000_nashville_educators_open from './20261223_090000_nashville_educators_open';
 import * as migration_20261224_090000_eu_holiday_hours from './20261224_090000_eu_holiday_hours';
+import * as migration_20261225_090000_brussels_direct_checkout from './20261225_090000_brussels_direct_checkout';
 import * as migration_20261219_090000_nashville_group_form from './20261219_090000_nashville_group_form';
 import * as migration_20261106_090000_leaderboard_description from './20261106_090000_leaderboard_description';
 import * as migration_20261025_090000_leaderboard_page from './20261025_090000_leaderboard_page';
@@ -698,5 +699,10 @@ export const migrations = [
     up: migration_20261224_090000_eu_holiday_hours.up,
     down: migration_20261224_090000_eu_holiday_hours.down,
     name: '20261224_090000_eu_holiday_hours'
+  },
+  {
+    up: migration_20261225_090000_brussels_direct_checkout.up,
+    down: migration_20261225_090000_brussels_direct_checkout.down,
+    name: '20261225_090000_brussels_direct_checkout'
   },
 ];

@@ -79,6 +79,7 @@ import { PHILADELPHIA_EDUCATORS_PAGE_SNAPSHOT } from '../cms/migration-data/2026
 import { TM_OPS_EDUCATORS_PAGE_SNAPSHOT } from '../cms/migration-data/20260820_tm_ops_educators_pages_snapshot';
 import { HOUSTON_PHILADELPHIA_HOURS_SNAPSHOT } from '../cms/migration-data/20260821_houston_philadelphia_hours_snapshot';
 import { BRUSSELS_OPERATIONAL_DETAILS_SNAPSHOT } from '../cms/migration-data/20260831_brussels_operational_details_snapshot';
+import { BRUSSELS_DIRECT_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20261225_brussels_direct_checkout_snapshot';
 import { BRUSSELS_BACK_TO_SCHOOL_PAGE_SNAPSHOT } from '../cms/migration-data/20260902_brussels_back_to_school_sale_snapshot';
 import { MOUNT_PROSPECT_ORLAND_PARK_NOON_HOURS_SNAPSHOT } from '../cms/migration-data/20260907_mount_prospect_orland_park_noon_hours_snapshot';
 import { US_SCHOOL_NIGHT_PAGE_SNAPSHOT } from '../cms/migration-data/20260908_school_night_promotions_snapshot';
@@ -287,6 +288,11 @@ describe('live-site-to-CMS sync snapshot', () => {
                     ...groupFormLocation,
                     hours: withoutNullHourFields(BRUSSELS_HOURS_SNAPSHOT.hours),
                     groupFormUrls: BRUSSELS_OPERATIONAL_DETAILS_SNAPSHOT.groupFormUrls,
+                    externalLinks: {
+                        ...groupFormLocation.externalLinks,
+                        bookingUrl: BRUSSELS_DIRECT_CHECKOUT_SNAPSHOT.bookingUrl,
+                        rollerCheckoutUrl: null,
+                    },
                 }
                 : groupFormLocation;
         });
