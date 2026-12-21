@@ -614,6 +614,32 @@ for (const prefix of ['/es']) {
 }
 
 
+// Bancontact Pay can't finish inside the Roller overlay, so Brussels Book Now opens the checkout page itself.
+for (const [path, language] of [['/brussels', 'en'], ['/fr/brussels', 'fr']]) {
+  test(`Brussels ${path} Book Now opens the Roller checkout page`, { tag: '@both' }, async ({ page, context, isMobile }) => {
+    const checkout = `https://ecom.roller.app/terminal1/timemission/${language}/products`;
+    await context.route('https://ecom.roller.app/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Roller</title>' }));
+    await page.goto(path);
+    await page.evaluate(async () => { await window.TM.ready; });
+    await expect(page.locator('.hero-cta a.btn-primary')).toHaveAttribute('href', checkout);
+    const languageSuggestion = page.locator('[data-language-suggestion]');
+    if (await languageSuggestion.isVisible()) {
+      await languageSuggestion.locator('[data-language-suggestion-dismiss]').click();
+    }
+    // Phones use the fixed booking bar in place of the hero action.
+    const checkoutCta = page.locator(isMobile ? '.mobile-book-bar .mobile-book-btn' : '.nav-right .btn-tickets').first();
+
+    const [popup] = await Promise.all([
+      context.waitForEvent('page'),
+      checkoutCta.click(),
+    ]);
+    await popup.waitForLoadState('domcontentloaded');
+    const opened = new URL(popup.url());
+    expect(opened.origin + opened.pathname).toBe(checkout);
+    await expect(page.locator('#roller-checkout[data-checkout]')).toHaveCount(0);
+  });
+}
+
 for (const cta of ['.nav-right .btn-tickets', '.hero-cta a.btn-primary']) {
   // iDEAL payments fail inside the Roller overlay, so Book Now opens the checkout page itself.
   test(`Eindhoven ${cta} opens the Roller checkout page`, { tag: '@both' }, async ({ page, context, isMobile }) => {
