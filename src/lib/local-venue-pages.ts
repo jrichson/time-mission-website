@@ -13,6 +13,7 @@
  * translations or keeps the English and reports it.
  */
 import { allLocations, type LocationRecord } from '../data/locations';
+import { locationPhoneHref } from './location-view';
 import {
     GROUP_PAGE_TYPES,
     groupPageCopy,
@@ -243,8 +244,9 @@ function factsStripHtml(location: LocationRecord): string {
     const street = [location.address?.line1, location.address?.line2].filter(Boolean).join(', ');
     if (street) chips.push(`<span class="local-strip-item" data-page-i18n="ignore">${escapeHtml(street)}</span>`);
     const phone = location.contact?.phone?.trim();
-    if (phone && location.phoneE164) {
-        chips.push(`<a class="local-strip-item" href="tel:${escapeHtml(location.phoneE164)}" data-page-i18n="ignore">${escapeHtml(phone)}</a>`);
+    const phoneHref = locationPhoneHref(location);
+    if (phone && phoneHref) {
+        chips.push(`<a class="local-strip-item" href="${escapeHtml(phoneHref)}" data-page-i18n="ignore">${escapeHtml(phone)}</a>`);
     }
     return chips.length ? `
             <p class="local-strip">${chips.join('')}</p>` : '';

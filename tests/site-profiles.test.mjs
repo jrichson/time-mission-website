@@ -195,11 +195,11 @@ describe('site deployment profiles', () => {
       },
       bookingUrl: 'https://ecom.roller.app/timemissioneindhoven/onlinecheckout/en/products',
       signupFormId: '',
-      contact: { phone: '+31 (0)40 808 3636', email: 'eindhoven@timemission.nl' },
+      contact: { phone: '040-8083636', email: 'eindhoven@timemission.nl' },
       currency: 'EUR',
       locale: 'nl-NL',
       timeZone: 'Europe/Amsterdam',
-      phoneE164: '+31408083636',
+      phoneE164: null,
     });
     expect(antwerp.contact.email).toBe('antwerp@experience-factory.com');
   });

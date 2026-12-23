@@ -171,7 +171,7 @@ function visitSection(location, heading, photoId) {
         { label: t('Address', 'Dirección'), value: t(addressText(location), addressText(location)), href: location.mapUrl || '' },
     ];
     if (location.contact?.phone) {
-        facts.push({ label: t('Phone', 'Teléfono'), value: t(location.contact.phone, location.contact.phone), href: location.phoneE164 ? `tel:${location.phoneE164}` : '' });
+        facts.push({ label: t('Phone', 'Teléfono'), value: t(location.contact.phone, location.contact.phone), href: `tel:${location.phoneE164 || location.contact.phone.replace(/[^\d+]/g, '')}` });
     }
     facts.push({
         label: t('Team size', 'Tamaño del equipo'),

@@ -236,7 +236,7 @@ const finalCtas = (model.cta.ctas as Cta[]).map(ctaView);
                                             <p>{loc.area.en}</p>
                                             <ul class="event-page-includes">
                                                 <li>{loc.mapUrl ? <a href={loc.mapUrl}>{loc.address.en}</a> : loc.address.en}</li>
-                                                {loc.phone && <li><a href={`tel:${loc.phoneE164}`}>{loc.phone}</a></li>}
+                                                {loc.phone && <li><a href={`tel:${loc.phoneE164 || loc.phone.replace(/[^\d+]/g, '')}`}>{loc.phone}</a></li>}
                                             </ul>
                                             <h4>{loc.hoursHeading.en}</h4>
                                             <ul class="event-page-includes">

@@ -1478,7 +1478,7 @@
         "longitude": 5.4778558
       },
       "contact": {
-        "phone": "+31 (0)40 808 3636",
+        "phone": "040-8083636",
         "email": "eindhoven@timemission.nl"
       },
       "hours": {
@@ -1570,7 +1570,7 @@
       "locale": "nl-NL",
       "timeZone": "Europe/Amsterdam",
       "currency": "EUR",
-      "phoneE164": "+31408083636",
+      "phoneE164": null,
       "hreflang": "nl-NL",
       "localBusinessSchemaEligible": true
     },
