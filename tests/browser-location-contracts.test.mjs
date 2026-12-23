@@ -173,7 +173,7 @@ describe('browser location state contracts', () => {
             bookingUrl,
             // Signup-only locations still render the Klaviyo trigger; bookable ones do not.
             signupFormId: bookingUrl ? '' : 'W5S6At',
-            contact: { phone: '+31 (0)40 808 3636', email: 'eindhoven@timemission.nl' },
+            contact: { phone: '040-8083636', email: 'eindhoven@timemission.nl' },
             hours: {},
           },
         ],

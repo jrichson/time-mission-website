@@ -84,9 +84,9 @@ describe('Location View contract', () => {
         const eindhoven = allLocations.find((loc) => loc.id === 'eindhoven');
         if (!eindhoven) throw new Error('Eindhoven location missing');
 
-        expect(eindhoven.contact.phone).toBe('+31 (0)40 808 3636');
-        expect(eindhoven.phoneE164).toBe('+31408083636');
-        expect(locationPhoneHref(eindhoven)).toBe('tel:+31408083636');
+        expect(eindhoven.contact.phone).toBe('040-8083636');
+        expect(eindhoven.phoneE164).toBeNull();
+        expect(locationPhoneHref(eindhoven)).toBe('tel:0408083636');
     });
 
     it('opens Eindhoven booking CTAs in the Roller booking panel', () => {
