@@ -1,3 +1,4 @@
+import * as migration_20261227_090000_group_page_types from './20261227_090000_group_page_types';
 import * as migration_20261226_090000_nashville_educators_no_dates from './20261226_090000_nashville_educators_no_dates';
 import * as migration_20261220_090000_group_form_new_types from './20261220_090000_group_form_new_types';
 import * as migration_20261221_090000_holiday_bonus_ticker from './20261221_090000_holiday_bonus_ticker';
@@ -710,5 +711,10 @@ export const migrations = [
     up: migration_20261226_090000_nashville_educators_no_dates.up,
     down: migration_20261226_090000_nashville_educators_no_dates.down,
     name: '20261226_090000_nashville_educators_no_dates'
+  },
+  {
+    up: migration_20261227_090000_group_page_types.up,
+    down: migration_20261227_090000_group_page_types.down,
+    name: '20261227_090000_group_page_types'
   },
 ];

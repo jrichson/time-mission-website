@@ -123,6 +123,19 @@ describe('page translation catalog', () => {
     expect(preservedSourceTermsFor(catalog, 'es', { profileId: 'eu' })).not.toContain('Philadelphia');
   });
 
+  it('gives a venue group page the national page translations, with its own on top', () => {
+    const catalog = {
+      translations: { es: { Groups: 'Grupos' } },
+      routes: {
+        '/groups/bus-tours': { es: { Coach: 'Autocar', Title: 'Nacional' } },
+        '/manassas/groups/bus-tours': { es: { Title: 'Manassas' } },
+      },
+    };
+    expect(pageTranslationsFor(catalog, 'es', { canonicalPath: '/manassas/groups/bus-tours' }))
+      .toEqual({ Groups: 'Grupos', Coach: 'Autocar', Title: 'Manassas' });
+    expect(pageTranslationsFor(catalog, 'es', { canonicalPath: '/groups/inquire/bus-tours' })).toEqual({ Groups: 'Grupos' });
+  });
+
   it('collects only page-owned visible copy', () => {
     const source = `<html><head><title>Page title</title>
       <meta property="og:description" content="Social gaming venue">

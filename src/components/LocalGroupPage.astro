@@ -25,6 +25,11 @@ import holidaysMain from '../partials/holidays-main.frag.txt?raw';
 import fieldTripsMain from '../partials/field-trips-main.frag.txt?raw';
 import privateEventsMain from '../partials/private-events-main.frag.txt?raw';
 import bachelorEtteMain from '../partials/bachelor-ette-main.frag.txt?raw';
+import teamBuildingMain from '../partials/team-building-main.frag.txt?raw';
+import familyGatheringsMain from '../partials/family-gatherings-main.frag.txt?raw';
+import youthGroupsMain from '../partials/youth-groups-main.frag.txt?raw';
+import dateNightMain from '../partials/date-night-main.frag.txt?raw';
+import busToursMain from '../partials/bus-tours-main.frag.txt?raw';
 
 interface Props {
     entry: LocalGroupPageEntry;
@@ -37,6 +42,11 @@ const TYPES: Record<LocalGroupType, { body: string; serviceType: string; hero: s
     'field-trips': { body: fieldTripsMain, serviceType: 'EducationalOrganization', hero: '/assets/photos/groups/field-trips', heroLarge: '/assets/photos/groups/field-trips-1600.webp 1600w', breadcrumb: 'Field Trips' },
     'private-events': { body: privateEventsMain, serviceType: 'EventVenue', hero: '/assets/photos/venue/_Time-Mission_0024', heroLarge: '/assets/photos/venue/_Time-Mission_0024.webp 1920w', breadcrumb: 'Private Events' },
     'bachelor-ette': { body: bachelorEtteMain, serviceType: 'PartyService', hero: '/assets/photos/groups/bachelor-bachelorette', heroLarge: '/assets/photos/groups/bachelor-bachelorette-1600.webp 1600w', breadcrumb: 'Bach Parties' },
+    'team-building': { body: teamBuildingMain, serviceType: 'BusinessEvent', hero: '/assets/photos/groups/team-building', heroLarge: '/assets/photos/groups/team-building-1600.webp 1600w', breadcrumb: 'Team Building' },
+    'family-gatherings': { body: familyGatheringsMain, serviceType: 'EventVenue', hero: '/assets/photos/groups/family-gatherings', heroLarge: '/assets/photos/groups/family-gatherings-1600.webp 1600w', breadcrumb: 'Family Gatherings' },
+    'youth-groups': { body: youthGroupsMain, serviceType: 'EventVenue', hero: '/assets/photos/groups/youth-groups', heroLarge: '/assets/photos/groups/youth-groups-1600.webp 1600w', breadcrumb: 'Youth Groups & Camps' },
+    'date-night': { body: dateNightMain, serviceType: 'EventVenue', hero: '/assets/photos/groups/date-night', heroLarge: '/assets/photos/groups/date-night-1600.webp 1600w', breadcrumb: 'Date Night' },
+    'bus-tours': { body: busToursMain, serviceType: 'EventVenue', hero: '/assets/photos/groups/bus-tours', heroLarge: '/assets/photos/groups/bus-tours-1600.webp 1600w', breadcrumb: 'Bus Tours' },
 };
 
 const { entry } = Astro.props;

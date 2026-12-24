@@ -91,6 +91,8 @@ describe('local group page rules', () => {
     expect(answeringFacts('bachelor-ette', { largestGroup: 'x' })).toEqual([]);
     expect(groupPageIndexable({ page: 'corporate', note: 'A note.', facts })).toBe(true);
     expect(groupPageIndexable({ page: 'corporate', note: '', facts })).toBe(false);
+    expect(groupPageIndexable({ page: 'bus-tours', note: 'A note.', facts })).toBe(true);
+    expect(groupPageIndexable({ page: 'bus-tours', note: 'A note.', facts: { parking: 'x' } })).toBe(false);
     expect(groupPageIndexable({ page: 'bachelor-ette', note: 'A note.', facts: { largestGroup: 'x' } })).toBe(false);
     expect(groupPageIndexGaps({ page: 'corporate', note: '', facts: { where: 'x' } })).toEqual([
       'Add a note and approve it',
@@ -275,13 +277,13 @@ describe('hero photos', () => {
 });
 
 describe('building local group pages', () => {
-  it('builds all seven pages for each open venue with shown facts, notes only from approved records', () => {
+  it('builds every page for each open venue with shown facts, notes only from approved records', () => {
     const withFacts = { ...manassas, venueFacts: { facts, translations: {} } };
     const pages = groupPagesForBuild(
       [readyDoc(), readyDoc({ page: 'birthdays', published: false }), readyDoc({ page: 'bachelor-ette' })],
       [withFacts, { ...antwerp }, { ...withFacts, slug: 'closed', status: 'coming-soon' }],
     );
-    expect(pages).toHaveLength(7);
+    expect(pages).toHaveLength(12);
     const byPage = Object.fromEntries(pages.map((entry: { page: string }) => [entry.page, entry]));
     expect(byPage.hub.indexable).toBe(true);
     expect(byPage.corporate).toMatchObject({ indexable: true, path: '/manassas/groups/corporate' });

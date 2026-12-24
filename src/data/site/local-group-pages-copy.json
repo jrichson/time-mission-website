@@ -8,7 +8,12 @@
       "field-trips": "Field trips",
       "private-events": "Private events",
       "holidays": "Holiday parties",
-      "bachelor-ette": "Bachelor and bachelorette parties"
+      "bachelor-ette": "Bachelor and bachelorette parties",
+      "team-building": "Team building",
+      "family-gatherings": "Family gatherings",
+      "youth-groups": "Youth group and camp outings",
+      "date-night": "Date night",
+      "bus-tours": "Bus tours"
     },
     "pageTitles": {
       "hub": "Group Events",
@@ -17,7 +22,12 @@
       "field-trips": "Field Trips",
       "private-events": "Private Events",
       "holidays": "Holiday Parties",
-      "bachelor-ette": "Bachelor & Bachelorette Parties"
+      "bachelor-ette": "Bachelor & Bachelorette Parties",
+      "team-building": "Team Building",
+      "family-gatherings": "Family Gatherings",
+      "youth-groups": "Youth Groups & Camps",
+      "date-night": "Date Night",
+      "bus-tours": "Bus Tours"
     },
     "metaTitle": "{pageTitle} in {place} | Time Mission",
     "metaDescription": "{page} at {name}: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.",
@@ -27,7 +37,12 @@
     "insideLandmark": "Inside {landmark}",
     "nearLandmark": "{landmark}",
     "pricesLine": "Tickets at {name} start at {price} per guest. Group packages are quoted when you inquire.",
-    "gettingHereTitle": "Getting to {name}"
+    "gettingHereTitle": "Getting to {name}",
+    "pageOverrides": {
+      "date-night": {
+        "metaDescription": "Date night at {name}: play 25+ interactive missions as a team of two or on a double date. Book your tickets online."
+      }
+    }
   },
   "es": {
     "pages": {
@@ -37,7 +52,12 @@
       "field-trips": "Excursiones escolares",
       "private-events": "Eventos privados",
       "holidays": "Fiestas de temporada",
-      "bachelor-ette": "Despedidas de soltero y soltera"
+      "bachelor-ette": "Despedidas de soltero y soltera",
+      "team-building": "Team building",
+      "family-gatherings": "Reuniones familiares",
+      "youth-groups": "Salidas de grupos juveniles y campamentos",
+      "date-night": "Noche de cita",
+      "bus-tours": "Tours en autobús"
     },
     "pageTitles": {
       "hub": "Eventos para grupos",
@@ -46,7 +66,12 @@
       "field-trips": "Excursiones escolares",
       "private-events": "Eventos privados",
       "holidays": "Fiestas de temporada",
-      "bachelor-ette": "Despedidas de soltero y soltera"
+      "bachelor-ette": "Despedidas de soltero y soltera",
+      "team-building": "Team building",
+      "family-gatherings": "Reuniones familiares",
+      "youth-groups": "Salidas de grupos juveniles y campamentos",
+      "date-night": "Noche de cita",
+      "bus-tours": "Tours en autobús"
     },
     "metaTitle": "{pageTitle} en {place} | Time Mission",
     "metaDescription": "{page} en {name}: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo.",
@@ -56,7 +81,12 @@
     "insideLandmark": "Dentro de {landmark}",
     "nearLandmark": "{landmark}",
     "pricesLine": "Las entradas en {name} empiezan en {price} por persona. Los paquetes para grupos se cotizan cuando envías tu solicitud.",
-    "gettingHereTitle": "Cómo llegar a {name}"
+    "gettingHereTitle": "Cómo llegar a {name}",
+    "pageOverrides": {
+      "date-night": {
+        "metaDescription": "Noche de cita en {name}: jueguen más de 25 misiones interactivas en pareja o en una cita doble. Reserven sus entradas en línea."
+      }
+    }
   },
   "nl": {
     "pages": {
@@ -66,7 +96,12 @@
       "field-trips": "Schooluitstapjes",
       "private-events": "Privé-evenementen",
       "holidays": "Eindejaarsfeesten",
-      "bachelor-ette": "Vrijgezellenfeesten"
+      "bachelor-ette": "Vrijgezellenfeesten",
+      "team-building": "Teambuilding",
+      "family-gatherings": "Familiefeesten",
+      "youth-groups": "Uitjes voor jeugdgroepen en kampen",
+      "date-night": "Date night",
+      "bus-tours": "Busreizen"
     },
     "pageTitles": {
       "hub": "Groepsuitjes",
@@ -75,7 +110,12 @@
       "field-trips": "Schooluitstapjes",
       "private-events": "Privé-evenementen",
       "holidays": "Eindejaarsfeesten",
-      "bachelor-ette": "Vrijgezellenfeesten"
+      "bachelor-ette": "Vrijgezellenfeesten",
+      "team-building": "Teambuilding",
+      "family-gatherings": "Familiefeesten",
+      "youth-groups": "Uitjes voor jeugdgroepen en kampen",
+      "date-night": "Date night",
+      "bus-tours": "Busreizen"
     },
     "metaTitle": "{pageTitle} in {place} | Time Mission",
     "metaDescription": "{page} bij {name}: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou.",
@@ -85,7 +125,12 @@
     "insideLandmark": "In {landmark}",
     "nearLandmark": "{landmark}",
     "pricesLine": "Tickets bij {name} beginnen bij {price} per persoon. Groepspakketten krijg je op aanvraag.",
-    "gettingHereTitle": "Zo kom je bij {name}"
+    "gettingHereTitle": "Zo kom je bij {name}",
+    "pageOverrides": {
+      "date-night": {
+        "metaDescription": "Date night bij {name}: speel meer dan 25 interactieve missies met z'n tweeën of op een dubbeldate. Boek jullie tickets online."
+      }
+    }
   },
   "fr": {
     "pages": {
@@ -95,7 +140,12 @@
       "field-trips": "Sorties scolaires",
       "private-events": "Événements privés",
       "holidays": "Fêtes de fin d'année",
-      "bachelor-ette": "Enterrements de vie de garçon et de jeune fille"
+      "bachelor-ette": "Enterrements de vie de garçon et de jeune fille",
+      "team-building": "Team building",
+      "family-gatherings": "Réunions de famille",
+      "youth-groups": "Sorties pour groupes de jeunes et colonies",
+      "date-night": "Soirée en amoureux",
+      "bus-tours": "Excursions en autocar"
     },
     "pageTitles": {
       "hub": "Événements de groupe",
@@ -104,7 +154,12 @@
       "field-trips": "Sorties scolaires",
       "private-events": "Événements privés",
       "holidays": "Fêtes de fin d'année",
-      "bachelor-ette": "Enterrements de vie de garçon et de jeune fille"
+      "bachelor-ette": "Enterrements de vie de garçon et de jeune fille",
+      "team-building": "Team building",
+      "family-gatherings": "Réunions de famille",
+      "youth-groups": "Sorties pour groupes de jeunes et colonies",
+      "date-night": "Soirée en amoureux",
+      "bus-tours": "Excursions en autocar"
     },
     "metaTitle": "{pageTitle} à {place} | Time Mission",
     "metaDescription": "{page} chez {name} : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous.",
@@ -114,7 +169,12 @@
     "insideLandmark": "Dans {landmark}",
     "nearLandmark": "{landmark}",
     "pricesLine": "Chez {name}, les billets commencent à {price} par personne. Les forfaits de groupe sont établis sur demande.",
-    "gettingHereTitle": "Venir chez {name}"
+    "gettingHereTitle": "Venir chez {name}",
+    "pageOverrides": {
+      "date-night": {
+        "metaDescription": "Soirée en amoureux chez {name} : jouez plus de 25 missions interactives à deux ou entre couples. Réservez vos billets en ligne."
+      }
+    }
   },
   "placeNames": {
     "nl": {

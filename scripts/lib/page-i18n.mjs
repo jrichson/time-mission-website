@@ -37,10 +37,18 @@ export function normalizePageCopy(value) {
   return String(value || '').replace(/\s+/g, ' ').trim();
 }
 
+// A venue group page is its national page with local facts, so it uses the national
+// page's translations too: /manassas/groups/bus-tours falls back to /groups/bus-tours.
+function nationalGroupPath(canonicalPath) {
+  const type = /^\/[a-z-]+\/groups(\/[a-z-]+)?$/.exec(canonicalPath);
+  return type ? `/groups${type[1] || ''}` : '';
+}
+
 export function pageTranslationsFor(catalog, locale, { canonicalPath = '', profileId = '' } = {}) {
   return {
     ...(catalog?.translations?.[locale] || {}),
     ...(catalog?._profiles?.[profileId]?.translations?.[locale] || {}),
+    ...(catalog?.routes?.[nationalGroupPath(canonicalPath)]?.[locale] || {}),
     ...(catalog?.routes?.[canonicalPath]?.[locale] || {}),
   };
 }
