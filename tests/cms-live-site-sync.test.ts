@@ -55,7 +55,7 @@ const OPENING_OFFER_TICKERS = new Map(
 import { NASHVILLE_EDUCATORS_DEADLINE_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_deadline_snapshot';
 import { DALLAS_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_dallas_educators_opening_snapshot';
 import { NASHVILLE_EDUCATORS_OPENING_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_nashville_educators_opening_snapshot';
-import { NASHVILLE_EDUCATORS_OPEN_SNAPSHOT } from '../cms/migration-data/20261223_nashville_educators_open_snapshot';
+import { NASHVILLE_EDUCATORS_NO_DATES_SNAPSHOT } from '../cms/migration-data/20261226_nashville_educators_no_dates_snapshot';
 import { EDUCATORS_PAGE_SNAPSHOT } from '../cms/migration-data/20260916_educators_pages_snapshot';
 import { EINDHOVEN_GROUP_FORM_SNAPSHOT } from '../cms/migration-data/20260914_eindhoven_group_form_snapshot';
 import { EINDHOVEN_SIGNUP_PAGE_SNAPSHOT, REMOVED_TICKER_LOCATIONS } from '../cms/migration-data/20260908_admin_promotion_updates_snapshot';
@@ -336,7 +336,12 @@ describe('live-site-to-CMS sync snapshot', () => {
                 ...TM_OPS_EDUCATORS_PAGE_SNAPSHOT,
                 ...EDUCATORS_PAGE_SNAPSHOT,
                 NASHVILLE_EDUCATORS_OPENING_PAGE_SNAPSHOT,
-                { ...NASHVILLE_EDUCATORS_DEADLINE_PAGE_SNAPSHOT, metaDescription: NASHVILLE_EDUCATORS_OPEN_SNAPSHOT.metaDescription },
+                {
+                    ...NASHVILLE_EDUCATORS_DEADLINE_PAGE_SNAPSHOT,
+                    title: NASHVILLE_EDUCATORS_NO_DATES_SNAPSHOT.title,
+                    metaTitle: NASHVILLE_EDUCATORS_NO_DATES_SNAPSHOT.title,
+                    metaDescription: NASHVILLE_EDUCATORS_NO_DATES_SNAPSHOT.metaDescription,
+                },
                 DALLAS_EDUCATORS_OPENING_PAGE_SNAPSHOT,
                 DALLAS_SIGNUP_PAGE_SNAPSHOT,
                 NASHVILLE_SIGNUP_PAGE_SNAPSHOT,
