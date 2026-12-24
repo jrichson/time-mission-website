@@ -44,6 +44,8 @@ export const VENUE_MANAGER_AREAS = {
   bookingLinks: { field: 'canEditBookingLinks', defaultOn: false },
   localFacts: { field: 'canEditLocalFacts', defaultOn: false },
   groupPages: { field: 'canEditGroupPages', defaultOn: false },
+  // Private answers for Time Mission; nothing in this area reaches the website.
+  eventInfo: { field: 'canEditEventInfo', defaultOn: false },
 };
 
 /** Whether a venue manager may change one area. False for anyone else. */

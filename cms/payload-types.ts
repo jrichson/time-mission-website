@@ -72,6 +72,8 @@ export interface Config {
     'location-details': LocationDetail;
     'local-facts': LocalFact;
     'local-group-pages': LocalGroupPage;
+    'event-info': EventInfo;
+    'event-info-photos': EventInfoPhoto;
     'blog-posts': BlogPost;
     media: Media;
     landings: Landing;
@@ -91,6 +93,8 @@ export interface Config {
     'location-details': LocationDetailsSelect<false> | LocationDetailsSelect<true>;
     'local-facts': LocalFactsSelect<false> | LocalFactsSelect<true>;
     'local-group-pages': LocalGroupPagesSelect<false> | LocalGroupPagesSelect<true>;
+    'event-info': EventInfoSelect<false> | EventInfoSelect<true>;
+    'event-info-photos': EventInfoPhotosSelect<false> | EventInfoPhotosSelect<true>;
     'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     landings: LandingsSelect<false> | LandingsSelect<true>;
@@ -334,6 +338,10 @@ export interface User {
    * The intro, reasons to pick the venue and local questions on their group pages.
    */
   canEditGroupPages?: boolean | null;
+  /**
+   * Private answers and photos about their events, for Time Mission to write pages from. Changes nothing on the website.
+   */
+  canEditEventInfo?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -862,7 +870,19 @@ export interface LocalGroupPage {
     | 'boston'
     | 'edison'
     | 'scottsdale';
-  page: 'hub' | 'birthdays' | 'corporate' | 'field-trips' | 'private-events' | 'holidays' | 'bachelor-ette' | 'team-building' | 'family-gatherings' | 'youth-groups' | 'date-night' | 'bus-tours';
+  page:
+    | 'hub'
+    | 'birthdays'
+    | 'corporate'
+    | 'field-trips'
+    | 'private-events'
+    | 'holidays'
+    | 'bachelor-ette'
+    | 'team-building'
+    | 'family-gatherings'
+    | 'youth-groups'
+    | 'date-night'
+    | 'bus-tours';
   key?: string | null;
   /**
    * An approved note goes live at the next deploy.
@@ -897,6 +917,52 @@ export interface LocalGroupPage {
   heroPhoto?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * What each venue tells Time Mission about its events. Private, and never shown on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-info".
+ */
+export interface EventInfo {
+  id: number;
+  locationSlug: string;
+  page: string;
+  key?: string | null;
+  lastEditedBy?: (number | null) | User;
+  answers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Photos venues send with their event info. Private, and never shown on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-info-photos".
+ */
+export interface EventInfoPhoto {
+  id: number;
+  locationSlug: string;
+  page: string;
+  caption?: string | null;
+  permission?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
 }
 /**
  * Original Time Mission articles and Press Room shared links that go live after deploy.
@@ -1397,6 +1463,14 @@ export interface PayloadLockedDocument {
         value: number | LocalGroupPage;
       } | null)
     | ({
+        relationTo: 'event-info';
+        value: number | EventInfo;
+      } | null)
+    | ({
+        relationTo: 'event-info-photos';
+        value: number | EventInfoPhoto;
+      } | null)
+    | ({
         relationTo: 'blog-posts';
         value: number | BlogPost;
       } | null)
@@ -1742,6 +1816,38 @@ export interface LocalGroupPagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-info_select".
+ */
+export interface EventInfoSelect<T extends boolean = true> {
+  locationSlug?: T;
+  page?: T;
+  key?: T;
+  lastEditedBy?: T;
+  answers?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-info-photos_select".
+ */
+export interface EventInfoPhotosSelect<T extends boolean = true> {
+  locationSlug?: T;
+  page?: T;
+  caption?: T;
+  permission?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blog-posts_select".
  */
 export interface BlogPostsSelect<T extends boolean = true> {
@@ -1903,6 +2009,7 @@ export interface UsersSelect<T extends boolean = true> {
   canEditBookingLinks?: T;
   canEditLocalFacts?: T;
   canEditGroupPages?: T;
+  canEditEventInfo?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

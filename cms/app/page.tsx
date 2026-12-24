@@ -36,6 +36,12 @@ const primaryTasks: Task[] = [
     action: 'Edit',
   },
   {
+    href: '/locations/event-info',
+    label: 'Event info from venues',
+    description: 'Private answers and photos about each venue\'s parties, to write pages from. Not on the website.',
+    action: 'Open',
+  },
+  {
     href: '/announcements',
     label: 'Website banners',
     description: 'The short message at the top of the public website.',
@@ -176,6 +182,16 @@ export default async function Home() {
               label: 'Update group pages',
               description: 'The intro, why groups pick your venue and local questions on your birthday, corporate and other group pages.',
               action: 'Edit',
+            },
+          ]
+        : []),
+      ...(venueManagerCan(user, 'eventInfo')
+        ? [
+            {
+              href: '/locations/event-info',
+              label: 'Tell us about your parties',
+              description: 'Answer questions and add photos. Time Mission uses them to write your pages.',
+              action: 'Open',
             },
           ]
         : []),
