@@ -26,6 +26,8 @@ export function proxy(request: NextRequest) {
       destination = '/locations/facts';
     } else if (collection === 'local-group-pages') {
       destination = '/locations/groups';
+    } else if (collection === 'event-info' || collection === 'event-info-photos') {
+      destination = '/locations/event-info';
     } else if (collection === 'location-details') {
       destination = '/locations/bulk';
     } else if (collection === 'announcement-banners') {

@@ -184,6 +184,12 @@ const VENUE_MANAGER_SWITCHES = [
     label: 'Can edit group pages',
     description: 'The intro, reasons to pick the venue and local questions on their group pages.',
   },
+  {
+    name: 'canEditEventInfo',
+    defaultValue: false,
+    label: 'Can fill in event info',
+    description: 'Private answers and photos about their events, for Time Mission to write pages from. Changes nothing on the website.',
+  },
 ];
 
 export const Users = {

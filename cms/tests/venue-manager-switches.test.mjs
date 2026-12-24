@@ -179,8 +179,11 @@ describe('venue managers cannot change page copy or any other collection', () =>
     'announcement-banners': ['create', 'update', 'delete'],
     'blog-posts': ['create', 'update', 'delete'],
     media: ['create'],
+    // Private answers and photos; the website never reads them.
+    'event-info': ['create', 'update'],
+    'event-info-photos': ['create', 'delete'],
   };
-  const everythingOn = { ...manager, canEditBookingLinks: true, canEditLocalFacts: true, canDeploy: true };
+  const everythingOn = { ...manager, canEditBookingLinks: true, canEditEventInfo: true, canEditLocalFacts: true, canDeploy: true };
   const everythingOff = {
     ...manager,
     canEditAnnouncements: false,

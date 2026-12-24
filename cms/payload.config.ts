@@ -12,6 +12,8 @@ import { AnnouncementBanners } from './collections/AnnouncementBanners.js';
 import { BlogPosts } from './collections/BlogPosts.js';
 import { CmsChangeNotices } from './collections/CmsChangeNotices.js';
 import { CmsDeploys } from './collections/CmsDeploys.js';
+import { EventInfo } from './collections/EventInfo.js';
+import { EventInfoPhotos } from './collections/EventInfoPhotos.js';
 import { Landings } from './collections/Landings.js';
 import { LocalFacts } from './collections/LocalFacts.js';
 import { LocalGroupPages } from './collections/LocalGroupPages.js';
@@ -171,6 +173,8 @@ export default buildConfig({
     LocationDetails as CollectionConfig,
     LocalFacts as CollectionConfig,
     LocalGroupPages as CollectionConfig,
+    EventInfo as CollectionConfig,
+    EventInfoPhotos as CollectionConfig,
     BlogPosts as CollectionConfig,
     Media as CollectionConfig,
     Landings as CollectionConfig,

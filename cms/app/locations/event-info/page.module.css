@@ -1,0 +1,83 @@
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photoGrid li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  color: rgba(248, 244, 238, 0.75);
+  font-size: 0.85rem;
+}
+
+.photoGrid img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.quiet {
+  min-height: 44px;
+  border: 1px solid rgba(248, 244, 238, 0.3);
+  border-radius: 999px;
+  background: transparent;
+  color: #f8f4ee;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 0 18px;
+}
+
+.quiet:focus-visible,
+.venues a:focus-visible {
+  outline: 2px solid #ff7a32;
+  outline-offset: 2px;
+}
+
+.venues {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.venues a {
+  display: flex;
+  min-height: 56px;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(248, 244, 238, 0.14);
+  border-radius: 14px;
+  background: rgba(14, 14, 15, 0.94);
+  color: #f8f4ee;
+  padding: 10px 18px;
+  text-decoration: none;
+}
+
+.venues a:hover {
+  border-color: rgba(255, 122, 50, 0.6);
+}
+
+.venues span {
+  color: rgba(248, 244, 238, 0.7);
+  font-size: 0.875rem;
+}
+
+.section {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.section h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
