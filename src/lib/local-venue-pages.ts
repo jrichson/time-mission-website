@@ -4,7 +4,7 @@
  * A venue page is the national page with the venue's local facts answering each
  * "varies by location" line (LOCAL_SLOTS below), a venue line and facts strip under
  * the heading, an optional approved note, and a short "Getting to" block before the
- * call to action. Every venue whose local facts are shown gets all seven pages
+ * call to action. Every venue whose local facts are shown gets every page
  * (public/data/local-group-pages.json, written by scripts/generate-public-locations.mjs);
  * `indexable` decides whether a page is its own page for Google or names the national
  * page as canonical.
@@ -31,6 +31,11 @@ export const LOCAL_GROUP_TYPES = [
     'field-trips',
     'private-events',
     'bachelor-ette',
+    'team-building',
+    'family-gatherings',
+    'youth-groups',
+    'date-night',
+    'bus-tours',
 ] as const;
 export type LocalGroupType = (typeof LOCAL_GROUP_TYPES)[number];
 export type LocalGroupPageId = LocalGroupType | 'hub';
@@ -89,6 +94,26 @@ export const LOCAL_SLOTS: Record<LocalGroupPageId, Array<{ starts: string; facts
     'bachelor-ette': [
         { starts: 'Starting at a flat per-person rate, pricing varies by location and group size. Everything the crew', facts: ['prices'] },
         { starts: 'Varies by location. Some venues offer drink packages or bar options.', facts: ['foodAndCake'] },
+    ],
+    'team-building': [
+        { starts: 'Food and add-ons vary by location. Your venue will confirm', facts: ['foodAndCake'] },
+    ],
+    'family-gatherings': [
+        { starts: 'Teams have two to five players. Larger families split', facts: ['largestGroup'] },
+        { starts: 'Most locations offer full-venue buyouts. Party rooms', facts: ['eventSpace'] },
+        { starts: 'Varies by location. Food and add-on options differ', facts: ['foodAndCake'] },
+    ],
+    'youth-groups': [
+        { starts: 'Kids play in teams of two to five, and larger groups split', facts: ['largestGroup'] },
+        { starts: 'Food, party space and add-ons vary by location. Some venues', facts: ['foodAndCake', 'eventSpace'] },
+    ],
+    'date-night': [
+        { starts: 'Varies by location. Some venues offer food and drinks on site', facts: ['foodAndCake'] },
+    ],
+    'bus-tours': [
+        // The coach parking question keeps the national answer: the parking fact is about cars.
+        { starts: 'Capacity varies by location. Larger groups split', facts: ['largestGroup'] },
+        { starts: 'Varies by location. Some venues offer food and add-on packages', facts: ['foodAndCake'] },
     ],
 };
 

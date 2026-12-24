@@ -862,7 +862,7 @@ export interface LocalGroupPage {
     | 'boston'
     | 'edison'
     | 'scottsdale';
-  page: 'hub' | 'birthdays' | 'corporate' | 'field-trips' | 'private-events' | 'holidays' | 'bachelor-ette';
+  page: 'hub' | 'birthdays' | 'corporate' | 'field-trips' | 'private-events' | 'holidays' | 'bachelor-ette' | 'team-building' | 'family-gatherings' | 'youth-groups' | 'date-night' | 'bus-tours';
   key?: string | null;
   /**
    * An approved note goes live at the next deploy.

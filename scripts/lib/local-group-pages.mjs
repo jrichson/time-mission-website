@@ -33,7 +33,7 @@ function clean(value) {
 }
 
 /**
- * The venue group pages this build makes: all seven pages for each venue whose local
+ * The venue group pages this build makes: every page in GROUP_PAGE_TYPES for each venue whose local
  * facts are shown (`locations` as written by applyLocalFacts, so a venue has
  * venueFacts only when the switch is on and its facts are approved). An approved CMS
  * record adds the page's note and hero photo. `indexable` says whether the page is its
@@ -96,7 +96,9 @@ export function placeName(location, locale = 'en') {
 /** One piece of wording for a venue page in a locale (English when there is no translation). */
 export function groupPageCopy(key, { location, locale = 'en', page = 'hub' }) {
   const strings = copy[locale] || copy.en;
-  const template = strings[key] ?? copy.en[key];
+  // A page can have its own wording for a line, such as metaDescription for date-night.
+  const own = strings.pageOverrides?.[page]?.[key] ?? copy.en.pageOverrides?.[page]?.[key];
+  const template = own ?? strings[key] ?? copy.en[key];
   return fill(template, {
     name: location.name,
     page: strings.pages?.[page] ?? copy.en.pages[page],

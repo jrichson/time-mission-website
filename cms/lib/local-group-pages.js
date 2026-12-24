@@ -33,6 +33,11 @@ export const GROUP_PAGE_TYPES = [
   { value: 'private-events', type: 'private-events', label: 'Private events' },
   { value: 'holidays', type: 'holidays', label: 'Holiday parties' },
   { value: 'bachelor-ette', type: 'bachelor-ette', label: 'Bachelor & bachelorette' },
+  { value: 'team-building', type: 'team-building', label: 'Team building' },
+  { value: 'family-gatherings', type: 'family-gatherings', label: 'Family gatherings' },
+  { value: 'youth-groups', type: 'youth-groups', label: 'Youth groups & camps' },
+  { value: 'date-night', type: 'date-night', label: 'Date night' },
+  { value: 'bus-tours', type: 'bus-tours', label: 'Bus tours' },
 ];
 
 export const GROUP_PAGE_VALUES = GROUP_PAGE_TYPES.map((page) => page.value);
@@ -49,6 +54,11 @@ export const PAGE_FACTS = {
   'private-events': ['largestGroup', 'foodAndCake'],
   holidays: ['largestGroup', 'foodAndCake', 'eventSpace'],
   'bachelor-ette': ['foodAndCake'],
+  'team-building': ['foodAndCake'],
+  'family-gatherings': ['largestGroup', 'foodAndCake', 'eventSpace'],
+  'youth-groups': ['largestGroup', 'foodAndCake', 'eventSpace'],
+  'date-night': ['foodAndCake'],
+  'bus-tours': ['largestGroup', 'foodAndCake'],
 };
 
 // What a good note says on each page: something true of this event at this venue
@@ -61,6 +71,11 @@ export const NOTE_PROMPTS = {
   'private-events': 'For example: what a full-venue buyout includes here.',
   holidays: 'For example: when December evenings book up, or a gift exchange space.',
   'bachelor-ette': 'For example: bars and restaurants a short walk away.',
+  'team-building': 'For example: a debrief spot after the session, or weekday times that suit teams.',
+  'family-gatherings': 'For example: what suits grandparents and small kids here, or where a big family can sit together.',
+  'youth-groups': 'For example: where leaders can wait, or camp-friendly weekday times.',
+  'date-night': 'For example: restaurants or a cinema a short walk away.',
+  'bus-tours': 'For example: where coaches drop off and wait, or how a tour group checks in.',
 };
 
 export function groupPageLabel(value) {
