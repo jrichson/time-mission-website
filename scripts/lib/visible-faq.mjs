@@ -24,3 +24,22 @@ export function visibleFaqEntries(html) {
     [...String(html).matchAll(pattern)].map((match) => ({ q: decodeFaqText(match[1]), a: decodeFaqText(match[2]) })),
   );
 }
+
+/**
+ * The FAQPage node with the questions and answers the page itself shows. An answer with a
+ * link in it is translated on the page piece by piece, so a translated page is the only
+ * place its full text exists. Unchanged when the page shows a different number of
+ * questions; check-schema-output.js reports that.
+ */
+export function faqPageFromVisible(node, html) {
+  const visible = visibleFaqEntries(html);
+  if (!Array.isArray(node.mainEntity) || node.mainEntity.length !== visible.length) return node;
+  return {
+    ...node,
+    mainEntity: node.mainEntity.map((question, index) => ({
+      ...question,
+      name: visible[index].q,
+      acceptedAnswer: { ...question.acceptedAnswer, text: visible[index].a },
+    })),
+  };
+}

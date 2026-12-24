@@ -26,6 +26,7 @@ import {
   preservedSourceTermsFor,
 } from './lib/page-i18n.mjs';
 import { localizeHoursCopy } from './lib/hours-copy.mjs';
+import { faqPageFromVisible } from './lib/visible-faq.mjs';
 import { factTranslations, localizeFactCopy } from './lib/local-facts.mjs';
 import { groupPageTranslations, readLocalGroupPages } from './lib/local-group-pages.mjs';
 import { routeRegistry } from '../src/lib/route-registry.mjs';
@@ -223,7 +224,7 @@ function localizeStructuredData(html, locale, canonicalPath) {
       if (localized['@type'] === 'WebSite') localized.inLanguage = locale;
       const faqField = TRANSLATED_FAQ_FIELDS[localized['@type']];
       if (faqField && typeof localized[faqField] === 'string') localized[faqField] = translate(localized[faqField]);
-      return localized;
+      return localized['@type'] === 'FAQPage' ? faqPageFromVisible(localized, html) : localized;
     }
     if (typeof value !== 'string' || !value.startsWith(profile.origin)) return value;
     try {
