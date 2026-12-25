@@ -39,10 +39,10 @@ const ld = serializeGraph(buildSimpleGraph([
     <PromoSplit
         backLink={{ href: `/${location.slug}`, label: location.name }}
         eyebrow={`${location.name} · Holiday Parties`}
-        imageAlt="Next level holiday party: book and get $100 in gift cards, shown with a fan of $20 Time Mission gift cards"
+        imageAlt="Holiday party at Time Mission"
         imagePosition="center"
-        imageSrc="/assets/photos/promos/holiday-party-lets-play-1202.webp"
-        imageSrcSet="/assets/photos/promos/holiday-party-lets-play-480.webp 480w, /assets/photos/promos/holiday-party-lets-play-800.webp 800w, /assets/photos/promos/holiday-party-lets-play-1202.webp 1202w"
+        imageSrc="/assets/photos/groups/holiday-parties-1200.webp"
+        imageSrcSet="/assets/photos/groups/holiday-parties-480.webp 480w, /assets/photos/groups/holiday-parties-800.webp 800w, /assets/photos/groups/holiday-parties-1200.webp 1200w, /assets/photos/groups/holiday-parties-1600.webp 1600w"
     >
         <h1 id="promo-title" class="tm-promo-landing__title tm-promo-landing__title--holiday">
             <span>Take Your Holiday Party</span>{' '}
@@ -50,8 +50,8 @@ const ld = serializeGraph(buildSimpleGraph([
         </h1>
 
         <div class="tm-promo-landing__copy">
-            <p class="tm-promo-landing__subhead">Book for 20+ guests and get $100 in gift cards</p>
-            <p>Coworkers, friends, family, or the whole crew. Team up, take on the challenges, and celebrate the season with a party everyone will actually talk about. Book by Nov 19 and we'll add five $20 gift cards to share, reward, or save for your next mission.</p>
+            <p class="tm-promo-landing__subhead">25+ interactive missions for the whole group</p>
+            <p>Coworkers, friends, family, or the whole crew. Team up, take on the challenges, and celebrate the season with a party everyone will actually talk about.</p>
         </div>
 
         <div class="tm-promo-landing__rule" aria-hidden="true"></div>
@@ -71,10 +71,6 @@ const ld = serializeGraph(buildSimpleGraph([
         locationSlug={location.slug}
         embedded
     />
-
-    <section class="tm-promo-fine-print" aria-label="Offer terms">
-        <p class="tm-promo-landing__terms">*Offer valid for new holiday party bookings of 20 or more paid guests made by 11/19/26 for events held by 12/31/26. Five $20 Time Mission gift cards ($100 total value) will be issued to the event organizer after the event is completed. Gift cards are valid only for a future visit after the event date and cannot be applied to the holiday party booking. Limit one $20 gift card per visit; gift cards cannot be combined with each other or with any other offers, discounts, or promotions. Gift cards are valid only at the booking location and expire 3/31/27. Limit one offer per booking. Not valid on existing bookings. Gift cards have no cash value and are not redeemable for cash. Canceled or rescheduled events outside the offer window are not eligible. Time Mission reserves the right to modify or end this offer at any time.</p>
-    </section>
 
     <Fragment slot="after-site-scripts">
         <script is:inline src="/js/group-inquiry-form.js?v=4"></script>

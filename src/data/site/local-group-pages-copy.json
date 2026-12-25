@@ -30,7 +30,7 @@
       "bus-tours": "Bus Tours"
     },
     "metaTitle": "{pageTitle} in {place} | Time Mission",
-    "metaDescription": "{page} at {name}: 25+ interactive missions for groups. Book group tickets online, or send an inquiry and the venue team will plan it with you.",
+    "metaDescription": "{page} at {name}: 25+ interactive missions for groups. Book group tickets online or send an inquiry.",
     "answerTitle": "{page} in {place}",
     "heroLine": "in {place}",
     "noteLabel": "At {name}",
@@ -41,6 +41,9 @@
     "pageOverrides": {
       "date-night": {
         "metaDescription": "Date night at {name}: play 25+ interactive missions as a team of two or on a double date. Book your tickets online."
+      },
+      "bachelor-ette": {
+        "metaTitle": "{pageTitle} in {place}"
       }
     }
   },
@@ -69,12 +72,12 @@
       "bachelor-ette": "Despedidas de soltero y soltera",
       "team-building": "Team building",
       "family-gatherings": "Reuniones familiares",
-      "youth-groups": "Salidas de grupos juveniles y campamentos",
+      "youth-groups": "Grupos juveniles y campamentos",
       "date-night": "Noche de cita",
       "bus-tours": "Tours en autobús"
     },
     "metaTitle": "{pageTitle} en {place} | Time Mission",
-    "metaDescription": "{page} en {name}: más de 25 misiones interactivas para grupos. Reserva entradas de grupo en línea o envía una solicitud y el equipo del local lo organizará contigo.",
+    "metaDescription": "{page} en {name}: más de 25 misiones interactivas para grupos. Reserva en línea o envía una solicitud.",
     "answerTitle": "{page} en {place}",
     "heroLine": "en {place}",
     "noteLabel": "En {name}",
@@ -85,6 +88,12 @@
     "pageOverrides": {
       "date-night": {
         "metaDescription": "Noche de cita en {name}: jueguen más de 25 misiones interactivas en pareja o en una cita doble. Reserven sus entradas en línea."
+      },
+      "bachelor-ette": {
+        "metaTitle": "{pageTitle} en {place}"
+      },
+      "youth-groups": {
+        "metaTitle": "{pageTitle} en {place}"
       }
     }
   },
@@ -113,12 +122,12 @@
       "bachelor-ette": "Vrijgezellenfeesten",
       "team-building": "Teambuilding",
       "family-gatherings": "Familiefeesten",
-      "youth-groups": "Uitjes voor jeugdgroepen en kampen",
+      "youth-groups": "Jeugdgroepen en kampen",
       "date-night": "Date night",
       "bus-tours": "Busreizen"
     },
     "metaTitle": "{pageTitle} in {place} | Time Mission",
-    "metaDescription": "{page} bij {name}: meer dan 25 interactieve missies voor groepen. Boek groepstickets online, of stuur een aanvraag en het team plant het samen met jou.",
+    "metaDescription": "{page} bij {name}: meer dan 25 interactieve missies voor groepen. Boek online of stuur een aanvraag.",
     "answerTitle": "{page} in {place}",
     "heroLine": "in {place}",
     "noteLabel": "Bij {name}",
@@ -129,6 +138,9 @@
     "pageOverrides": {
       "date-night": {
         "metaDescription": "Date night bij {name}: speel meer dan 25 interactieve missies met z'n tweeën of op een dubbeldate. Boek jullie tickets online."
+      },
+      "bachelor-ette": {
+        "metaTitle": "{pageTitle} in {place} | Time Mission"
       }
     }
   },
@@ -157,12 +169,12 @@
       "bachelor-ette": "Enterrements de vie de garçon et de jeune fille",
       "team-building": "Team building",
       "family-gatherings": "Réunions de famille",
-      "youth-groups": "Sorties pour groupes de jeunes et colonies",
+      "youth-groups": "Groupes de jeunes et colonies",
       "date-night": "Soirée en amoureux",
       "bus-tours": "Excursions en autocar"
     },
     "metaTitle": "{pageTitle} à {place} | Time Mission",
-    "metaDescription": "{page} chez {name} : plus de 25 missions interactives pour les groupes. Réservez des billets de groupe en ligne, ou envoyez une demande et l'équipe l'organise avec vous.",
+    "metaDescription": "{page} chez {name} : plus de 25 missions interactives. Réservez en ligne ou envoyez une demande.",
     "answerTitle": "{page} à {place}",
     "heroLine": "à {place}",
     "noteLabel": "Chez {name}",
@@ -173,6 +185,9 @@
     "pageOverrides": {
       "date-night": {
         "metaDescription": "Soirée en amoureux chez {name} : jouez plus de 25 missions interactives à deux ou entre couples. Réservez vos billets en ligne."
+      },
+      "bachelor-ette": {
+        "metaTitle": "{pageTitle} à {place}"
       }
     }
   },

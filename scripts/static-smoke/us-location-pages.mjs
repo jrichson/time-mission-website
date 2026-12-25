@@ -98,7 +98,7 @@ export const checks = [
     run() {
       const checkoutUrl = 'https://book.philadelphia.timemission.com/timemissionphiladelphiapa/onlinecheckout/en-us/home';
       const philadelphia = page('/philadelphia');
-      assert.equal(philadelphia.title(), 'Time Mission Philadelphia, PA in Center City – 25+ Mission Rooms');
+      assert.equal(philadelphia.title(), 'Time Mission Philadelphia, PA in Center City');
       assert.equal(philadelphia.$$('.tm-closure-strip').length, 0, '.tm-closure-strip count');
       assert.equal(philadelphia.$$('#temporaryClosureModal').length, 0, '#temporaryClosureModal count');
       assert.equal(philadelphia.$$('.ticker-bar').length, 0, '.ticker-bar count');

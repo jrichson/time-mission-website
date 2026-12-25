@@ -177,7 +177,7 @@ test('Brussels back-to-school page publishes the weekday offer and localized SCH
   await expect(page).toHaveTitle('Roller progressive checkout');
 
   await page.goto('/nl/brussels/back-to-school-sale');
-  await expect(page).toHaveTitle('20% korting voor de back-to-schoolactie | Time Mission Brussel');
+  await expect(page).toHaveTitle('20% back-to-schoolkorting | Time Mission Brussel');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/20% korting\s+Back-to-schoolactie/i);
   await expect(page.locator('.tm-promo-landing__copy')).toContainText(
     'Krijg 20% korting op missies bij Time Mission Brussel op weekdagen, van woensdag tot en met vrijdag.',

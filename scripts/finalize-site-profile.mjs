@@ -13,6 +13,7 @@ import {
 } from '../config/site-profiles.mjs';
 import {
   compileRegionalHtmlRoutes,
+  translationPath,
   hreflangAlternates,
   localeHtmlLang,
   locationForCanonicalPath,
@@ -261,6 +262,7 @@ function hreflangMarkup(route) {
 }
 
 function localizeHtml(source, route, locale) {
+  const copyPath = translationPath(route);
   const canonicalUrl = localizedUrl(route.canonicalPath, locale);
   const translations = {
     ...(i18n.translations?.[i18n.defaultLanguage] || {}),
@@ -283,18 +285,18 @@ function localizeHtml(source, route, locale) {
   html = localizeHoursCopy(
     html,
     locale,
-    pageTranslationsFor(pageI18n, locale, { canonicalPath: route.canonicalPath, profileId: profile.id }),
+    pageTranslationsFor(pageI18n, locale, { canonicalPath: copyPath, profileId: profile.id }),
     untranslatedHoursCopy.get(locale),
   );
   if (locale !== profile.defaultLocale) {
     if (!untranslatedFactCopy.has(locale)) untranslatedFactCopy.set(locale, new Set());
-    html = localizeFactCopy(html, factLookupFor(locale, route.canonicalPath), untranslatedFactCopy.get(locale));
+    html = localizeFactCopy(html, factLookupFor(locale, copyPath), untranslatedFactCopy.get(locale));
   }
   html = localizePageCopy(html, locale, pageI18n, {
-    canonicalPath: route.canonicalPath,
+    canonicalPath: copyPath,
     profileId: profile.id,
   });
-  html = localizeStructuredData(html, locale, route.canonicalPath);
+  html = localizeStructuredData(html, locale, copyPath);
   html = prefixInternalLinks(html, locale);
   return html;
 }

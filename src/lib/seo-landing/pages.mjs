@@ -232,10 +232,10 @@ function thingsToDoPage(location) {
         locationSlug: location.slug,
         targetPhrase: `things to do in ${city.toLowerCase()}`,
         seo: {
-            title: t(`Things to Do in ${label}: 25+ Mission Rooms | Time Mission`, `Qué hacer en ${label}: más de 25 salas de misión | Time Mission`),
+            title: t(`Things to Do in ${label} | Time Mission`, `Qué hacer en ${label} | Time Mission`),
             description: t(
-                `Looking for things to do in ${city}? Time Mission ${city} has 25+ short, points-based mission rooms for teams of ${min}-${max}. Great for friends, dates and families.`,
-                `¿Buscas qué hacer en ${city}? Time Mission ${city} tiene más de 25 salas de misión cortas con puntos para equipos de ${min} a ${max}. Ideal para amigos, citas y familias.`,
+                `Looking for things to do in ${city}? Time Mission has 25+ short, points-based mission rooms for teams of ${min}-${max}. Great for friends, dates and families.`,
+                `¿Buscas qué hacer en ${city}? Time Mission tiene más de 25 salas de misión cortas con puntos para equipos de ${min} a ${max}. Ideal para amigos, citas y familias.`,
             ),
             ogImage: DEFAULT_OG_IMAGE,
         },
@@ -342,10 +342,10 @@ function kidsAndFamilyPage(location) {
         locationSlug: location.slug,
         targetPhrase: `indoor activities for kids in ${city.toLowerCase()}`,
         seo: {
-            title: t(`Indoor Activities for Kids in ${label} | Time Mission`, `Actividades bajo techo para niños en ${label} | Time Mission`),
+            title: t(`Indoor Activities for Kids in ${city} | Time Mission`, `Actividades para niños en ${label} | Time Mission`),
             description: t(
                 `Indoor activities for kids in ${city}: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.`,
-                `Actividades bajo techo para niños en ${city}: Time Mission tiene más de 25 salas de misión rápidas donde niños desde 6 años y adultos juegan juntos y suman puntos en equipo.`,
+                `Actividades bajo techo para niños en ${city}: más de 25 salas de misión donde niños desde 6 años y adultos juegan en equipo en Time Mission.`,
             ),
             ogImage: DEFAULT_OG_IMAGE,
         },
@@ -462,10 +462,10 @@ function birthdayPartiesPage(location) {
         locationSlug: location.slug,
         targetPhrase: `birthday party places ${city.toLowerCase()}`,
         seo: {
-            title: t(`Birthday Party Places in ${label} | Time Mission`, `Lugares para fiestas de cumpleaños en ${label} | Time Mission`),
+            title: t(`Birthday Party Places in ${label} | Time Mission`, `Lugares para cumpleaños en ${label} | Time Mission`),
             description: t(
-                `Looking for birthday party places in ${city}? Celebrate at Time Mission ${city} with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.`,
-                `¿Buscas lugares para fiestas de cumpleaños en ${city}? Celebra en Time Mission ${city} con más de 25 salas de misión, puntuación por equipos y tabla en vivo. Niños y adultos.`,
+                `Looking for birthday party places in ${city}? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.`,
+                `¿Buscas lugares para cumpleaños en ${city}? Time Mission tiene más de 25 salas de misión, puntuación por equipos y tabla en vivo para niños y adultos.`,
             ),
             ogImage: GROUPS_OG_IMAGE,
         },
@@ -637,10 +637,10 @@ function chicagoPage(locations) {
         locationSlug: null,
         targetPhrase: 'time mission chicago',
         seo: {
-            title: t('Time Mission Chicago: Mount Prospect & Orland Park Locations', 'Time Mission Chicago: locales en Mount Prospect y Orland Park'),
+            title: t('Time Mission Chicago: Mount Prospect & Orland Park Locations', 'Time Mission Chicago: Mount Prospect y Orland Park'),
             description: t(
-                'Time Mission serves the Chicago area from two locations: Mount Prospect in the northwest suburbs and Orland Park in the southwest suburbs. 25+ mission rooms each.',
-                'Time Mission atiende el área de Chicago desde dos locales: Mount Prospect, en los suburbios del noroeste, y Orland Park, en los del suroeste. Más de 25 salas de misión en cada uno.',
+                'Time Mission serves the Chicago area from two locations: Mount Prospect in the northwest suburbs and Orland Park in the southwest suburbs. 25+ rooms each.',
+                'Time Mission en el área de Chicago: Mount Prospect, en los suburbios del noroeste, y Orland Park, en los del suroeste. Más de 25 salas en cada local.',
             ),
             ogImage: DEFAULT_OG_IMAGE,
         },
@@ -768,7 +768,7 @@ function escapeRoomPage(locations) {
             title: t('Escape Room Near Me? Time Mission vs. Escape Rooms Compared', '¿Un escape room cerca de mí? Time Mission vs. escape rooms'),
             description: t(
                 'Searching for an escape room near you? Compare Time Mission, with 25+ short points-based mission rooms, to a classic one-room escape game, and find a location.',
-                '¿Buscas un escape room cerca? Compara Time Mission, con más de 25 salas de misión cortas y por puntos, con un escape room clásico de una sola sala, y encuentra un local.',
+                '¿Buscas un escape room cerca? Compara Time Mission, con más de 25 salas de misión cortas y por puntos, con un escape room clásico y encuentra un local.',
             ),
             ogImage: DEFAULT_OG_IMAGE,
         },

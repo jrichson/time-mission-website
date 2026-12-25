@@ -53,7 +53,8 @@ export function buildArticleGraph(opts: {
  * Builds the graph for a group-event landing page. Adds a Service node
  * alongside the standard Organization + BreadcrumbList so AI search
  * engines treat each /groups/<type> page as a distinct commercial offering.
- * Group pages carry no FAQPage markup; /faq and the venue pages do (see faqPage.ts).
+ * National group pages carry no FAQPage markup; /faq, the venue pages and the venues' own
+ * group pages do (see faqPage.ts).
  */
 export function buildGroupEventGraph(opts: {
     canonicalPath: string;

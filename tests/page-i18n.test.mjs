@@ -254,7 +254,7 @@ describe('page translation catalog', () => {
 
     for (const locationName of ['Houston', 'Philadelphia', 'Manassas', 'Mount Prospect', 'Orland Park']) {
       const sources = [
-        `Educators Free Through December 31 | Time Mission ${locationName}`,
+        `Educators Free Through Dec 31 | Time Mission ${locationName}`,
         `${locationName} K-12 educators, administrators, and school staff can claim one free mission at Time Mission ${locationName} through December 31, 2026.`,
         `${locationName} · Educator Appreciation`,
         `Every educator gets a free mission at Time Mission ${locationName}, now extended through December 31. Any session length, any night we're open. Limit one free educator ticket per purchase. Fill out the form below, we'll send you a link with your promo code, and you show your school ID when you check in.`,
