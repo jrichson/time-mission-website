@@ -18,6 +18,7 @@ import { MANASSAS_GROUP_PAGES_SNAPSHOT } from '../cms/migration-data/20261113_ma
 import { CREATOR_PAGES_SNAPSHOT } from '../cms/migration-data/20261021_creator_pages_snapshot';
 import { STAFF_SIGNUP_PAGES_SNAPSHOT } from '../cms/migration-data/20261125_staff_signup_pages_snapshot';
 import { HOLIDAY_PARTY_PAGES_SNAPSHOT } from '../cms/migration-data/20261022_holiday_party_pages_snapshot';
+import { HOLIDAY_PARTY_OFFER_ENDED_SNAPSHOT } from '../cms/migration-data/20261230_holiday_party_offer_ended_snapshot';
 import {
     BRUSSELS_LATE_NIGHT_SPECIAL_PAGE_SNAPSHOT,
     BRUSSELS_LATE_NIGHT_TICKER_SNAPSHOT,
@@ -348,7 +349,10 @@ describe('live-site-to-CMS sync snapshot', () => {
                 NASHVILLE_SIGNUP_PAGE_SNAPSHOT,
                 ...CREATOR_PAGES_SNAPSHOT,
                 ...STAFF_SIGNUP_PAGES_SNAPSHOT,
-                ...HOLIDAY_PARTY_PAGES_SNAPSHOT,
+                ...HOLIDAY_PARTY_PAGES_SNAPSHOT.map((page) => ({
+                    ...page,
+                    metaDescription: HOLIDAY_PARTY_OFFER_ENDED_SNAPSHOT.find((ended) => ended.path === page.path)!.description,
+                })),
                 ...NASHVILLE_GRAND_OPENING_PAGE_SNAPSHOT,
                 ...OPENING_OFFER_SNAPSHOTS.flatMap((snapshot) => snapshot.OPENING_OFFER_PAGE_SNAPSHOT),
                 ...MANASSAS_GROUP_PAGES_SNAPSHOT,

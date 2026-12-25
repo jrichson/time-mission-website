@@ -202,25 +202,6 @@
     font-size: clamp(3rem, 5.2vw, 6.25rem);
 }
 
-/* The holiday party art is a portrait graphic with text: show all of it, sized to fit the screen. */
-.tm-holiday-party-page .tm-promo-landing__media {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: clamp(1.5rem, 3vw, 3rem);
-}
-
-.tm-holiday-party-page .tm-promo-landing__media picture {
-    width: min(100%, calc((100svh - var(--promo-page-offset) - 6rem) * 1202 / 1336));
-    height: auto;
-    min-height: 0;
-    aspect-ratio: 1202 / 1336;
-}
-
-.tm-holiday-party-page .tm-promo-landing__media img {
-    filter: none;
-}
-
 .tm-promo-landing__copy {
     display: grid;
     gap: 1rem;
@@ -300,16 +281,6 @@
     color: var(--gray-light);
     font-size: 0.75rem;
     line-height: 1.7;
-}
-
-.tm-promo-fine-print {
-    padding: 0 clamp(1.25rem, 4vw, 4rem) clamp(3rem, 6vw, 5rem);
-    background: var(--black);
-}
-
-.tm-promo-fine-print .tm-promo-landing__terms {
-    max-width: 72rem;
-    margin: 0 auto;
 }
 
 .tm-promo-form {
@@ -496,14 +467,6 @@
     /* Termina is far wider than Bebas Neue: keep a seven-letter word inside a phone screen. */
     .tm-promo-landing__title {
         font-size: clamp(2.4rem, 11.5vw, 5rem);
-    }
-
-    .tm-holiday-party-page .tm-promo-landing__media {
-        padding: 0;
-    }
-
-    .tm-holiday-party-page .tm-promo-landing__media picture {
-        width: 100%;
     }
 }
 
