@@ -8,12 +8,14 @@ import { REVIEW_BLOCKING_COLLECTIONS } from '../cms/lib/cms-deploy-gate.js';
 import { cmsPathFor, noticeTitle } from '../cms/lib/cms-notify.js';
 import {
   NOTE_MAX_LENGTH,
+  GROUP_PAGE_VALUES,
   answeringFacts,
   groupPageIndexGaps,
   groupPageIndexable,
   groupPagePath,
   missingGroupPageTranslations,
   normalizeLocalGroupPage,
+  pageLanguagesFor,
   noteRepeats,
   noteSimilarity,
   plainTextProblem,
@@ -309,8 +311,19 @@ describe('building local group pages', () => {
     expect(placeName(manassas)).toBe('Manassas, VA');
     expect(placeName(antwerp, 'fr')).toBe('Anvers');
     expect(groupPageCopy('metaTitle', { location: manassas, page: 'bachelor-ette' })).toBe(
-      'Bachelor & Bachelorette Parties in Manassas, VA | Time Mission',
+      'Bachelor & Bachelorette Parties in Manassas, VA',
     );
+  });
+
+  // Google cuts titles at about 60 characters and descriptions at about 160.
+  it('keeps every page title and description short enough to show in full', () => {
+    const tooLong = repoLocations.flatMap((location: { slug: string }) => GROUP_PAGE_VALUES.flatMap((page: string) => (
+      ['en', ...pageLanguagesFor(location.slug)].flatMap((locale: string) => [
+        groupPageCopy('metaTitle', { location, locale, page }),
+        groupPageCopy('metaDescription', { location, locale, page }),
+      ].filter((text: string, index: number) => text.length > (index === 0 ? 60 : 160)))
+    )));
+    expect(tooLong).toEqual([]);
   });
 
   it('translates the labels, lines and approved notes that have a translation', () => {
