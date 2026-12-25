@@ -1,4 +1,5 @@
 import * as migration_20261228_090000_event_info from './20261228_090000_event_info';
+import * as migration_20261229_090000_search_snippet_lengths from './20261229_090000_search_snippet_lengths';
 import * as migration_20261227_090000_group_page_types from './20261227_090000_group_page_types';
 import * as migration_20261226_090000_nashville_educators_no_dates from './20261226_090000_nashville_educators_no_dates';
 import * as migration_20261220_090000_group_form_new_types from './20261220_090000_group_form_new_types';
@@ -722,5 +723,10 @@ export const migrations = [
     up: migration_20261228_090000_event_info.up,
     down: migration_20261228_090000_event_info.down,
     name: '20261228_090000_event_info'
+  },
+  {
+    up: migration_20261229_090000_search_snippet_lengths.up,
+    down: migration_20261229_090000_search_snippet_lengths.down,
+    name: '20261229_090000_search_snippet_lengths'
   },
 ];

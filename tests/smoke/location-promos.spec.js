@@ -32,7 +32,7 @@ async function expectResponsivePromoSplit(page, isMobile) {
 test('Educators page exposes the supplied image, copy, and Klaviyo embed', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.goto('/houston/educators');
 
-  await expect(page).toHaveTitle('Educators Free Through December 31 | Time Mission Houston');
+  await expect(page).toHaveTitle('Educators Free Through Dec 31 | Time Mission Houston');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Educators Free\s+Now Through Dec 31/i);
   await expect(page.locator('script[src="https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=TNQysU"]')).toHaveCount(1);
   await expect(page.locator('[data-klaviyo-form-embed]')).toHaveClass(/klaviyo-form-YsG3eB/);
@@ -79,7 +79,7 @@ test('Educators page exposes the supplied image, copy, and Klaviyo embed', { tag
 test('Philadelphia educators page matches the Houston offer with the Philadelphia form', { tag: '@both' }, async ({ page, isMobile }) => {
   await page.goto('/philadelphia/educators');
 
-  await expect(page).toHaveTitle('Educators Free Through December 31 | Time Mission Philadelphia');
+  await expect(page).toHaveTitle('Educators Free Through Dec 31 | Time Mission Philadelphia');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Educators Free\s+Now Through Dec 31/i);
   await expect(page.locator('.tm-promo-landing__back')).toHaveAttribute('href', '/philadelphia');
   await expect(page.locator('.tm-promo-landing__back')).toContainText('Philadelphia');
@@ -111,7 +111,7 @@ for (const educatorPage of [
     await page.goto(`/${educatorPage.locationSlug}/educators`);
 
     await expect(page).toHaveTitle(
-      `Educators Free Through December 31 | Time Mission ${educatorPage.locationName}`,
+      `Educators Free Through Dec 31 | Time Mission ${educatorPage.locationName}`,
     );
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Educators Free\s+Now Through Dec 31/i);
     await expect(page.locator('.tm-promo-landing__back'))

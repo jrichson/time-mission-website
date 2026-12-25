@@ -37,13 +37,13 @@
   },
   "/groups/bus-tours": {
     "title": "Bus Tour Group Activities | Time Mission",
-    "description": "Tired of boring bus tour stops? Time Mission splits tour groups into teams for 25+ interactive missions, an active stop for ages 6 to 106. Plan your group's visit.",
+    "description": "Tired of boring bus tour stops? Time Mission splits tour groups into teams for 25+ interactive missions. An active stop for ages 6 to 106. Plan your visit.",
     "ogImage": "/assets/photos/groups/bus-tours.jpg",
     "twitterImage": "/assets/photos/groups/bus-tours.jpg"
   },
   "/groups/corporate": {
     "title": "Corporate Events, Offsites & Buyouts | Time Mission",
-    "description": "Offsites, company events, and full-venue buyouts at Time Mission. 25+ interactive missions, head-to-head scoring, and an event your team will actually show up for.",
+    "description": "Offsites, company events, and full-venue buyouts at Time Mission. 25+ interactive missions, head-to-head scoring, and an event your team will show up for.",
     "ogImage": "/assets/photos/groups/corporate-events.jpg",
     "twitterImage": "/assets/photos/groups/corporate-events.jpg"
   },
@@ -79,13 +79,13 @@
   },
   "/groups/team-building": {
     "title": "Company Team Building Activities | Time Mission",
-    "description": "Team building your crew will actually enjoy. Time Mission's 25+ collaborative missions boost morale, communication, and problem-solving. Plan your team's session.",
+    "description": "Team building your crew will actually enjoy. Time Mission's 25+ collaborative missions boost morale, communication, and problem-solving. Plan your session.",
     "ogImage": "/assets/photos/groups/team-building.jpg",
     "twitterImage": "/assets/photos/groups/team-building.jpg"
   },
   "/groups/youth-groups": {
     "title": "Youth Groups, Camps & Sports Team Activities | Time Mission",
-    "description": "Youth groups, camps, church groups, and sports teams take on 25+ interactive missions at Time Mission. Conquer challenges, build bonds, and keep every kid moving.",
+    "description": "Youth groups, camps, church groups, and sports teams take on 25+ interactive missions at Time Mission. Build bonds and keep every kid moving.",
     "ogImage": "/assets/photos/groups/youth-groups.jpg",
     "twitterImage": "/assets/photos/groups/youth-groups.jpg"
   },
@@ -168,13 +168,13 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/philadelphia": {
-    "title": "Time Mission Philadelphia, PA in Center City – 25+ Mission Rooms",
+    "title": "Time Mission Philadelphia, PA in Center City",
     "description": "Time Mission Philadelphia is now open in Philadelphia, PA. Book 25+ immersive mission rooms for teams of 2–5, birthdays, and group events.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/philadelphia/educators": {
-    "title": "Educators Free Through December 31 | Time Mission Philadelphia",
+    "title": "Educators Free Through Dec 31 | Time Mission Philadelphia",
     "description": "Philadelphia K-12 educators, administrators, and school staff can claim one free mission at Time Mission Philadelphia through December 31, 2026.",
     "ogImage": "/assets/photos/promos/houston-educators-control-room-1200.webp",
     "twitterImage": "/assets/photos/promos/houston-educators-control-room-1200.webp"
@@ -186,7 +186,7 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/houston/educators": {
-    "title": "Educators Free Through December 31 | Time Mission Houston",
+    "title": "Educators Free Through Dec 31 | Time Mission Houston",
     "description": "Houston K-12 educators, administrators, and school staff can claim one free mission at Time Mission Houston through December 31, 2026.",
     "ogImage": "/assets/photos/promos/houston-educators-control-room-1200.webp",
     "twitterImage": "/assets/photos/promos/houston-educators-control-room-1200.webp"
@@ -198,25 +198,25 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/mount-prospect": {
-    "title": "Time Mission Mount Prospect, IL at Randhurst – 25+ Mission Rooms",
+    "title": "Time Mission Mount Prospect, IL at Randhurst",
     "description": "Time Mission Mount Prospect, 25+ challenge rooms for groups of 2–5. Book your mission today.",
     "ogImage": "/assets/photos/experiences/Time-Mission-Magma-Mayhem-1.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission-Magma-Mayhem-1.jpg"
   },
   "/mount-prospect/educators": {
-    "title": "Educators Free Through December 31 | Time Mission Mount Prospect",
+    "title": "Educators Free Through Dec 31 | Time Mission Mount Prospect",
     "description": "Mount Prospect K-12 educators, administrators, and school staff can claim one free mission at Time Mission Mount Prospect through December 31, 2026.",
     "ogImage": "/assets/photos/promos/houston-educators-control-room-1200.webp",
     "twitterImage": "/assets/photos/promos/houston-educators-control-room-1200.webp"
   },
   "/west-nyack": {
-    "title": "Time Mission West Nyack, NY at Palisades Center – 25+ Mission Rooms",
+    "title": "Time Mission West Nyack, NY at Palisades Center",
     "description": "Time Mission West Nyack at Palisades Center, 25+ immersive challenges for teams of 2–5. Book your mission today.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/lincoln": {
-    "title": "Time Mission Lincoln, RI at R1 Indoor Karting – 25+ Mission Rooms",
+    "title": "Time Mission Lincoln, RI at R1 Indoor Karting",
     "description": "Time Mission Lincoln, 25+ immersive challenge rooms for groups of 2–4. Book your mission today.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
@@ -228,7 +228,7 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/manassas/educators": {
-    "title": "Educators Free Through December 31 | Time Mission Manassas",
+    "title": "Educators Free Through Dec 31 | Time Mission Manassas",
     "description": "Manassas K-12 educators, administrators, and school staff can claim one free mission at Time Mission Manassas through December 31, 2026.",
     "ogImage": "/assets/photos/promos/houston-educators-control-room-1200.webp",
     "twitterImage": "/assets/photos/promos/houston-educators-control-room-1200.webp"
@@ -240,13 +240,13 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/orland-park": {
-    "title": "Time Mission Orland Park, IL at Orland Square – 25+ Mission Rooms",
+    "title": "Time Mission Orland Park, IL at Orland Square",
     "description": "Time Mission Orland Park is now open in Orland Park, IL. Book 25+ immersive mission rooms for teams of 2-5, birthdays, and group events.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/orland-park/educators": {
-    "title": "Educators Free Through December 31 | Time Mission Orland Park",
+    "title": "Educators Free Through Dec 31 | Time Mission Orland Park",
     "description": "Orland Park K-12 educators, administrators, and school staff can claim one free mission at Time Mission Orland Park through December 31, 2026.",
     "ogImage": "/assets/photos/promos/houston-educators-control-room-1200.webp",
     "twitterImage": "/assets/photos/promos/houston-educators-control-room-1200.webp"
@@ -258,7 +258,7 @@
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/dallas": {
-    "title": "Time Mission Dallas, TX at Mockingbird Station – 25+ Mission Rooms",
+    "title": "Time Mission Dallas, TX at Mockingbird Station",
     "description": "Time Mission Dallas is now open at 5321 E. Mockingbird Ln in Dallas, TX. Book your mission now.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
@@ -367,43 +367,43 @@
   },
   "/philadelphia/creators": {
     "title": "Creator Program | Time Mission Philadelphia",
-    "description": "Apply to the Time Mission Creator Program at Time Mission Philadelphia. Tell us about you and your audience, and our team will reach out about collab opportunities.",
+    "description": "Apply to the Creator Program at Time Mission Philadelphia. Tell us about you and your audience, and our team will reach out about collab opportunities.",
     "ogImage": "/assets/photos/promos/creators-filming-1200.webp",
     "twitterImage": "/assets/photos/promos/creators-filming-1200.webp"
   },
   "/houston/creators": {
     "title": "Creator Program | Time Mission Houston",
-    "description": "Apply to the Time Mission Creator Program at Time Mission Houston. Tell us about you and your audience, and our team will reach out about collab opportunities.",
+    "description": "Apply to the Creator Program at Time Mission Houston. Tell us about you and your audience, and our team will reach out about collab opportunities.",
     "ogImage": "/assets/photos/promos/creators-filming-1200.webp",
     "twitterImage": "/assets/photos/promos/creators-filming-1200.webp"
   },
   "/dallas/creators": {
     "title": "Creator Program | Time Mission Dallas",
-    "description": "Apply to the Time Mission Creator Program at Time Mission Dallas. Tell us about you and your audience, and our team will reach out about collab opportunities.",
+    "description": "Apply to the Creator Program at Time Mission Dallas. Tell us about you and your audience, and our team will reach out about collab opportunities.",
     "ogImage": "/assets/photos/promos/creators-filming-1200.webp",
     "twitterImage": "/assets/photos/promos/creators-filming-1200.webp"
   },
   "/orland-park/creators": {
     "title": "Creator Program | Time Mission Orland Park",
-    "description": "Apply to the Time Mission Creator Program at Time Mission Orland Park. Tell us about you and your audience, and our team will reach out about collab opportunities.",
+    "description": "Apply to the Creator Program at Time Mission Orland Park. Tell us about you and your audience, and our team will reach out about collab opportunities.",
     "ogImage": "/assets/photos/promos/creators-filming-1200.webp",
     "twitterImage": "/assets/photos/promos/creators-filming-1200.webp"
   },
   "/mount-prospect/creators": {
     "title": "Creator Program | Time Mission Mount Prospect",
-    "description": "Apply to the Time Mission Creator Program at Time Mission Mount Prospect. Tell us about you and your audience, and our team will reach out about collab opportunities.",
+    "description": "Apply to the Creator Program at Time Mission Mount Prospect. Tell us about you and your audience, and our team will reach out about collab opportunities.",
     "ogImage": "/assets/photos/promos/creators-filming-1200.webp",
     "twitterImage": "/assets/photos/promos/creators-filming-1200.webp"
   },
   "/manassas/creators": {
     "title": "Creator Program | Time Mission Manassas",
-    "description": "Apply to the Time Mission Creator Program at Time Mission Manassas. Tell us about you and your audience, and our team will reach out about collab opportunities.",
+    "description": "Apply to the Creator Program at Time Mission Manassas. Tell us about you and your audience, and our team will reach out about collab opportunities.",
     "ogImage": "/assets/photos/promos/creators-filming-1200.webp",
     "twitterImage": "/assets/photos/promos/creators-filming-1200.webp"
   },
   "/nashville/creators": {
     "title": "Creator Program | Time Mission Nashville",
-    "description": "Apply to the Time Mission Creator Program at Time Mission Nashville. Tell us about you and your audience, and our team will reach out about collab opportunities.",
+    "description": "Apply to the Creator Program at Time Mission Nashville. Tell us about you and your audience, and our team will reach out about collab opportunities.",
     "ogImage": "/assets/photos/promos/creators-filming-1200.webp",
     "twitterImage": "/assets/photos/promos/creators-filming-1200.webp"
   },
@@ -415,13 +415,13 @@
   },
   "/west-nyack/creators": {
     "title": "Creator Program | Time Mission West Nyack",
-    "description": "Apply to the Time Mission Creator Program at Time Mission West Nyack. Tell us about you and your audience, and our team will reach out about collab opportunities.",
+    "description": "Apply to the Creator Program at Time Mission West Nyack. Tell us about you and your audience, and our team will reach out about collab opportunities.",
     "ogImage": "/assets/photos/promos/creators-filming-1200.webp",
     "twitterImage": "/assets/photos/promos/creators-filming-1200.webp"
   },
   "/lincoln/creators": {
     "title": "Creator Program | Time Mission Lincoln",
-    "description": "Apply to the Time Mission Creator Program at Time Mission Lincoln. Tell us about you and your audience, and our team will reach out about collab opportunities.",
+    "description": "Apply to the Creator Program at Time Mission Lincoln. Tell us about you and your audience, and our team will reach out about collab opportunities.",
     "ogImage": "/assets/photos/promos/creators-filming-1200.webp",
     "twitterImage": "/assets/photos/promos/creators-filming-1200.webp"
   },
@@ -505,169 +505,169 @@
   },
   "/chicago": {
     "title": "Time Mission Chicago: Mount Prospect & Orland Park Locations",
-    "description": "Time Mission serves the Chicago area from two locations: Mount Prospect in the northwest suburbs and Orland Park in the southwest suburbs. 25+ mission rooms each.",
+    "description": "Time Mission serves the Chicago area from two locations: Mount Prospect in the northwest suburbs and Orland Park in the southwest suburbs. 25+ rooms each.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/mount-prospect/things-to-do": {
-    "title": "Things to Do in Mount Prospect, IL: 25+ Mission Rooms | Time Mission",
-    "description": "Looking for things to do in Mount Prospect? Time Mission Mount Prospect has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "title": "Things to Do in Mount Prospect, IL | Time Mission",
+    "description": "Looking for things to do in Mount Prospect? Time Mission has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/mount-prospect/kids-and-family": {
-    "title": "Indoor Activities for Kids in Mount Prospect, IL | Time Mission",
+    "title": "Indoor Activities for Kids in Mount Prospect | Time Mission",
     "description": "Indoor activities for kids in Mount Prospect: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/mount-prospect/birthday-parties": {
     "title": "Birthday Party Places in Mount Prospect, IL | Time Mission",
-    "description": "Looking for birthday party places in Mount Prospect? Celebrate at Time Mission Mount Prospect with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "description": "Looking for birthday party places in Mount Prospect? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   },
   "/philadelphia/things-to-do": {
-    "title": "Things to Do in Philadelphia, PA: 25+ Mission Rooms | Time Mission",
-    "description": "Looking for things to do in Philadelphia? Time Mission Philadelphia has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "title": "Things to Do in Philadelphia, PA | Time Mission",
+    "description": "Looking for things to do in Philadelphia? Time Mission has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/philadelphia/kids-and-family": {
-    "title": "Indoor Activities for Kids in Philadelphia, PA | Time Mission",
+    "title": "Indoor Activities for Kids in Philadelphia | Time Mission",
     "description": "Indoor activities for kids in Philadelphia: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/philadelphia/birthday-parties": {
     "title": "Birthday Party Places in Philadelphia, PA | Time Mission",
-    "description": "Looking for birthday party places in Philadelphia? Celebrate at Time Mission Philadelphia with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "description": "Looking for birthday party places in Philadelphia? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   },
   "/west-nyack/things-to-do": {
-    "title": "Things to Do in West Nyack, NY: 25+ Mission Rooms | Time Mission",
-    "description": "Looking for things to do in West Nyack? Time Mission West Nyack has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "title": "Things to Do in West Nyack, NY | Time Mission",
+    "description": "Looking for things to do in West Nyack? Time Mission has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/west-nyack/kids-and-family": {
-    "title": "Indoor Activities for Kids in West Nyack, NY | Time Mission",
+    "title": "Indoor Activities for Kids in West Nyack | Time Mission",
     "description": "Indoor activities for kids in West Nyack: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/west-nyack/birthday-parties": {
     "title": "Birthday Party Places in West Nyack, NY | Time Mission",
-    "description": "Looking for birthday party places in West Nyack? Celebrate at Time Mission West Nyack with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "description": "Looking for birthday party places in West Nyack? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   },
   "/lincoln/things-to-do": {
-    "title": "Things to Do in Lincoln, RI: 25+ Mission Rooms | Time Mission",
-    "description": "Looking for things to do in Lincoln? Time Mission Lincoln has 25+ short, points-based mission rooms for teams of 2-4. Great for friends, dates and families.",
+    "title": "Things to Do in Lincoln, RI | Time Mission",
+    "description": "Looking for things to do in Lincoln? Time Mission has 25+ short, points-based mission rooms for teams of 2-4. Great for friends, dates and families.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/lincoln/kids-and-family": {
-    "title": "Indoor Activities for Kids in Lincoln, RI | Time Mission",
+    "title": "Indoor Activities for Kids in Lincoln | Time Mission",
     "description": "Indoor activities for kids in Lincoln: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/lincoln/birthday-parties": {
     "title": "Birthday Party Places in Lincoln, RI | Time Mission",
-    "description": "Looking for birthday party places in Lincoln? Celebrate at Time Mission Lincoln with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "description": "Looking for birthday party places in Lincoln? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   },
   "/manassas/things-to-do": {
-    "title": "Things to Do in Manassas, VA: 25+ Mission Rooms | Time Mission",
-    "description": "Looking for things to do in Manassas? Time Mission Manassas has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "title": "Things to Do in Manassas, VA | Time Mission",
+    "description": "Looking for things to do in Manassas? Time Mission has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/manassas/kids-and-family": {
-    "title": "Indoor Activities for Kids in Manassas, VA | Time Mission",
+    "title": "Indoor Activities for Kids in Manassas | Time Mission",
     "description": "Indoor activities for kids in Manassas: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/manassas/birthday-parties": {
     "title": "Birthday Party Places in Manassas, VA | Time Mission",
-    "description": "Looking for birthday party places in Manassas? Celebrate at Time Mission Manassas with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "description": "Looking for birthday party places in Manassas? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   },
   "/houston/things-to-do": {
-    "title": "Things to Do in Houston, TX: 25+ Mission Rooms | Time Mission",
-    "description": "Looking for things to do in Houston? Time Mission Houston has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "title": "Things to Do in Houston, TX | Time Mission",
+    "description": "Looking for things to do in Houston? Time Mission has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/houston/kids-and-family": {
-    "title": "Indoor Activities for Kids in Houston, TX | Time Mission",
+    "title": "Indoor Activities for Kids in Houston | Time Mission",
     "description": "Indoor activities for kids in Houston: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/houston/birthday-parties": {
     "title": "Birthday Party Places in Houston, TX | Time Mission",
-    "description": "Looking for birthday party places in Houston? Celebrate at Time Mission Houston with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "description": "Looking for birthday party places in Houston? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   },
   "/orland-park/things-to-do": {
-    "title": "Things to Do in Orland Park, IL: 25+ Mission Rooms | Time Mission",
-    "description": "Looking for things to do in Orland Park? Time Mission Orland Park has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "title": "Things to Do in Orland Park, IL | Time Mission",
+    "description": "Looking for things to do in Orland Park? Time Mission has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/orland-park/kids-and-family": {
-    "title": "Indoor Activities for Kids in Orland Park, IL | Time Mission",
+    "title": "Indoor Activities for Kids in Orland Park | Time Mission",
     "description": "Indoor activities for kids in Orland Park: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/orland-park/birthday-parties": {
     "title": "Birthday Party Places in Orland Park, IL | Time Mission",
-    "description": "Looking for birthday party places in Orland Park? Celebrate at Time Mission Orland Park with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "description": "Looking for birthday party places in Orland Park? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   },
   "/edison/things-to-do": {
-    "title": "Things to Do in Edison, NJ: 25+ Mission Rooms | Time Mission",
-    "description": "Looking for things to do in Edison? Time Mission Edison has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "title": "Things to Do in Edison, NJ | Time Mission",
+    "description": "Looking for things to do in Edison? Time Mission has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/edison/kids-and-family": {
-    "title": "Indoor Activities for Kids in Edison, NJ | Time Mission",
+    "title": "Indoor Activities for Kids in Edison | Time Mission",
     "description": "Indoor activities for kids in Edison: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/edison/birthday-parties": {
     "title": "Birthday Party Places in Edison, NJ | Time Mission",
-    "description": "Looking for birthday party places in Edison? Celebrate at Time Mission Edison with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "description": "Looking for birthday party places in Edison? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   },
   "/dallas/things-to-do": {
-    "title": "Things to Do in Dallas, TX: 25+ Mission Rooms | Time Mission",
-    "description": "Looking for things to do in Dallas? Time Mission Dallas has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "title": "Things to Do in Dallas, TX | Time Mission",
+    "description": "Looking for things to do in Dallas? Time Mission has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/dallas/kids-and-family": {
-    "title": "Indoor Activities for Kids in Dallas, TX | Time Mission",
+    "title": "Indoor Activities for Kids in Dallas | Time Mission",
     "description": "Indoor activities for kids in Dallas: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/dallas/birthday-parties": {
     "title": "Birthday Party Places in Dallas, TX | Time Mission",
-    "description": "Looking for birthday party places in Dallas? Celebrate at Time Mission Dallas with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "description": "Looking for birthday party places in Dallas? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   },
@@ -756,20 +756,20 @@
     "twitterImage": "/assets/photos/TM-Groups-1200.webp"
   },
   "/nashville/things-to-do": {
-    "title": "Things to Do in Nashville, TN: 25+ Mission Rooms | Time Mission",
-    "description": "Looking for things to do in Nashville? Time Mission Nashville has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
+    "title": "Things to Do in Nashville, TN | Time Mission",
+    "description": "Looking for things to do in Nashville? Time Mission has 25+ short, points-based mission rooms for teams of 2-5. Great for friends, dates and families.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/nashville/kids-and-family": {
-    "title": "Indoor Activities for Kids in Nashville, TN | Time Mission",
+    "title": "Indoor Activities for Kids in Nashville | Time Mission",
     "description": "Indoor activities for kids in Nashville: Time Mission has 25+ quick mission rooms where kids 6+ and adults play together and score points as a team.",
     "ogImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg",
     "twitterImage": "/assets/photos/experiences/Time-Mission_Magma_Mayhem-2.jpg"
   },
   "/nashville/birthday-parties": {
     "title": "Birthday Party Places in Nashville, TN | Time Mission",
-    "description": "Looking for birthday party places in Nashville? Celebrate at Time Mission Nashville with 25+ interactive mission rooms, team scoring and a live leaderboard. Kids and adults.",
+    "description": "Looking for birthday party places in Nashville? Time Mission has 25+ interactive mission rooms, team scoring and a live leaderboard for kids and adults.",
     "ogImage": "/assets/photos/TM-Groups.jpg",
     "twitterImage": "/assets/photos/TM-Groups.jpg"
   }

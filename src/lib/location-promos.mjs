@@ -127,7 +127,7 @@ export function promoHubCopy(location) {
         ),
         bookLabel: pair('Book Now', 'Reservar ahora'),
         seo: {
-            title: pair(`Time Mission ${city} Promos & Offers | Official`, `Promociones y ofertas de Time Mission ${city} | Oficial`),
+            title: pair(`Time Mission ${city} Promos & Offers | Official`, `Promociones y ofertas | Time Mission ${city}`),
             description: pair(
                 `Current official Time Mission ${city} offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.`,
                 `Ofertas oficiales vigentes de Time Mission ${city}, incluido el crédito de bono de $15 hasta el 31 de dic. Reserva más de 25 salas en línea.`,

@@ -37,13 +37,11 @@ for (const p of checkedSeoPaths) {
   }
   if (typeof e.title === 'string') {
     const tl = e.title.length;
-    if (tl < 1 || tl > 90) errors.push(`${p}: title length must be 1–90 (got ${tl})`);
-    else if (tl > 70) warnings.push(`${p}: title length ${tl} exceeds soft limit 70`);
+    if (tl < 1 || tl > 60) errors.push(`${p}: title length must be 1–60 (got ${tl})`);
   }
   if (typeof e.description === 'string') {
     const dl = e.description.length;
-    if (dl < 1 || dl > 220) errors.push(`${p}: description length must be 1–220 (got ${dl})`);
-    else if (dl > 200) warnings.push(`${p}: description length ${dl} exceeds soft limit 200`);
+    if (dl < 1 || dl > 160) errors.push(`${p}: description length must be 1–160 (got ${dl})`);
   }
   for (const field of ['title', 'description']) {
     const v = e[field];

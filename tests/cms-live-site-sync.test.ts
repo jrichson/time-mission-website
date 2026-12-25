@@ -27,6 +27,7 @@ import { DALLAS_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261113_dallas_
 import { DALLAS_SUITE_210_SNAPSHOT } from '../cms/migration-data/20261130_dallas_suite_210_snapshot';
 import { LOCATION_LANDMARK_TITLES_SNAPSHOT } from '../cms/migration-data/20261201_location_landmark_titles_snapshot';
 import { SHORTER_VENUE_TITLES_SNAPSHOT } from '../cms/migration-data/20261211_shorter_venue_titles_snapshot';
+import { SEARCH_SNIPPET_LENGTHS_SNAPSHOT } from '../cms/migration-data/20261229_search_snippet_lengths_snapshot';
 import { SCOTTSDALE_LOCATION_SNAPSHOT, SCOTTSDALE_PAGE_SNAPSHOT } from '../cms/migration-data/20261001_scottsdale_snapshot';
 import { EINDHOVEN_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20260925_eindhoven_checkout_snapshot';
 import { EDISON_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20260918_edison_now_open_snapshot';
@@ -374,7 +375,8 @@ describe('live-site-to-CMS sync snapshot', () => {
         const landmarkTitleByPath = new Map<string, string>(
             [...LOCATION_LANDMARK_TITLES_SNAPSHOT, ...SHORTER_VENUE_TITLES_SNAPSHOT].map((page) => [page.path, page.title]),
         );
-        const effectiveSnapshot = expected.map(({ path: routePath }) => {
+        const shorterByPath = new Map(SEARCH_SNIPPET_LENGTHS_SNAPSHOT.map((page) => [page.path, page]));
+        const beforeShortening = expected.map(({ path: routePath }) => {
             const basePage = pageSnapshotByPath.get(routePath);
             const landmarkTitle = landmarkTitleByPath.get(routePath);
             const snapshotPage = basePage && landmarkTitle
@@ -401,6 +403,13 @@ describe('live-site-to-CMS sync snapshot', () => {
             return page?.path === PHILADELPHIA_NOW_OPEN_SNAPSHOT.page.path
                 ? { ...page, metaDescription: PHILADELPHIA_NOW_OPEN_SNAPSHOT.page.metaDescription }
                 : page;
+        });
+
+        // The last migration only changes a page that still has the text it replaces.
+        const effectiveSnapshot = beforeShortening.map((page) => {
+            const shorter = page && shorterByPath.get(page.path);
+            if (!shorter || page.metaTitle !== shorter.previousTitle || page.metaDescription !== shorter.previousDescription) return page;
+            return { ...page, title: shorter.title, metaTitle: shorter.title, metaDescription: shorter.description };
         });
 
         expect(effectiveSnapshot).toEqual(expected);

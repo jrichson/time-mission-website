@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const { extractHeadMetadata, readDistRouteHtml } = require('./lib/rendered-page-contract');
 const check = require('./lib/check-context.cjs');
 
@@ -59,6 +61,24 @@ for (const route of check.routes()) {
   if (meta.robots !== expectRB) errors.push(`${outFile}: robots mismatch (got ${meta.robots}, expected ${expectRB})`);
   validated += 1;
 }
+
+// Google cuts titles at about 60 characters and descriptions at about 160. This covers every page
+// it can show, in every language. Blog posts and /c/ pages are written in the CMS, where a long
+// title should not stop a release, so those only warn.
+const LENGTH_LIMITS = { title: 60, description: 160 };
+const warnings = [];
+for (const file of fs.readdirSync(check.distDir, { recursive: true })) {
+  if (!file.endsWith('.html')) continue;
+  const page = extractHeadMetadata(fs.readFileSync(path.join(check.distDir, file), 'utf8'));
+  if (!page.title || /noindex/.test(page.robots || '')) continue;
+  for (const [field, limit] of Object.entries(LENGTH_LIMITS)) {
+    const text = String(page[field] || '');
+    if (text.length <= limit) continue;
+    const problem = `${file}: ${field} is ${text.length} characters, over ${limit}: "${text}"`;
+    (/^(?:[a-z]{2}\/)?(?:blog|c)\//.test(file) ? warnings : errors).push(problem);
+  }
+}
+for (const warning of warnings) console.warn(`Warning: ${warning}`);
 
 if (errors.length) {
   console.error('SEO output check failed:');
