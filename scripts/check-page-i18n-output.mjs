@@ -11,7 +11,7 @@ import {
   pageTranslationsFor,
   preservedSourceTermsFor,
 } from './lib/page-i18n.mjs';
-import { compileRegionalHtmlRoutes } from './lib/regional-html-routes.mjs';
+import { compileRegionalHtmlRoutes, translationPath } from './lib/regional-html-routes.mjs';
 import { routeRegistry } from '../src/lib/route-registry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,7 +39,7 @@ if (profile.localizedRoutes) {
         errors.push(`${locale}${route.canonicalPath}: localized output is missing`);
         continue;
       }
-      const context = { canonicalPath: route.canonicalPath, profileId: profile.id };
+      const context = { canonicalPath: translationPath(route), profileId: profile.id };
       const translations = pageTranslationsFor(pageI18n, locale, context);
       const preservedSourceTerms = preservedSourceTermsFor(pageI18n, locale, context);
       const localizedEntries = collectPageCopyEntries(fs.readFileSync(localizedPath, 'utf8'));
@@ -55,7 +55,7 @@ if (profile.localizedRoutes) {
         checkedEntries += 1;
         const catalogTranslation = translations[entry.value];
         if (typeof catalogTranslation !== 'string' || !catalogTranslation.trim()) {
-          errors.push(`${locale}${route.canonicalPath}: missing page translation for ${JSON.stringify(entry.value)}`);
+          errors.push(`${locale}${translationPath(route)}: missing page translation for ${JSON.stringify(entry.value)}`);
           return;
         }
         const translated = effectivePageTranslation(

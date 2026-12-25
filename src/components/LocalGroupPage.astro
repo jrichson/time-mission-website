@@ -58,11 +58,9 @@ const head = localGroupPageHead(local.location, entry.page);
 const photo = localGroupHeroPhoto(entry);
 const nationalPath = entry.page === 'hub' ? '/groups' : `/groups/${entry.page}`;
 const sharedSeo = getSeoForRoute(nationalPath);
-// A page that names the national page as canonical also keeps its title and description,
-// so the two read as the same page (and translate from the national page's catalog).
 const landingHead = {
-    metaTitle: local.indexable ? head.metaTitle : sharedSeo.title,
-    metaDescription: local.indexable ? head.metaDescription : sharedSeo.description,
+    metaTitle: head.metaTitle,
+    metaDescription: head.metaDescription,
     robots: '',
     // Pages that say little beyond the national page point Google at it instead.
     canonicalOverride: local.indexable ? null : `${activeSiteProfile.origin}${nationalPath}`,

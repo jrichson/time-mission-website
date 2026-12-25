@@ -191,7 +191,7 @@ for (const route of schemaRoutes) {
   // Venue group pages (/<venue>/groups...) list the questions they show, with local answers, as FAQPage too.
   const localGroupPage = route.localGroupPage === true;
   const faqRequired =
-    cp === '/faq' || (localGroupPage && html.includes('class="faq-answer-content"')) || (pageLocation?.region === 'us' && html.includes('class="mini-faq-q"'));
+    cp === '/faq' || (localGroupPage && html.includes('class="faq-question"')) || (pageLocation?.region === 'us' && html.includes('class="mini-faq-q"'));
   if (has('FAQPage') && cp !== '/faq' && !pageLocation && !localGroupPage) {
     errors.push(`${outFile}: FAQPage is only expected on /faq, venue pages and local group pages`);
   } else if (has('FAQPage') || faqRequired) {

@@ -17,6 +17,8 @@ export function decodeFaqText(value) {
 const PATTERNS = [
   /<button class="mini-faq-q">([\s\S]*?)<svg[\s\S]*?<div class="mini-faq-a">\s*<p\b[^>]*>([\s\S]*?)<\/p>/g,
   /<button class="faq-question"[^>]*>\s*<span>([\s\S]*?)<\/span>[\s\S]*?<div class="faq-answer-content">([\s\S]*?)<\/div>/g,
+  // The groups page: the question sits straight in the button, the answer in a paragraph.
+  /<button type="button" class="faq-question"[^>]*>(?!\s*<span>)([\s\S]*?)<svg[\s\S]*?<div class="faq-answer">\s*<p\b[^>]*>([\s\S]*?)<\/p>/g,
 ];
 
 export function visibleFaqEntries(html) {

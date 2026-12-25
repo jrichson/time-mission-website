@@ -103,6 +103,14 @@ export function hreflangAlternates(route, profile, locations, registeredRoutes =
   return alternates;
 }
 
+// The path a page's own translations are filed under in page-i18n.json. That is the canonical
+// path, except on a venue group page: /manassas/groups/birthdays can name /groups/birthdays as
+// canonical and still has its own title and description.
+export function translationPath(route) {
+  const pagePath = `/${String(route.outputFile || '').replace(/(?:\/index)?\.html$/, '')}`;
+  return /^\/[a-z-]+\/groups(?:\/[a-z-]+)?$/.test(pagePath) ? pagePath : route.canonicalPath;
+}
+
 export function compileRegionalHtmlRoutes(distDir, profile, registeredRoutes = []) {
   const routesByOutput = new Map();
   for (const route of registeredRoutes) {
