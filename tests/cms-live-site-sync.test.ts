@@ -12,6 +12,7 @@ import { EDISON_HOURS_SNAPSHOT } from '../cms/migration-data/20261019_edison_hou
 import { BRUSSELS_HOURS_SNAPSHOT } from '../cms/migration-data/20261123_brussels_hours_snapshot';
 import { HOLIDAY_HOURS_VA_IL_SNAPSHOT } from '../cms/migration-data/20261126_holiday_hours_va_il_snapshot';
 import { EU_HOLIDAY_HOURS_SNAPSHOT } from '../cms/migration-data/20261224_eu_holiday_hours_snapshot';
+import { EINDHOVEN_NEW_YEAR_HOURS_SNAPSHOT } from '../cms/migration-data/20261231_eindhoven_new_year_hours_snapshot';
 import { DALLAS_SIGNUP_PAGE_SNAPSHOT } from '../cms/migration-data/20261016_dallas_signup_page_snapshot';
 import { NASHVILLE_SIGNUP_PAGE_SNAPSHOT } from '../cms/migration-data/20261110_nashville_signup_page_snapshot';
 import { MANASSAS_GROUP_PAGES_SNAPSHOT } from '../cms/migration-data/20261113_manassas_group_pages_snapshot';
@@ -204,8 +205,16 @@ describe('live-site-to-CMS sync snapshot', () => {
                 }
                 : currentNoonHoursLocation;
             const euHolidayHours = (EU_HOLIDAY_HOURS_SNAPSHOT.venues as Record<string, readonly Record<string, unknown>[]>)[location.slug];
+            const { newYearsEve } = EINDHOVEN_NEW_YEAR_HOURS_SNAPSHOT;
             const euHolidayHoursLocation = euHolidayHours
-                ? { ...holidayHoursLocation, specialHours: euHolidayHours.map(withoutNullFields) }
+                ? {
+                    ...holidayHoursLocation,
+                    specialHours: euHolidayHours.map((row) => withoutNullFields(
+                        location.slug === EINDHOVEN_NEW_YEAR_HOURS_SNAPSHOT.slug && row.date === newYearsEve.date
+                            ? { ...row, ...newYearsEve }
+                            : row,
+                    )),
+                }
                 : holidayHoursLocation;
             const addressCorrectedLocation = location.slug === EINDHOVEN_ADDRESS_CORRECTION_SNAPSHOT.location.slug
                 ? {
