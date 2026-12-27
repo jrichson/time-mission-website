@@ -16,6 +16,7 @@ describe('browser data, consent, and i18n contracts', () => {
       'js/group-inquiry-form.js': ['form.verifyHuman', 'form.sending'],
       'js/group-form-thank-you.js': ['groupThankYou.copy', 'groupThankYou.viewLocation'],
       'js/contact-form-submit.js': ['contact.form.checking', 'contact.form.failed', 'contact.form.protectionIncomplete'],
+      'js/form-registration-tracking.js': ['newsletter.form.sending', 'newsletter.form.success', 'newsletter.form.failed'],
       'js/page-contact-after.js': ['contact.chooseLocationDirect', 'contact.unavailableDirect'],
       'js/booking-frame.js': ['booking.frame.bookLocation'],
       'js/booking-provider-briq.js': ['booking.briq.loading', 'booking.briq.delayed', 'booking.briq.open'],

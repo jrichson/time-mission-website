@@ -44,7 +44,7 @@ export const publicRuntimeScripts: RuntimeScript[] = [
     { id: 'language', src: '/js/language-switcher.js', version: 7 },
     { id: 'consent', src: '/js/consent-bridge.js', version: 4 },
     { id: 'analytics', src: '/js/analytics.js', version: 3 },
-    { id: 'formRegistrationTracking', src: '/js/form-registration-tracking.js', version: 4 },
+    { id: 'formRegistrationTracking', src: '/js/form-registration-tracking.js', version: 5 },
     { id: 'bookingJourney', src: '/js/booking-journey.js', version: 17 },
     { id: 'bookingFrame', src: '/js/booking-frame.js', version: 2 },
     { id: 'bookingBriqProvider', src: '/js/booking-provider-briq.js', version: 5 },

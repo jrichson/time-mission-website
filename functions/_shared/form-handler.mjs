@@ -853,7 +853,7 @@ function klaviyoListIdFor(env, data) {
 
 async function sendKlaviyoNewsletterSubscription({ data, env, fetchImpl }) {
   const apiKey = stringValue(env.KLAVIYO_API_KEY).trim();
-  if (!apiKey) return;
+  if (!apiKey) return false;
 
   const listId = klaviyoListIdFor(env, data);
   const fullName = [data.givenName, data.familyName].filter(Boolean).join(' ');
@@ -918,6 +918,7 @@ async function sendKlaviyoNewsletterSubscription({ data, env, fetchImpl }) {
   if (!response.ok) {
     throw new FormError('Newsletter subscription failed.', 502);
   }
+  return true;
 }
 
 function klaviyoHeaders(env, apiKey) {
@@ -1032,9 +1033,8 @@ async function archiveSubmission({ data, env, formType, request }) {
 }
 
 async function deliverSubmission({ data, env, fetchImpl, formType, id, message }) {
-  if (formType === 'newsletter') {
-    await sendKlaviyoNewsletterSubscription({ data, env, fetchImpl });
-  }
+  const subscribed = formType === 'newsletter'
+    && await sendKlaviyoNewsletterSubscription({ data, env, fetchImpl });
   if (formType === 'klaviyo-signup') {
     // Backup signups go only to Klaviyo (and the D1 archive), never to email.
     await sendKlaviyoBackupSignup({ data, env, fetchImpl });
@@ -1045,6 +1045,8 @@ async function deliverSubmission({ data, env, fetchImpl, formType, id, message }
   } catch (error) {
     console.error('Form email not delivered', formType, data.location, error.reason || error.message);
     if (formType === 'contact') await recordEmailDelivery({ env, error, id });
+    // Klaviyo has the signup; this email only tells staff about it.
+    if (subscribed) return;
     throw error;
   }
   if (formType === 'contact') await recordEmailDelivery({ env, id });

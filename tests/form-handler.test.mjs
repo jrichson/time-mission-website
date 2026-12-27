@@ -637,6 +637,22 @@ describe('Cloudflare form handler', () => {
     });
   });
 
+  it('keeps a newsletter signup that Klaviyo accepted when the staff email fails', async () => {
+    const signup = (overrides) => handleFormRequest({
+      env: { ...env, FORM_RATE_LIMIT_KV: mockKv(), KLAVIYO_API_KEY: 'key', KLAVIYO_LIST_ID: 'list', ...overrides },
+      fetchImpl: (url) => (String(url).includes('resend')
+        ? Promise.resolve(Response.json({ name: 'validation_error' }, { status: 422 }))
+        : fetchOk(url)),
+      formType: 'newsletter',
+      request: formRequest('/api/newsletter', {
+        'cf-turnstile-response': 'token', email: 'guest@example.com', given_name: 'Guest', location: 'houston', marketing_opt_in: 'yes',
+      }),
+    });
+    expect((await signup({})).status).toBe(200);
+    // Without Klaviyo the email is the only delivery, so its failure is a failed signup.
+    expect((await signup({ KLAVIYO_API_KEY: '' })).status).toBe(502);
+  });
+
   it('rejects multipart submissions without parsing them', async () => {
     const response = await handleFormRequest({
       env,

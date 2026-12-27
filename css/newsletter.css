@@ -220,3 +220,21 @@
         font-size: 0.78rem;
     }
 }
+
+/* Added by js/form-registration-tracking.js to every newsletter form, footer included. */
+.newsletter-status {
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--white);
+}
+
+.newsletter-status:empty {
+    display: none;
+}
+
+.newsletter-status[data-state='error'] {
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--orange);
+    border-radius: 10px;
+}

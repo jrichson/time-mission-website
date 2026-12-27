@@ -127,6 +127,15 @@ function createNewsletterForm({
     removeAttribute(name) {
       attrs.delete(name);
     },
+    appendChild(child) {
+      this.status = child;
+    },
+    querySelector(selector) {
+      return selector === '[data-newsletter-status]' ? this.status : null;
+    },
+    reset() {
+      this.wasReset = true;
+    },
     addEventListener(type, listener) {
       const bucket = listeners.get(type) || [];
       bucket.push(listener);
@@ -146,6 +155,10 @@ class FakeFormData {
 
   get(name) {
     return this.fields[name] ? this.fields[name].value : '';
+  }
+
+  [Symbol.iterator]() {
+    return Object.entries(this.fields).map(([name, field]) => [name, field.value]).values();
   }
 }
 
@@ -427,7 +440,13 @@ describe('analytics routing context', () => {
     expect(fetchCalls).toHaveLength(1);
     expect(fetchCalls[0].url).toBe('/api/newsletter');
     expect(fetchCalls[0].init.headers).toMatchObject({ accept: 'application/json' });
-    expect(redirects).toEqual(['/contact-thank-you']);
+    // The server only reads URL-encoded or JSON bodies.
+    expect(fetchCalls[0].init.body).toBeInstanceOf(URLSearchParams);
+    expect(fetchCalls[0].init.body.get('email')).toBe('ada@example.com');
+    // /contact-thank-you counts a contact form lead, so a signup is confirmed on the form.
+    expect(redirects).toEqual([]);
+    expect(form.status.textContent).toBe("You're signed up. Thank you!");
+    expect(form.wasReset).toBe(true);
 
     const event = window.dataLayer.find((entry) => entry && entry.event_name === 'COMPLETE_REGISTRATION');
     expect(event).toMatchObject({
