@@ -9,7 +9,16 @@
     var EVENT_NAME = 'COMPLETE_REGISTRATION';
     var KLAVIYO_EVENT_NAME = 'klaviyoForms';
     var KLAVIYO_BACKUP_EVENT_NAME = 'tm:klaviyo-backup-submit';
-    var SUCCESS_PATH = '/contact-thank-you';
+    var PROTECTION_WAIT_MS = 15000;
+    var NEWSLETTER_MESSAGES = {
+        sending: ['newsletter.form.sending', 'Signing you up…'],
+        success: ['newsletter.form.success', "You're signed up. Thank you!"],
+        protection_incomplete: ['newsletter.form.protectionIncomplete', "The spam check didn't finish, so you're not signed up yet. Try again, or turn off your ad blocker for this page."],
+        protection_failed: ['newsletter.form.protectionFailed', "The spam check expired, so you're not signed up yet. Please try again."],
+        rate_limited: ['newsletter.form.rateLimited', 'Too many tries. Please wait an hour and try again.'],
+        'invalid_email': ['contact.form.invalidEmail', 'Please check your email address.'],
+        failed: ['newsletter.form.failed', "Sorry, we couldn't sign you up. Please try again later."],
+    };
     var EMAIL_FIELD_NAMES = ['email'];
     var FIRST_FIELD_NAMES = ['given_name', 'first_name', 'firstname', 'name'];
     var LAST_FIELD_NAMES = ['family_name', 'last_name', 'lastname'];
@@ -204,43 +213,76 @@
         });
     }
 
-    function showError(form, message) {
-        form.setAttribute('data-tm-submit-error', clean(message || 'Registration failed. Please try again.', 200));
+    function text(code) {
+        var message = NEWSLETTER_MESSAGES[code] || NEWSLETTER_MESSAGES.failed;
+        return window.TMI18n && typeof window.TMI18n.text === 'function'
+            ? window.TMI18n.text(message[0], message[1])
+            : message[1];
     }
 
-    function redirectAfterTracking(form) {
-        var target = form.getAttribute('data-tm-success-path') || SUCCESS_PATH;
-        if (window.TMNavigation) target = window.TMNavigation.href(target);
-        // ponytail: small GTM flush delay; use server-side CAPI if delivery certainty matters.
-        window.setTimeout(function () {
-            window.location.assign(target);
-        }, 250);
+    function setStatus(form, code, state) {
+        var status = form.querySelector('[data-newsletter-status]');
+        if (!status) return;
+        status.setAttribute('data-state', state);
+        status.textContent = text(code);
+    }
+
+    // The spam check loads after the page, so an early click waits for it.
+    function waitForProtection(form) {
+        var started = Date.now();
+        return new Promise(function (resolve, reject) {
+            (function check() {
+                var token = form.querySelector('[name="cf-turnstile-response"]');
+                if (!form.querySelector('[data-tm-turnstile]') || (token && token.value)) resolve();
+                else if (Date.now() - started >= PROTECTION_WAIT_MS) reject(new Error('protection_incomplete'));
+                else window.setTimeout(check, 200);
+            })();
+        });
+    }
+
+    // Each token works once, so another try needs a new one.
+    function resetProtection(form) {
+        var container = form.querySelector('[data-tm-turnstile]');
+        if (!container || !window.turnstile || typeof window.turnstile.reset !== 'function') return;
+        try { window.turnstile.reset(container); } catch (_) { /* widget not drawn yet */ }
     }
 
     function submitForm(form) {
         if (form.getAttribute('data-tm-registration-pending') === '1') return Promise.resolve();
         form.setAttribute('data-tm-registration-pending', '1');
-        var formData = new FormData(form);
-        return fetch(form.getAttribute('action') || '/api/newsletter', {
-            body: formData,
-            credentials: 'same-origin',
-            headers: { accept: 'application/json' },
-            method: (form.getAttribute('method') || 'POST').toUpperCase(),
-        })
+        setStatus(form, 'sending', 'busy');
+        var formData;
+        return waitForProtection(form)
+            .then(function () {
+                formData = new FormData(form);
+                return fetch(form.getAttribute('action') || '/api/newsletter', {
+                    // The form handler rejects multipart bodies, so send it URL-encoded.
+                    body: new URLSearchParams(formData),
+                    credentials: 'same-origin',
+                    headers: { accept: 'application/json' },
+                    method: (form.getAttribute('method') || 'POST').toUpperCase(),
+                });
+            })
             .then(function (response) {
                 return response.json().catch(function () {
                     return {};
                 }).then(function (body) {
-                    if (!response.ok || !body.ok) throw new Error(body.error || 'Registration failed.');
-                    return pushRegistration(form, formData);
+                    if (!response.ok || !body.ok) throw new Error(body.code || 'failed');
                 });
             })
             .then(function () {
-                redirectAfterTracking(form);
+                // Confirmed here, not on /contact-thank-you: that page counts a contact form lead.
+                setStatus(form, 'success', 'success');
+                form.reset();
+                // The signup is saved, so a tracking problem must not show as a failed signup.
+                return Promise.resolve(pushRegistration(form, formData)).catch(function () {});
             })
             .catch(function (error) {
+                setStatus(form, error && error.message, 'error');
+            })
+            .then(function () {
                 form.removeAttribute('data-tm-registration-pending');
-                showError(form, error && error.message);
+                resetProtection(form);
             });
     }
 
@@ -249,6 +291,11 @@
         if (form.getAttribute('data-tm-registration-tracking') === '1') return;
         if (!window.fetch || !window.FormData) return;
         form.setAttribute('data-tm-registration-tracking', '1');
+        var status = document.createElement('p');
+        status.className = 'newsletter-status';
+        status.setAttribute('data-newsletter-status', '');
+        status.setAttribute('role', 'status');
+        form.appendChild(status);
         form.addEventListener('submit', function (event) {
             if (form.checkValidity && !form.checkValidity()) return;
             event.preventDefault();
