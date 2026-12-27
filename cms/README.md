@@ -76,7 +76,7 @@ Set these in Railway:
 - `GITHUB_ACTIONS_DEPLOY_REF` — defaults to `rebuild`. Change this after the production deployment branch changes.
 - `CLOUDFLARE_PAGES_DEPLOY_HOOK_URL` — optional older path for Cloudflare Pages Git deploy hooks. Leave unset for Wrangler-only direct uploads.
 
-Production schema changes are handled by committed Payload migrations. `npm start` runs `payload migrate` before `next start`, so a fresh Railway Postgres database gets the required tables automatically. `PAYLOAD_DB_PUSH` is only useful in local/dev mode; Payload's Postgres adapter does not push schema in `NODE_ENV=production`.
+Production schema changes are handled by committed Payload migrations. `npm start` runs `payload migrate` before `next start` (through `scripts/run-migrations.mjs`, which retries a run that exits without migrating and logs `[cms-migrations] complete`; a release stops without that line), so a fresh Railway Postgres database gets the required tables automatically. `PAYLOAD_DB_PUSH` is only useful in local/dev mode; Payload's Postgres adapter does not push schema in `NODE_ENV=production`.
 
 ## Inviting CMS users
 

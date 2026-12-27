@@ -8,8 +8,8 @@
  *    changed by a venue manager are waiting for review in the CMS.
  * 2. Builds from a fresh checkout of that commit, so local edits, untracked
  *    files, and stale build output can never reach production.
- * 3. Deploys the Railway CMS first (its start-up migrations must run before the
- *    static build reads CMS content).
+ * 3. Deploys the Railway CMS first and stops unless its log confirms that the start-up
+ *    migrations ran, because the static build reads CMS content next.
  * 4. Builds and verifies the US and EU sites side by side, each in its own checkout
  *    on its own ports (--serial runs them one after the other). Nothing is deployed
  *    unless every site passes.
@@ -22,6 +22,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+import { MIGRATIONS_COMPLETE } from '../cms/scripts/run-migrations.mjs';
 import { CMS_PRODUCTION, RELEASE_PROFILES } from '../config/deployment-targets.mjs';
 import { resolveSiteProfile } from '../config/site-profiles.mjs';
 import { describeMissing, localFactTranslationStatus } from './check-local-fact-translations.mjs';
@@ -224,17 +225,47 @@ async function waitForCmsDeployment(worktree, knownIds) {
   throw new Error('Timed out waiting for the CMS deployment to finish.');
 }
 
+async function waitUntil(check, { failure, timeoutMs = 3 * 60_000 }) {
+  const deadline = Date.now() + timeoutMs;
+  while (!(await check())) {
+    if (Date.now() >= deadline) throw new Error(failure);
+    await new Promise((resolve) => setTimeout(resolve, 5_000));
+  }
+}
+
+function cmsMigrationsRan(cwd, deploymentId) {
+  const result = capture(
+    'railway',
+    ['logs', deploymentId, ...railwayArgs(), '--deployment', '--lines', '500'],
+    { cwd },
+  );
+  return result.status === 0 && result.stdout.includes(MIGRATIONS_COMPLETE);
+}
+
+async function cmsApiReady() {
+  try {
+    const response = await fetch(`${CMS_PRODUCTION.origin}/api/site-pages?limit=1&depth=0`, {
+      signal: AbortSignal.timeout(30_000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 async function deployCms(worktree) {
   const knownIds = new Set(railwayDeployments(worktree).map((deployment) => deployment.id));
   // The service builds from its cms/ root directory, so upload the repository root.
   run('railway', ['up', '--ci', ...railwayArgs()], { cwd: worktree });
   const deployment = await waitForCmsDeployment(worktree, knownIds);
-  console.log(`CMS deployment ${deployment.id} is live.`);
+  console.log(`CMS deployment ${deployment.id} started.`);
 
-  const response = await fetch(`${CMS_PRODUCTION.origin}/api/site-pages?limit=1&depth=0`, {
-    signal: AbortSignal.timeout(30_000),
+  // Railway reports SUCCESS when the container starts, before migrations and the server are ready.
+  await waitUntil(() => cmsMigrationsRan(worktree, deployment.id), {
+    failure: `CMS deployment ${deployment.id} never confirmed that its database migrations ran, so the sites could publish old content. Check its Railway logs, then rerun with --cms=force`,
   });
-  if (!response.ok) throw new Error(`CMS API returned ${response.status} after deploy.`);
+  console.log('CMS database migrations ran.');
+  await waitUntil(cmsApiReady, { failure: 'The CMS API did not answer after the deploy' });
 }
 
 function createWorktree(commit, profile) {
