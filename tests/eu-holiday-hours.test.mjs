@@ -6,7 +6,19 @@ import { allLocations } from '../src/data/locations';
 import { locationHoursRows } from '../src/lib/location-view';
 import { localBusinessNode } from '../src/lib/schema/localBusiness';
 import { hoursCopyTranslation } from '../scripts/lib/hours-copy.mjs';
-import { EU_HOLIDAY_HOURS_SNAPSHOT as snapshot } from '../cms/migration-data/20261224_eu_holiday_hours_snapshot';
+import { EU_HOLIDAY_HOURS_SNAPSHOT } from '../cms/migration-data/20261224_eu_holiday_hours_snapshot';
+import { EINDHOVEN_NEW_YEAR_HOURS_SNAPSHOT } from '../cms/migration-data/20261231_eindhoven_new_year_hours_snapshot';
+
+// Eindhoven's December 31 changed from Closed to 12:00 – 18:00 after the first list.
+const { newYearsEve } = EINDHOVEN_NEW_YEAR_HOURS_SNAPSHOT;
+const snapshot = {
+  venues: {
+    ...EU_HOLIDAY_HOURS_SNAPSHOT.venues,
+    eindhoven: EU_HOLIDAY_HOURS_SNAPSHOT.venues.eindhoven.map((row) => (
+      row.date === newYearsEve.date ? { ...row, ...newYearsEve } : row
+    )),
+  },
+};
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fallback = JSON.parse(fs.readFileSync(path.join(root, 'data/locations.json'), 'utf8')).locations;
@@ -32,7 +44,7 @@ describe('Eindhoven and Brussels Christmas hours', () => {
     const eindhoven = allLocations.find((candidate) => candidate.slug === 'eindhoven');
     const specs = localBusinessNode(eindhoven, '/nl/eindhoven', new Date('2026-12-20T09:00:00Z'))
       ?.specialOpeningHoursSpecification ?? [];
-    expect(specs.map((spec) => spec.validFrom)).toEqual(['2026-12-24', '2026-12-26']);
+    expect(specs.map((spec) => spec.validFrom)).toEqual(['2026-12-24', '2026-12-26', '2026-12-31']);
   });
 
   it('translates every name and label for the Dutch and French pages', () => {
