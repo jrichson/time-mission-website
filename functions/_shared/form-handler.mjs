@@ -11,6 +11,8 @@ const KLAVIYO_SUBSCRIBE_URL = 'https://a.klaviyo.com/api/profile-subscription-bu
 const KLAVIYO_PROFILE_IMPORT_URL = 'https://a.klaviyo.com/api/profile-import/';
 const KLAVIYO_REVISION = '2026-04-15';
 
+const EMAIL_RETRY_DELAYS_MS = [500, 1500];
+
 const LOCAL_ALLOWED_ORIGINS = [
   'http://localhost:4321',
   'http://127.0.0.1:4321',
@@ -48,11 +50,20 @@ const CONTACT_SUBJECT_LABELS = {
 };
 
 export class FormError extends Error {
-  constructor(message, status = 400, publicMessage = message) {
+  // code is a stable name the page uses to show the error in the visitor's language.
+  constructor(message, status = 400, publicMessage = message, code = '') {
     super(message);
     this.name = 'FormError';
     this.status = status;
     this.publicMessage = publicMessage;
+    this.code = code;
+  }
+}
+
+class EmailDeliveryError extends FormError {
+  constructor(reason) {
+    super('Email delivery failed.', 502, undefined, 'delivery_failed');
+    this.reason = reason;
   }
 }
 
@@ -272,7 +283,7 @@ async function incrementRateLimit({ env, identifier, limit, scope, windowSeconds
     const raw = await store.get(key);
     const current = readPositiveInteger(raw, 0);
     if (current >= limit) {
-      throw new FormError('Too many form submissions. Please try again later.', 429);
+      throw new FormError('Too many form submissions. Please try again later.', 429, undefined, 'rate_limited');
     }
     await store.put(key, String(current + 1), { expirationTtl: windowSeconds + 60 });
     return;
@@ -281,7 +292,7 @@ async function incrementRateLimit({ env, identifier, limit, scope, windowSeconds
   const entry = memoryRateLimitEntry(key);
   const current = entry ? entry.count : 0;
   if (current >= limit) {
-    throw new FormError('Too many form submissions. Please try again later.', 429);
+    throw new FormError('Too many form submissions. Please try again later.', 429, undefined, 'rate_limited');
   }
 
   if (memoryRateLimits.size > RATE_LIMIT_MEMORY_MAX_KEYS) {
@@ -415,13 +426,13 @@ export async function parseFormData(request) {
 }
 
 function assertEmail(email) {
-  if (!EMAIL_RE.test(email)) throw new FormError('Enter a valid email address.');
+  if (!EMAIL_RE.test(email)) throw new FormError('Enter a valid email address.', 400, undefined, 'invalid_email');
 }
 
 function assertPhone(phone) {
   const digits = phone.replace(/\D/g, '');
   if (digits.length < 7 || digits.length > 15) {
-    throw new FormError('Enter a valid phone number.');
+    throw new FormError('Enter a valid phone number.', 400, undefined, 'invalid_phone');
   }
 }
 
@@ -543,7 +554,7 @@ async function verifyTurnstile({ env, fetchImpl, request, token }) {
     );
   }
   if (!normalizeText(token, 4096)) {
-    throw new FormError('Complete the form protection check.');
+    throw new FormError('Complete the form protection check.', 400, undefined, 'protection_incomplete');
   }
 
   const body = new FormData();
@@ -563,7 +574,7 @@ async function verifyTurnstile({ env, fetchImpl, request, token }) {
 
   const result = await response.json();
   if (!result.success) {
-    throw new FormError('Form protection failed. Please try again.');
+    throw new FormError('Form protection failed. Please try again.', 400, undefined, 'protection_failed');
   }
 }
 
@@ -653,25 +664,52 @@ async function sendResendEmail({ env, fetchImpl, formType, message }) {
     throw new FormError('Form recipient email is not configured.', 500);
   }
 
-  const response = await fetchImpl(RESEND_EMAIL_URL, {
-    body: JSON.stringify({
-      from,
-      html: message.html,
-      reply_to: message.replyTo,
-      subject: message.subject,
-      text: message.text,
-      to: recipients,
-    }),
-    headers: {
-      authorization: `Bearer ${apiKey}`,
-      'content-type': 'application/json',
-    },
-    method: 'POST',
+  const body = JSON.stringify({
+    from,
+    html: message.html,
+    reply_to: message.replyTo,
+    subject: message.subject,
+    text: message.text,
+    to: recipients,
   });
+  // The same key on every attempt stops a retry from sending the email twice.
+  const idempotencyKey = crypto.randomUUID();
+  let failure = '';
 
-  if (!response.ok) {
-    throw new FormError('Email delivery failed.', 502);
+  for (let attempt = 0; attempt <= EMAIL_RETRY_DELAYS_MS.length; attempt += 1) {
+    if (attempt > 0) await wait(EMAIL_RETRY_DELAYS_MS[attempt - 1]);
+    let response;
+    try {
+      response = await fetchImpl(RESEND_EMAIL_URL, {
+        body,
+        headers: {
+          authorization: `Bearer ${apiKey}`,
+          'content-type': 'application/json',
+          'idempotency-key': idempotencyKey,
+        },
+        method: 'POST',
+      });
+    } catch {
+      failure = 'network_error';
+      continue;
+    }
+    if (response.ok) return;
+    failure = await emailFailureReason(response);
+    if (response.status !== 429 && response.status < 500) break;
   }
+
+  throw new EmailDeliveryError(failure);
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Resend's error name only: its message can repeat an email address.
+async function emailFailureReason(response) {
+  const body = await response.json().catch(() => ({}));
+  const name = normalizeText(body?.name, 60).replace(/[^a-z0-9_]/gi, '');
+  return [response.status, name].filter(Boolean).join(' ');
 }
 
 function contactRecipientsFor(env, data) {
@@ -745,7 +783,7 @@ async function archiveFormSubmission({ data, env, formType, request }) {
     if (formArchiveRequired(env)) {
       throw new FormError('Form archive is not configured.', 500);
     }
-    return;
+    return '';
   }
 
   // Backup Klaviyo signups are marketing signups; the archive only allows contact/newsletter.
@@ -757,6 +795,7 @@ async function archiveFormSubmission({ data, env, formType, request }) {
   const ip = clientIp(request);
   const ipHash = ip ? await hashRateLimitIdentifier(ip) : '';
 
+  const id = crypto.randomUUID();
   await db.prepare(`
     INSERT INTO form_submissions (
       id,
@@ -773,7 +812,7 @@ async function archiveFormSubmission({ data, env, formType, request }) {
       payload_json
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).bind(
-    crypto.randomUUID(),
+    id,
     archiveType,
     name || null,
     data.email,
@@ -786,6 +825,26 @@ async function archiveFormSubmission({ data, env, formType, request }) {
     requestSourceUrl(request),
     JSON.stringify(payload),
   ).run();
+  return id;
+}
+
+// Notes on the saved contact message whether its email went out, so failures can
+// be found and resent. Never blocks the form: the note is only a record.
+async function recordEmailDelivery({ env, error, id }) {
+  const db = archiveBinding(env);
+  if (!db || !id) return;
+  const delivery = error
+    ? { at: new Date().toISOString(), reason: error.reason || error.message, status: 'failed' }
+    : { at: new Date().toISOString(), status: 'sent' };
+  try {
+    await db.prepare(`
+      UPDATE form_submissions
+      SET payload_json = json_set(payload_json, '$.emailDelivery', json(?))
+      WHERE id = ?
+    `).bind(JSON.stringify(delivery), id).run();
+  } catch (recordError) {
+    console.error('Could not record email delivery', recordError);
+  }
 }
 
 function klaviyoListIdFor(env, data) {
@@ -938,7 +997,8 @@ function errorResponse(error, asJSON) {
       : 'Form submission failed.';
 
   if (asJSON) {
-    return Response.json({ error: message, ok: false }, { status });
+    const code = error instanceof FormError ? error.code : '';
+    return Response.json({ ...(code && { code }), error: message, ok: false }, { status });
   }
 
   return new Response(message, {
@@ -968,10 +1028,10 @@ function applySubmissionRecipients({ data, env, formType, message }) {
 
 async function archiveSubmission({ data, env, formType, request }) {
   await assertEmailRateLimit({ email: data.email, env, formType });
-  await archiveFormSubmission({ data, env, formType, request });
+  return archiveFormSubmission({ data, env, formType, request });
 }
 
-async function deliverSubmission({ data, env, fetchImpl, formType, message }) {
+async function deliverSubmission({ data, env, fetchImpl, formType, id, message }) {
   if (formType === 'newsletter') {
     await sendKlaviyoNewsletterSubscription({ data, env, fetchImpl });
   }
@@ -980,7 +1040,14 @@ async function deliverSubmission({ data, env, fetchImpl, formType, message }) {
     await sendKlaviyoBackupSignup({ data, env, fetchImpl });
     return;
   }
-  await sendResendEmail({ env, fetchImpl, formType, message });
+  try {
+    await sendResendEmail({ env, fetchImpl, formType, message });
+  } catch (error) {
+    console.error('Form email not delivered', formType, data.location, error.reason || error.message);
+    if (formType === 'contact') await recordEmailDelivery({ env, error, id });
+    throw error;
+  }
+  if (formType === 'contact') await recordEmailDelivery({ env, id });
 }
 
 export async function handleFormRequest({
@@ -1010,7 +1077,7 @@ export async function handleFormRequest({
     });
 
     const data = validateSubmission(formType, raw, env);
-    await archiveSubmission({ data, env, formType, request });
+    const id = await archiveSubmission({ data, env, formType, request });
 
     const message = applySubmissionRecipients({
       data,
@@ -1018,7 +1085,7 @@ export async function handleFormRequest({
       formType,
       message: emailForSubmission(formType, data),
     });
-    await deliverSubmission({ data, env, fetchImpl, formType, message });
+    await deliverSubmission({ data, env, fetchImpl, formType, id, message });
     return successResponse(request, asJSON);
   } catch (error) {
     return errorResponse(error, asJSON);
