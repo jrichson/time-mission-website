@@ -169,7 +169,7 @@ describe('Cloudflare form handler', () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
-    const archiveParams = env.FORM_SUBMISSIONS_DB.statements.at(-1).params;
+    const archiveParams = env.FORM_SUBMISSIONS_DB.statements.findLast(({ sql }) => sql.includes('INSERT')).params;
     expect(archiveParams).toEqual(expect.arrayContaining([
       'contact',
       'Guest',
@@ -587,6 +587,54 @@ describe('Cloudflare form handler', () => {
       'https://challenges.cloudflare.com/turnstile/v0/siteverify',
       'https://api.resend.com/emails',
     ]);
+  });
+
+  describe('contact email delivery', () => {
+    const submit = (emailReplies, fields = {}) => {
+      const db = mockD1();
+      const emails = [];
+      const fetchImpl = (url, init) => {
+        if (String(url).includes('turnstile')) return fetchOk(url);
+        emails.push(init);
+        return Promise.resolve(emailReplies[Math.min(emails.length, emailReplies.length) - 1]());
+      };
+      const request = formRequest('/api/contact', {
+        'cf-turnstile-response': 'token', email: 'guest@example.com', location: 'eindhoven',
+        message: 'Question', name: 'Guest', phone: '0612345678', subject: 'booking', ...fields,
+      });
+      return handleFormRequest({
+        env: { ...env, FORM_RATE_LIMIT_KV: mockKv(), FORM_SUBMISSIONS_DB: db }, fetchImpl, formType: 'contact', request,
+      }).then((response) => ({ db, emails, response }));
+    };
+    const sent = () => Response.json({ id: 'email-1' });
+    const refused = (status, name) => () => Response.json({ message: 'about guest@example.com', name }, { status });
+    const delivery = (db) => JSON.parse(db.statements.at(-1).params[0]);
+
+    it('retries a temporary failure with the same key, saves one message and marks it sent', async () => {
+      const { db, emails, response } = await submit([refused(429, 'rate_limit_exceeded'), sent]);
+      expect(response.status).toBe(200);
+      expect(emails).toHaveLength(2);
+      expect(emails[0].headers['idempotency-key']).toBe(emails[1].headers['idempotency-key']);
+      expect(db.statements.filter(({ sql }) => sql.includes('INSERT'))).toHaveLength(1);
+      expect(delivery(db)).toMatchObject({ status: 'sent' });
+      expect(db.statements.at(-1).params[1]).toBe(db.statements[0].params[0]);
+    });
+
+    it('does not retry a refusal, and records why without personal details', async () => {
+      const { db, emails, response } = await submit([refused(422, 'validation_error')]);
+      expect(emails).toHaveLength(1);
+      expect(response.status).toBe(502);
+      expect(await response.json()).toEqual({ code: 'delivery_failed', error: 'Email delivery failed.', ok: false });
+      expect(delivery(db)).toMatchObject({ reason: '422 validation_error', status: 'failed' });
+      expect(JSON.stringify(delivery(db))).not.toContain('guest@');
+    });
+
+    it('names the field or check that failed so the page can translate it', async () => {
+      const code = async (fields) => (await (await submit([sent], fields)).response.json()).code;
+      expect(await code({ phone: '12' })).toBe('invalid_phone');
+      expect(await code({ email: 'nope' })).toBe('invalid_email');
+      expect(await code({ 'cf-turnstile-response': '' })).toBe('protection_incomplete');
+    });
   });
 
   it('rejects multipart submissions without parsing them', async () => {
