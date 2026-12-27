@@ -167,10 +167,16 @@ test('Scottsdale is coming soon and location lists mark upcoming venues', async 
   await signupForm.locator('input[name="given_name"]').fill('Ana');
   await signupForm.locator('input[name="email"]').fill('ana@example.com');
   await signupForm.locator('input[name="marketing_opt_in"]').check();
+  // Stands in for the finished spam check, which the form waits for.
+  await signupForm.evaluate((form) => {
+    form.append(Object.assign(document.createElement('input'), { type: 'hidden', name: 'cf-turnstile-response', value: 'token' }));
+  });
   await signupForm.locator('button[type="submit"]').click();
-  await expect.poll(() => signup).toContain('ana@example.com');
-  expect(signup).toMatch(/name="location"\s+scottsdale/);
-  await expect(page).toHaveURL(/\/contact-thank-you$/);
+  await expect(signupForm.locator('[data-newsletter-status]')).toHaveText("You're signed up. Thank you!");
+  const sent = new URLSearchParams(signup || '');
+  expect(sent.get('email')).toBe('ana@example.com');
+  expect(sent.get('location')).toBe('scottsdale');
+  await expect(page).toHaveURL(/\/scottsdale\/signup$/);
 
   await page.goto('/es/locations');
   await page.evaluate(async () => { await window.TM.ready; });
