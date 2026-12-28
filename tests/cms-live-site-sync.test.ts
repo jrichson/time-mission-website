@@ -11,6 +11,7 @@ import { EINDHOVEN_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261016_eind
 import { EDISON_HOURS_SNAPSHOT } from '../cms/migration-data/20261019_edison_hours_snapshot';
 import { BRUSSELS_HOURS_SNAPSHOT } from '../cms/migration-data/20261123_brussels_hours_snapshot';
 import { HOLIDAY_HOURS_VA_IL_SNAPSHOT } from '../cms/migration-data/20261126_holiday_hours_va_il_snapshot';
+import { JANUARY_HOLIDAY_HOURS_REMOVED } from '../cms/migration-data/20270101_january_holiday_hours_snapshot';
 import { EU_HOLIDAY_HOURS_SNAPSHOT } from '../cms/migration-data/20261224_eu_holiday_hours_snapshot';
 import { EINDHOVEN_NEW_YEAR_HOURS_SNAPSHOT } from '../cms/migration-data/20261231_eindhoven_new_year_hours_snapshot';
 import { DALLAS_SIGNUP_PAGE_SNAPSHOT } from '../cms/migration-data/20261016_dallas_signup_page_snapshot';
@@ -201,7 +202,9 @@ describe('live-site-to-CMS sync snapshot', () => {
             const holidayHoursLocation = HOLIDAY_HOURS_VA_IL_SNAPSHOT.locations.some((slug) => slug === location.slug)
                 ? {
                     ...currentNoonHoursLocation,
-                    specialHours: HOLIDAY_HOURS_VA_IL_SNAPSHOT.specialHours.map(withoutNullFields),
+                    specialHours: HOLIDAY_HOURS_VA_IL_SNAPSHOT.specialHours
+                        .filter((row) => !JANUARY_HOLIDAY_HOURS_REMOVED[location.slug]?.includes(row.date))
+                        .map(withoutNullFields),
                 }
                 : currentNoonHoursLocation;
             const euHolidayHours = (EU_HOLIDAY_HOURS_SNAPSHOT.venues as Record<string, readonly Record<string, unknown>[]>)[location.slug];

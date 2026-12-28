@@ -3,6 +3,7 @@ import { allLocations } from '../src/data/locations';
 import { upcomingLocationSpecialHours } from '../src/lib/location-hours';
 import { locationHoursRows } from '../src/lib/location-view';
 import { localBusinessNode } from '../src/lib/schema/localBusiness';
+import { JANUARY_HOLIDAY_HOURS_REMOVED as removed } from '../cms/migration-data/20270101_january_holiday_hours_snapshot';
 import { HOLIDAY_HOURS_VA_IL_SNAPSHOT as snapshot } from '../cms/migration-data/20261126_holiday_hours_va_il_snapshot';
 
 describe('Manassas, Mount Prospect and Orland Park holiday hours', () => {
@@ -71,7 +72,8 @@ describe('Manassas, Mount Prospect and Orland Park holiday hours', () => {
     const location = allLocations.find((candidate) => candidate.slug === 'manassas');
     const business = localBusinessNode(location, '/manassas', new Date('2026-11-26T15:00:00Z'));
     const specs = business?.specialOpeningHoursSpecification ?? [];
-    expect(specs).toHaveLength(snapshot.specialHours.length - 1);
+    expect(specs).toHaveLength(snapshot.specialHours.length - 1 - removed.manassas.length);
+    expect(specs.at(-1)).toMatchObject({ validFrom: '2027-01-01' });
     expect(specs[0]).toMatchObject({ validFrom: '2026-11-27', opens: '11:00' });
   });
 });

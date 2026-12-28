@@ -155,20 +155,6 @@
           "open": "11:00",
           "close": "21:00",
           "label": "11am - 9pm"
-        },
-        {
-          "date": "2027-01-05",
-          "name": "Tue, Jan 5",
-          "open": "11:00",
-          "close": "21:00",
-          "label": "11am - 9pm"
-        },
-        {
-          "date": "2027-01-06",
-          "name": "Wed, Jan 6",
-          "open": "11:00",
-          "close": "21:00",
-          "label": "11am - 9pm"
         }
       ],
       "bookingUrl": "https://book.mountprospect.timemission.com/timemissionmountprospect/onlinecheckout/en-us/home",
@@ -784,27 +770,6 @@
           "open": "11:00",
           "close": "00:00",
           "label": "11am - Midnight"
-        },
-        {
-          "date": "2027-01-04",
-          "name": "Mon, Jan 4",
-          "open": "11:00",
-          "close": "21:00",
-          "label": "11am - 9pm"
-        },
-        {
-          "date": "2027-01-05",
-          "name": "Tue, Jan 5",
-          "open": "11:00",
-          "close": "21:00",
-          "label": "11am - 9pm"
-        },
-        {
-          "date": "2027-01-06",
-          "name": "Wed, Jan 6",
-          "open": "11:00",
-          "close": "21:00",
-          "label": "11am - 9pm"
         }
       ],
       "bookingUrl": "https://book.manassas.timemission.com/timemissionmanassasmall/onlinecheckout/en-us/home",
@@ -1250,20 +1215,6 @@
         {
           "date": "2027-01-04",
           "name": "Mon, Jan 4",
-          "open": "11:00",
-          "close": "21:00",
-          "label": "11am - 9pm"
-        },
-        {
-          "date": "2027-01-05",
-          "name": "Tue, Jan 5",
-          "open": "11:00",
-          "close": "21:00",
-          "label": "11am - 9pm"
-        },
-        {
-          "date": "2027-01-06",
-          "name": "Wed, Jan 6",
           "open": "11:00",
           "close": "21:00",
           "label": "11am - 9pm"

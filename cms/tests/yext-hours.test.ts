@@ -76,8 +76,10 @@ describe('Yext hours in the CMS', () => {
   });
 
   it('keeps the CMS hours when Yext has none', () => {
-    const plan = planYextHours({ hours: savedUsHours }, {}, { today: '2026-12-06' });
+    const specialHours = [cmsRow('2026-12-26', 'Sat, Dec 26', 'Closed')];
+    const plan = planYextHours({ hours: savedUsHours, specialHours }, {}, { today: '2026-12-06' });
     expect(plan.changed).toBe(false);
+    expect(plan.specialHours).toEqual(specialHours);
     expect(plan.notes[0]).toMatch(/no weekly hours/);
   });
 
@@ -98,7 +100,7 @@ describe('Yext hours in the CMS', () => {
     }
   });
 
-  it('merges holiday dates: Yext wins its dates, CMS dates stay, removed Yext dates go', () => {
+  it('takes upcoming holiday dates only from Yext and keeps past ones', () => {
     const saved: SpecialRow[] = [
       cmsRow('2026-11-26', 'Thanksgiving, Nov 26', 'Closed'),
       cmsRow('2026-12-24', 'Christmas Eve, Dec 24', '11am - 8pm', '11:00', '20:00'),
@@ -120,8 +122,14 @@ describe('Yext hours in the CMS', () => {
       ['2026-12-01', 'Tue, Dec 1', '10am - 10pm', 'yext'],
       ['2026-12-24', 'Christmas Eve, Dec 24', '11am - 5pm', 'yext'],
       ['2026-12-25', 'Christmas Day, Dec 25', 'Closed', 'yext'],
-      ['2026-12-26', 'Sat, Dec 26', 'Closed', 'cms'],
     ]);
+  });
+
+  it('drops typed dates when Yext has weekly hours and no holidays', () => {
+    const specialHours = [cmsRow('2027-01-05', 'Tue, Jan 5', '11am - 9pm', '11:00', '21:00')];
+    const plan = planYextHours({ hours: savedUsHours, specialHours }, usWeek, { today: '2026-12-28' });
+    expect(plan.changed).toBe(true);
+    expect(plan.specialHours).toEqual([]);
   });
 
   it('keeps the wording of a Yext date whose times did not change', () => {

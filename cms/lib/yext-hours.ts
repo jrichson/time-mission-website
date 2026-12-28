@@ -4,11 +4,11 @@
 // Rules:
 // - Weekly hours: each day Yext lists replaces the CMS day. A day whose times
 //   did not change keeps its saved text, so custom wording survives.
-// - Holiday hours: Yext lists only upcoming dates. Rows the sync added are
-//   marked source "yext". An upcoming Yext row that Yext no longer lists is
-//   deleted. Rows typed in the CMS (source "cms") are kept, unless Yext has
-//   the same date, in which case Yext wins. Past rows are kept, as the hours
-//   page does, until the list runs out of room.
+// - Holiday hours: Yext is the only source. An upcoming date Yext does not list
+//   is deleted, whoever added it, so the weekly hours apply that day. Past rows
+//   are kept, as the hours page does, until the list runs out of room.
+// - A Yext location with no weekly hours is treated as not filled in, and
+//   nothing in the CMS changes.
 
 import { LOCATION_HOUR_DAYS } from './location-details-options.js';
 import { formatTimeLabel, isClosedLabel } from './hours-labels';
@@ -186,8 +186,8 @@ export function mergeSpecialHours(
       continue;
     }
     if (hours) continue; // A second row for a date Yext already set.
-    // Yext stopped listing an upcoming date it set, so the venue removed it.
-    if (row.source === 'yext' && row.date >= today) continue;
+    // Yext does not list this upcoming date, so the weekly hours apply.
+    if (row.date >= today) continue;
     rows.push(row);
   }
 
@@ -225,6 +225,7 @@ export function planYextHours(
   const hours = weeklyHoursFromYext(yext, savedHours, style);
   if (!LOCATION_HOUR_DAYS.some((day) => hoursFromYext(yext?.[YEXT_DAY[day.name as keyof typeof YEXT_DAY]], style))) {
     notes.push('Yext has no weekly hours, so the CMS hours were kept.');
+    return { changed: false, hours: savedHours, notes, specialHours: savedRows };
   }
   const merged = mergeSpecialHours(yext, savedRows, { style, today });
   if (merged.dropped.length) notes.push(`Removed ${merged.dropped.length} past holiday dates to make room.`);
