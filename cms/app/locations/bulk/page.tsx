@@ -126,7 +126,7 @@ function specialHourRow(values: Record<string, unknown>): SpecialHourRow {
   };
 }
 
-// A linked venue's weekly hours and Yext holiday rows come from Yext; the
+// A linked venue's weekly hours and holiday dates come only from Yext; the
 // next sync would overwrite any edit, so the page shows them read-only.
 function takesHoursFromYext(doc: LocationDocument): boolean {
   return doc.yext?.syncHours === true && Boolean(cleanText(doc.yext?.entityId));
@@ -147,13 +147,9 @@ function submittedSpecialHours(formData: FormData, doc: LocationDocument, errors
   const count = Number.parseInt(formText(formData, doc.id, 'special.count'), 10) || 0;
   const saved = normalizedSpecialHours(doc);
   const rows: SubmittedSpecialRow[] = [];
-  const linked = takesHoursFromYext(doc);
+  if (takesHoursFromYext(doc)) return saved.map((row, formIndex) => ({ formIndex, row }));
   for (let index = 0; index < Math.min(count, 64); index += 1) {
     const previous = saved[index];
-    if (linked && previous?.source === 'yext') {
-      rows.push({ formIndex: index, row: previous });
-      continue;
-    }
     if (formData.has(inputName(doc.id, `special.${index}.remove`))) continue;
     const row = specialHourRow({
       ...Object.fromEntries(
@@ -552,8 +548,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
               {linkedCount === 1 ? '1 venue takes' : `${linkedCount} venues take`} hours from Yext
             </strong>
             <p>
-              Weekly hours and Yext holiday dates are copied in every few hours. Change them in Yext. Dates you add
-              here are kept, unless Yext sets the same date.
+              Weekly hours and holiday dates are copied in every few hours. Yext is the only place to change them.
               {yextCheckedAt ? (
                 <>
                   {' '}Last checked{' '}
@@ -808,13 +803,14 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                     <input
                       name={inputName(location.id, 'special.count')}
                       type="hidden"
-                      value={String((location.specialHours?.length ?? 0) + SPECIAL_HOUR_BLANK_ROWS)}
+                      value={String((location.specialHours?.length ?? 0) + (fromYext ? 0 : SPECIAL_HOUR_BLANK_ROWS))}
                     />
                     <p className={styles.specialHelp}>
-                      These show above the weekly hours until the date passes. Enter the times, or write Closed for a
-                      closed day. Fill in an empty row to add a date.
+                      {fromYext
+                        ? 'These come from Yext. To add, change or remove a date, do it in Yext.'
+                        : 'These show above the weekly hours until the date passes. Enter the times, or write Closed for a closed day. Fill in an empty row to add a date.'}
                     </p>
-                    <p className={styles.specialHelp}>{HOURS_COPY_FORMATS}</p>
+                    {fromYext ? null : <p className={styles.specialHelp}>{HOURS_COPY_FORMATS}</p>}
                     {(() => {
                       const english = untranslatedHoursCopy(location);
                       return english.length ? (
@@ -827,7 +823,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                     {(() => {
                       const rows = [
                         ...normalizedSpecialHours(location).map((row, rowIndex) => ({ row, rowIndex })),
-                        ...Array.from({ length: SPECIAL_HOUR_BLANK_ROWS }, (_, offset) => ({
+                        ...Array.from({ length: fromYext ? 0 : SPECIAL_HOUR_BLANK_ROWS }, (_, offset) => ({
                           row: null,
                           rowIndex: (location.specialHours?.length ?? 0) + offset,
                         })),
@@ -848,7 +844,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                       const renderRow = ({ row, rowIndex }: { row: SpecialHourRow | null; rowIndex: number }) => {
                         const generated = labelFromTimes(row?.open, row?.close);
                         const automatic = isAutomaticLabel(row?.label, row?.open, row?.close);
-                        const locked = fromYext && row?.source === 'yext';
+                        const locked = fromYext;
                         return (
                           <div className={`${styles.specialRow} ${locked ? styles.specialRowYext : ''}`} key={rowIndex}>
                             <label>
@@ -910,7 +906,7 @@ export default async function BulkLocationsPage({ searchParams }: PageProps) {
                               />
                             </label>
                             {locked ? (
-                              <span className={styles.specialRemove}>From Yext</span>
+                              <span className={styles.specialRemove}>{row?.source === 'yext' ? 'From Yext' : 'Past date'}</span>
                             ) : row ? (
                               <label className={styles.specialRemove}>
                                 <input name={inputName(location.id, `special.${rowIndex}.remove`)} type="checkbox" />

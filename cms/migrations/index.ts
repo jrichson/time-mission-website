@@ -1,3 +1,4 @@
+import * as migration_20270101_090000_january_holiday_hours from './20270101_090000_january_holiday_hours';
 import * as migration_20261228_090000_event_info from './20261228_090000_event_info';
 import * as migration_20261229_090000_search_snippet_lengths from './20261229_090000_search_snippet_lengths';
 import * as migration_20261230_090000_holiday_party_offer_ended from './20261230_090000_holiday_party_offer_ended';
@@ -740,5 +741,10 @@ export const migrations = [
     up: migration_20261231_090000_eindhoven_new_year_hours.up,
     down: migration_20261231_090000_eindhoven_new_year_hours.down,
     name: '20261231_090000_eindhoven_new_year_hours'
+  },
+  {
+    up: migration_20270101_090000_january_holiday_hours.up,
+    down: migration_20270101_090000_january_holiday_hours.down,
+    name: '20270101_090000_january_holiday_hours'
   },
 ];

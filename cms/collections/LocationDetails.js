@@ -434,7 +434,7 @@ export const LocationDetails = {
                   maxLength: 8,
                   label: 'Added by',
                   admin: {
-                    description: 'cms: typed in the CMS. yext: copied from Yext; the next sync updates or removes it.',
+                    description: 'cms: typed in the CMS. yext: copied from Yext. At venues that take hours from Yext, the next sync removes any upcoming date Yext does not list.',
                     readOnly: true,
                   },
                   validate: validateSpecialSource,
@@ -451,7 +451,7 @@ export const LocationDetails = {
               },
               admin: {
                 description:
-                  'Only administrators can change this. When on, the weekly hours and the holiday dates set in Yext are copied here every few hours, and the site redeploys when they change.',
+                  'Only administrators can change this. When on, Yext is the only source for weekly hours and upcoming holiday dates. They are copied here every few hours, dates Yext does not list are removed, and the site redeploys when they change.',
               },
               fields: [
                 {
