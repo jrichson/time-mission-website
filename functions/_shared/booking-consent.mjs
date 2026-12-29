@@ -26,7 +26,7 @@ export async function issueGrant(db, approval, grantedAt, expires) {
   const visitor = crypto.randomUUID();
   const proof = (crypto.randomUUID() + crypto.randomUUID()).replaceAll('-', '');
   const row = await db.prepare(`INSERT INTO phl_grant(visitor, proof_hash, approval, granted_at, expires)
-    SELECT ?, ?, approval, ?, ? FROM phl_run
+    SELECT ?, ?, approval, ?, ? FROM phl_window
     WHERE approval = ? AND stopped = 0 AND starts <= ? AND ? <= unixepoch()
       AND unixepoch() < ? AND ? <= ends RETURNING visitor`)
     .bind(visitor, await proofHash(proof), grantedAt, expires, approval, grantedAt, grantedAt, expires, expires).first();

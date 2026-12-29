@@ -21,8 +21,10 @@ async function pilotDb() {
     }));
     try {
         const db = await mf.getD1Database('BOOKING_JOURNEY_DB');
-        const sql = readFileSync(path.join(root, 'scripts/optimization/receiver-pilot.sql'), 'utf8');
-        for (const statement of sql.trim().split(/;\n\n/)) await db.prepare(statement).run();
+        for (const file of ['receiver-pilot.sql', 'receiver-extension.sql']) {
+            const sql = readFileSync(path.join(root, 'scripts/optimization', file), 'utf8');
+            for (const statement of sql.trim().split(/;\n\n/)) await db.prepare(statement).run();
+        }
         await db.prepare(`INSERT INTO phl_run (id, approval, starts, ends, purge_at)
             VALUES (1, 'fixture', unixepoch()-60, unixepoch()+600, unixepoch()+900)`).run();
         return { db, mf };

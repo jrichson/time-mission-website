@@ -5,7 +5,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 // Keep the browser fixture in its launch window. The receiver has an independent clock.
 const read = file => readFileSync(path.join(root, file), 'utf8')
-    .replace('Date.UTC(2026, 11, 31)', 'Date.now() + 86400000');
+    .replace('Date.UTC(2027, 0, 14, 1, 39, 4)', 'Date.now() + 86400000')
+    .replace('Date.UTC(2027, 0, 13, 5, 13, 37)', 'Date.now() + 3600000');
 const site = 'https://www.timemission.com';
 const venues = JSON.parse(read('data/locations.json')).locations
     .filter(l => l.region === 'us' && l.bookingProvider === 'roller' && l.status === 'open');
@@ -150,7 +151,7 @@ test('denial, Global Privacy Control and other profiles send no measurement', as
     for (const options of [{ profile: 'eu_strict' }, { gpc: true }, { consent: 'denied' }, {}]) {
         if (options.gpc || options.consent) await page.evaluate(() => localStorage.clear());
         await setup(page, options);
-        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=3')).startPilot());
+        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=4')).startPilot());
         expect(await page.evaluate(() => !!window.__tmBookingJourney)).toBe(false);
     }
     expect(calls).toBe(0);
@@ -217,7 +218,7 @@ test('only approved US ROLLER paths can enroll, even when a different URL names 
     for (const path of ['/west-nyack', '/es/lincoln/about', '/brussels', '/edison', '/philadelphia-extra', '/philadelphia/houston',
         '/groups/inquire/lincoln/default', '/faq?location=philadelphia', '/philadelphia/unknown']) {
         await setup(page, { path });
-        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=3')).startPilot());
+        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=4')).startPilot());
         expect(await page.evaluate(() => !!window.__tmBookingJourney)).toBe(false);
     }
     expect(calls).toEqual([]);
@@ -311,4 +312,32 @@ test('a different venue destination cannot own the journey', async ({ page, cont
     await expect.poll(() => events.map(e => e.state)).toEqual(['visit', 'unresolved']);
     expect(events[1]).toMatchObject({ venue: 'houston', locale: 'es', page: 'faq' });
     expect(events[1]).not.toHaveProperty('handoff');
+});
+
+test('a cached December grant needs server confirmation to continue and remains erasable', async ({ page, context }) => {
+    const saved = { visitor: 'd0f589e5-ddbe-4fe9-81fa-a126c23d0100', proof: 'a'.repeat(64), expires: 1 };
+    await page.goto(site + '/philadelphia');
+    await page.evaluate(value => localStorage.setItem('tm.phl.passive.dec26', JSON.stringify(value)), saved);
+    const calls = [];
+    let approved = false;
+    await context.route(site + '/api/booking-journey', route => {
+        const req = route.request();
+        if (req.method() === 'DELETE') calls.push('erased');
+        else {
+            const body = req.postDataJSON();
+            calls.push(body.check === saved.visitor ? 'check' : body.state);
+            if (body.check && !approved) return route.fulfill({ status: 403 });
+            if (body.check) return route.fulfill({ status: 204, headers: {
+                'X-TM-Expires': String(Math.floor(Date.now() / 1000) + 3600),
+            } });
+        }
+        return route.fulfill({ status: 204 });
+    });
+    await setup(page);
+    await expect.poll(() => calls.slice()).toEqual(['check']);
+    approved = true;
+    await setup(page);
+    await expect.poll(() => calls.slice()).toEqual(['check', 'check', 'visit']);
+    await page.evaluate(() => window.TMConsent.update({ analytics_storage: 'denied' }));
+    await expect.poll(() => calls.at(-1)).toBe('erased');
 });
