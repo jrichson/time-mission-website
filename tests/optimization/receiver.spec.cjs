@@ -189,3 +189,40 @@ test('high row IDs allow new visitors and snapshots while preserving the per-vis
         expect(await db.prepare('SELECT COUNT(*) n FROM phl_snapshot').first('n')).toBe(101);
     } finally { await mf.dispose(); }
 });
+
+test('approved extension carries full grants only and still enforces stop, withdrawal and purge', async () => {
+    const { endpoint, pilotDb } = require('./pilot-db.cjs');
+    const { issueGrant } = await import('../../functions/_shared/booking-consent.mjs');
+    const { db, mf } = await pilotDb();
+    const now = Math.floor(Date.now() / 1000);
+    try {
+        await db.prepare('UPDATE phl_run SET stopped=0').run();
+        const oldEnd = await db.prepare('SELECT ends FROM phl_run').first('ends');
+        const current = await issueGrant(db, 'fixture', now - 2, oldEnd);
+        const earlier = await issueGrant(db, 'fixture', now - 2, oldEnd - 60);
+        const check = grant => mf.dispatchFetch(endpoint, {
+            method: 'POST', body: JSON.stringify({ check: grant.visitor }),
+            headers: { Origin: new URL(endpoint).origin, 'Content-Type': 'application/json', 'X-TM-Grant': grant.proof },
+        });
+        const extension = oldEnd + 14 * 86400;
+        const change = until => db.prepare('UPDATE phl_run SET extended_until=?, purge_at=?').bind(until, until + 600).run();
+        expect(await issueGrant(db, 'fixture', now, extension)).toBeNull();
+        await expect(change(extension + 1)).rejects.toThrow(/CHECK/);
+        await change(extension);
+        expect((await check(current)).headers.get('X-TM-Expires')).toBe(String(extension));
+        expect((await check(earlier)).headers.get('X-TM-Expires')).toBe(String(oldEnd - 60));
+        const added = await issueGrant(db, 'fixture', now, extension);
+        expect(added.expires).toBe(extension);
+        await db.prepare('UPDATE phl_run SET stopped=1').run();
+        expect((await check(current)).status).toBe(403);
+        const erased = await mf.dispatchFetch(endpoint, { method: 'DELETE',
+            headers: { Origin: new URL(endpoint).origin, 'X-TM-Grant': current.proof } });
+        expect(erased.status).toBe(204);
+        await db.prepare('UPDATE phl_run SET stopped=0, extended_until=NULL').run();
+        expect((await check(current)).status).toBe(403);
+        expect((await check(added)).status).toBe(403);
+        await db.prepare('UPDATE phl_run SET ends=unixepoch()-2, extended_until=unixepoch()-1, purge_at=unixepoch()').run();
+        await db.prepare(readFileSync(path.join(root, 'scripts/optimization/receiver-purge.sql'), 'utf8')).run();
+        expect(await db.prepare('SELECT COUNT(*) n FROM phl_grant').first('n')).toBe(0);
+    } finally { await mf.dispose(); }
+});

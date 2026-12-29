@@ -66,7 +66,7 @@ async function pilot(request, db, event) {
   if (event?.profile === 'us_open' && event.analytics_storage === 'granted'
       && Object.keys(event).length === 2 && !request.headers.has('X-TM-Grant')) {
     if (request.headers.get('Sec-Fetch-Site') !== 'same-origin') return reply(403);
-    const run = await db.prepare(`SELECT approval, unixepoch() AS now, ends FROM phl_run
+    const run = await db.prepare(`SELECT approval, unixepoch() AS now, ends FROM phl_window
       WHERE id = 1 AND stopped = 0 AND starts <= unixepoch() AND unixepoch() < ends`).first();
     if (!run) return reply(403);
     const grant = await issueGrant(db, run.approval, run.now, run.ends);
@@ -82,9 +82,12 @@ async function pilot(request, db, event) {
   }
 
   if (typeof event?.check === 'string' && uuid.test(event.check) && Object.keys(event).length === 1) {
-    const active = await db.prepare('SELECT 1 FROM phl_active WHERE visitor = ? AND proof_hash = ?')
+    const active = await db.prepare('SELECT valid_until FROM phl_active WHERE visitor = ? AND proof_hash = ?')
       .bind(event.check, hash).first();
-    return reply(active ? 204 : 403);
+    if (!active) return reply(403);
+    const response = reply(204);
+    response.headers.set('X-TM-Expires', String(active.valid_until));
+    return response;
   }
 
   const body = snapshot(event);

@@ -40,17 +40,20 @@ async function withdraw(grant) {
 export async function startPilot() {
     if (window !== top || location.origin !== new URL(endpoint).origin) return;
     const saved = () => JSON.parse(localStorage.getItem(key));
-    if (Date.now() >= Date.UTC(2026, 11, 31) || saved()?.expires * 1000 <= Date.now()) {
+    if (Date.now() >= Date.UTC(2027, 0, 14, 1, 39, 4)) {
         localStorage.removeItem(key);
         return;
     }
     if (!allowed() || saved()?.denied) return withdraw(saved());
+    // Allow withdrawal after collection closes, until the approved purge deadline.
+    const ends = Date.UTC(2027, 0, 13, 5, 13, 37);
+    if (Date.now() >= ends) return;
     const path = location.pathname;
     if (started || !bookingPage(path) || !navigator.locks || window.__tmBookingJourney) return;
     started = true;
     let stopped = false, handle, bridge, grant;
     function valid() {
-        return !stopped && allowed() && grant && grant.expires * 1000 > Date.now()
+        return !stopped && allowed() && grant && Date.now() < Math.min(ends, grant.expires * 1000)
             && saved()?.proof === grant.proof && location.pathname === path;
     }
     function stop() {
@@ -77,8 +80,12 @@ export async function startPilot() {
             if (stopped || !allowed() || saved()?.denied) return;
             grant = saved();
             if (grant) {
-                if (!valid() || !proofFormat.test(grant.proof)
-                    || (await request(grant.proof, { check: grant.visitor })).status !== 204) return stop();
+                // Revalidate even a cached December expiry. Only the server can carry a grant forward.
+                if (!proofFormat.test(grant.proof)) return stop();
+                const check = await request(grant.proof, { check: grant.visitor });
+                if (check.status !== 204) return stop();
+                const expires = Number(check.headers.get('X-TM-Expires'));
+                if (Number.isSafeInteger(expires) && expires > 0) grant.expires = expires;
             } else {
                 const response = await request(null, { profile: 'us_open', analytics_storage: 'granted' });
                 if (response.status !== 200) return;

@@ -47,13 +47,13 @@
             const denied = window.__TM_CONSENT_STATE__?.analytics_storage === 'denied'
                 || navigator.globalPrivacyControl === true;
             try {
-                if (Date.now() >= Date.UTC(2026, 11, 31)) {
+                if (Date.now() >= Date.UTC(2027, 0, 14, 1, 39, 4)) {
                     localStorage.removeItem('tm.phl.passive.dec26');
                     return;
                 }
                 if (!/^\/(?:es\/)?(?:(?:groups\/inquire|group-form-thank-you)\/)?(?:mount-prospect|philadelphia|manassas|houston|orland-park|dallas|nashville)(?:\/|$)/.test(location.pathname)
                     && !(denied && localStorage.getItem('tm.phl.passive.dec26'))) return;
-                import('/js/philadelphia-passive.js?v=3').then(module => module.startPilot()).catch(() => {});
+                import('/js/philadelphia-passive.js?v=4').then(module => module.startPilot()).catch(() => {});
             } catch { /* Storage unavailable. Keep normal consent and booking behavior. */ }
         }
         window.addEventListener('tm:consent-updated', updatePilot);
