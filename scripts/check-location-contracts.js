@@ -45,12 +45,19 @@ function requireString(location, field, value) {
 
 function validateIntlFields(location) {
   const id = location.id || '(unknown)';
-  const simpleNullable = ['countryCode', 'locale', 'timeZone', 'currency', 'phoneE164'];
+  const simpleNullable = ['countryCode', 'locale', 'currency', 'phoneE164'];
   for (const k of simpleNullable) {
     if (location[k] == null) continue;
     if (typeof location[k] !== 'string') {
       errors.push(`${id}: ${k} must be string or null`);
     }
+  }
+  // Without this, "today" follows the build computer's clock and special hours can drop off a day early.
+  try {
+    if (typeof location.timeZone !== 'string') throw new RangeError('missing');
+    new Intl.DateTimeFormat('en-US', { timeZone: location.timeZone });
+  } catch {
+    errors.push(`${id}: timeZone must be a valid IANA time zone such as "America/New_York"`);
   }
   if (location.countryCode != null && !/^[A-Z]{2}$/.test(location.countryCode)) {
     errors.push(`${id}: countryCode must be an ISO 3166-1 alpha-2 code`);
