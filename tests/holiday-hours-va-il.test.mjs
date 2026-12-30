@@ -16,7 +16,9 @@ describe('Manassas, Mount Prospect and Orland Park holiday hours', () => {
   it('shows the weekly hours first, then holidays in the next 20 days, and drops past ones', () => {
     for (const slug of snapshot.locations) {
       const location = allLocations.find((candidate) => candidate.slug === slug);
-      const rows = locationHoursRows(location, new Date('2026-12-24T15:00:00Z'));
+      // These venues have no stored time zone, so set it here: otherwise the result depends on this computer's clock.
+      const timeZone = slug === 'manassas' ? 'America/New_York' : 'America/Chicago';
+      const rows = locationHoursRows({ ...location, timeZone }, new Date('2026-12-24T15:00:00Z'));
       expect(rows[0].day).toBe('Monday');
       expect(rows[0].special).toBeUndefined();
       expect(rows[6]).toEqual({ day: 'Sunday', label: '10am - 8pm' });

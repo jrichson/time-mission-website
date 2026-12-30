@@ -12,6 +12,7 @@ import { EDISON_HOURS_SNAPSHOT } from '../cms/migration-data/20261019_edison_hou
 import { BRUSSELS_HOURS_SNAPSHOT } from '../cms/migration-data/20261123_brussels_hours_snapshot';
 import { HOLIDAY_HOURS_VA_IL_SNAPSHOT } from '../cms/migration-data/20261126_holiday_hours_va_il_snapshot';
 import { JANUARY_HOLIDAY_HOURS_REMOVED } from '../cms/migration-data/20270101_january_holiday_hours_snapshot';
+import { ACTIVE_MISSIONS_SNAPSHOT } from '../cms/migration-data/20270102_active_missions_snapshot';
 import { EU_HOLIDAY_HOURS_SNAPSHOT } from '../cms/migration-data/20261224_eu_holiday_hours_snapshot';
 import { EINDHOVEN_NEW_YEAR_HOURS_SNAPSHOT } from '../cms/migration-data/20261231_eindhoven_new_year_hours_snapshot';
 import { DALLAS_SIGNUP_PAGE_SNAPSHOT } from '../cms/migration-data/20261016_dallas_signup_page_snapshot';
@@ -309,7 +310,11 @@ describe('live-site-to-CMS sync snapshot', () => {
                     },
                 }
                 : groupFormLocation;
-        });
+        }).map((location) => ({
+            ...location,
+            hiddenMissionIds: (ACTIVE_MISSIONS_SNAPSHOT.hidden as Record<string, readonly string[]>)[location.slug]
+                ?? location.hiddenMissionIds,
+        }));
 
         expect(LIVE_SITE_SYNC_SOURCE.commit).toBe('6cbae6adde40555535a271155b6c59d4f80db56c');
         expect(effectiveSnapshot).toEqual(expected);

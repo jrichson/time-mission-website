@@ -57,7 +57,7 @@ Small JSON-safe embed from `getPublicSiteContract()` (build time). Includes `loc
 
 Same-origin top-100 scores for the homepage and leaderboard page. Required `location` is one of
 `lincoln`, `west-nyack`, `manassas`, `philadelphia`, `mount-prospect`, `houston`,
-`orland-park`, `edison`, or `dallas`, or `global` for the combined US top 100. EU
+`orland-park`, `edison`, `dallas`, or `nashville`, or `global` for the combined US top 100. EU
 venues are currently unsupported: fresh provider calls for Brussels, Antwerp and
 Eindhoven returned `Platform database error 1045`. Optional `page`
 defaults to `0` and accepts decimal integers from `0` through `99`, without leading
@@ -75,10 +75,10 @@ scores across the selected top-100 dataset: ties share a rank, with competition
 ranking such as `1, 1, 3`. They do not restart on each page. Render team names as
 text. Pages contain at most ten entries, and `totalRecords` is at most 100.
 
-The global dataset combines the reported top 100 from each of the nine configured
+The global dataset combines the reported top 100 from each of the ten configured
 US venues, sorts by total score and retains the top 100 overall. This finds the
 top 100 among the scores returned by those connected venues without an unbounded
-history scan. All nine venue reads must succeed; partial results are never
+history scan. All ten venue reads must succeed; partial results are never
 published as a complete US ranking. The provider returns no native global rank,
 stable team ID, snapshot timestamp or verified human definition of numeric period
 `0`. The UI therefore makes no weekly, monthly, all-time, unique-player or
@@ -102,7 +102,7 @@ Set `TM_LEADERBOARD_AUTHENTICATION` as a Cloudflare Pages secret for each enable
 environment, or in an ignored `.dev.vars` for local Pages testing. It is used only
 by the Function against the fixed Time Mission upstream. The Function supplies
 the required Time Mission Origin and rejects redirects. A single five-second
-deadline covers every required fetch and body read, including all nine requests
+deadline covers every required fetch and body read, including all ten requests
 for a global view. Each venue's ten provider pages are batched into one request,
 bounded to 64 KiB with strict UTF-8/JSON/schema validation. Missing pages,
 inconsistent totals or incomplete page lengths fail closed. The provider's JSON

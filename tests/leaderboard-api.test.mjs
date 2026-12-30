@@ -53,7 +53,7 @@ describe('public venue leaderboard', () => {
     expect(options.signal).toBeInstanceOf(AbortSignal);
   });
 
-  it.each(Object.entries({ lincoln: 1001, 'west-nyack': 1002, manassas: 1004, philadelphia: 1005, 'mount-prospect': 1006, houston: 1008, 'orland-park': 1009, edison: 1011, dallas: 1012 }))('allows only the canonical %s mapping', async (location, venue) => {
+  it.each(Object.entries({ lincoln: 1001, 'west-nyack': 1002, manassas: 1004, philadelphia: 1005, 'mount-prospect': 1006, houston: 1008, 'orland-park': 1009, edison: 1011, dallas: 1012, nashville: 1013 }))('allows only the canonical %s mapping', async (location, venue) => {
     expect((await call(`location=${location}`)).status).toBe(200);
     expect(new URL(fetch.mock.calls[0][0]).searchParams.get('platform_id')).toBe(String(venue));
   });
@@ -215,8 +215,8 @@ describe('public venue leaderboard', () => {
     const last = await (await call('location=global&page=9')).json();
     expect(last.entries.map(entry => entry.rank)).toEqual([91, 92, 93, 94, 95, 96, 97, 98, 99, 100]);
     expect(last.entries[9]).toMatchObject({ score: 1901, location: 'philadelphia' });
-    expect(fetch).toHaveBeenCalledTimes(9);
-    expect(new Set(fetch.mock.calls.map(([input]) => new URL(input).searchParams.get('platform_id'))).size).toBe(9);
+    expect(fetch).toHaveBeenCalledTimes(10);
+    expect(new Set(fetch.mock.calls.map(([input]) => new URL(input).searchParams.get('platform_id'))).size).toBe(10);
   });
 
   it('shares ranks across tied venues and fails the global view if any connected venue fails', async () => {
@@ -238,7 +238,7 @@ describe('public venue leaderboard', () => {
     const pending = call('location=global');
     await vi.advanceTimersByTimeAsync(5_000);
     await error(await pending, 502, 'upstream_unavailable');
-    expect(fetch).toHaveBeenCalledTimes(9);
+    expect(fetch).toHaveBeenCalledTimes(10);
     expect(fetch.mock.calls.every(([, options]) => options.signal.aborted)).toBe(true);
   });
 
