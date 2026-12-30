@@ -3,6 +3,7 @@ import { allLocations } from '../data/locations';
 import { hasTicketBooking, locationDisplayStatus, locationOpeningDateText, locationOpeningLabel } from '../lib/location-status';
 import { locationContactHref, locationCtaView, locationSignupFormId, locationSignupUrl } from '../lib/location-view';
 import { applyLocationPageCopy } from '../lib/location-page-copy';
+import { withVenueMissions } from '../lib/mission-carousel';
 import { applyTmMediaBase } from '../lib/tm-media';
 import { locationTeamSize } from '../lib/location-team-size';
 import { heroTaglineHtml, reviewsSectionHtml, withLiveSocialFeed } from '../lib/location-page-shell';
@@ -83,7 +84,7 @@ const finalCtaText = isBookable
     ? `Sign up to hear first when ${location.shortName} tickets go on sale.`
     : `Reach out about ${location.shortName} and we will route your message to the right team.`;
 
-let comingSoonMain = applyTmMediaBase(withLiveSocialFeed(comingSoonMainRaw));
+let comingSoonMain = applyTmMediaBase(withLiveSocialFeed(withVenueMissions(comingSoonMainRaw, location)));
 if (slug === 'eindhoven') {
     comingSoonMain = comingSoonMain
         .replace('<span class="minutes-counter" id="minutesCounter">60</span>', '<span>60–120</span>')

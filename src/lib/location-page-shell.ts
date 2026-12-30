@@ -7,6 +7,7 @@ import { buildLocationGraph, serializeGraph } from './schema/graph';
 import { getSeoForRoute } from './seo/catalog';
 import { applyLocationPageCopy, locationPageFaqItems, type LocationFaqItem } from './location-page-copy';
 import { locationTeamSize } from './location-team-size';
+import { withVenueMissions } from './mission-carousel';
 import { applyTmMediaBase } from './tm-media';
 import { LOCAL_GROUP_TYPES, hasLocalGroupPage, localGroupPath } from './local-venue-pages';
 import routes from './route-registry.mjs';
@@ -305,7 +306,7 @@ export function buildOpenLocationPage({
 }) {
     const location = locationBySlug(slug);
     const canonicalPath = `/${slug}`;
-    const main = withLocationTemplateTokens(mainRaw, location, extraSectionsHtml);
+    const main = withLocationTemplateTokens(withVenueMissions(mainRaw, location), location, extraSectionsHtml);
     return {
         canonicalPath,
         ld: locationJsonLd(location, main.faqItems),

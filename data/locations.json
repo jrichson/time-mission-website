@@ -296,6 +296,7 @@
       "rollerCheckoutUrl": "https://book.philadelphia.timemission.com/timemissionphiladelphiapa/onlinecheckout/en-us/home",
       "bookingProvider": "roller",
       "hiddenMissionIds": [
+        "1003",
         "1004",
         "1005",
         "1011",
@@ -422,7 +423,10 @@
       "bookingUrl": "https://timemission-palisades.briqbookings.com",
       "bookingProvider": "briq",
       "hiddenMissionIds": [
-        "1011"
+        "1003",
+        "1009",
+        "1011",
+        "1025"
       ],
       "briqWidgetDomain": "timemission-palisades",
       "briqWidget": {
@@ -781,7 +785,9 @@
         "1005",
         "1011",
         "1012",
-        "1025"
+        "1023",
+        "1025",
+        "1027"
       ],
       "groupFormUrls": {
         "default": "/groups/inquire/manassas/default",
@@ -1525,7 +1531,17 @@
       "currency": "EUR",
       "phoneE164": null,
       "hreflang": "nl-NL",
-      "localBusinessSchemaEligible": true
+      "localBusinessSchemaEligible": true,
+      "hiddenMissionIds": [
+        "1005",
+        "1010",
+        "1011",
+        "1015",
+        "1016",
+        "1023",
+        "1027",
+        "1031"
+      ]
     },
     {
       "id": "dallas",
@@ -1598,6 +1614,16 @@
       "bookingUrl": "https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products",
       "rollerCheckoutUrl": "https://book.dallas.timemission.com/TimeMissiondallas/onlinecheckout/en-US/products",
       "bookingProvider": "roller",
+      "hiddenMissionIds": [
+        "1004",
+        "1005",
+        "1011",
+        "1012",
+        "1015",
+        "1025",
+        "1027",
+        "1031"
+      ],
       "groupFormUrls": {
         "default": "/groups/inquire/dallas/default",
         "birthdays": "/groups/inquire/dallas/birthdays",
@@ -1689,6 +1715,14 @@
       "bookingUrl": "https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home",
       "rollerCheckoutUrl": "https://book.nashville.timemission.com/timemissionnashville/onlinecheckout/en-us/home",
       "bookingProvider": "roller",
+      "hiddenMissionIds": [
+        "1005",
+        "1011",
+        "1015",
+        "1016",
+        "1027",
+        "1031"
+      ],
       "groupFormUrls": {
         "default": "/groups/inquire/nashville/default",
         "birthdays": "/groups/inquire/nashville/birthdays",
@@ -1840,7 +1874,12 @@
       "phoneE164": "+19086248242",
       "hreflang": null,
       "containedIn": "Supercharged Entertainment",
-      "localBusinessSchemaEligible": true
+      "localBusinessSchemaEligible": true,
+      "hiddenMissionIds": [
+        "1005",
+        "1025",
+        "1027"
+      ]
     },
     {
       "id": "scottsdale",
