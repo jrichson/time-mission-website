@@ -53,7 +53,7 @@
                 }
                 if (!/^\/(?:es\/)?(?:(?:groups\/inquire|group-form-thank-you)\/)?(?:mount-prospect|philadelphia|manassas|houston|orland-park|dallas|nashville)(?:\/|$)/.test(location.pathname)
                     && !(denied && localStorage.getItem('tm.phl.passive.dec26'))) return;
-                import('/js/philadelphia-passive.js?v=4').then(module => module.startPilot()).catch(() => {});
+                import('/js/philadelphia-passive.js?v=5').then(module => module.startPilot()).catch(() => {});
             } catch { /* Storage unavailable. Keep normal consent and booking behavior. */ }
         }
         window.addEventListener('tm:consent-updated', updatePilot);

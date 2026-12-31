@@ -108,57 +108,40 @@
         return true;
     }
 
-    function loadRollerCheckout(loc, href, onReady, onError) {
+    function showRollerCheckout(loc, href, fallback) {
         var checkoutUrl = BookingJourney.decorateOutboundUrl(
             String(href || '').trim()
             || (loc && loc.rollerCheckoutUrl && String(loc.rollerCheckoutUrl).trim())
             || ''
         );
-        if (!checkoutUrl) {
-            if (typeof onError === 'function') onError();
-            return;
-        }
+        if (!checkoutUrl) return fallback();
+
         var existing = document.getElementById('roller-checkout');
-        if (
-            existing
-            && rollerCheckoutIdentity(existing.getAttribute('data-checkout')) !== rollerCheckoutIdentity(checkoutUrl)
-            && existing.parentNode
-        ) {
-            existing.parentNode.removeChild(existing);
-            existing = null;
-        }
-        if (existing && window.RollerCheckout && typeof window.RollerCheckout.show === 'function') {
-            onReady();
+        if (existing && rollerCheckoutIdentity(existing.getAttribute('data-checkout')) === rollerCheckoutIdentity(checkoutUrl)) {
+            // A pending load already has one opener. Do not queue extra opens on rapid clicks.
+            if (window.RollerCheckout && typeof window.RollerCheckout.show === 'function') window.RollerCheckout.show();
             return;
         }
-        if (existing) {
-            existing.addEventListener('load', onReady, { once: true });
-            existing.addEventListener('error', onError || function () {}, { once: true });
-            return;
-        }
+        if (existing) existing.remove();
+
         var script = document.createElement('script');
         script.id = 'roller-checkout';
         script.src = ROLLER_SCRIPT_SRC;
         script.async = true;
         script.setAttribute('data-checkout', checkoutUrl);
-        script.addEventListener('load', onReady, { once: true });
-        script.addEventListener('error', onError || function () {}, { once: true });
+        function finish(event) {
+            if (document.getElementById('roller-checkout') !== script) return;
+            if (event.type === 'load' && window.RollerCheckout && typeof window.RollerCheckout.show === 'function') {
+                window.RollerCheckout.show();
+                return;
+            }
+            // A failed script will never fire again. The next click must be able to retry.
+            script.remove();
+            fallback();
+        }
+        script.addEventListener('load', finish, { once: true });
+        script.addEventListener('error', finish, { once: true });
         document.head.appendChild(script);
-    }
-
-    function showRollerCheckout(loc, href, fallback) {
-        loadRollerCheckout(
-            loc,
-            href,
-            function () {
-                if (window.RollerCheckout && typeof window.RollerCheckout.show === 'function') {
-                    window.RollerCheckout.show();
-                    return;
-                }
-                if (typeof fallback === 'function') fallback();
-            },
-            fallback
-        );
     }
 
     var navigationHandlers = {

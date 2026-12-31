@@ -34,6 +34,14 @@ The approved change to tag 279 expands only the pathname guard from GTM version 
 
 Group results by venue and version. Match each receipt to a single paid admission order in the same ROLLER venue using the exact transaction fingerprint and valid event sequence. Keep unmatched orders unknown. Recheck refunds and late loads before interpreting value. A browser test does not demonstrate production receipt coverage. Check capacity daily with the queries below. The shared limits were removed on December 18. Never raise limits or extend the run automatically.
 
+## Same-page retries
+
+The booking adapter removes the ROLLER script if it errors or loads without a usable API. The fallback stays available and the next click can load the widget again. Concurrent clicks share one pending opener for the same destination.
+
+A version 3 journey keeps its first validated handoff and entry button. Each retry must emit exactly one new CHECKOUT_START with a distinct event ID for that path, venue and checkout. Retry IDs stay in page memory. The observer can continue with the same uniquely bound window. After the fallback closes, a new handoff and a fresh initialization message are required before accepting a purchase. Competing frames, changed sources and uncertain handoffs remain ineligible. A later click seals an already confirmed receipt. The pilot credits at most one order per page and cannot identify which click converted or measure a second purchase on that page.
+
+For an approved US release verify booking-navigation-adapters v5, consent-bridge v6, philadelphia-passive v5 and philadelphia-observer v4. Record the release time and compare only journeys started after it, allowing for older open pages. Compare linked, disputed and missing receipts per venue and device using the existing exact paid-order check. Do not mix pre-release and post-release coverage. Roll back with the previous verified US artifact. No database migration, deadline update or GTM publication is needed.
+
 ## December 28 extension
 
 Approval US-ROLLER-20261228-14D extends passive US collection by 14 days to January 13, 2027 at 05:13:37 UTC (January 12 at 9:13:37 p.m. Pacific). Purge by January 14 at 01:39:04 UTC (January 13 at 5:39:04 p.m. Pacific). The original December 30 stop remains in phl_run.ends for audit. Read phl_window.ends for the effective cutoff.

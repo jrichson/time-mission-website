@@ -31,6 +31,7 @@ export function startPassive({ explicitGrant, visitor, submit }) {
     let snapshot, frame, source, observer;
     let stopped = false;
     let hashing = 0;
+    const handoffs = new Set();
     function granted() {
         try {
             return window.__TM_CONSENT_STATE__?.analytics_storage === 'granted' && explicitGrant() === true;
@@ -73,9 +74,13 @@ export function startPassive({ explicitGrant, visitor, submit }) {
         return false;
     }
 
-    function reject(reason) {
+    function unbind() {
         observer?.disconnect();
         source = frame = null;
+    }
+
+    function reject(reason) {
+        unbind();
         snapshot.state = reason;
         delete snapshot.digest;
         delete snapshot.confirmedAt;
@@ -86,28 +91,45 @@ export function startPassive({ explicitGrant, visitor, submit }) {
         if (!event.isTrusted || !active()) return;
         const button = event.target.closest?.('[data-tm-booking-trigger], [data-tm-roller-checkout]');
         if (!button) return;
-        // A second attempt can reuse a widget window. Never guess which attempt owns its receipt.
-        if (snapshot.state !== 'visit' || frames().length) return reject('ambiguous');
+        // One page journey can own one receipt. Later clicks cannot reopen a settled claim.
+        if (snapshot.state === 'confirmed' && !hashing) return unbind();
+        const retry = snapshot.state === 'bound' || snapshot.state === 'handoff';
+        if (!retry && snapshot.state !== 'visit') {
+            if (snapshot.state === 'pending') reject('ambiguous');
+            return;
+        }
+        if (hashing || (!frame && frames().length)) return reject('ambiguous');
         const placement = buttons.find(([, selector]) => button.matches(selector));
         if (!placement || button.dataset.tmBookingKind !== 'tickets'
             || (button.dataset.tmLocation && button.dataset.tmLocation !== scope.venue)
-            || (button.dataset.tmBookingUrl && button.dataset.tmBookingUrl !== home)) return reject('unsupported');
+            || (button.dataset.tmBookingUrl && button.dataset.tmBookingUrl !== home))
+            return reject(retry ? 'ambiguous' : 'unsupported');
 
-        snapshot.button = placement[0];
-        snapshot.clickedAt = Date.now();
+        // Retain the entry handoff for reconciliation. A retry is not another page view.
+        if (!retry) {
+            snapshot.button = placement[0];
+            snapshot.clickedAt = Date.now();
+        }
         snapshot.state = 'pending';
         const layer = window.dataLayer;
         if (!Array.isArray(layer)) return reject('unresolved');
         const offset = layer.length;
         // The site emits CHECKOUT_START synchronously in the trusted click handler.
         setTimeout(() => {
-            if (!active() || snapshot.state !== 'pending') return;
+            if (!current() || snapshot.state !== 'pending') return;
             const starts = layer.slice(offset).filter(row => row?.event === 'CHECKOUT_START');
             const row = starts[0];
             if (layer !== window.dataLayer || starts.length !== 1 || typeof row.event_id !== 'string'
                 || !uuid.test(row.event_id)
                 || row.page_path !== path || row.parameters?.LOCATION_SLUG !== scope.venue
                 || row.parameters.DESTINATION_URL !== home) return reject('unresolved');
+            if (handoffs.has(row.event_id)) return reject('ambiguous');
+            handoffs.add(row.event_id);
+            if (retry) {
+                // A continuous widget keeps its verified window. A reset fallback must bind again.
+                snapshot.state = source ? 'bound' : 'handoff';
+                return;
+            }
             snapshot.state = 'handoff';
             snapshot.handoff = row.event_id;
             snapshot.handoffAt = Date.now();
@@ -117,12 +139,11 @@ export function startPassive({ explicitGrant, visitor, submit }) {
 
     function current() {
         if (!active()) return false;
-        // booking-frame.js resets the same iframe on normal close. Seal only a settled receipt.
-        if (frame && snapshot.state === 'confirmed' && !hashing && frame.isConnected
+        // The site's fallback clears its iframe on close. Ignore messages until another handoff.
+        if (frame && !hashing && frame.isConnected
             && frame.contentWindow === source && frame.src === 'about:blank' && !frame.hasAttribute('srcdoc')
             && frame.matches('.booking-frame-overlay[hidden] iframe.booking-frame') && !frames().length) {
-            observer.disconnect();
-            frame = source = null;
+            unbind();
         }
         if (frame && (!frame.isConnected || frames().length !== 1 || frame.contentWindow !== source
             || frame.src.split(/[?#]/)[0] !== home || frame.hasAttribute('srcdoc'))) reject('ambiguous');
@@ -132,6 +153,7 @@ export function startPassive({ explicitGrant, visitor, submit }) {
     // Call only after the existing GTM origin, envelope and message checks have passed.
     async function observe(event, name, ref) {
         if (!current() || !(event instanceof MessageEvent) || !event.isTrusted || event.origin !== checkout || !event.source) return;
+        if (snapshot.state === 'pending' && name === 'purchase') return reject('unresolved');
         if (snapshot.state === 'handoff') {
             if (!['roller_initialized', 'page_view', 'view_item_list'].includes(name)) {
                 if (name === 'purchase') reject('unresolved');

@@ -1,5 +1,5 @@
 import { bookingPage } from './booking-pilot-scope.js';
-import { startPassive } from './philadelphia-observer.js?v=3';
+import { startPassive } from './philadelphia-observer.js?v=4';
 
 const endpoint = 'https://www.timemission.com/api/booking-journey';
 // Reuse existing grants and honor previous withdrawals across the approved US pages.
