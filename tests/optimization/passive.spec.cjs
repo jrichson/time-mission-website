@@ -125,6 +125,12 @@ test('GTM handoff reaches the isolated receiver once and withdrawal erases it', 
         expect(JSON.parse(rows.results[0].snapshot)).toMatchObject({ v: 3, page: 'missions', locale: 'es',
             visitor: grant.visitor, button: 'content', digest, state: 'confirmed' });
         expect(rows.results[0].snapshot.includes(grant.proof)).toBe(false);
+        // Reopening after payment must never turn a settled claim into a conflicting terminal state.
+        await page.locator('.booking-frame-close').click();
+        await page.getByText('Content').click();
+        await page.frameLocator('iframe').getByText('Checkout fixture').waitFor({ timeout: 3000 });
+        await send(page, 'purchase', 'replayed', ref);
+        await page.waitForFunction(() => window.done.length === 4);
         await page.goto(site + '/next');
         const tab = await context.newPage();
         await enter(page);
@@ -151,7 +157,7 @@ test('denial, Global Privacy Control and other profiles send no measurement', as
     for (const options of [{ profile: 'eu_strict' }, { gpc: true }, { consent: 'denied' }, {}]) {
         if (options.gpc || options.consent) await page.evaluate(() => localStorage.clear());
         await setup(page, options);
-        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=4')).startPilot());
+        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=5')).startPilot());
         expect(await page.evaluate(() => !!window.__tmBookingJourney)).toBe(false);
     }
     expect(calls).toBe(0);
@@ -178,7 +184,7 @@ test('early click never blocks checkout or backfills a click', async ({ page, co
     expect(requests).toEqual(['POST']);
 });
 
-test('all ticket placements send an early visit and one validated Philadelphia handoff', async ({ context }) => {
+async function recordPilot(context) {
     const events = [];
     await context.route(site + '/api/booking-journey', async route => {
         const body = route.request().postDataJSON();
@@ -188,6 +194,91 @@ test('all ticket placements send an early visit and one validated Philadelphia h
         if (body.state) events.push(body);
         return route.fulfill({ status: 204 });
     });
+    return events;
+}
+
+// The live widget hides its iframe between opens. The site's fallback resets its src.
+const widgetUrl = 'https://cdn.rollerdigital.com/scripts/widget/checkout_iframe.js';
+async function reusableWidget(context) {
+    await context.route(widgetUrl, route => route.fulfill({ contentType: 'text/javascript', body: `
+        const target = document.currentScript.getAttribute('data-checkout');
+        let checkout;
+        window.RollerCheckout = { show() {
+            if (!checkout) {
+                checkout = document.createElement('iframe');
+                checkout.src = target;
+                const close = document.createElement('button');
+                close.textContent = 'Hide widget';
+                close.onclick = () => { checkout.hidden = true; };
+                document.body.append(checkout, close);
+            }
+            checkout.hidden = false;
+        } };
+    ` }));
+}
+
+async function openBound(page, context) {
+    const events = await recordPilot(context);
+    await setup(page);
+    await page.waitForFunction(() => !!window.__tmBookingJourney);
+    await page.getByText('Navigation').click();
+    await page.frameLocator('iframe').getByText('Checkout fixture').waitFor();
+    await send(page, 'view_item_list', 'first');
+    await expect.poll(() => events.at(-1)?.state).toBe('bound');
+    return events;
+}
+
+for (const mode of ['blocked', 'missing API', 'reused widget']) {
+    test('checkout retry with ' + mode + ' retains one page journey', async ({ page, context }) => {
+        if (mode === 'reused widget') await reusableWidget(context);
+        if (mode === 'missing API') await context.route(widgetUrl,
+            route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+        const events = await openBound(page, context);
+        const first = events.find(e => e.state === 'handoff');
+        await page.getByRole('button', { name: mode === 'reused widget' ? 'Hide widget' : 'Close booking' }).click();
+        await page.getByText('Book Now').click();
+        await page.frameLocator('iframe').getByText('Checkout fixture').waitFor({ timeout: 3000 });
+        await expect(page.locator('iframe')).toHaveCount(1);
+        const starts = await page.evaluate(() => window.dataLayer.filter(e => e.event === 'CHECKOUT_START'));
+        expect(starts.map(e => e.parameters.DESTINATION_URL)).toEqual([home, home]);
+        expect(new Set(starts.map(e => e.event_id)).size).toBe(2);
+        if (mode !== 'reused widget') await send(page, 'page_view', 'restart');
+        await send(page, 'purchase', 'receipt', ref);
+        await send(page, 'purchase', 'duplicate', ref);
+        await expect.poll(() => events.at(-1)?.state).toBe('confirmed');
+        expect(events.filter(e => e.state === 'confirmed')).toEqual([{ ...first,
+            state: 'confirmed', confirmedAt: expect.any(Number), digest }]);
+        expect(events.some(e => e.state === 'ambiguous')).toBe(false);
+    });
+}
+
+test('a reset fallback cannot claim a purchase without a fresh binding', async ({ page, context }) => {
+    const events = await openBound(page, context);
+    await page.locator('.booking-frame-close').click();
+    await page.getByText('Navigation').click();
+    await page.frameLocator('iframe').getByText('Checkout fixture').waitFor();
+    await send(page, 'purchase', 'unbound', ref);
+    await expect.poll(() => events.at(-1)?.state).toBe('unresolved');
+    expect(events.some(e => e.digest)).toBe(false);
+});
+
+test('a replayed checkout start cannot validate a retry', async ({ page, context }) => {
+    await reusableWidget(context);
+    const events = await openBound(page, context);
+    await page.getByText('Hide widget').click();
+    await page.evaluate(() => document.addEventListener('click', () => {
+        const rows = window.dataLayer.filter(e => e.event === 'CHECKOUT_START');
+        rows[1].event_id = rows[0].event_id;
+    }, { once: true }));
+    await page.getByText('Navigation').click();
+    await expect.poll(() => events.at(-1)?.state).toBe('ambiguous');
+    await send(page, 'purchase', 'late', ref);
+    await page.goto(site + '/next');
+    expect(events.some(e => e.digest)).toBe(false);
+});
+
+test('all ticket placements send an early visit and one validated Philadelphia handoff', async ({ context }) => {
+    const events = await recordPilot(context);
     for (const [label, button] of Object.entries({
         Navigation: 'nav', 'Book Now': 'mobile', Menu: 'menu', Hero: 'hero', Final: 'final', Content: 'content',
     })) {
@@ -218,7 +309,7 @@ test('only approved US ROLLER paths can enroll, even when a different URL names 
     for (const path of ['/west-nyack', '/es/lincoln/about', '/brussels', '/edison', '/philadelphia-extra', '/philadelphia/houston',
         '/groups/inquire/lincoln/default', '/faq?location=philadelphia', '/philadelphia/unknown']) {
         await setup(page, { path });
-        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=4')).startPilot());
+        await page.evaluate(async () => (await import('/js/philadelphia-passive.js?v=5')).startPilot());
         expect(await page.evaluate(() => !!window.__tmBookingJourney)).toBe(false);
     }
     expect(calls).toEqual([]);
@@ -294,15 +385,7 @@ test('each approved venue binds only its own checkout and saves its own receipt'
 });
 
 test('a different venue destination cannot own the journey', async ({ page, context }) => {
-    const events = [];
-    await context.route(site + '/api/booking-journey', route => {
-        const body = route.request().postDataJSON();
-        if (body.profile) return route.fulfill({ status: 200, json: {
-            visitor: 'd0f589e5-ddbe-4fe9-81fa-a126c23d0100', proof: 'a'.repeat(64), expires: Math.floor(Date.now()/1000)+300,
-        } });
-        if (body.state) events.push(body);
-        return route.fulfill({ status: 204 });
-    });
+    const events = await recordPilot(context);
     await setup(page, { path: '/es/houston/faq', venue: location });
     await page.waitForFunction(() => !!window.__tmBookingJourney);
     await page.getByText('Navigation').click();
