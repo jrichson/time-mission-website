@@ -31,6 +31,7 @@ import { DALLAS_NOW_OPEN_SNAPSHOT } from '../cms/migration-data/20261113_dallas_
 import { DALLAS_SUITE_210_SNAPSHOT } from '../cms/migration-data/20261130_dallas_suite_210_snapshot';
 import { LOCATION_LANDMARK_TITLES_SNAPSHOT } from '../cms/migration-data/20261201_location_landmark_titles_snapshot';
 import { SHORTER_VENUE_TITLES_SNAPSHOT } from '../cms/migration-data/20261211_shorter_venue_titles_snapshot';
+import { BONUS_OFFER_ENDED_HUB_PAGES } from '../cms/migration-data/20270103_bonus_offer_ended_snapshot';
 import { SEARCH_SNIPPET_LENGTHS_SNAPSHOT } from '../cms/migration-data/20261229_search_snippet_lengths_snapshot';
 import { SCOTTSDALE_LOCATION_SNAPSHOT, SCOTTSDALE_PAGE_SNAPSHOT } from '../cms/migration-data/20261001_scottsdale_snapshot';
 import { EINDHOVEN_CHECKOUT_SNAPSHOT } from '../cms/migration-data/20260925_eindhoven_checkout_snapshot';
@@ -385,7 +386,10 @@ describe('live-site-to-CMS sync snapshot', () => {
                 NASHVILLE_NOW_OPEN_SNAPSHOT.page,
                 DALLAS_NOW_OPEN_SNAPSHOT.educatorsPage,
                 ...SEO_LANDING_PAGES_SNAPSHOT,
-                ...LOCATION_OFFER_PAGES_SNAPSHOT,
+                ...LOCATION_OFFER_PAGES_SNAPSHOT.map((page) => {
+                    const hub = BONUS_OFFER_ENDED_HUB_PAGES.find((ended) => ended.path === page.path);
+                    return hub ? { ...page, metaDescription: hub.description } : page;
+                }),
                 ...GROUP_FORM_NEW_TYPES_SNAPSHOT.pages,
                 GROUP_FORM_NEW_TYPES_SNAPSHOT.corporatePage,
             ]

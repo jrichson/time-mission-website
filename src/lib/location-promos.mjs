@@ -1,27 +1,16 @@
 /**
- * Official offers per US location: the $15 Bonus offer pages (/<slug>/bonus-offer) and each
- * location's offers hub (/<slug>/promos). English and Spanish copy live together so the
- * sync script (scripts/sync-location-promos.mjs) can register routes, SEO and translations.
+ * Offers hub for each US location (/<slug>/promos) and sign-up pages for coming-soon
+ * locations. English and Spanish copy live together so the sync script
+ * (scripts/sync-location-promos.mjs) can register routes, SEO and translations.
  *
- * Offers carry startsOn/endsOn (inclusive, venue local date). The hub only lists offers that
- * have not ended on the build date, so rebuild after an offer ends to drop it.
+ * The hub only lists offers that have not ended on the build date, so rebuild after an
+ * offer ends to drop it.
  */
-
-export const BONUS_OFFER = {
-    slug: 'bonus-offer',
-    startsOn: '2026-12-10',
-    endsOn: '2026-12-31',
-    locations: ['philadelphia', 'houston', 'dallas', 'orland-park', 'manassas', 'mount-prospect'],
-    // Designed header artwork. Until it is set the page shows an empty slot of the same shape.
-    // Example: { desktop: '/assets/photos/promos/bonus-offer-1320x560.webp', mobile: '/assets/photos/promos/bonus-offer-800x1000.webp',
-    //            width: 1320, height: 560, alt: { en: '...', es: '...' } }
-    heroArt: null,
-};
 
 export const PROMO_HUB_SLUG = 'promos';
 
 /** Locations that get an offers hub. */
-export const PROMO_HUB_LOCATIONS = BONUS_OFFER.locations;
+export const PROMO_HUB_LOCATIONS = ['philadelphia', 'houston', 'dallas', 'orland-park', 'manassas', 'mount-prospect'];
 
 /** Locations whose /<slug>/educators page runs the "Educators free through December 31" offer. */
 const EDUCATOR_OFFER_LOCATIONS = ['philadelphia', 'houston', 'orland-park', 'manassas', 'mount-prospect'];
@@ -32,62 +21,10 @@ export function cityOf(location) {
     return location.shortName || location.name.replace(/^Time Mission\s+/, '');
 }
 
-export function bonusOfferCopy(location) {
-    const city = cityOf(location);
-    return {
-        campaignLabel: pair('$15 Bonus Offer', 'Oferta de $15 de bono'),
-        dates: pair('December 10 to 31', 'Del 10 al 31 de diciembre'),
-        heading: pair(`Get a $15 bonus credit at Time Mission ${city}`, `Llévate $15 de crédito de bono en Time Mission ${city}`),
-        subhead: pair(
-            'Book online December 10 to 31 and get a $15 bonus credit for your next visit.',
-            'Reserva en línea del 10 al 31 de diciembre y recibe $15 de crédito de bono para tu próxima visita.',
-        ),
-        ctaLabel: pair('Book Now', 'Reservar ahora'),
-        detail: {
-            photo: 'bigBang',
-            eyebrow: pair('How it works', 'Cómo funciona'),
-            heading: pair(`Your $15 bonus at Time Mission ${city}`, `Tu bono de $15 en Time Mission ${city}`),
-            steps: [
-                pair('Book tickets online between December 10 and 31.', 'Reserva entradas en línea entre el 10 y el 31 de diciembre.'),
-                pair('Your $15 bonus credit is added automatically. No code needed.', 'Tu crédito de bono de $15 se añade automáticamente. No necesitas código.'),
-                pair('Use your credit on your next visit.', 'Usa tu crédito en tu próxima visita.'),
-            ],
-            body: pair(
-                'Take on 25+ interactive mission rooms in teams of 2 to 5. Every room tests a different skill, from speed and strength to logic and teamwork.',
-                'Enfréntate a más de 25 salas de misiones interactivas en equipos de 2 a 5. Cada sala pone a prueba una habilidad distinta, desde la velocidad y la fuerza hasta la lógica y el trabajo en equipo.',
-            ),
-        },
-        disclosure: pair(
-            `Valid on online ticket bookings at Time Mission ${city} made December 10 to 31, 2026. See checkout for full terms.`,
-            `Válido para reservas de entradas en línea en Time Mission ${city} realizadas del 10 al 31 de diciembre de 2026. Consulta los términos completos al pagar.`,
-        ),
-        seo: {
-            title: pair(`$15 Bonus Offer | Time Mission ${city}`, `Oferta de $15 de bono | Time Mission ${city}`),
-            description: pair(
-                `Book Time Mission ${city} online Dec 10 to 31 and get a $15 bonus credit for your next visit. 25+ mission rooms, teams of 2 to 5.`,
-                `Reserva Time Mission ${city} en línea del 10 al 31 de dic. y recibe $15 de crédito para tu próxima visita. Más de 25 salas, equipos de 2 a 5.`,
-            ),
-        },
-    };
-}
-
 /** Offer cards for a location's hub, active on `today` (YYYY-MM-DD). */
 export function promoHubOffers(location, today) {
     const city = cityOf(location);
     const offers = [];
-    if (BONUS_OFFER.locations.includes(location.slug) && today <= BONUS_OFFER.endsOn) {
-        offers.push({
-            id: 'bonus',
-            href: `/${location.slug}/${BONUS_OFFER.slug}`,
-            title: pair('$15 Bonus Credit', '$15 de crédito de bono'),
-            dates: pair('December 10 to 31', 'Del 10 al 31 de diciembre'),
-            body: pair(
-                'Book tickets online and get a $15 bonus credit for your next visit. Added automatically, no code needed.',
-                'Reserva entradas en línea y recibe $15 de crédito para tu próxima visita. Se añade automáticamente, sin código.',
-            ),
-            cta: pair('See the offer', 'Ver la oferta'),
-        });
-    }
     if (EDUCATOR_OFFER_LOCATIONS.includes(location.slug) && today <= '2026-12-31') {
         offers.push({
             id: 'educators',
@@ -129,8 +66,8 @@ export function promoHubCopy(location) {
         seo: {
             title: pair(`Time Mission ${city} Promos & Offers | Official`, `Promociones y ofertas | Time Mission ${city}`),
             description: pair(
-                `Current official Time Mission ${city} offers and promo details, including the $15 bonus credit through Dec 31. Book 25+ mission rooms online.`,
-                `Ofertas oficiales vigentes de Time Mission ${city}, incluido el crédito de bono de $15 hasta el 31 de dic. Reserva más de 25 salas en línea.`,
+                `Current official Time Mission ${city} offers and promo details, all in one place. Book 25+ interactive mission rooms online.`,
+                `Ofertas y promociones oficiales vigentes de Time Mission ${city}, en un solo lugar. Reserva más de 25 salas interactivas en línea.`,
             ),
         },
     };

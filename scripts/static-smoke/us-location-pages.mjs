@@ -1,7 +1,7 @@
 // Moved from tests/smoke/site-location.spec.js: these read only what the build wrote into
 // the location pages, so they need no browser.
 import assert from 'node:assert/strict';
-import { attr, hasClass, page, text } from './dom.mjs';
+import { attr, distFile, hasClass, page, routeFile, text } from './dom.mjs';
 import { routeRegistry } from '../../src/lib/route-registry.mjs';
 
 // The one link in `scope` whose text names it, like Playwright's getByRole('link', { name }).
@@ -25,6 +25,25 @@ function only(built, selector) {
 }
 
 export const checks = [
+  {
+    name: 'the ended $15 bonus offer pages redirect to their venue and nothing links to them',
+    profile: 'us',
+    run() {
+      const redirects = distFile('_redirects').split('\n');
+      for (const slug of ['philadelphia', 'houston', 'dallas', 'orland-park', 'manassas', 'mount-prospect']) {
+        for (const prefix of ['', '/es']) {
+          assert.equal(routeFile(`${prefix}/${slug}/bonus-offer`), null, `${prefix}/${slug}/bonus-offer must not be built`);
+          assert.ok(redirects.includes(`${prefix}/${slug}/bonus-offer ${prefix}/${slug} 301`), `${prefix}/${slug}/bonus-offer redirects`);
+          for (const route of [`${prefix}/${slug}`, `${prefix}/${slug}/promos`]) {
+            const built = page(route);
+            assert.equal(built.$$('a[href*="bonus-offer"]').length, 0, `${route}: no link to the offer`);
+            assert.equal(built.$$('.ticker-bar').length, 0, `${route}: no ticker`);
+            assert.doesNotMatch(built.html, /\$15 (bonus|de crédito|de bono)/i, `${route}: no offer text`);
+          }
+        }
+      }
+    },
+  },
   {
     name: 'Dallas and Nashville fixed ticket buttons identify the venue without a second click handler',
     profile: 'us',
