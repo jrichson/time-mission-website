@@ -43,6 +43,7 @@ const landingHead = {
             .group-form-thank-you {
                 min-height: 62vh;
                 display: grid;
+                grid-template-columns: minmax(0, 1fr);
                 align-items: center;
                 padding: clamp(5rem, 10vw, 8rem) clamp(1.25rem, 4vw, 4rem);
                 background: var(--black);
@@ -110,8 +111,12 @@ const landingHead = {
             }
 
             @media (max-width: 720px) {
+                .group-form-thank-you {
+                    padding-top: 9rem;
+                }
+
                 .group-form-thank-you h1 {
-                    font-size: 3.5rem;
+                    font-size: clamp(2rem, 11vw, 4.5rem);
                 }
 
                 .group-form-thank-you p {
