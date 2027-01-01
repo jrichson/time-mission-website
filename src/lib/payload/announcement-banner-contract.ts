@@ -53,7 +53,6 @@ const ANNOUNCEMENT_MESSAGE_I18N_KEYS = new Map([
     ['20% OFF BACK TO SCHOOL', 'ticker.backToSchool20'],
     ['LATE NIGHT SPECIAL 🍸 – THU - SAT', 'ticker.location.brussels'],
     ['NASHVILLE NOW OPEN', 'ticker.location.nashville'],
-    ['🎁 Holiday Bonus: $15 per ticket for 2027!', 'ticker.holidayBonus15'],
 ]);
 const ANNOUNCEMENT_LINK_LABEL_I18N_KEYS = new Map([
     ['LEARN MORE', 'ticker.learnMore'],

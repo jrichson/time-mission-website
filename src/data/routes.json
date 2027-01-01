@@ -535,42 +535,6 @@
       ]
     },
     {
-      "canonicalPath": "/philadelphia/bonus-offer",
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "canonicalPath": "/houston/bonus-offer",
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "canonicalPath": "/dallas/bonus-offer",
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "canonicalPath": "/orland-park/bonus-offer",
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "canonicalPath": "/manassas/bonus-offer",
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
-      "canonicalPath": "/mount-prospect/bonus-offer",
-      "siteProfiles": [
-        "us"
-      ]
-    },
-    {
       "canonicalPath": "/philadelphia/promos",
       "siteProfiles": [
         "us"
@@ -959,6 +923,66 @@
     {
       "source": "/orland-park/promos/school-night.html",
       "target": "/orland-park",
+      "status": 301
+    },
+    {
+      "source": "/philadelphia/bonus-offer",
+      "target": "/philadelphia",
+      "status": 301
+    },
+    {
+      "source": "/philadelphia/bonus-offer.html",
+      "target": "/philadelphia",
+      "status": 301
+    },
+    {
+      "source": "/houston/bonus-offer",
+      "target": "/houston",
+      "status": 301
+    },
+    {
+      "source": "/houston/bonus-offer.html",
+      "target": "/houston",
+      "status": 301
+    },
+    {
+      "source": "/dallas/bonus-offer",
+      "target": "/dallas",
+      "status": 301
+    },
+    {
+      "source": "/dallas/bonus-offer.html",
+      "target": "/dallas",
+      "status": 301
+    },
+    {
+      "source": "/orland-park/bonus-offer",
+      "target": "/orland-park",
+      "status": 301
+    },
+    {
+      "source": "/orland-park/bonus-offer.html",
+      "target": "/orland-park",
+      "status": 301
+    },
+    {
+      "source": "/manassas/bonus-offer",
+      "target": "/manassas",
+      "status": 301
+    },
+    {
+      "source": "/manassas/bonus-offer.html",
+      "target": "/manassas",
+      "status": 301
+    },
+    {
+      "source": "/mount-prospect/bonus-offer",
+      "target": "/mount-prospect",
+      "status": 301
+    },
+    {
+      "source": "/mount-prospect/bonus-offer.html",
+      "target": "/mount-prospect",
       "status": 301
     }
   ]

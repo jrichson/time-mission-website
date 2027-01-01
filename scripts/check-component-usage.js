@@ -44,9 +44,9 @@ const localGroupPageShellRe = /import\s+LocalGroupPage\s+from\s+['"][^'"]+LocalG
 const staffSignupPageShellRe = /import\s+StaffSignupPage\s+from\s+['"][^'"]+StaffSignupPage\.astro['"][\s\S]*<StaffSignupPage\b/;
 const seoLandingPageShellRe = /import\s+SeoLandingPage\s+from\s+['"][^'"]+SeoLandingPage\.astro['"][\s\S]*<SeoLandingPage\b/;
 // Thin page shells added with the opening-offer template and the v2 offer and sign-up pages.
-// OpeningOfferPage and BonusOfferPage wrap LocationPromotionPage and CampaignPage; the rest
+// OpeningOfferPage wraps LocationPromotionPage; the rest
 // set their own canonical path and are checked below.
-const namedPageShellRes = ['OpeningOfferPage', 'BonusOfferPage', 'LocationPromosPage', 'ComingSoonSignupPage']
+const namedPageShellRes = ['OpeningOfferPage', 'LocationPromosPage', 'ComingSoonSignupPage']
   .map((name) => new RegExp(`import\\s+${name}\\s+from\\s+['"][^'"]+${name}\\.astro['"][\\s\\S]*<${name}\\b`));
 const locationPromotionPageShellRe = /import\s+LocationPromotionPage\s+from\s+['"][^'"]+LocationPromotionPage\.astro['"][\s\S]*<LocationPromotionPage\b/;
 

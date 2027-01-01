@@ -62,11 +62,6 @@
         rgba(18, 18, 20, 0.8);
 }
 
-.tm-promos-hub__card--bonus {
-    border-color: rgba(255, 107, 44, 0.55);
-    box-shadow: 0 0 0 1px rgba(255, 107, 44, 0.25), 0 24px 60px -30px rgba(255, 107, 44, 0.6);
-}
-
 .tm-promos-hub__dates {
     margin: 0;
     font-family: var(--tech);

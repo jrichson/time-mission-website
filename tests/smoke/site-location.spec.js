@@ -237,7 +237,7 @@ test('Edison has a local location page whose action links lead to Supercharged N
 });
 
 test('US locations omit tickers after runtime initialization and schedule refresh', async ({ page }) => {
-  for (const slug of ['houston', 'philadelphia', 'edison', 'boston', 'mount-prospect', 'orland-park', 'manassas']) {
+  for (const slug of ['dallas', 'houston', 'philadelphia', 'edison', 'boston', 'mount-prospect', 'orland-park', 'manassas']) {
     await page.goto('/' + slug);
     await page.evaluate(async () => {
       await window.TM.ready;
@@ -246,25 +246,6 @@ test('US locations omit tickers after runtime initialization and schedule refres
     await expect(page.locator('.ticker-bar')).toHaveCount(0);
     await expect(page.locator('#nav')).toHaveClass(/nav--no-ticker/);
   }
-});
-
-test('Dallas pages show the holiday bonus ticker on the US site', async ({ page }) => {
-  for (const path of ['/dallas', '/dallas/creators', '/dallas/educators']) {
-    await page.goto(path);
-    await page.evaluate(async () => {
-      await window.TM.ready;
-      window.TMTickerSchedule?.refresh(new Date('2026-11-05T00:00:00Z'));
-    });
-    // The scrolling ticker repeats the message, and the CMS banner adds the Learn More link
-    // (release builds only), so check for the text and, when present, the link target.
-    const item = page.locator('.ticker-bar .ticker-item').first();
-    await expect(item).toContainText('🎁 Holiday Bonus: $15 per ticket for 2027!');
-    const links = item.locator('a');
-    if (await links.count()) await expect(links.first()).toHaveAttribute('href', /\/dallas\/bonus-offer$/);
-    await expect(page.locator('#nav')).not.toHaveClass(/nav--no-ticker/);
-  }
-  await page.goto('/es/dallas');
-  await expect(page.locator('.ticker-bar .ticker-item').first()).toContainText('🎁 Bono de las fiestas: ¡$15 por entrada para 2027!');
 });
 
 test('Nashville pages show the now-open ticker and the old offer page is gone', async ({ page, request }) => {

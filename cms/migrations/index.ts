@@ -1,5 +1,6 @@
 import * as migration_20270101_090000_january_holiday_hours from './20270101_090000_january_holiday_hours';
 import * as migration_20270102_090000_active_missions from './20270102_090000_active_missions';
+import * as migration_20270103_090000_bonus_offer_ended from './20270103_090000_bonus_offer_ended';
 import * as migration_20261228_090000_event_info from './20261228_090000_event_info';
 import * as migration_20261229_090000_search_snippet_lengths from './20261229_090000_search_snippet_lengths';
 import * as migration_20261230_090000_holiday_party_offer_ended from './20261230_090000_holiday_party_offer_ended';
@@ -752,5 +753,10 @@ export const migrations = [
     up: migration_20270102_090000_active_missions.up,
     down: migration_20270102_090000_active_missions.down,
     name: '20270102_090000_active_missions'
+  },
+  {
+    up: migration_20270103_090000_bonus_offer_ended.up,
+    down: migration_20270103_090000_bonus_offer_ended.down,
+    name: '20270103_090000_bonus_offer_ended'
   },
 ];
