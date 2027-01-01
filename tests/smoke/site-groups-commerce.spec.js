@@ -370,3 +370,22 @@ test('waiver panel routes Houston and Orland Park to location-data destinations'
     await expect(page.locator('.booking-frame-overlay.active')).toHaveCount(0);
   }
 });
+
+test('group request confirmation pages fit a phone screen', { tag: '@mobile-only' }, async ({ page }) => {
+  // The page hides sideways overflow, so cut-off content never shows up as page scroll width.
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/group-form-thank-you/jotform', '/group-form-thank-you/manassas/birthdays', '/es/group-form-thank-you/manassas/birthdays']) {
+      await page.goto(path, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      const cutOff = await page.locator('.group-form-thank-you').evaluate((section) => {
+        const range = document.createRange();
+        return [...section.querySelectorAll('h1, p, a')].filter((element) => {
+          range.selectNodeContents(element);
+          return Math.max(element.getBoundingClientRect().right, range.getBoundingClientRect().right) > window.innerWidth;
+        }).map((element) => element.textContent.trim());
+      });
+      expect(cutOff, `${path} at ${width}px`).toEqual([]);
+    }
+  }
+});

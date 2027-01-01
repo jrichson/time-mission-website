@@ -1,5 +1,6 @@
 .group-form-thank-you {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 62vh;
     align-items: center;
     padding: clamp(7rem, 12vw, 10rem) clamp(1.25rem, 4vw, 4rem);
@@ -86,6 +87,16 @@
     border-color: var(--orange);
     background: transparent;
     color: var(--white);
+}
+
+@media (max-width: 720px) {
+    .group-form-thank-you {
+        padding-top: 9rem;
+    }
+
+    .group-form-thank-you h1 {
+        font-size: clamp(2rem, 11vw, 4.5rem);
+    }
 }
 
 @media (max-width: 560px) {
